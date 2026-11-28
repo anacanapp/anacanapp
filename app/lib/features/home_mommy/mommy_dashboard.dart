@@ -3,6 +3,9 @@
 // The mommy stage body of the shared home (inside `.a-shell`, below stories / banners / recap). Order of the
 // blocks, conditions and spacing follow the TSX one to one; blocks owned by other features come from
 // [MommyHomeSlots]. Navigation defaults to the shell (`openScreen` / `openToolId`).
+//
+// Sakit design test (branch design/sakit-ana): the body renders inside a [SakitScope] with the Sakit mockup's
+// mint hero card, illustrated "Anaya Mesaj" card and white radius-22 cards; texts, order and data are unchanged.
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -13,6 +16,7 @@ import '../../core/i18n/language_controller.dart';
 import '../../core/i18n/tr.dart';
 import '../../core/offline/outbox_copy.dart';
 import '../../design/design.dart';
+import '../../design/sakit/sakit.dart';
 import '../../shell/nav/ids.dart' show isCakesAvailable;
 import '../../shell/nav/shell_controller.dart';
 import '../../state/persisted_store.dart';
@@ -100,6 +104,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
   bool _milestonePageInit = false;
   final _rail = ScrollController();
   bool _railPositioned = false;
+  final _logTodayKey = GlobalKey(debugLabel: 'mommy-log-today');
 
   @override
   void initState() {
@@ -136,8 +141,6 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
     final slots = ref.watch(mommyHomeSlotsProvider);
     final env = ref.watch(mommyHomeEnvProvider);
     final disabled = ref.watch(mommyDisabledToolsProvider);
-    final t = context.a;
-    final x = context.aText;
     final selected = children.selectedChild;
     final age = selected == null ? null : getChildAge(selected);
 
@@ -253,8 +256,11 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
     final nameAt = headline.indexOf('{name}');
     final heroBefore = nameAt < 0 ? headline : headline.substring(0, nameAt);
     final heroAfter = nameAt < 0 ? '' : headline.substring(nameAt + 6);
-    final eyebrow = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: em(0.1, 11), color: t.onBgSoft, height: 1.5);
-    final eyebrowStrong = eyebrow.copyWith(color: t.onBg);
+    final p = SakitPalette.of(context);
+    // `.mommy .hero .ey` (11.5px / 900, .08em, mint ink); the correction line uses the muted colour.
+    final eyebrow = SakitText.eyebrow(p.mommyInk);
+    final eyebrowStrong = eyebrow;
+    final eyebrowMuted = SakitText.eyebrow(p.fg2);
 
     Widget section(Widget child) => Padding(padding: const EdgeInsets.only(top: 22), child: child);
     Widget gate(String feature, String title, String subtitle, Widget child, {String? blur}) =>
@@ -262,56 +268,67 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
 
     final weeks = (age.days / 7).floor();
 
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      // Editorial hero
+    return SakitScope(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Hero: `.mommy .hero` mint card (radius 28, padding 18/18/16) with the orange baby mascot on the end side.
       AFadeIn(
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(2, 18, 2, 6),
-          child: Column(children: [
-            Padding(
-              // `.a-hero-eyebrow` is inline-flex: it sits on a line box with the section's 16px/1.5 strut, which
-              // puts ~6px above it (measured on the reference shot).
-              padding: const EdgeInsets.only(top: 6, bottom: 10),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(upper(tr('mommy_hero_day_label', 'Gün')), style: eyebrow),
-                const SizedBox(width: 6),
-                Text('${age.dayNumber}', style: eyebrowStrong),
-                const SizedBox(width: 6),
-                Flexible(child: Text(upper('· ${selected.name}'), style: eyebrow, overflow: TextOverflow.ellipsis)),
-              ]),
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320),
-              child: Text.rich(
-                key: const ValueKey('mommy-hero-headline'),
-                TextSpan(children: [
-                  TextSpan(text: heroBefore),
-                  // `.a-hero-headline em { font-style: italic; color: #e8734a }` (anacan-design.css:357)
-                  TextSpan(text: selected.name, style: const TextStyle(fontStyle: FontStyle.italic, color: Color(0xFFE8734A))),
-                  TextSpan(text: heroAfter),
-                ]),
-                textAlign: TextAlign.center,
-                style: x.heading(TextStyle(fontSize: 26, height: 1.22, color: t.onBg)),
+          padding: const EdgeInsets.only(top: 18),
+          child: Container(
+            key: const ValueKey('mommy-hero'),
+            clipBehavior: Clip.antiAlias,
+            constraints: const BoxConstraints(minHeight: 150),
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(28),
+              gradient: LinearGradient(
+                begin: const Alignment(-0.34, -1),
+                end: const Alignment(0.34, 1),
+                colors: p.heroGradient,
+                stops: const [0, 0.55, 1],
               ),
+              // `0 8px 24px rgba(55,190,156,.12)`
+              boxShadow: p.dark ? const [] : const [BoxShadow(color: Color(0x1F37BE9C), offset: Offset(0, 8), blurRadius: 20.2)],
             ),
-            if (age.correctionApplied)
+            child: Stack(children: [
+              const PositionedDirectional(end: -4, top: 8, child: SakitArt('m_orange_baby', size: 142)),
               Padding(
-                padding: const EdgeInsets.only(top: 6, bottom: 10),
-                child: Opacity(
-                  opacity: 0.85,
-                  child: Wrap(alignment: WrapAlignment.center, spacing: 6, children: [
-                    Text(upper('${tr('preemie_corrected_label', 'Korreksiya olunmuş yaş')}:'), style: eyebrow),
-                    Text(upper(age.correctedDisplayText), style: eyebrowStrong),
-                    if (age.gestationalWeeksAtBirth != null)
-                      Text(
-                        upper('· ${age.gestationalWeeksAtBirth}${(age.gestationalExtraDays ?? 0) != 0 ? '+${age.gestationalExtraDays}' : ''} '
-                            '${tr('preemie_weeks_born', 'həftəlik doğulub')}'),
-                        style: eyebrow,
-                      ),
+                padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 132, 16),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(upper(tr('mommy_hero_day_label', 'Gün')), style: eyebrow),
+                    const SizedBox(width: 5),
+                    Text('${age.dayNumber}', style: eyebrowStrong),
+                    const SizedBox(width: 5),
+                    Flexible(child: Text(upper('· ${selected.name}'), style: eyebrow, overflow: TextOverflow.ellipsis)),
                   ]),
-                ),
+                  const SizedBox(height: 8),
+                  Text.rich(
+                    key: const ValueKey('mommy-hero-headline'),
+                    TextSpan(children: [
+                      TextSpan(text: heroBefore),
+                      // `.hero h4 em { color: var(--pri); font-style: italic }`
+                      TextSpan(text: selected.name, style: const TextStyle(fontStyle: FontStyle.italic, color: SakitPalette.pri)),
+                      TextSpan(text: heroAfter),
+                    ]),
+                    style: TextStyle(fontSize: 23, height: 1.18, fontWeight: FontWeight.w900, letterSpacing: -0.5, color: p.fg),
+                  ),
+                  if (age.correctionApplied)
+                    Padding(
+                      padding: const EdgeInsets.only(top: 10),
+                      child: Wrap(spacing: 6, runSpacing: 2, children: [
+                        Text(upper('${tr('preemie_corrected_label', 'Korreksiya olunmuş yaş')}:'), style: eyebrowMuted),
+                        Text(upper(age.correctedDisplayText), style: eyebrow),
+                        if (age.gestationalWeeksAtBirth != null)
+                          Text(
+                            upper('· ${age.gestationalWeeksAtBirth}${(age.gestationalExtraDays ?? 0) != 0 ? '+${age.gestationalExtraDays}' : ''} '
+                                '${tr('preemie_weeks_born', 'həftəlik doğulub')}'),
+                            style: eyebrowMuted,
+                          ),
+                      ]),
+                    ),
+                ]),
               ),
-          ]),
+            ]),
+          ),
         ),
       ),
 
@@ -324,29 +341,36 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
           scale: 0.98,
           onTap: () => _navigateTool('preemie-hub'),
           child: AFadeIn(
-            child: ACard(
-              padding: const EdgeInsets.all(14),
+            child: SakitCard(
               child: Row(children: [
-                ARankAvatar(background: t.peach1, fontSize: 20, child: const Text('💛')),
+                SakitIconChip(art: 'm_red_heart', tint: p.priSoft, size: 40),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('preemie_dash_entry_title', 'Preemie Bələdçisi'), style: ARankText.title(t)),
+                    Text(tr('preemie_dash_entry_title', 'Preemie Bələdçisi'), style: SakitText.rowTitle(p)),
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(tr('preemie_dash_entry_sub', 'NICU, kenquru qayğısı, qidalanma və korreksiya olunmuş yaş'), style: ARankText.sub(t)),
+                      child: Text(tr('preemie_dash_entry_sub', 'NICU, kenquru qayğısı, qidalanma və korreksiya olunmuş yaş'), style: SakitText.rowSub(p)),
                     ),
                   ]),
                 ),
                 const SizedBox(width: 12),
-                AIcon(AIcons.chevronRight, size: 16, color: t.inkFaint, mirrorInRtl: true),
+                AIcon(AIcons.chevronRight, size: 18, color: p.dark ? p.muted : const Color(0xFFCDBFB3), mirrorInRtl: true),
               ]),
             ),
           ),
         )),
 
       if (dailyInfo != null) section(_TodayInfo(info: dailyInfo, contentDay: contentDay, age: age, months: months, remainingDays: remainingDays)),
-      if (mommyMessage != null) section(_MommyMessage(message: '${mommyMessage['message'] ?? ''}', contentDay: contentDay)),
+      if (mommyMessage != null)
+        section(_MommyMessage(
+          message: '${mommyMessage['message'] ?? ''}',
+          contentDay: contentDay,
+          onLogToday: () {
+            final c = _logTodayKey.currentContext;
+            if (c != null) Scrollable.ensureVisible(c, duration: const Duration(milliseconds: 400), curve: ACurves.cssEase);
+          },
+        )),
 
       MommyPeriodBanner(onOpen: () => _navigate('mommy-period')),
       slots.slot(context, MommySlot.upcomingAppointments, slotArgs),
@@ -355,7 +379,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
       slots.slot(context, MommySlot.parentingHome, slotArgs),
       if (env.isAdmin || language == 'az') slots.slot(context, MommySlot.booksCarousel, slotArgs),
 
-      section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      section(Column(key: _logTodayKey, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         ASectionHead(
           title: tr('mommy_log_today_title', 'Bu günü qeyd et'),
           link: ASectionLinkText(tr('mommy_log_today_hint', 'Toxun və əlavə et')),
@@ -405,27 +429,34 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
         section(PressScale(
           scale: 0.98,
           onTap: () => _navigateTool('cakes'),
+          // `.eyc` on `--sun`: eyebrow title, bold line, the cake art cropped at the bottom end corner.
           child: AFadeIn(
-            child: ACard(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: Row(children: [
-                ARankAvatar(background: t.peach1, fontSize: 20, child: const Text('🎂')),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('dashboard_xususi_tortlar_ba1400', 'Xüsusi Tortlar'), style: ARankText.title(t)),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        months > 0
-                            ? tr('dashboard_order_monthly_cake', '{n}-ci aylıq tortunu sifariş ver!').replaceFirst('{n}', '${months + 1}')
-                            : tr('dashboard_korpeniz_ucun_milestone_tortla_3bcbc1', 'Körpəniz üçün milestone tortları'),
-                        style: ARankText.sub(t),
+            child: SakitCard(
+              key: const ValueKey('mommy-cakes'),
+              color: p.sun,
+              shadow: const [],
+              clip: true,
+              padding: EdgeInsets.zero,
+              child: Stack(children: [
+                const PositionedDirectional(end: -4, bottom: -8, child: SakitArt('i_cake', size: 90)),
+                ConstrainedBox(
+                  constraints: const BoxConstraints(minHeight: 78),
+                  child: Padding(
+                    padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 96, 14),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(upper(tr('dashboard_xususi_tortlar_ba1400', 'Xüsusi Tortlar')), style: SakitText.eyebrow(p.sunInk)),
+                      Padding(
+                        padding: const EdgeInsets.only(top: 5),
+                        child: Text(
+                          months > 0
+                              ? tr('dashboard_order_monthly_cake', '{n}-ci aylıq tortunu sifariş ver!').replaceFirst('{n}', '${months + 1}')
+                              : tr('dashboard_korpeniz_ucun_milestone_tortla_3bcbc1', 'Körpəniz üçün milestone tortları'),
+                          style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, height: 1.3, color: p.fg),
+                        ),
                       ),
-                    ),
-                  ]),
+                    ]),
+                  ),
                 ),
-                AIcon(AIcons.chevronRight, size: 18, color: t.inkFaint, mirrorInRtl: true),
               ]),
             ),
           ),
@@ -438,7 +469,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
           link: ASectionLinkText('${achieved.where((a) => a).length}/${all.length}'),
         ),
         AFadeIn(
-          child: ACard(
+          child: SakitCard(
             padding: const EdgeInsets.only(top: 14, bottom: 12),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SingleChildScrollView(
@@ -467,7 +498,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
 
       // Baby crisis calendar: hidden after week 75 (last crisis ends)
       if (weeks <= 75) section(BabyCrisisWidget(babyAgeWeeks: weeks, babyName: selected.name)),
-    ]);
+    ]));
   }
 }
 
@@ -481,7 +512,6 @@ class _TodayInfo extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.a;
     final lines = '${info['info'] ?? ''}'.split('\n').where((l) => l.trim().isNotEmpty).map((l) => l.trim()).toList();
     final meta = StringBuffer('${tr('mommy_hero_day_label', 'Gün')} $contentDay');
     if (age.correctionApplied) meta.write(' (${tr('preemie_corrected_short', 'korreksiya')})');
@@ -489,49 +519,25 @@ class _TodayInfo extends StatelessWidget {
     meta.write(age.days == 0
         ? tr('pregnancy_utils_first_day', '1-ci gün')
         : '$months ${tr('mommy_meta_months', 'ay')}, $remainingDays ${tr('mommy_meta_days', 'gün')}');
+    final p = SakitPalette.of(context);
+    // `.msg`: white card; mint eyebrow + `.pl` pill, muted meta, 13.5px body.
     return AFadeIn(
-      child: Container(
+      child: SakitCard(
         key: const ValueKey('today-info'),
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: BorderRadius.circular(t.radiusLg),
-          border: Border.all(color: t.line),
-          boxShadow: t.cardShadow,
-        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Row(children: [
+            Expanded(child: Text(upper(tr('dashboard_todays_info', 'Bu günün məlumatları')), style: SakitText.eyebrow(p.mommyInk))),
+            const SizedBox(width: 10),
+            SakitPill(text: upper(tr('dashboard_daily_badge', 'Gündəlik')), background: p.mommyL, color: p.mommyInk),
+          ]),
           Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Row(children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(gradient: t.gradPeach, borderRadius: BorderRadius.circular(15)),
-                child: Center(child: AIcon(AIcons.lightbulb, size: 19, color: t.accentInk)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(upper(tr('dashboard_todays_info', 'Bu günün məlumatları')), style: aTodayInfoEyebrow(t)),
-                  ),
-                  Text(meta.toString(), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: t.ink, height: 1.5)),
-                ]),
-              ),
-              const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                decoration: BoxDecoration(color: t.surfaceSoft, border: Border.all(color: t.line), borderRadius: BorderRadius.circular(999)),
-                child: Text(upper(tr('dashboard_daily_badge', 'Gündəlik')),
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: em(0.05, 10), color: t.inkSoft, height: 1.5)),
-              ),
-            ]),
+            padding: const EdgeInsets.only(top: 4),
+            child: Text(meta.toString(), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.muted, height: 1.4)),
           ),
           for (var i = 0; i < lines.length; i++)
             Padding(
-              padding: EdgeInsets.only(bottom: i == lines.length - 1 ? 0 : 8),
-              child: Text(lines[i], style: TextStyle(fontSize: 13, height: 1.75, color: t.bodyText)),
+              padding: const EdgeInsets.only(top: 8),
+              child: Text(lines[i], style: SakitText.body(p)),
             ),
         ]),
       ),
@@ -539,42 +545,100 @@ class _TodayInfo extends StatelessWidget {
   }
 }
 
+/// "Anaya Mesaj": the day badge becomes the section head; the message sits top-start on the `c_mommy`
+/// illustration card (`.check`, radius 26, art pinned to the bottom at full width) and the coral `.cta` pill
+/// ("Bu günü qeyd et", scrolls to the log section) overlaps its bottom edge by 24px.
 class _MommyMessage extends StatelessWidget {
-  const _MommyMessage({required this.message, required this.contentDay});
+  const _MommyMessage({required this.message, required this.contentDay, required this.onLogToday});
   final String message;
   final int contentDay;
+  final VoidCallback onLogToday;
+
+  /// Sky colour at the top of `c_mommy.jpg` (fills the card above the art when the message is long).
+  static const Color _sky = Color(0xFFD7F5EA);
 
   @override
   Widget build(BuildContext context) {
-    final tokens = AnacanTokens.of(context);
-    final t = tokens.a;
+    final p = SakitPalette.of(context);
     final lines = message.split('\n').where((l) => l.trim().isNotEmpty).map((l) => l.trim()).toList();
+    // The illustration is light in both themes, so its text keeps the mockup's dark greens.
+    const headline = TextStyle(fontSize: 20, fontWeight: FontWeight.w900, letterSpacing: -0.4, height: 1.2, color: Color(0xFF32221B));
+    const body = TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.4, color: Color(0xFF335C50));
     return AFadeIn(
-      child: ACard(
-        key: const ValueKey('mommy-message'),
-        variant: ACardVariant.cta,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                decoration: BoxDecoration(color: t.peach1, borderRadius: BorderRadius.circular(999)),
-                child: Text('${tr('mommy_hero_day_label', 'Gün')} $contentDay · ${tr('dashboard_message_for_mom', 'Anaya Mesaj')}',
-                    style: context.aText.aCtaBadge),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        SakitSectionHead(title: '${tr('mommy_hero_day_label', 'Gün')} $contentDay · ${tr('dashboard_message_for_mom', 'Anaya Mesaj')}'),
+        Stack(clipBehavior: Clip.none, children: [
+          Padding(
+            padding: const EdgeInsets.only(bottom: 32),
+            child: Container(
+              key: const ValueKey('mommy-message'),
+              clipBehavior: Clip.antiAlias,
+              constraints: const BoxConstraints(minHeight: 262),
+              decoration: BoxDecoration(
+                color: _sky,
+                borderRadius: BorderRadius.circular(26),
+                boxShadow: p.cardShadow,
+                image: const DecorationImage(
+                  image: AssetImage('assets/design_sakit/c_mommy.jpg'),
+                  fit: BoxFit.fitWidth,
+                  alignment: Alignment.bottomCenter,
+                ),
+              ),
+              child: Padding(
+                // Text over the sky; the bottom 150px stay clear for the mascot and the CTA.
+                padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 96, 150),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (var i = 0; i < lines.length; i++)
+                    Padding(
+                      padding: EdgeInsets.only(top: i == 0 ? 0 : 6),
+                      child: Text(lines[i], style: i == 0 ? headline : body),
+                    ),
+                ]),
               ),
             ),
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(color: t.peach1, borderRadius: BorderRadius.circular(14)),
-              // `.a-cta-deco { color: #d96c2b }`, `.dark .a-cta-deco { color: rgba(255,255,255,.4) }` (anacan-design.css:766/1423)
-              child: Center(child: AIcon(AIcons.heart, size: 18, color: tokens.isDark ? const Color(0x66FFFFFF) : const Color(0xFFD96C2B))),
+          ),
+          Positioned(
+            left: 0,
+            right: 0,
+            bottom: 0,
+            height: 56,
+            child: PressScale(
+              scale: 0.97,
+              onTap: onLogToday,
+              child: Semantics(
+                button: true,
+                child: Container(
+                  key: const ValueKey('mommy-message-cta'),
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(
+                    color: SakitPalette.pri,
+                    borderRadius: BorderRadius.circular(999),
+                    // `0 10px 22px rgba(255,92,97,.35)`
+                    boxShadow: const [BoxShadow(color: Color(0x59FF5C61), offset: Offset(0, 10), blurRadius: 18.2)],
+                  ),
+                  child: Stack(fit: StackFit.expand, children: [
+                    Center(
+                      child: Padding(
+                        padding: const EdgeInsets.symmetric(horizontal: 52),
+                        child: Text(tr('mommy_log_today_title', 'Bu günü qeyd et'),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: Color(0xFFFFFFFF), height: 1.3)),
+                      ),
+                    ),
+                    const PositionedDirectional(
+                      end: 22,
+                      top: 0,
+                      bottom: 0,
+                      child: Center(child: AIcon(AIcons.arrowRight, size: 22, strokeWidth: 2.4, color: Color(0xFFFFFFFF), mirrorInRtl: true)),
+                    ),
+                  ]),
+                ),
+              ),
             ),
-          ]),
-          for (var i = 0; i < lines.length; i++)
-            Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 8), child: Text(lines[i], style: context.aText.aCtaText)),
+          ),
         ]),
-      ),
+      ]),
     );
   }
 }
@@ -589,7 +653,7 @@ class _MilestoneChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.a;
+    final p = SakitPalette.of(context);
     return Semantics(
       button: true,
       toggled: on,
@@ -601,35 +665,40 @@ class _MilestoneChip extends StatelessWidget {
           width: 64,
           child: Column(children: [
             Stack(clipBehavior: Clip.none, children: [
+              // Sakit: mint tile for achieved (`.box` mint check), sand for open.
               Opacity(
-                opacity: on ? 1 : 0.65,
+                opacity: on ? 1 : 0.7,
                 child: Container(
-                  width: 38,
-                  height: 38,
+                  width: 40,
+                  height: 40,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: on ? null : t.surfaceSoft, gradient: on ? t.gradPeach : null),
-                  child: Text(emoji, style: const TextStyle(fontSize: 17)),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(13), color: on ? p.mommyL : p.sec),
+                  child: Text(emoji, style: const TextStyle(fontSize: 18)),
                 ),
               ),
               if (on)
                 PositionedDirectional(
-                  end: -2,
-                  bottom: -2,
+                  end: -3,
+                  bottom: -3,
                   child: Container(
-                    width: 15,
-                    height: 15,
-                    decoration: BoxDecoration(color: t.green2, shape: BoxShape.circle),
-                    child: const Center(child: AIcon(AIcons.check, size: 10, color: Color(0xFFFFFFFF))),
+                    width: 17,
+                    height: 17,
+                    decoration: BoxDecoration(
+                      color: SakitPalette.mommy,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: p.card, width: 1.5),
+                    ),
+                    child: const Center(child: AIcon(AIcons.check, size: 10, strokeWidth: 3, color: Color(0xFFFFFFFF))),
                   ),
                 ),
             ]),
-            const SizedBox(height: 4),
+            const SizedBox(height: 5),
             Text(
               label,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 10, height: 1.2, fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: on ? t.ink : t.inkSoft),
+              style: TextStyle(fontSize: 10.5, height: 1.2, fontWeight: on ? FontWeight.w800 : FontWeight.w700, color: on ? p.fg : p.muted),
             ),
           ]),
         ),

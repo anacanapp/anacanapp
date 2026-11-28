@@ -108,7 +108,7 @@ class _PrematurityBackfillCardState extends ConsumerState<PrematurityBackfillCar
     return Padding(
       padding: const EdgeInsets.only(top: 22),
       child: AFadeIn(
-        child: ACard(
+        child: SCard(
           padding: const EdgeInsets.all(14),
           child: Stack(
             clipBehavior: Clip.none,

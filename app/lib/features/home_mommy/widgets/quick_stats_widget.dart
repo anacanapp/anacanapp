@@ -6,7 +6,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/i18n/language_controller.dart';
 import '../../../core/i18n/tr.dart';
-import '../../../design/design.dart';
+import '../../../design/sakit/sakit.dart';
 import '../../../domain/dates/local_date.dart';
 import '../../../domain/js_compat.dart';
 import '../../baby/hooks/use_baby_logs.dart';
@@ -55,15 +55,16 @@ class QuickStatsWidget extends ConsumerWidget {
     final logs = ref.watch(babyLogsProvider).logs;
     final stats = weeklyStats(logs);
     double avg(num Function(DayStats d) f) => stats.fold<num>(0, (s, d) => s + f(d)) / 7;
+    final p = SakitPalette.of(context);
+    // Sakit: the emoji icons become 3D icon chips (bottle / moon / heart, as on the tracker cards).
     final rows = [
-      ('feeding', '🍽️', tr('quickstatswidget_ort_qidalanma', 'Ort. qidalanma'), toFixed1(avg((d) => d.feedingCount)),
+      ('feeding', 'i_bottle', p.peach, tr('quickstatswidget_ort_qidalanma', 'Ort. qidalanma'), toFixed1(avg((d) => d.feedingCount)),
           [for (final d in stats) d.feedingCount.toDouble()]),
-      ('sleep', '🌙', tr('quickstatswidget_ort_yuxu_s', 'Ort. yuxu (s)'), toFixed1(avg((d) => d.sleepHours)), [for (final d in stats) d.sleepHours]),
-      ('diaper', '🧷', tr('quickstatswidget_ort_bez', 'Ort. bez'), toFixed1(avg((d) => d.diaperCount)),
+      ('sleep', 'i_moon', p.bumpL, tr('quickstatswidget_ort_yuxu_s', 'Ort. yuxu (s)'), toFixed1(avg((d) => d.sleepHours)),
+          [for (final d in stats) d.sleepHours]),
+      ('diaper', 'i_heart', p.sun, tr('quickstatswidget_ort_bez', 'Ort. bez'), toFixed1(avg((d) => d.diaperCount)),
           [for (final d in stats) d.diaperCount.toDouble()]),
     ];
-    final t = context.a;
-    final x = context.aText;
     return Padding(
       padding: const EdgeInsets.only(top: 22),
       child: Column(
@@ -71,21 +72,30 @@ class QuickStatsWidget extends ConsumerWidget {
         children: [
           ASectionHead(title: tr('quickstatswidget_heftelik_baxis_625baf', 'Həftəlik Baxış')),
           AFadeIn(
-            child: ACard(
-              variant: ACardVariant.list,
+            child: SakitCard(
+              clip: true,
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 2),
               child: Column(
                 children: [
                   for (var r = 0; r < rows.length; r++)
                     () {
-                      final (key, icon, label, value, data) = rows[r];
+                      final (key, art, tint, label, value, data) = rows[r];
                       final max = data.fold<double>(1, (m, v) => v > m ? v : m);
-                      return AListRow(
+                      return Container(
                         key: ValueKey('quickstats-$key'),
-                        first: r == 0,
-                        title: label,
-                        subtitle: tr('mommy_this_week', 'Bu həftə'),
-                        leading: AListIcon(background: t.surfaceSoft, child: Text(icon, style: const TextStyle(fontSize: 17))),
-                        trailing: Row(
+                        padding: const EdgeInsets.symmetric(vertical: 12),
+                        decoration: BoxDecoration(border: r == 0 ? null : Border(top: BorderSide(color: p.line))),
+                        child: Row(children: [
+                          SakitIconChip(art: art, tint: tint, size: 40),
+                          const SizedBox(width: 12),
+                          Expanded(
+                            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                              Text(label, style: SakitText.rowTitle(p)),
+                              Text(tr('mommy_this_week', 'Bu həftə'), style: SakitText.rowSub(p)),
+                            ]),
+                          ),
+                          const SizedBox(width: 12),
+                          Row(
                           mainAxisSize: MainAxisSize.min,
                           children: [
                             SizedBox(
@@ -99,7 +109,7 @@ class QuickStatsWidget extends ConsumerWidget {
                                       width: 4,
                                       height: 4 + jsRound(data[i] / max * 13),
                                       decoration: BoxDecoration(
-                                        color: i == data.length - 1 && data[i] > 0 ? t.peach2 : t.lineStrong,
+                                        color: i == data.length - 1 && data[i] > 0 ? SakitPalette.mommy : p.sec,
                                         borderRadius: BorderRadius.circular(2),
                                       ),
                                     ),
@@ -108,9 +118,10 @@ class QuickStatsWidget extends ConsumerWidget {
                               ),
                             ),
                             const SizedBox(width: 10),
-                            Text(value, style: x.aListValue),
+                            Text(value, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: p.fg, height: 1.2)),
                           ],
                         ),
+                        ]),
                       );
                     }(),
                 ],

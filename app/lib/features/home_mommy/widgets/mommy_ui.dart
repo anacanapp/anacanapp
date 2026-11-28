@@ -5,12 +5,41 @@
 //
 // Small CSS-class widgets shared by the mommy home sections. Only classes that the design package does not
 // already provide live here (ACard / AListRow / AListIcon / AButton / ASection come from design/).
+//
+// Sakit design test (branch design/sakit-ana): below a [SakitScope] (the mommy home) these widgets render the
+// Sakit look (design/sakit/sakit.css); elsewhere (partner home, doctor report) they keep the current design.
 import 'package:flutter/physics.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../core/i18n/tr.dart' show currentLanguage;
 import '../../../design/design.dart';
+import '../../../design/sakit/sakit.dart';
+
+/// [ACard] outside a [SakitScope], a Sakit card (radius 22, no border, soft shadow) inside one.
+class SCard extends StatelessWidget {
+  const SCard({super.key, required this.child, this.variant = ACardVariant.a, this.padding, this.color});
+  final Widget child;
+  final ACardVariant variant;
+  final EdgeInsetsGeometry? padding;
+  final Color? color;
+
+  @override
+  Widget build(BuildContext context) {
+    if (!SakitScope.on(context)) return ACard(variant: variant, padding: padding, color: color, child: child);
+    final pad = padding ??
+        switch (variant) {
+          ACardVariant.list => EdgeInsets.zero,
+          _ => const EdgeInsets.fromLTRB(16, 14, 16, 14),
+        };
+    return SakitCard(
+      padding: pad,
+      color: color,
+      clip: variant == ACardVariant.list || variant == ACardVariant.cta,
+      child: child,
+    );
+  }
+}
 
 /// `.a-fade-in`: 460 ms `ease`, opacity 0 → 1 and translateY(10px) → 0 (`animation-fill-mode: both`).
 /// Wins over a framer `initial/animate` on the same element (CSS animations override inline styles), so
@@ -119,6 +148,7 @@ class ASectionHead extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    if (SakitScope.on(context)) return SakitSectionHead(title: title, link: link);
     final x = context.aText;
     return Padding(
       padding: const EdgeInsets.only(bottom: 12),
@@ -139,7 +169,7 @@ class ASectionLinkText extends StatelessWidget {
   final Color? color;
   @override
   Widget build(BuildContext context) {
-    final s = context.aText.aSectionLink;
+    final s = SakitScope.on(context) ? SakitText.sectionLink(SakitPalette.of(context)) : context.aText.aSectionLink;
     return Text(text, style: color == null ? s : s.copyWith(color: color));
   }
 }
@@ -156,7 +186,15 @@ class APillButton extends StatelessWidget {
   final bool block;
 
   @override
-  Widget build(BuildContext context) => PressScale(
+  Widget build(BuildContext context) => SakitScope.on(context)
+      ? SakitButton(
+          kind: solid ? SakitButtonKind.strong : SakitButtonKind.primary,
+          tapScale: tapScale,
+          block: block,
+          onPressed: onPressed,
+          child: child,
+        )
+      : PressScale(
         scale: tapScale,
         enabled: onPressed != null,
         child: AButton(
@@ -170,7 +208,7 @@ class APillButton extends StatelessWidget {
 
 /// `.a-choice` tile (+ tint class, `.running`).
 class AChoice extends StatelessWidget {
-  const AChoice({super.key, required this.children, required this.tint, this.running = false, this.onTap});
+  const AChoice({super.key, required this.children, required this.tint, this.running = false, this.onTap, this.sakitTint});
   final List<Widget> children;
 
   /// `--a-*-1` background of `.pink/.blue/.yellow/.lav/.peach`.
@@ -178,8 +216,36 @@ class AChoice extends StatelessWidget {
   final bool running;
   final VoidCallback? onTap;
 
+  /// `.opt` background below a [SakitScope] (default `--sec`).
+  final Color Function(SakitPalette p)? sakitTint;
+
   @override
   Widget build(BuildContext context) {
+    if (SakitScope.on(context)) {
+      final p = SakitPalette.of(context);
+      final fg = running ? const Color(0xFFFFFFFF) : p.fg;
+      return PressScale(
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(
+            color: running ? SakitPalette.pri : (sakitTint?.call(p) ?? p.sec),
+            borderRadius: BorderRadius.circular(14),
+          ),
+          child: DefaultTextStyle.merge(
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: fg, height: 1.35),
+            textAlign: TextAlign.center,
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: [
+                for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 2), children[i]],
+              ],
+            ),
+          ),
+        ),
+      );
+    }
     final t = context.a;
     final fg = running ? const Color(0xFFFFFFFF) : t.ink;
     return PressScale(
@@ -215,11 +281,14 @@ class AInsetPanel extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.a;
+    final sakit = SakitScope.on(context);
     return Container(
       width: double.infinity,
       margin: const EdgeInsets.only(bottom: 10),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(t.radiusSm), border: Border.all(color: t.line)),
+      decoration: sakit
+          ? BoxDecoration(color: SakitPalette.of(context).bg, borderRadius: BorderRadius.circular(14))
+          : BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(t.radiusSm), border: Border.all(color: t.line)),
       child: child,
     );
   }
@@ -304,6 +373,20 @@ class ATag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.a;
+    if (SakitScope.on(context)) {
+      // `.lg`: page-bg chip, radius 10, 12px / 800 (`on`: coral soft).
+      final p = SakitPalette.of(context);
+      Widget chip = Container(
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        decoration: BoxDecoration(color: background ?? (on ? p.priSoft : p.bg), borderRadius: BorderRadius.circular(10)),
+        child: DefaultTextStyle.merge(
+          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: on ? SakitPalette.priDark : p.fg2, height: 1.4),
+          child: child,
+        ),
+      );
+      if (onTap != null) chip = PressScale(onTap: onTap, child: chip);
+      return chip;
+    }
     Widget body = AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       curve: ACurves.cssEase,
@@ -334,6 +417,8 @@ class AIconBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.a;
+    final sakit = SakitScope.on(context);
+    final p = SakitPalette.of(context);
     return Semantics(
       button: true,
       label: semanticLabel,
@@ -344,14 +429,16 @@ class AIconBtn extends StatelessWidget {
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: t.btnBorder),
-            // `0 6px 14px -8px rgba(217, 108, 74, 0.35)` (anacan-design.css:294)
-            boxShadow: const [BoxShadow(offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8, color: Color(0x59D96C4A))],
-          ),
-          child: IconTheme.merge(data: IconThemeData(color: t.ink), child: icon),
+          decoration: sakit
+              ? BoxDecoration(color: p.sec, borderRadius: BorderRadius.circular(12))
+              : BoxDecoration(
+                  color: t.surface,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: t.btnBorder),
+                  // `0 6px 14px -8px rgba(217, 108, 74, 0.35)` (anacan-design.css:294)
+                  boxShadow: const [BoxShadow(offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8, color: Color(0x59D96C4A))],
+                ),
+          child: IconTheme.merge(data: IconThemeData(color: sakit ? p.fg : t.ink), child: icon),
         ),
       ),
     );
@@ -370,16 +457,21 @@ class AStatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.a;
+    final sakit = SakitScope.on(context);
+    final p = SakitPalette.of(context);
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: background ?? t.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+      padding: EdgeInsets.all(sakit ? 10 : 12),
+      decoration: BoxDecoration(
+        color: background ?? (sakit ? p.bg : t.surfaceSoft),
+        borderRadius: BorderRadius.circular(sakit ? 14 : 16),
+      ),
       child: Row(
         children: [
           Container(
             width: 30,
             height: 30,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(9)),
+            decoration: BoxDecoration(color: sakit ? p.card : iconBg, borderRadius: BorderRadius.circular(9)),
             child: AIcon(icon, size: 14, color: iconFg),
           ),
           const SizedBox(width: 10),
@@ -429,18 +521,22 @@ class AInlineBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.a;
+    final sakit = SakitScope.on(context);
+    final track = sakit ? SakitPalette.of(context).sec : t.lineStrong;
+    // Sakit: mint fill (`#9FE3CF → --mommy`).
+    final defaultFill = sakit ? const LinearGradient(colors: [Color(0xFF9FE3CF), SakitPalette.mommy]) : t.gradPeach;
     return Padding(
       padding: EdgeInsets.only(top: marginTop),
       child: ClipRRect(
         borderRadius: BorderRadius.circular(999),
         child: Container(
-          height: 6,
-          color: t.lineStrong,
+          height: sakit ? 8 : 6,
+          color: track,
           alignment: AlignmentDirectional.centerStart,
           child: FractionallySizedBox(
             widthFactor: (percent / 100).clamp(0.0, 1.0),
             heightFactor: 1,
-            child: DecoratedBox(decoration: BoxDecoration(gradient: fill ?? t.gradPeach, borderRadius: BorderRadius.circular(999))),
+            child: DecoratedBox(decoration: BoxDecoration(gradient: fill ?? defaultFill, borderRadius: BorderRadius.circular(999))),
           ),
         ),
       ),
@@ -455,13 +551,20 @@ class ATeaser extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.a;
+    final sakit = SakitScope.on(context);
+    final p = SakitPalette.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 14),
       child: CustomPaint(
-        painter: _DashedTopBorder(t.lineStrong),
+        painter: _DashedTopBorder(sakit ? p.line : t.lineStrong),
         child: Padding(
           padding: const EdgeInsets.only(top: 14),
-          child: DefaultTextStyle.merge(style: TextStyle(fontSize: 12, color: t.inkSoft, height: 1.55), child: child),
+          child: DefaultTextStyle.merge(
+            style: sakit
+                ? TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: p.muted, height: 1.55)
+                : TextStyle(fontSize: 12, color: t.inkSoft, height: 1.55),
+            child: child,
+          ),
         ),
       ),
     );
@@ -496,6 +599,31 @@ class ATabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.a;
+    if (SakitScope.on(context)) {
+      // `.seg2`: sand track radius 12, white selected segment radius 9, 13px / 800.
+      final p = SakitPalette.of(context);
+      return Container(
+        padding: const EdgeInsets.all(3),
+        decoration: BoxDecoration(color: p.sec, borderRadius: BorderRadius.circular(12)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          for (var i = 0; i < labels.length; i++)
+            GestureDetector(
+              onTap: () => onSelect(i),
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                constraints: const BoxConstraints(minWidth: 60),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: i == active ? p.card : null, borderRadius: BorderRadius.circular(9)),
+                child: Text(labels[i],
+                    maxLines: 1,
+                    softWrap: false,
+                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, height: 1.35, color: i == active ? p.fg : p.fg2)),
+              ),
+            ),
+        ]),
+      );
+    }
     return Container(
       padding: const EdgeInsets.all(3),
       decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(999)),
@@ -531,9 +659,10 @@ class ARankRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = context.a;
+    final line = SakitScope.on(context) ? SakitPalette.of(context).line : t.line;
     return Container(
       padding: padding ?? (first ? const EdgeInsets.only(top: 2, bottom: 13) : const EdgeInsets.symmetric(vertical: 13)),
-      decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: t.line))),
+      decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: line))),
       child: Row(
         children: [
           for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 12), children[i]],
@@ -567,6 +696,13 @@ class ARankAvatar extends StatelessWidget {
 abstract final class ARankText {
   static TextStyle title(ATokens t) => TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: t.ink, height: 1.5);
   static TextStyle sub(ATokens t) => TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: t.inkSoft, height: 1.5);
+
+  /// [title], or the Sakit row title (14.5px / 800) below a [SakitScope].
+  static TextStyle titleIn(BuildContext context) =>
+      SakitScope.on(context) ? SakitText.rowTitle(SakitPalette.of(context)) : title(context.a);
+
+  /// [sub], or the Sakit row subtitle (12px / 600 muted) below a [SakitScope].
+  static TextStyle subIn(BuildContext context) => SakitScope.on(context) ? SakitText.rowSub(SakitPalette.of(context)) : sub(context.a);
 }
 
 /// `.a-rank-tag` (+ `.mild` / `.medium` / `.intensive`).
@@ -581,6 +717,16 @@ class ARankTag extends StatelessWidget {
   Widget build(BuildContext context) {
     final t = context.a;
     final dark = AnacanTokens.of(context).isDark;
+    if (SakitScope.on(context)) {
+      // `.lvl`: sun pill (medium: sand, intensive: coral soft), 11.5px / 900.
+      final p = SakitPalette.of(context);
+      final (Color bg, Color fg) = switch (severityClass) {
+        'mild' => (p.sun, p.sunInk),
+        'medium' => (p.sec, p.fg2),
+        _ => (p.priSoft, SakitPalette.priDark),
+      };
+      return SakitPill(text: label, background: bg, color: fg, fontSize: 11.5, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4));
+    }
     final (Color bg, Color fg) = switch (severityClass) {
       // `.a-rank-tag.mild { color: #946200 }`, `.dark .a-rank-tag.mild { color: #ffffff }` (anacan-design.css:1413-1420)
       'mild' => (t.yellow1, dark ? const Color(0xFFFFFFFF) : const Color(0xFF946200)),
@@ -598,6 +744,11 @@ class ARankTag extends StatelessWidget {
 /// `.a-today-info-eyebrow` (10.5/800, letter-spacing .1em, uppercase, ink-soft).
 TextStyle aTodayInfoEyebrow(ATokens t) =>
     TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: em(0.1, 10.5), color: t.inkSoft, height: 1.5);
+
+/// [aTodayInfoEyebrow], or the Sakit mint eyebrow (`.msg small`) below a [SakitScope].
+TextStyle aTodayInfoEyebrowIn(BuildContext context) => SakitScope.on(context)
+    ? SakitText.eyebrow(SakitPalette.of(context).mommyInk)
+    : aTodayInfoEyebrow(context.a);
 
 /// `animate-pulse` dot (opacity 1 → .5 → 1, 2 s cubic-bezier(.4,0,.6,1), infinite; lite: 3 iterations).
 class APulseDot extends StatefulWidget {

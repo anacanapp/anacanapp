@@ -14,7 +14,9 @@ import '../../../core/i18n/language_controller.dart';
 import '../../../design/design.dart';
 import '../../../domain/js_compat.dart';
 import '../../../state/persisted_store.dart';
+import '../../../design/sakit/sakit.dart';
 import '../copy/mommy_copy.dart';
+import '../widgets/mommy_ui.dart' show SCard;
 import 'mommy_period.dart';
 
 String mommyPeriodEndedKey(String userId) => 'anacan.mommyPeriod.endedOn.$userId';
@@ -79,8 +81,9 @@ class _MommyPeriodBannerState extends ConsumerState<MommyPeriodBanner> {
     final today = formatYmd(DomainClock.now());
     final status = mommyPeriodStatus(flowDays, today, _endedOn);
     String t(String key) => feature37Text(key, language);
-    final a = context.a;
-    final x = context.aText;
+    final p = SakitPalette.of(context);
+    final title = SakitText.rowTitle(p);
+    final sub = SakitText.rowSub(p);
 
     void logToday() => _save(MommyPeriodWrite(dates: [today], flow: 'unspecified', preserveExisting: true));
     void endOn(String last) =>
@@ -91,8 +94,8 @@ class _MommyPeriodBannerState extends ConsumerState<MommyPeriodBanner> {
     }
 
     Widget pill(String label, VoidCallback onTap, {bool solid = false, bool expand = false}) {
-      final b = AButton(
-        variant: solid ? AButtonVariant.pillSolid : AButtonVariant.pillSoft,
+      final b = SakitButton(
+        kind: solid ? SakitButtonKind.primary : SakitButtonKind.secondary,
         block: expand,
         onPressed: _pending ? null : onTap,
         child: Text(label),
@@ -103,27 +106,27 @@ class _MommyPeriodBannerState extends ConsumerState<MommyPeriodBanner> {
     if (status.state == 'none') {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 16),
-        child: ACard(
-          color: a.pink1,
+        child: SCard(
+          color: p.priSoft,
           child: Row(children: [
             Expanded(
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: widget.onOpen,
                 child: Row(children: [
-                  const AListIcon(background: Color(0x00000000), child: AIcon(AIcons.calendarDays, size: 22)),
+                  SakitIconChip(art: 'i_calendar', tint: p.card, size: 40),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(t('period_banner_title'), style: x.aListTitle),
-                      Padding(padding: const EdgeInsets.only(top: 2), child: Text(t('period_banner_body'), style: x.aListSub)),
+                      Text(t('period_banner_title'), style: title),
+                      Padding(padding: const EdgeInsets.only(top: 2), child: Text(t('period_banner_body'), style: sub.copyWith(color: p.fg2))),
                     ]),
                   ),
                 ]),
               ),
             ),
             const SizedBox(width: 12),
-            pill(t('period_start'), logToday),
+            pill(t('period_start'), logToday, solid: true),
           ]),
         ),
       );
@@ -133,27 +136,22 @@ class _MommyPeriodBannerState extends ConsumerState<MommyPeriodBanner> {
     final strip = recentDays(today);
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 16),
-      child: ACard(
+      child: SCard(
         padding: const EdgeInsets.fromLTRB(14, 14, 14, 12),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
-            Container(
-              width: 40,
-              height: 40,
-              decoration: BoxDecoration(gradient: a.gradPink, borderRadius: BorderRadius.circular(13)),
-              child: Center(child: AIcon(AIcons.droplets, size: 17, color: a.berryInk)),
-            ),
+            SakitIconChip(art: 'i_drop', tint: p.priSoft, size: 40),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t('period_card_title'), style: x.aListTitle),
+                Text(t('period_card_title'), style: title),
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Text(
                     ongoing
                         ? t('period_day_n').replaceFirst('{n}', '${status.dayNumber}')
                         : t('period_last_short').replaceFirst('{date}', formatDatePattern(parseIsoDateFns(status.lastDay!)!, 'd MMM')),
-                    style: x.aListSub,
+                    style: sub,
                   ),
                 ),
               ]),
@@ -162,9 +160,9 @@ class _MommyPeriodBannerState extends ConsumerState<MommyPeriodBanner> {
             GestureDetector(
               onTap: widget.onOpen,
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(t('period_calendar'), style: x.aSectionLink),
+                Text(t('period_calendar'), style: SakitText.sectionLink(p).copyWith(fontSize: 12.5)),
                 const SizedBox(width: 4),
-                AIcon(AIcons.chevronRight, size: 13, color: x.aSectionLink.color, mirrorInRtl: true),
+                const AIcon(AIcons.chevronRight, size: 13, color: SakitPalette.pri, mirrorInRtl: true),
               ]),
             ),
           ]),
@@ -192,7 +190,7 @@ class _MommyPeriodBannerState extends ConsumerState<MommyPeriodBanner> {
               ),
             ),
           ),
-          if (status.state == 'askToday') Padding(padding: const EdgeInsets.only(top: 10), child: Text(t('period_ask_today'), style: x.aListSub)),
+          if (status.state == 'askToday') Padding(padding: const EdgeInsets.only(top: 10), child: Text(t('period_ask_today'), style: sub)),
           Padding(
             padding: const EdgeInsets.only(top: 10),
             child: Row(children: [
@@ -222,7 +220,7 @@ class _PeriodDay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.a;
+    final p = SakitPalette.of(context);
     final d = parseIsoDateFns(day)!;
     return Semantics(
       button: true,
@@ -243,11 +241,12 @@ class _PeriodDay extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     // `.a-period-day.on { background: #ef4b6c }` (anacan-design.css:3030)
-                    color: on ? const Color(0xFFEF4B6C) : t.surfaceSoft,
-                    border: Border.all(color: today ? t.ink : const Color(0x00000000), width: 1.5),
+                    // Sakit: `--flow` #E4445E for logged days, `--sec` otherwise, ink ring on today.
+                    color: on ? const Color(0xFFE4445E) : p.sec,
+                    border: Border.all(color: today ? p.fg : const Color(0x00000000), width: 1.5),
                   ),
                   child: Text('${d.day}',
-                      style: TextStyle(fontSize: 10, height: 1, fontWeight: FontWeight.w600, color: on ? const Color(0xFFFFFFFF) : t.inkSoft)),
+                      style: TextStyle(fontSize: 10, height: 1, fontWeight: FontWeight.w800, color: on ? const Color(0xFFFFFFFF) : p.fg2)),
                 ),
               ),
             ),

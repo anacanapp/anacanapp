@@ -142,6 +142,8 @@ flutter:
     - assets/exercises/3-4/
     - assets/exercises/4-5/
     - assets/affiliate/
+    # "Sakit · Anacan" design test (branch design/sakit-ana): 3D art of the mommy home (tool/design/resize_sakit_assets.dart).
+    - assets/design_sakit/
 
   # Bundled fonts (app/tool/design/fetch_fonts.sh). Weights = the ones the web app loads
   # (src/index.css Google Fonts @import, src/lib/rtl.ts @fontsource imports).

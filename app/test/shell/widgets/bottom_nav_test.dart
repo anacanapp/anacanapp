@@ -2,6 +2,7 @@
 // Goldens are Flutter renders only — not compared against browser screenshots.
 import 'package:anacan/design/design.dart';
 import 'package:anacan/design/gallery.dart';
+import 'package:anacan/design/sakit/sakit.dart';
 import 'package:anacan/shell/shell.dart';
 import 'dart:ui' show Tristate;
 
@@ -75,6 +76,20 @@ ShellTab? activeByPaint(WidgetTester tester, List<ShellTab> tabs, Color activeCo
   return null;
 }
 
+/// Sakit classic nav: the active tab is the non-special item whose label is ink / 900 (no bubble).
+ShellTab? activeByLabel(WidgetTester tester, List<ShellTab> tabs, ShellTab special) {
+  final ctx = tester.element(find.byType(BottomNavBar));
+  final ink = SakitPalette.of(ctx).fg;
+  for (final t in tabs) {
+    final styles = find.descendant(of: find.byKey(BottomNavBar.itemKey(t)), matching: find.byType(AnimatedDefaultTextStyle));
+    for (final e in styles.evaluate()) {
+      final s = (e.widget as AnimatedDefaultTextStyle).style;
+      if (t == special ? false : (s.fontWeight == FontWeight.w900 && s.color == ink)) return t;
+    }
+  }
+  return special;
+}
+
 void main() {
   setUpAll(loadAnacanFonts);
   final womanTabs = kWomanNavTabs.map((t) => t.tab).toList();
@@ -124,8 +139,11 @@ void main() {
           await tester.pump(const Duration(milliseconds: 300));
           final ctx = tester.element(find.byType(BottomNavBar));
           final tokens = AnacanTokens.of(ctx);
-          final color = style == BottomNavStyle.capsule ? tokens.navCapsule.bubble : tokens.a.peach1;
-          expect(activeByPaint(tester, womanTabs, color), t);
+          if (style == BottomNavStyle.capsule) {
+            expect(activeByPaint(tester, womanTabs, tokens.navCapsule.bubble), t);
+          } else {
+            expect(activeByLabel(tester, womanTabs, ShellTab.ai), t);
+          }
           final selected = tester.getSemantics(find.byKey(BottomNavBar.itemKey(t)));
           expect(selected.flagsCollection.isSelected, Tristate.isTrue);
         }

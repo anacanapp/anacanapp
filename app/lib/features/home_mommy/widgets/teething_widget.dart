@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/i18n/language_controller.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
+import '../../../design/sakit/sakit.dart';
 import '../../baby/hooks/use_baby_records.dart';
 import '../../baby/hooks/use_children.dart';
 import 'mommy_ui.dart';
@@ -47,7 +48,7 @@ class TeethingWidget extends ConsumerWidget {
     final teething = ref.watch(teethingSummaryProvider);
     final t = context.a;
     if (children.loading || teething.loading) {
-      return ACard(
+      return SCard(
         key: const ValueKey('teething-loading'),
         child: APulseBox(child: Container(height: 80, decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(16)))),
       );
@@ -59,27 +60,29 @@ class TeethingWidget extends ConsumerWidget {
     final expected = expectedTeethFor(months);
     final next = nextTeethInfo(months, teething.emergedCount);
     final onTrack = teething.emergedCount >= expected - 2;
-    final x = context.aText;
+    final p = SakitPalette.of(context);
     return FramerEnter(
       y: 10,
       child: PressScale(
         scale: 0.98,
         onTap: onOpen,
         child: AFadeIn(
-          child: ACard(
+          child: SCard(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 6),
+                  padding: const EdgeInsets.only(bottom: 10),
+                  // Sakit: sky chip with the 3D tooth, 15.5/900 title, coral count.
                   child: Row(
-                    mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
-                      Flexible(child: Text(tr('teethingwidget_dis_cixarma_ca53f7', 'Diş Çıxarma'), style: x.heading(x.aCardTitle))),
+                      SakitIconChip(art: 'i_tooth', tint: p.sky),
+                      const SizedBox(width: 12),
+                      Expanded(child: Text(tr('teethingwidget_dis_cixarma_ca53f7', 'Diş Çıxarma'), style: SakitText.trackerTitle(p))),
                       Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text('${teething.emergedCount}/${teething.totalTeeth}', style: x.aSectionLink.copyWith(color: t.inkSoft)),
+                        Text('${teething.emergedCount}/${teething.totalTeeth}', style: SakitText.sectionLink(p)),
                         const SizedBox(width: 2),
-                        AIcon(AIcons.chevronRight, size: 13, color: t.inkSoft, mirrorInRtl: true),
+                        const AIcon(AIcons.chevronRight, size: 14, color: SakitPalette.pri, mirrorInRtl: true),
                       ]),
                     ],
                   ),
@@ -95,15 +98,15 @@ class TeethingWidget extends ConsumerWidget {
                       ),
                       TextSpan(text: ' ${tr('teethingwidget_cixan_disler_a9eadd', 'Çıxan dişlər').toLowerCase()}'),
                     ]),
-                    style: TextStyle(fontSize: 12.5, color: t.inkSoft, height: 1.5),
+                    style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: p.muted, height: 1.5),
                   ),
                 ),
                 AGrid(columns: 2, children: [
                   AStatTile(
                     icon: AIcons.check,
-                    background: onTrack ? t.green1 : t.yellow1,
+                    background: onTrack ? p.mommyL : p.sun,
                     iconBg: t.chipOverlay,
-                    iconFg: onTrack ? t.green2 : t.yellow2,
+                    iconFg: onTrack ? SakitPalette.mommy : p.sunInk,
                     lines: [
                       Text(
                         onTrack ? tr('teethingwidget_normal_development', 'Normal inkişaf') : tr('teethingwidget_diqqet_764567', 'Diqqət'),

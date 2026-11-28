@@ -9,6 +9,7 @@ import '../../../core/auth/auth_providers.dart';
 import '../../../core/i18n/language_controller.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
+import '../../../design/sakit/sakit.dart';
 import '../../../domain/js_compat.dart';
 import '../../baby/hooks/baby_services.dart';
 import '../../baby/hooks/use_baby_records.dart';
@@ -152,7 +153,7 @@ class _GrowthTrackerWidgetState extends ConsumerState<GrowthTrackerWidget> {
         );
 
     return AFadeIn(
-      child: ACard(
+      child: SCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -161,7 +162,9 @@ class _GrowthTrackerWidgetState extends ConsumerState<GrowthTrackerWidget> {
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.spaceBetween,
                 children: [
-                  Flexible(child: Text(tr('growthtrackerwidget_inkisaf_izleyicisi_71039e', 'İnkişaf izləyicisi'), style: x.heading(x.aCardTitle))),
+                  Flexible(
+                      child: Text(tr('growthtrackerwidget_inkisaf_izleyicisi_71039e', 'İnkişaf izləyicisi'),
+                          style: SakitScope.on(context) ? SakitText.trackerTitle(SakitPalette.of(context)) : x.heading(x.aCardTitle))),
                   ATabs(
                     labels: [tr('growthtrackerwidget_ceki_b10cc4', 'Çəki'), tr('growthtrackerwidget_height', 'Boy')],
                     active: _metric == 'weight' ? 0 : 1,
@@ -179,7 +182,9 @@ class _GrowthTrackerWidgetState extends ConsumerState<GrowthTrackerWidget> {
                     final pts = growthChartPoints(values);
                     final lastX = pts.last.dx / _w * box.maxWidth;
                     return Stack(clipBehavior: Clip.none, children: [
-                      Positioned.fill(child: CustomPaint(painter: _GrowthChartPainter(pts, t))),
+                      Positioned.fill(
+                          child: CustomPaint(
+                              painter: _GrowthChartPainter(pts, t, SakitScope.on(context) ? SakitPalette.mommy : t.chartLine))),
                       // `inset-inline-start: X%` + physical translate(-50%, -100%): in RTL the box is anchored on the
                       // right (the SVG itself is not mirrored) — kept as in React.
                       Positioned(
@@ -290,9 +295,12 @@ class _ChartTooltip extends StatelessWidget {
 }
 
 class _GrowthChartPainter extends CustomPainter {
-  _GrowthChartPainter(this.points, this.t);
+  _GrowthChartPainter(this.points, this.t, this.lineColor);
   final List<Offset> points;
   final ATokens t;
+
+  /// `--a-chart-line`, Sakit mint below a [SakitScope].
+  final Color lineColor;
 
   @override
   void paint(Canvas canvas, Size size) {
@@ -320,7 +328,7 @@ class _GrowthChartPainter extends CustomPainter {
         ..shader = LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [t.chartLine.withValues(alpha: 0.22), t.chartLine.withValues(alpha: 0)],
+          colors: [lineColor.withValues(alpha: 0.22), lineColor.withValues(alpha: 0)],
         ).createShader(Rect.fromLTRB(
           points.first.dx,
           points.map((p) => p.dy).reduce((a, b) => a < b ? a : b),
@@ -331,7 +339,7 @@ class _GrowthChartPainter extends CustomPainter {
     canvas.drawPath(
       line,
       Paint()
-        ..color = t.chartLine
+        ..color = lineColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5
         ..strokeCap = StrokeCap.round
@@ -343,7 +351,7 @@ class _GrowthChartPainter extends CustomPainter {
       last,
       4.5,
       Paint()
-        ..color = t.chartLine
+        ..color = lineColor
         ..style = PaintingStyle.stroke
         ..strokeWidth = 2.5,
     );
@@ -351,5 +359,5 @@ class _GrowthChartPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(_GrowthChartPainter old) => old.points != points || old.t != t;
+  bool shouldRepaint(_GrowthChartPainter old) => old.points != points || old.t != t || old.lineColor != lineColor;
 }

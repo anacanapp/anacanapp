@@ -7,12 +7,19 @@
 // (480 ms bounce) exists in the CSS but BottomNav.tsx never emits it — the active tab is the item's own
 // background (classic peach / capsule glass bubble). No haptic, no hide-on-scroll; the nav stays behind
 // the keyboard (it is `position: fixed` to the layout viewport).
+//
+// Sakit design test (branch design/sakit-ana): the classic style is the Sakit nav (`.nav` in design/sakit/sakit.css:
+// full-width fade into the page background, 24px icons with labels, the Anacan.AI tab as a 56px coral orb raised
+// 14px); the capsule style keeps its glass pill and only shows the AI tab as a (non-raised) coral orb.
+import 'dart:math' as math;
+
 import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/tr.dart';
 import '../../design/design.dart';
+import '../../design/sakit/sakit.dart';
 import '../nav/ids.dart';
 import '../nav/shell_controller.dart' show chatChromeHiddenProvider;
 import '../shell_inputs.dart';
@@ -89,15 +96,19 @@ class BottomNavBar extends StatelessWidget {
           onTap: () => onTabChange(spec.tab),
         ),
     ];
-    final nav = capsule ? _capsule(context, t, items) : _classic(context, t, items);
+    final label = trInline('BottomNav.tsx', 'Primary');
+    if (!capsule) {
+      return Semantics(container: true, label: label, explicitChildNodes: true, child: _sakit(context, items, bottom));
+    }
+    final nav = _capsule(context, t, items);
     // .a-nav-wrap: fixed to the bottom, centred, pointer-events only on the nav itself.
     return Padding(
       padding: EdgeInsets.fromLTRB(kNavWrapSide, 0, kNavWrapSide, kNavWrapBottom + bottom),
       child: Center(
         heightFactor: 1,
         child: ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: capsule ? 360 : 394),
-          child: Semantics(container: true, label: trInline('BottomNav.tsx', 'Primary'), explicitChildNodes: true, child: nav),
+          constraints: const BoxConstraints(maxWidth: 360),
+          child: Semantics(container: true, label: label, explicitChildNodes: true, child: nav),
         ),
       ),
     );
@@ -108,32 +119,31 @@ class BottomNavBar extends StatelessWidget {
     return n.isEmpty ? '' : n.substring(0, 1).toUpperCase();
   }
 
-  Widget _classic(BuildContext context, AnacanTokens t, List<Widget> items) {
-    // .a-nav: padding 8, radius 24, --a-nav-bg, 1px --a-nav-border,
-    // box-shadow 0 20px 40px -18px rgba(217,108,74,.4) (dark rgba(0,0,0,.6)) — one-off literals in the CSS.
-    final shadow = BoxShadow(
-      color: t.isDark ? const Color(0x99000000) : const Color(0x66D96C4A),
-      offset: const Offset(0, 20),
-      blurRadius: _cssBlur(40),
-      spreadRadius: -18,
-    );
+  /// `.nav`: `linear-gradient(180deg, rgba(bg,0), var(--bg) 28%)`, padding-top 24, items 64px wide spaced around
+  /// and top-aligned (the raised orb makes the AI label sit lower, as in the mockup).
+  Widget _sakit(BuildContext context, List<Widget> items, double bottom) {
+    final bg = SakitPalette.of(context).bg;
     return DecoratedBox(
       decoration: BoxDecoration(
-        color: t.a.navBg,
-        borderRadius: BorderRadius.circular(24),
-        border: Border.all(color: t.a.navBorder),
-        boxShadow: [shadow],
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [bg.withValues(alpha: 0), bg, bg],
+          stops: const [0, 0.28, 1],
+        ),
       ),
       child: Padding(
-        padding: const EdgeInsets.all(8),
-        child: Row(
-          crossAxisAlignment: CrossAxisAlignment.center,
-          children: [
-            for (var i = 0; i < items.length; i++) ...[
-              if (i > 0) const SizedBox(width: 2),
-              Expanded(child: items[i]),
-            ],
-          ],
+        padding: EdgeInsets.only(top: 24, bottom: math.max(bottom, 12)),
+        child: Center(
+          heightFactor: 1,
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 430),
+            child: Row(
+              mainAxisAlignment: MainAxisAlignment.spaceAround,
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [for (final item in items) SizedBox(width: 64, child: item)],
+            ),
+          ),
         ),
       ),
     );
@@ -158,9 +168,6 @@ class BottomNavBar extends StatelessWidget {
     );
   }
 }
-
-/// CSS box-shadow blur length → Flutter blurRadius (σ = blur / 2; the token generator uses the same map).
-double _cssBlur(double cssBlur) => (cssBlur / 2 - 0.5) / 0.57735;
 
 class _NavItem extends StatelessWidget {
   const _NavItem({
@@ -223,55 +230,56 @@ class _NavItem extends StatelessWidget {
     );
   }
 
+  /// `.ni` (Sakit): 24px icon 4px above an 11.5px label; muted, active ink / 900 / stroke 2.4. `.ni.ai`: coral
+  /// label under the raised orb (`margin: -14px auto 3px`, white ring when active).
   Widget _classicItem(BuildContext context, AnacanTokens t, TextStyle scope, String label, bool reduce) {
-    final color = active ? t.a.accentInk : t.a.inkFaint;
+    final p = SakitPalette.of(context);
+    final color = spec.special ? SakitPalette.pri : (active ? p.fg : p.muted);
     const d = Duration(milliseconds: 150);
     Widget icon;
     if (spec.special) {
-      icon = Container(
-        width: 30,
-        height: 30,
-        margin: const EdgeInsets.only(bottom: 1),
-        decoration: BoxDecoration(shape: BoxShape.circle, gradient: t.a.gradPeach),
-        alignment: Alignment.center,
-        child: AIcon(_icon(spec.tab, isPartner), size: 15, strokeWidth: 2.4, color: t.a.accentInk),
+      icon = SizedBox(
+        height: 42,
+        child: OverflowBox(
+          alignment: Alignment.bottomCenter,
+          maxHeight: 56,
+          maxWidth: 56,
+          child: SakitOrb(
+            active: active,
+            ringColor: p.card,
+            child: isPartner ? AIcon(_icon(spec.tab, isPartner), size: 24, strokeWidth: 2.2, color: const Color(0xFFFFFFFF)) : null,
+          ),
+        ),
       );
     } else {
-      final size = spec.tab == ShellTab.tools && !isPartner ? 17.0 : 19.0;
+      final data = spec.tab == ShellTab.tools ? AIcons.layoutGrid : _icon(spec.tab, isPartner);
       icon = TweenAnimationBuilder<Color?>(
         tween: ColorTween(end: color),
         duration: reduce ? Duration.zero : d,
         curve: ACurves.cssEase,
-        builder: (context, c, _) => AIcon(_icon(spec.tab, isPartner), size: size, strokeWidth: active ? 2.4 : 2, color: c),
+        builder: (context, c, _) => AIcon(data, size: 24, strokeWidth: active ? 2.4 : 1.9, color: c),
       );
     }
-    return AnimatedContainer(
-      duration: reduce ? Duration.zero : d,
-      curve: ACurves.cssEase,
-      padding: const EdgeInsets.fromLTRB(2, 9, 2, 8),
-      decoration: BoxDecoration(
-        color: active ? t.a.peach1 : t.a.peach1.withValues(alpha: 0),
-        borderRadius: BorderRadius.circular(16),
-      ),
-      child: Column(
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          icon,
-          const SizedBox(height: 3),
-          AnimatedDefaultTextStyle(
-            duration: reduce ? Duration.zero : d,
-            curve: ACurves.cssEase,
-            style: scope.copyWith(
-              fontSize: 9.5,
-              fontWeight: FontWeight.w700,
-              height: 1.5,
-              leadingDistribution: TextLeadingDistribution.even,
-              color: color,
-            ),
-            child: Text(label, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+    return Column(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        icon,
+        SizedBox(height: spec.special ? 3 : 4),
+        AnimatedDefaultTextStyle(
+          duration: reduce ? Duration.zero : d,
+          curve: ACurves.cssEase,
+          style: scope.copyWith(
+            fontFamily: t.arabic ? AFonts.notoArabic : AFonts.nunito,
+            fontFamilyFallback: t.arabic ? AFonts.bodyArabicFallback : const <String>[],
+            fontSize: 11.5,
+            fontWeight: active || spec.special ? FontWeight.w900 : FontWeight.w700,
+            height: 1.3,
+            leadingDistribution: TextLeadingDistribution.even,
+            color: color,
           ),
-        ],
-      ),
+          child: Text(label, maxLines: 1, softWrap: false, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center),
+        ),
+      ],
     );
   }
 
@@ -284,8 +292,10 @@ class _NavItem extends StatelessWidget {
     if (spec.tab == ShellTab.profile) {
       icon = _Avatar(url: avatarUrl, initial: initial, active: active);
     } else if (spec.special) {
-      // .a-nav.capsule .a-nav-ai-icon: no circle, coral glyph.
-      icon = AIcon(_icon(spec.tab, isPartner), size: 21, strokeWidth: 2.1, color: t.a.coral);
+      // Sakit: the AI tab is a coral orb (40px, not raised: the glass pill clips its children).
+      icon = spec.tab == ShellTab.ai && !isPartner
+          ? const SakitOrb(size: 40)
+          : AIcon(_icon(spec.tab, isPartner), size: 21, strokeWidth: 2.1, color: t.a.coral);
     } else {
       final data = spec.tab == ShellTab.tools ? AIcons.layoutGrid : _icon(spec.tab, isPartner);
       final sw = spec.tab == ShellTab.tools ? (active ? 2.3 : 1.9) : (active ? 2.4 : 2.0);

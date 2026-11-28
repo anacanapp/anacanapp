@@ -10,6 +10,7 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../design/harness.dart';
 import 'support/mommy_fixture.dart';
 import 'support/mommy_harness.dart';
+import 'support/sakit_art.dart';
 
 /// Sections scrolled to the top of the 390×844 viewport (null = page top).
 const sections = <String, String?>{
@@ -48,6 +49,7 @@ void main() {
       await tester.runAsync(() => Scrollable.ensureVisible(ctx));
       await tester.pump();
     }
+    await precacheSakitArt(tester);
     await settleSvgs(tester);
     await expectLater(find.byType(WidgetsApp), matchesGoldenFile('goldens/mommy_$name.png'));
     await h.finish(tester);

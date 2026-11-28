@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/i18n/language_controller.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
+import '../../../design/sakit/sakit.dart';
 import '../../baby/hooks/baby_services.dart';
 import '../../baby/hooks/use_content_queries.dart';
 import 'mommy_ui.dart';
@@ -61,6 +62,7 @@ class BabyCrisisWidget extends ConsumerWidget {
     final upcoming = upcomingBabyCrises(all, babyAgeWeeks, 2);
     final inCrisis = current.isNotEmpty;
     final t = context.a;
+    final sakit = SakitScope.on(context);
     final services = ref.read(babyCareServicesProvider);
 
     Future<void> openCalendar() async {
@@ -85,7 +87,7 @@ class BabyCrisisWidget extends ConsumerWidget {
       body = GestureDetector(
         onTap: openCalendar,
         child: AFadeIn(
-          child: ACard(
+          child: SCard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               ARankRow(first: true, padding: const EdgeInsets.only(bottom: 4), children: [
                 _Breathing(child: ARankAvatar(background: t.peach1, fontSize: 20, child: Text(c.emoji))),
@@ -94,9 +96,9 @@ class BabyCrisisWidget extends ConsumerWidget {
                     Row(children: [
                       AIcon(AIcons.triangleAlert, size: 11, color: t.peach2),
                       const SizedBox(width: 5),
-                      Flexible(child: Text(upper(tr('babycrisiswidget_active_crisis', 'Aktiv Kriz Dövrü')), style: aTodayInfoEyebrow(t))),
+                      Flexible(child: Text(upper(tr('babycrisiswidget_active_crisis', 'Aktiv Kriz Dövrü')), style: aTodayInfoEyebrowIn(context))),
                     ]),
-                    Padding(padding: const EdgeInsets.only(top: 3), child: Text(c.title, style: ARankText.title(t))),
+                    Padding(padding: const EdgeInsets.only(top: 3), child: Text(c.title, style: ARankText.titleIn(context))),
                   ]),
                 ),
                 ARankTag(label: _severity(c.severity).label, severityClass: severityTagClass(c.severity)),
@@ -138,23 +140,26 @@ class BabyCrisisWidget extends ConsumerWidget {
       body = GestureDetector(
         onTap: openCalendar,
         child: AFadeIn(
-          child: ACard(
+          child: SCard(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
             child: Column(
               children: upcoming.isNotEmpty
                   ? [
                       for (var i = 0; i < upcoming.length; i++)
                         ARankRow(first: i == 0, children: [
-                          ARankAvatar(background: t.peach1, foreground: t.accentInk, child: const AIcon(AIcons.calendar, size: 17)),
+                          if (sakit)
+                            SakitIconChip(art: 'i_calendar', tint: SakitPalette.of(context).sun, size: 40)
+                          else
+                            ARankAvatar(background: t.peach1, foreground: t.accentInk, child: const AIcon(AIcons.calendar, size: 17)),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Text('${upcoming[i].emoji} ${upcoming[i].title}',
-                                  maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: ARankText.title(t)),
+                                  maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: ARankText.titleIn(context)),
                               Padding(
                                 padding: const EdgeInsets.only(top: 2),
                                 child: Text(
                                   '${_weeksRange(upcoming[i])} · ${upcoming[i].weekStart - babyAgeWeeks} ${tr('babycrisiswidget_week_unit_later', 'həftə sonra')}',
-                                  style: ARankText.sub(t),
+                                  style: ARankText.subIn(context),
                                 ),
                               ),
                             ]),
@@ -167,10 +172,10 @@ class BabyCrisisWidget extends ConsumerWidget {
                         ARankAvatar(background: t.green1, foreground: t.green2, child: const AIcon(AIcons.calendar, size: 17)),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(tr('babycrisiswidget_kriz_teqvimi_aa2ea5', 'Kriz Təqvimi'), style: ARankText.title(t)),
+                            Text(tr('babycrisiswidget_kriz_teqvimi_aa2ea5', 'Kriz Təqvimi'), style: ARankText.titleIn(context)),
                             Padding(
                                 padding: const EdgeInsets.only(top: 2),
-                                child: Text(tr('babycrisiswidget_no_upcoming', 'Yaxınlaşan kriz yoxdur'), style: ARankText.sub(t))),
+                                child: Text(tr('babycrisiswidget_no_upcoming', 'Yaxınlaşan kriz yoxdur'), style: ARankText.subIn(context))),
                           ]),
                         ),
                         AIcon(AIcons.chevronRight, size: 16, color: t.inkFaint, mirrorInRtl: true),

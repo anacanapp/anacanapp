@@ -8,6 +8,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/i18n/language_controller.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
+import '../../../design/sakit/sakit.dart';
 import '../../baby/hooks/use_children.dart';
 import '../../baby/hooks/use_content_queries.dart';
 import 'mommy_ui.dart';
@@ -48,11 +49,11 @@ class _DevelopmentTipsWidgetState extends ConsumerState<DevelopmentTipsWidget> {
     final x = context.aText;
     if (widget.embedded && (q.isLoading || tips.isEmpty)) return const SizedBox.shrink();
     if (q.isLoading) {
-      return AFadeIn(child: ACard(child: SizedBox(height: 96, child: Center(child: SizedBox(width: 24, height: 24, child: _Spinner(color: t.peach2))))));
+      return AFadeIn(child: SCard(child: SizedBox(height: 96, child: Center(child: SizedBox(width: 24, height: 24, child: _Spinner(color: t.peach2))))));
     }
     if (tips.isEmpty) {
       return AFadeIn(
-        child: ACard(
+        child: SCard(
           child: Padding(
             padding: const EdgeInsets.symmetric(vertical: 14),
             child: Text(tr('developmenttipswidget_bu_yas_qrupu_ucun_tovsiye_yoxdur_3e49db', 'Bu yaş qrupu üçün tövsiyə yoxdur'),
@@ -67,14 +68,16 @@ class _DevelopmentTipsWidgetState extends ConsumerState<DevelopmentTipsWidget> {
     void prev() => setState(() => _index = (index - 1 + tips.length) % tips.length);
 
     if (widget.embedded) {
+      final sakit = SakitScope.on(context);
+      final p = SakitPalette.of(context);
       return Container(
         margin: const EdgeInsets.fromLTRB(14, 12, 14, 0),
         padding: const EdgeInsets.only(top: 12),
-        decoration: BoxDecoration(border: Border(top: BorderSide(color: t.line))),
+        decoration: BoxDecoration(border: Border(top: BorderSide(color: sakit ? p.line : t.line))),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            AListIcon(background: t.peach1, child: Text(tip.emoji, style: const TextStyle(fontSize: 18))),
+            AListIcon(background: sakit ? p.mommyL : t.peach1, child: Text(tip.emoji, style: const TextStyle(fontSize: 18))),
             const SizedBox(width: 12),
             Expanded(
               child: Column(
@@ -83,7 +86,10 @@ class _DevelopmentTipsWidgetState extends ConsumerState<DevelopmentTipsWidget> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 2),
                     child: DefaultTextStyle.merge(
-                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: t.inkSoft, height: 1.5),
+                      // Sakit: `MƏSLƏHƏT` eyebrow colour (#2A9E80), 900.
+                      style: sakit
+                          ? TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: p.mommyInk, height: 1.5)
+                          : TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: t.inkSoft, height: 1.5),
                       child: Row(
                         mainAxisAlignment: MainAxisAlignment.spaceBetween,
                         children: [
@@ -93,11 +99,15 @@ class _DevelopmentTipsWidgetState extends ConsumerState<DevelopmentTipsWidget> {
                       ),
                     ),
                   ),
-                  Text(tip.title, style: x.aListTitle),
+                  Text(tip.title, style: sakit ? SakitText.rowTitle(p).copyWith(fontSize: 14) : x.aListTitle),
                   Padding(
                     padding: const EdgeInsets.only(top: 3),
                     child: Text(tip.content,
-                        maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 12, height: 1.5, color: t.inkSoft)),
+                        maxLines: 3,
+                        overflow: TextOverflow.ellipsis,
+                        style: sakit
+                            ? TextStyle(fontSize: 13, height: 1.5, fontWeight: FontWeight.w600, color: p.fg2)
+                            : TextStyle(fontSize: 12, height: 1.5, color: t.inkSoft)),
                   ),
                 ],
               ),
@@ -116,7 +126,7 @@ class _DevelopmentTipsWidgetState extends ConsumerState<DevelopmentTipsWidget> {
     }
 
     return AFadeIn(
-      child: ACard(
+      child: SCard(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
