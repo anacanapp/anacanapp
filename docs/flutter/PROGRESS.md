@@ -51,7 +51,7 @@ və sonrakı alt-agentlərinkilər) Linux-da `--update-goldens` ilə yenidən ç
 
 ## Qəbul olunmuş qərarlar (2026-11-27)
 
-- `analyze-cry` m4a/Ogg da qəbul edir (backend dəyişikliyi; **deploy gözlənilir**, köhnə tətbiqlər dəyişmədən WebM göndərir).
+- `analyze-cry` m4a/Ogg da qəbul edir (backend dəyişikliyi; köhnə tətbiqlər dəyişmədən WebM göndərir). **Deploy edildi 2026-11-28**: functions image `a84916a9…` (əvvəlki `224e5c19…`), 3 yoxlama keçdi; qeyd: `docs/DEPLOY_ANALYZE_CRY_20261128.md`.
 - Oxunmamış mesaj nişanı inbox-dakı bütün qrupları sayır.
 
 ## Açıq qərarlar (cavab gələnə qədər mötərizədəki variant)
