@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../design/design.dart';
+import '../../design/sakit/sakit.dart' show SakitPalette;
 import '../feature_registry.dart';
 import '../nav/ids.dart';
 import '../nav/scroll_memory.dart';
@@ -183,8 +184,10 @@ class _ShellFrameState extends ConsumerState<ShellFrame> {
             tab == ShellTab.community ||
             tab == ShellTab.ai ||
             tab == ShellTab.profile);
-    final frameBg = redesign ? t.a.bg : t.shadcn.background;
-    final spacerBg = redesign ? t.a.bg : t.shadcn.card;
+    // Sakit test design: the mommy home sits on the warm cream page instead of the peach redesign background.
+    final sakitHome = tab == ShellTab.home && stage == 'mommy' && !partnerRole;
+    final frameBg = sakitHome ? SakitPalette.of(context).bg : (redesign ? t.a.bg : t.shadcn.background);
+    final spacerBg = sakitHome ? SakitPalette.of(context).bg : (redesign ? t.a.bg : t.shadcn.card);
     final pbNav = kPbNav + pad.bottom;
 
     final tabKey = ValueKey('${partnerVariant ? 'partner-' : ''}${tab.id}');

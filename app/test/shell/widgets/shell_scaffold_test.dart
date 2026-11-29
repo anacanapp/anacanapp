@@ -1,10 +1,10 @@
 // Ported from: src/pages/Index.tsx (frame vs sub-screen layers, scroll memory, enter animation, swipe, back,
 //              gates → shell) — widget-level checks of the Flutter shell
-import 'package:anacan/design/design.dart';
 import 'package:anacan/design/gallery.dart';
 import 'package:anacan/shell/shell.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:anacan/design/sakit/sakit.dart' show SakitPalette;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../../design/harness.dart';
@@ -316,7 +316,7 @@ void main() {
     expect(find.text('TIMER'), findsOneWidget);
     final ctx = tester.element(find.byType(ShellFrame));
     final frameBox = tester.widget<ColoredBox>(find.descendant(of: find.byType(ShellFrame), matching: find.byType(ColoredBox)).first);
-    expect(frameBox.color, AnacanTokens.of(ctx).a.bg, reason: 'mommy home is a redesigned screen');
+    expect(frameBox.color, SakitPalette.of(ctx).bg, reason: 'Sakit test design: mommy home sits on the cream page');
     await tester.pump(const Duration(seconds: 2)); // let scroll retries / timers finish
   });
 }
