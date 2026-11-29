@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/auth/auth_providers.dart';
 import '../../core/i18n/language_controller.dart';
 import '../../design/design.dart';
+import '../../design/sakit/sakit.dart';
 import '../home_mommy/widgets/mommy_ui.dart' show upper;
 import 'recovery.dart';
 
@@ -30,6 +31,42 @@ class RecoveryHomeCard extends ConsumerWidget {
     final t = context.a;
     final title = after ? text['after_title'] as String : fill(text['week_title'] as String, {'n': week});
     final desc = fill(text['home_card_desc'] as String, {'focus': after ? text['kegel_title'] : content['title']});
+    if (SakitScope.on(context)) {
+      // Sakit design test (mommy home only): `.eyc` on coral soft with the red heart mascot; the week strip in coral.
+      final p = SakitPalette.of(context);
+      return Padding(
+        padding: const EdgeInsets.only(top: 12),
+        child: PressScale(
+          scale: 0.98,
+          onTap: onOpen,
+          child: SakitEyebrowCard(
+            key: const ValueKey('recovery-home-sakit'),
+            background: p.priSoft,
+            eyebrow: upper(text['title'] as String, language),
+            eyebrowColor: SakitPalette.priDark,
+            title: title,
+            body: desc,
+            art: 'm_red_heart',
+            footer: ExcludeSemantics(
+              child: Row(children: [
+                for (var i = 0; i < programWeeks; i++) ...[
+                  if (i > 0) const SizedBox(width: 5),
+                  Expanded(
+                    child: Container(
+                      height: 6,
+                      decoration: BoxDecoration(
+                        borderRadius: BorderRadius.circular(99),
+                        color: i + 1 <= week ? SakitPalette.pri : SakitPalette.pri.withValues(alpha: 0.18),
+                      ),
+                    ),
+                  ),
+                ],
+              ]),
+            ),
+          ),
+        ),
+      );
+    }
     return Padding(
       padding: const EdgeInsets.only(top: 22),
       child: PressScale(

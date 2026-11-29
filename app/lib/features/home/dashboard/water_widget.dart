@@ -8,6 +8,7 @@ import '../../../core/i18n/app_languages.dart' show appLanguageLocale, normalize
 import '../../../core/i18n/count_format.dart' show formatIntlNumber;
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
+import '../../../design/sakit/sakit.dart';
 import '../../../state/user_store.dart';
 import '../data/daily_logs.dart';
 import '../widgets/home_widgets.dart';
@@ -43,6 +44,65 @@ class WaterWidget extends ConsumerWidget {
     final t = context.a;
 
     void add() => controller.updateWaterIntake(1);
+
+    if (variant == WaterWidgetVariant.anacan && SakitScope.on(context)) {
+      // Sakit design test (mommy home only): `.trk` row, sky chip with the 3D drop, the count as the muted
+      // subtitle, a thin bar and the `.btns` "1 stəkan əlavə et" pill (the add button's label, now visible).
+      final p = SakitPalette.of(context);
+      return AFadeIn(
+        child: SakitCard(
+          key: const ValueKey('water-sakit'),
+          child: Row(children: [
+            SakitIconChip(art: 'i_drop', tint: p.sky),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                Text(tr('common_su_water', 'Su'), style: SakitText.trackerTitle(p)),
+                Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: '$glasses/$target'),
+                    TextSpan(text: ' ${tr('waterwidget_glass_unit', 'stəkan')} · '),
+                    TextSpan(text: _percent(percentage / 100, language), style: TextStyle(fontWeight: FontWeight.w900, color: p.fg2)),
+                  ]),
+                  key: const ValueKey('water-count'),
+                  softWrap: false,
+                  overflow: TextOverflow.fade,
+                  style: SakitText.trackerSub(p),
+                ),
+                const SizedBox(height: 6),
+                Semantics(
+                  value: '${glasses.clamp(0, target)}',
+                  child: ClipRRect(
+                    borderRadius: BorderRadius.circular(999),
+                    child: Container(
+                      height: 5,
+                      color: p.sky,
+                      alignment: AlignmentDirectional.centerStart,
+                      child: AnimatedFractionallySizedBox(
+                        duration: const Duration(milliseconds: 400),
+                        curve: ACurves.cssEase,
+                        widthFactor: percentage / 100,
+                        heightFactor: 1,
+                        // `.dots i.f { background: #59A5F2 }`
+                        child: const DecoratedBox(decoration: BoxDecoration(color: Color(0xFF59A5F2))),
+                      ),
+                    ),
+                  ),
+                ),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            SakitButton(
+              key: const ValueKey('water-add'),
+              kind: SakitButtonKind.secondary,
+              tapScale: 0.9,
+              onPressed: add,
+              child: Text(tr('waterwidget_add_glass', '1 stəkan əlavə et')),
+            ),
+          ]),
+        ),
+      );
+    }
 
     if (variant == WaterWidgetVariant.anacan) {
       // Compact one-row tracker: icon, count + thin progress bar, add button.

@@ -11,7 +11,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../core/offline/connectivity.dart' show connectivitySourceProvider;
 import '../../../design/design.dart';
-import '../../../domain/parenting/parenting.dart' show homeTipFor, isParentingHomeCardVisible, pickParentingChild;
+import '../../../design/sakit/sakit.dart';
+import '../../../domain/parenting/parenting.dart' show AgeBandId, ProgrammeProgress, homeTipFor, isParentingHomeCardVisible, pickParentingChild;
 import '../../../shell/shell.dart' show ParentingTarget;
 import '../../../state/persisted_store.dart' show localStoreProvider;
 import 'parenting_content.dart';
@@ -108,6 +109,7 @@ class _ParentingHomeCardState extends ConsumerState<ParentingHomeCard> {
       widget.onOpen();
     }
 
+    if (SakitScope.on(context)) return _sakit(context, today, running, openTip, openProgramme);
     final a = context.a;
     BoxDecoration card() => BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow);
     Widget icon(String emoji) => Container(
@@ -203,6 +205,84 @@ class _ParentingHomeCardState extends ConsumerState<ParentingHomeCard> {
                     ),
                   ]),
                 ),
+              ]),
+            ),
+          ),
+        ),
+      ]),
+    );
+  }
+
+  /// Sakit design test (mommy home only): the tip as an `.eyc` card on lavender with the green book mascot, the
+  /// running programme as a white `.lr` row above it. Same texts, keys and taps as the default card.
+  Widget _sakit(
+    BuildContext context,
+    ({AgeBandId band, int index, Tip tip}) today,
+    ({Programme programme, ProgrammeProgress progress, String? childId})? running,
+    VoidCallback openTip,
+    VoidCallback openProgramme,
+  ) {
+    final p = SakitPalette.of(context);
+    return Padding(
+      key: const ValueKey('parenting-home-card'),
+      padding: const EdgeInsets.only(top: 10, bottom: 2),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (running != null)
+          Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: Semantics(
+              button: true,
+              child: PressScale(
+                key: const ValueKey('parenting-home-continue'),
+                scale: 0.98,
+                onTap: openProgramme,
+                child: SakitCard(
+                  child: Row(children: [
+                    Container(
+                      width: 40,
+                      height: 40,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: p.bumpL, borderRadius: BorderRadius.circular(13)),
+                      child: Text(running.programme.emoji, style: css(19, height: 1.2)),
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                        Text(pf('par_home_continue', {'title': running.programme.title}), style: SakitText.rowTitle(p)),
+                        Text(
+                          pf('par_home_day', {
+                            'n': (running.progress.done.length + 1).clamp(0, running.programme.days.length),
+                            'total': running.programme.days.length,
+                          }),
+                          style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, height: 1.4, color: SakitPalette.bump),
+                        ),
+                      ]),
+                    ),
+                    const SizedBox(width: 10),
+                    AIcon(AIcons.chevronRight, size: 18, color: p.dark ? p.muted : const Color(0xFFCDBFB3), mirrorInRtl: true),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        Semantics(
+          button: true,
+          child: PressScale(
+            key: const ValueKey('parenting-home-open'),
+            scale: 0.98,
+            onTap: openTip,
+            child: SakitEyebrowCard(
+              background: p.bumpL,
+              eyebrow: tr('dash_parenting_eyebrow', 'Tərbiyə · Günün məsləhəti').toUpperCase(),
+              eyebrowColor: SakitPalette.bump,
+              trailing: SakitPill(text: pt(bandKey(today.band)), background: p.card, color: p.fg2),
+              title: today.tip.title,
+              body: today.tip.text,
+              art: 'm_green_book',
+              footer: Row(mainAxisSize: MainAxisSize.min, children: [
+                Text(pt('par_see_all'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: SakitPalette.bump, height: 1.4)),
+                const SizedBox(width: 2),
+                const AIcon(AIcons.chevronRight, size: 14, color: SakitPalette.bump, mirrorInRtl: true),
               ]),
             ),
           ),

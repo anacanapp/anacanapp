@@ -17,6 +17,11 @@ const _art = [
   'i_calendar',
   'i_cake',
   'i_drop',
+  'i_stethoscope',
+  'i_doc',
+  'i_pill',
+  'i_bp',
+  'm_green_book',
   'm_red_heart',
 ];
 

@@ -9,6 +9,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../../core/i18n/language_controller.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
+import '../../../design/sakit/sakit.dart';
 import '../../home_mommy/copy/mommy_copy.dart';
 import '../../home_mommy/mommy_home_slots.dart';
 import '../hooks/use_baby_insight.dart';
@@ -44,6 +45,10 @@ class TrackerAIInsight extends ConsumerWidget {
         final data = api.insight;
         final meta = _statusConf[data?.status ?? 'normal']!;
         final t = context.a;
+        // Sakit design test (mommy home only): `.ai1` lavender pill row (12.5/800 #7C3FB0, bump sparkle, "Yenilə").
+        final sakit = SakitScope.on(context);
+        final p = SakitPalette.of(context);
+        final accent = sakit ? (p.dark ? const Color(0xFFC9A2EA) : const Color(0xFF7C3FB0)) : t.accentInk;
         void tap() {
           if (api.limitReached) {
             ref.read(mommyHomeSlotsProvider).showPremiumModal?.call(context, 'baby_insight');
@@ -61,7 +66,7 @@ class TrackerAIInsight extends ConsumerWidget {
             child: Row(children: [
               api.limitReached
                   ? const AIcon(AIcons.crown, size: 13, color: Color(0xFFB8860B))
-                  : AIcon(AIcons.sparkles, size: 13, color: t.accentInk),
+                  : AIcon(AIcons.sparkles, size: 13, color: sakit ? SakitPalette.bump : t.accentInk),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -70,7 +75,7 @@ class TrackerAIInsight extends ConsumerWidget {
                       : api.error
                           ? tr('babyai_error_retry', 'AI analiz alınmadı — yenidən cəhd et')
                           : followupText('ai_$section'),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.accentInk, height: 1.5),
+                  style: TextStyle(fontSize: sakit ? 12.5 : 12, fontWeight: sakit ? FontWeight.w800 : FontWeight.w700, color: accent, height: 1.5),
                 ),
               ),
             ]),
@@ -90,9 +95,10 @@ class TrackerAIInsight extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Row(children: [
-                  const AIcon(AIcons.sparkles, size: 12),
+                  AIcon(AIcons.sparkles, size: 12, color: sakit ? SakitPalette.bump : null),
                   const SizedBox(width: 8),
-                  Text(tr('babyai_title', 'AI Analiz'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: t.inkSoft)),
+                  Text(tr('babyai_title', 'AI Analiz'),
+                      style: TextStyle(fontSize: sakit ? 11.5 : 10.5, fontWeight: sakit ? FontWeight.w900 : FontWeight.w800, color: sakit ? accent : t.inkSoft)),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
@@ -108,15 +114,34 @@ class TrackerAIInsight extends ConsumerWidget {
                         onTap: api.loading ? null : tap,
                         child: Padding(
                           padding: const EdgeInsets.all(2),
-                          child: api.loading ? const _Spin(child: AIcon(AIcons.loaderCircle, size: 12)) : const AIcon(AIcons.refreshCw, size: 12),
+                          child: api.loading
+                              ? const _Spin(child: AIcon(AIcons.loaderCircle, size: 12))
+                              : sakit
+                                  // `.ai1 em`: the refresh button's label, shown as text.
+                                  ? ExcludeSemantics(
+                                      child: Text(tr('babyai_refresh', 'Yenilə'),
+                                          style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: SakitPalette.bump, height: 1.3)),
+                                    )
+                                  : const AIcon(AIcons.refreshCw, size: 12),
                         ),
                       ),
                     ),
                   ],
                 ]),
               ),
-              Text(data!.note, style: TextStyle(fontSize: 12, height: 1.45, color: t.ink)),
+              Text(data!.note,
+                  style: sakit
+                      ? TextStyle(fontSize: 12.5, height: 1.45, fontWeight: FontWeight.w700, color: p.dark ? p.fg : const Color(0xFF5B2E86))
+                      : TextStyle(fontSize: 12, height: 1.45, color: t.ink)),
             ]),
+          );
+        }
+        if (sakit) {
+          return Container(
+            margin: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
+            decoration: BoxDecoration(color: p.bumpL, borderRadius: BorderRadius.circular(14)),
+            child: content,
           );
         }
         return Container(

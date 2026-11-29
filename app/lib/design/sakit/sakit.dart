@@ -315,6 +315,82 @@ class SakitButton extends StatelessWidget {
   }
 }
 
+/// `.eyc`: tinted card (radius 22, padding 14/16) with a 900 eyebrow, a 16/900 title, a 13/600 body capped at 74%
+/// width and a 3D mascot cropped at the bottom end corner (`right: -4px; bottom: -10px; width: 96px`).
+class SakitEyebrowCard extends StatelessWidget {
+  const SakitEyebrowCard({
+    super.key,
+    required this.background,
+    required this.eyebrow,
+    required this.eyebrowColor,
+    required this.title,
+    required this.art,
+    this.body,
+    this.trailing,
+    this.footer,
+    this.artSize = 96,
+  });
+
+  final Color background;
+  final String eyebrow;
+  final Color eyebrowColor;
+  final String title;
+  final String? body;
+  final String art;
+  final double artSize;
+
+  /// Next to the eyebrow (e.g. an age-band pill).
+  final Widget? trailing;
+
+  /// Below the body, inside the text column (e.g. a progress strip or a "see all" link).
+  final Widget? footer;
+
+  @override
+  Widget build(BuildContext context) {
+    final p = SakitPalette.of(context);
+    return SakitCard(
+      color: background,
+      shadow: const [],
+      clip: true,
+      padding: EdgeInsets.zero,
+      child: Stack(children: [
+        PositionedDirectional(end: -4, bottom: -10, child: SakitArt(art, size: artSize)),
+        ConstrainedBox(
+          constraints: BoxConstraints(minHeight: artSize - 6),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+            child: LayoutBuilder(builder: (context, c) {
+              final textWidth = c.maxWidth * 0.74;
+              return Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                Row(children: [
+                  Flexible(child: Text(eyebrow, style: SakitText.eyebrow(eyebrowColor))),
+                  if (trailing != null) ...[const SizedBox(width: 8), trailing!],
+                ]),
+                Padding(
+                  padding: const EdgeInsets.only(top: 5),
+                  child: SizedBox(
+                    width: c.maxWidth - artSize * 0.6,
+                    child: Text(title, style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, height: 1.3, color: p.fg)),
+                  ),
+                ),
+                if (body != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 5),
+                    child: SizedBox(
+                      width: textWidth,
+                      child: Text(body!, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.45, color: p.fg2)),
+                    ),
+                  ),
+                if (footer != null) Padding(padding: const EdgeInsets.only(top: 8), child: SizedBox(width: textWidth, child: footer)),
+              ]);
+            }),
+          ),
+        ),
+      ]),
+    );
+  }
+}
+
 /// `.pl` / `.st2` / `.lvl`: small tinted pill label.
 class SakitPill extends StatelessWidget {
   const SakitPill({super.key, required this.text, required this.background, required this.color, this.fontSize = 10.5, this.padding});

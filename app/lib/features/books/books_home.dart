@@ -8,6 +8,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/i18n/tr.dart';
 import '../../design/design.dart';
+import '../../design/sakit/sakit.dart';
 import '../../native/purchases/purchases_providers.dart' show analyticsSinkProvider;
 import '../../state/user_store.dart';
 import '../settings/ui/settings_ui.dart' show FadeRise, px;
@@ -149,6 +150,9 @@ class BooksHomeCarousel extends ConsumerWidget {
     }
 
     final slideWidth = MediaQuery.sizeOf(context).width >= 400 ? 108.0 : 100.0;
+    // Sakit design test (mommy home only): `.sh` 19/900 head, coral 800 link, white radius-18 cover tiles.
+    final sakit = SakitScope.on(context);
+    final sp = SakitPalette.of(context);
     return Padding(
       key: ValueKey('books-home-carousel-$age'),
       padding: const EdgeInsets.only(top: 22),
@@ -158,10 +162,11 @@ class BooksHomeCarousel extends ConsumerWidget {
           child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Semantics(header: true, child: Text(title, style: x.aSectionTitle)),
+                Semantics(header: true, child: Text(title, style: sakit ? SakitText.sectionTitle(sp) : x.aSectionTitle)),
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(formatTr('dash_books_sub', '{age} · {n} kitab', {'age': ageLabel, 'n': books.length}), style: px(12, weight: FontWeight.w600, color: a.onBgSoft)),
+                  child: Text(formatTr('dash_books_sub', '{age} · {n} kitab', {'age': ageLabel, 'n': books.length}),
+                      style: sakit ? SakitText.rowSub(sp).copyWith(fontWeight: FontWeight.w700) : px(12, weight: FontWeight.w600, color: a.onBgSoft)),
                 ),
               ]),
             ),
@@ -175,9 +180,9 @@ class BooksHomeCarousel extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(tr('dash_books_all', 'Hamısı'), style: px(12.5, weight: FontWeight.w700, color: a.coralText)),
+                    Text(tr('dash_books_all', 'Hamısı'), style: sakit ? SakitText.sectionLink(sp) : px(12.5, weight: FontWeight.w700, color: a.coralText)),
                     const SizedBox(width: 2),
-                    AIcon(AIcons.chevronRight, size: 14, color: a.coralText, mirrorInRtl: true),
+                    AIcon(AIcons.chevronRight, size: 14, color: sakit ? SakitPalette.pri : a.coralText, mirrorInRtl: true),
                   ]),
                 ),
               ),
@@ -212,7 +217,9 @@ class BooksHomeCarousel extends ConsumerWidget {
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Container(
                                 padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(14), boxShadow: a.cardShadow),
+                                decoration: sakit
+                                    ? BoxDecoration(color: sp.card, borderRadius: BorderRadius.circular(18), boxShadow: sp.cardShadow)
+                                    : BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(14), boxShadow: a.cardShadow),
                                 child: BookCover(
                                   books[i].id,
                                   radius: 9,
@@ -222,7 +229,12 @@ class BooksHomeCarousel extends ConsumerWidget {
                               const SizedBox(height: 4),
                               Padding(
                                 padding: const EdgeInsets.only(top: 4),
-                                child: Text(books[i].title, maxLines: 2, overflow: TextOverflow.ellipsis, style: px(12.5, weight: FontWeight.w800, color: a.onBg, height: 1.25)),
+                                child: Text(books[i].title,
+                                    maxLines: 2,
+                                    overflow: TextOverflow.ellipsis,
+                                    style: sakit
+                                        ? TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: sp.fg, height: 1.25)
+                                        : px(12.5, weight: FontWeight.w800, color: a.onBg, height: 1.25)),
                               ),
                               const SizedBox(height: 4),
                               Text(ageLabel, style: px(11, weight: FontWeight.w800, color: tint.ink)),
