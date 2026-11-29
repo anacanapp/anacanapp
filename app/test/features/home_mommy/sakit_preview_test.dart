@@ -56,6 +56,9 @@ void main() {
     resetChildrenSeedGuard();
     final h = MommyHarness(babyBirthDate: '2026-05-20');
     seedMommyFixture(h);
+    // Optional SAKIT_PREVIEW_BIRTH=YYYY-MM-DD: the selected child's birth date (hero baby of another age group).
+    final birth = Platform.environment['SAKIT_PREVIEW_BIRTH'];
+    if (birth != null && birth.isNotEmpty) h.repo.children[0] = childRow('c1', name: 'Aylin', birth: birth, due: birth, gender: 'girl');
     tester.view.physicalSize = const Size(780, 5600);
     tester.view.devicePixelRatio = 2;
     addTearDown(tester.view.reset);

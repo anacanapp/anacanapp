@@ -34,6 +34,7 @@ import 'widgets/baby_crisis_widget.dart';
 import 'widgets/care_trackers.dart';
 import 'widgets/development_tips_widget.dart';
 import 'widgets/growth_tracker_widget.dart';
+import 'widgets/mommy_hero_baby.dart';
 import 'widgets/mommy_ui.dart';
 import 'widgets/prematurity_backfill_card.dart';
 import 'widgets/quick_stats_widget.dart';
@@ -256,6 +257,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
     final nameAt = headline.indexOf('{name}');
     final heroBefore = nameAt < 0 ? headline : headline.substring(0, nameAt);
     final heroAfter = nameAt < 0 ? '' : headline.substring(nameAt + 6);
+    final heroArt = mommyHeroBabyArt(selected.birthDate.isEmpty ? null : age.months);
     final p = SakitPalette.of(context);
     // `.mommy .hero .ey` (11.5px / 900, .08em, mint ink); the correction line uses the muted colour.
     final eyebrow = SakitText.eyebrow(p.mommyInk);
@@ -269,14 +271,15 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
     final weeks = (age.days / 7).floor();
 
     return SakitScope(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      // Hero: `.mommy .hero` mint card (radius 28, padding 18/18/16) with the orange baby mascot on the end side.
+      // Hero: `.mommy .hero` mint card (radius 28, padding 18/18/16) with the age-group baby illustration on the end side
+      // (the orange baby mascot while the birth date is unknown).
       AFadeIn(
         child: Padding(
           padding: const EdgeInsets.only(top: 18),
           child: Container(
             key: const ValueKey('mommy-hero'),
             clipBehavior: Clip.antiAlias,
-            constraints: const BoxConstraints(minHeight: 150),
+            constraints: BoxConstraints(minHeight: heroArt == 'm_orange_baby' ? 150 : 172),
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(28),
               gradient: LinearGradient(
@@ -289,7 +292,25 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
               boxShadow: p.dark ? const [] : const [BoxShadow(color: Color(0x1F37BE9C), offset: Offset(0, 8), blurRadius: 20.2)],
             ),
             child: Stack(children: [
-              const PositionedDirectional(end: -4, top: 8, child: SakitArt('m_orange_baby', size: 142)),
+              if (heroArt == 'm_orange_baby')
+                const PositionedDirectional(end: -4, top: 8, child: SakitArt('m_orange_baby', size: 142))
+              else
+                // Age-group baby, bottom end, contain-fit inside the column the headline leaves free (end 132).
+                PositionedDirectional(
+                  end: 10,
+                  bottom: 8,
+                  child: Image.asset(
+                    SakitArt.path(heroArt),
+                    key: ValueKey('mommy-hero-baby-$heroArt'),
+                    width: 118,
+                    height: 156,
+                    fit: BoxFit.contain,
+                    alignment: AlignmentDirectional.bottomEnd,
+                    filterQuality: FilterQuality.medium,
+                    excludeFromSemantics: true,
+                    errorBuilder: (_, _, _) => const SizedBox(width: 118, height: 156),
+                  ),
+                ),
               Padding(
                 padding: const EdgeInsetsDirectional.fromSTEB(18, 18, 132, 16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
