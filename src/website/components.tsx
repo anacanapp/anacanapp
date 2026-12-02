@@ -21,7 +21,8 @@ export function Brand() {
 const SHOP_LINKS=[['books','Kitablar'],['cakes','Tortlar']] as const;
 /** News link (footer and mobile menu) on the news languages (az, en); az also lists the shop links. */
 const localLinks=(language:string):ReadonlyArray<readonly ['books'|'cakes'|'news'|'business',string]>=>
-  language==='az'?[...SHOP_LINKS,['news',NEWS_LABELS.az.news],['business','Şirkətlər üçün']]:isNewsLanguage(language)?[['news',NEWS_LABELS[language].news]]:[];
+  language==='az'?[...SHOP_LINKS,['news',NEWS_LABELS.az.news],['business','Şirkətlər üçün']]:language==='en'?[['news',NEWS_LABELS.en.news],['business','For employers']]
+    :language==='ru'?[['business','Для компаний']]:isNewsLanguage(language)?[['news',NEWS_LABELS[language].news]]:[];
 export function WebsiteHeader() {
   const { route, article, basePath, href, t } = useWebsite();
   const [open,setOpen] = useState(false);

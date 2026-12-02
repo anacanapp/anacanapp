@@ -25,7 +25,9 @@
           "/messages/*",
           "/user/*",
           "/legal/*",
-          "/h/*"
+          "/h/*",
+          "/sirket",
+          "/sirket/*"
         ]
       }
     ]

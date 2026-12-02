@@ -40,14 +40,20 @@ describe('shop pages (Azerbaijani only)', () => {
     expect(sitePath('az', 'books')).toBe('/az/kitablar/');
     expect(alternateRoute({ language: 'az', kind: 'cakes' }, 'en')).toBeUndefined();
   });
-  it('resolves the Azerbaijani-only business page /az/biznes/', async () => {
+  it('resolves the business page in az, ru and en only', async () => {
     const { resolveWebsiteRoute, sitePath, alternateRoute, isAzOnlyPage } = await import('./routes');
     expect(resolveWebsiteRoute('/az/biznes/').route.kind).toBe('business');
     expect(resolveWebsiteRoute('/az/biznes').redirect).toBe('/az/biznes/');
+    expect(resolveWebsiteRoute('/ru/biznes/').route).toEqual({ language: 'ru', kind: 'business' });
+    expect(resolveWebsiteRoute('/en/business/').route).toEqual({ language: 'en', kind: 'business' });
     expect(resolveWebsiteRoute('/en/biznes/').route.kind).toBe('notFound');
+    expect(resolveWebsiteRoute('/tr/biznes/').route.kind).toBe('notFound');
     expect(sitePath('az', 'business')).toBe('/az/biznes/');
-    expect(isAzOnlyPage('business')).toBe(true);
-    expect(alternateRoute({ language: 'az', kind: 'business' }, 'ru')).toBeUndefined();
+    expect(sitePath('en', 'business')).toBe('/en/business/');
+    expect(sitePath('tr', 'business')).toBe('/az/biznes/');
+    expect(isAzOnlyPage('business')).toBe(false);
+    expect(alternateRoute({ language: 'az', kind: 'business' }, 'ru')).toBe('/ru/biznes/');
+    expect(alternateRoute({ language: 'az', kind: 'business' }, 'de')).toBeUndefined();
   });
 });
 

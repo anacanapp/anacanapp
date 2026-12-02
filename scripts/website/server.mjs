@@ -97,7 +97,11 @@ const newsEntries=newsSitemapEntries();
 // Azerbaijani-only shop pages (/az/kitablar/, /az/tortlar/): kept out of sitemaps until the owner opens them globally.
 const SHOP_IN_SITEMAP=false;
 // The business page (/az/biznes/) is Azerbaijani-only too but is always listed.
-const shopEntries=generatedAt=>[...(SHOP_IN_SITEMAP?(renderer.SHOP_PAGES||[]):[]),'business'].map(kind=>({path:sitePath('az',kind),updated:generatedAt}));
+const shopEntries=generatedAt=>(SHOP_IN_SITEMAP?(renderer.SHOP_PAGES||[]):[]).map(kind=>({path:sitePath('az',kind),updated:generatedAt}));
+// The business page exists in az, ru and en (/az/biznes/, /ru/biznes/, /en/business/), with hreflang between the three.
+const BUSINESS_LANGUAGES=['az','ru','en'];
+const businessEntries=(language,generatedAt)=>BUSINESS_LANGUAGES.includes(language)?[{path:sitePath(language,'business'),updated:generatedAt,
+  alternates:[...BUSINESS_LANGUAGES.map(code=>({code,path:sitePath(code,'business')})),{code:'x-default',path:sitePath('az','business')}]}]:[];
 const escape=value=>String(value).replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 async function sitemap(kind) {
   const entries=[];
@@ -106,6 +110,7 @@ async function sitemap(kind) {
     else{for(const type of ['home',...Object.keys(PAGE_SLUGS[code])])entries.push({path:sitePath(code,type),updated:data.generatedAt,kind:type});
       for(let page=2;page<=Math.ceil(data.articles.length/12);page++)entries.push({path:sitePath(code,'journal',undefined,page),updated:data.generatedAt,kind:'journal',page});
       if(code==='az')for(const item of shopEntries(data.generatedAt))entries.push({...item,azOnly:true});
+      for(const item of businessEntries(code,data.generatedAt))entries.push(item);
       for(const item of [...newsEntries,...toolEntries].filter(entry=>entry.language===code))entries.push({path:item.path,updated:item.updated,alternates:item.alternates});}
   }
   return `<?xml version="1.0" encoding="UTF-8"?><urlset ${SITEMAP_NAMESPACES}>${entries.map(item=>`<url><loc>${escape(WEBSITE_ORIGIN+item.path)}</loc><lastmod>${item.updated.slice(0,10)}</lastmod>${item.alternates?item.alternates.map(link=>`<xhtml:link rel="alternate" hreflang="${link.code}" href="${escape(WEBSITE_ORIGIN+link.path)}"/>`).join(''):[...APP_LANGUAGES.map(value=>value.code),'x-default'].flatMap(code=>{const lang=code==='x-default'?'az':code,url=item.azOnly?(lang==='az'?item.path:undefined):item.kind==='article'?item.slugs[lang]&&sitePath(lang,'article',item.slugs[lang]):sitePath(lang,item.kind,undefined,item.page);return url?[`<xhtml:link rel="alternate" hreflang="${code}" href="${escape(WEBSITE_ORIGIN+url)}"/>`]:[];}).join('')}${sitemapImages(item.images)}</url>`).join('')}</urlset>`;
@@ -120,6 +125,7 @@ async function localeSitemap(language) {
     alternates:[...APP_LANGUAGES.map(({code})=>({code,url:WEBSITE_ORIGIN+sitePath(code,'journal',undefined,page)})),{code:'x-default',url:WEBSITE_ORIGIN+sitePath('az','journal',undefined,page)}]});
   if(language==='az')for(const item of shopEntries(data.generatedAt))entries.push({url:WEBSITE_ORIGIN+item.path,updatedAt:item.updated,
     alternates:[{code:'az',url:WEBSITE_ORIGIN+item.path},{code:'x-default',url:WEBSITE_ORIGIN+item.path}]});
+  for(const item of businessEntries(language,data.generatedAt))entries.push({url:WEBSITE_ORIGIN+item.path,updatedAt:item.updated,alternates:item.alternates.map(link=>({code:link.code,url:WEBSITE_ORIGIN+link.path}))});
   for(const item of [...newsEntries,...toolEntries].filter(entry=>entry.language===language))entries.push({url:WEBSITE_ORIGIN+item.path,updatedAt:item.updated,
     alternates:item.alternates.map(link=>({code:link.code,url:WEBSITE_ORIGIN+link.path}))});
   for(const article of data.articles)entries.push({url:WEBSITE_ORIGIN+sitePath(language,'article',article.slug),updatedAt:article.updatedAt,
