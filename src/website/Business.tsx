@@ -104,7 +104,7 @@ export default function BusinessPage() {
 
     <section className="site-section">
       <div className="biz-heading"><Eyebrow>{c.appEyebrow}</Eyebrow><h2>{c.appTitle}</h2><p>{c.appLead}</p></div>
-      <div className="biz-screens">{c.screens.map(item => <figure key={item.img}><Photo name={item.img} alt={item.alt} width={540} height={1080}/><figcaption>{item.title}</figcaption></figure>)}</div>
+      <div className="biz-screens">{c.screens.map(item => <figure key={item.img}><div className="biz-phone"><Photo name={item.img} alt={item.alt} width={600} height={1405}/></div><figcaption>{item.title}</figcaption></figure>)}</div>
       <p className="biz-note">{c.appNote}</p>
     </section>
 
