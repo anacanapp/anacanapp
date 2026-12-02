@@ -11,19 +11,23 @@ export 'tokens/anacan_tokens.dart';
 abstract final class AFonts {
   static const String nunito = 'Nunito';
   static const String inter = 'Inter';
+
+  /// Anacan v4 (Yeni Dizayn, 2026-12): every UI text is Plus Jakarta Sans. It has no Cyrillic/Greek, so
+  /// Inter (then Nunito) fills those glyphs for ru/kk/ky/uk.
+  static const String ui = 'Plus Jakarta Sans UI';
   static const String notoArabic = 'Noto Sans Arabic';
 
   /// `body` (`font-nunito`): Nunito, system-ui.
-  static const List<String> bodyFallback = <String>[];
+  static const List<String> bodyFallback = <String>[inter, nunito];
 
   /// `body:lang(ar)`: 'Noto Sans Arabic', 'Nunito', system-ui.
-  static const List<String> bodyArabicFallback = <String>[nunito];
+  static const List<String> bodyArabicFallback = <String>[ui, inter, nunito];
 
   /// `.a-scope`: 'Inter', 'Nunito', ui-sans-serif, system-ui.
-  static const List<String> scopeFallback = <String>[nunito];
+  static const List<String> scopeFallback = <String>[inter, nunito];
 
   /// `.a-scope:lang(ar)`: 'Noto Sans Arabic', 'Inter', 'Nunito', …
-  static const List<String> scopeArabicFallback = <String>[inter, nunito];
+  static const List<String> scopeArabicFallback = <String>[ui, inter, nunito];
 
   static bool isArabic(Locale locale) => locale.languageCode == 'ar';
 }
@@ -142,7 +146,7 @@ class AScope extends StatelessWidget {
   final Widget child;
 
   static TextStyle scopeStyle(AnacanTokens tokens) => TextStyle(
-        fontFamily: tokens.arabic ? AFonts.notoArabic : AFonts.inter,
+        fontFamily: tokens.arabic ? AFonts.notoArabic : AFonts.ui,
         fontFamilyFallback: tokens.arabic ? AFonts.scopeArabicFallback : AFonts.scopeFallback,
         color: tokens.a.ink,
       );
@@ -178,7 +182,7 @@ ThemeData buildAnacanTheme(
   final arabic = AFonts.isArabic(locale);
   final tokens = AnacanTokens.resolve(brightness, lite: lite, noBlur: noBlur, arabic: arabic);
   final s = tokens.shadcn;
-  final family = arabic ? AFonts.notoArabic : AFonts.nunito;
+  final family = arabic ? AFonts.notoArabic : AFonts.ui;
   final fallback = arabic ? AFonts.bodyArabicFallback : AFonts.bodyFallback;
 
   final body = TextStyle(

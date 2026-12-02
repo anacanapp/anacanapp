@@ -48,8 +48,8 @@ class NavTabSpec {
 const List<NavTabSpec> kWomanNavTabs = [
   NavTabSpec(ShellTab.home, 'bottomnav_esas_6d87f7', 'Əsas'),
   NavTabSpec(ShellTab.tools, 'bottomnav_aletler_4778b4', 'Alətlər'),
-  NavTabSpec(ShellTab.community, 'bottomnav_cemiyyet_2dc44d', 'Cəmiyyət'),
   NavTabSpec(ShellTab.ai, 'bottomnav_anacan_ai', 'Anacan.AI', special: true),
+  NavTabSpec(ShellTab.community, 'bottomnav_cemiyyet_2dc44d', 'Cəmiyyət'),
   NavTabSpec(ShellTab.profile, 'bottomnav_profil', 'Profil'),
 ];
 

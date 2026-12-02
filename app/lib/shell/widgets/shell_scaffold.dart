@@ -104,8 +104,7 @@ class SubScreenFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final pad = MediaQuery.paddingOf(context);
-    return ColoredBox(
-      color: AnacanTokens.of(context).a.bg,
+    return V4PageBackground(
       child: Padding(
         padding: EdgeInsets.only(top: pad.top, left: pad.left, right: pad.right),
         child: MediaQuery.removePadding(context: context, removeTop: true, child: SizedBox.expand(child: child)),
@@ -184,7 +183,7 @@ class _ShellFrameState extends ConsumerState<ShellFrame> {
             tab == ShellTab.ai ||
             tab == ShellTab.profile);
     final frameBg = redesign ? t.a.bg : t.shadcn.background;
-    final spacerBg = redesign ? t.a.bg : t.shadcn.card;
+    final spacerBg = redesign ? const Color(0x00000000) : t.shadcn.card;
     final pbNav = kPbNav + pad.bottom;
 
     final tabKey = ValueKey('${partnerVariant ? 'partner-' : ''}${tab.id}');
@@ -248,9 +247,7 @@ class _ShellFrameState extends ConsumerState<ShellFrame> {
       );
     });
 
-    return ColoredBox(
-      color: frameBg,
-      child: Stack(
+    final frame = Stack(
         children: [
           Positioned.fill(
             child: Column(
@@ -271,8 +268,9 @@ class _ShellFrameState extends ConsumerState<ShellFrame> {
                 BottomNavCapsule(activeTab: tab, onTabChange: controller.selectTab, isPartner: partnerRole)),
           ),
         ],
-      ),
-    );
+      );
+    // v4: the viewport-fixed pink gradient behind every redesigned tab.
+    return redesign ? V4PageBackground(child: frame) : ColoredBox(color: frameBg, child: frame);
   }
 }
 

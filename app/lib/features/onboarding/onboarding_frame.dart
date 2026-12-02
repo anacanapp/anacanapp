@@ -26,8 +26,8 @@ abstract final class OnbStyle {
   static TextStyle base(BuildContext context) {
     final tokens = AnacanTokens.of(context);
     return TextStyle(
-      fontFamily: tokens.arabic ? AFonts.notoArabic : AFonts.inter,
-      fontFamilyFallback: tokens.arabic ? const [AFonts.inter] : const <String>[],
+      fontFamily: tokens.arabic ? AFonts.notoArabic : AFonts.ui,
+      fontFamilyFallback: tokens.arabic ? const [AFonts.ui, AFonts.inter] : const <String>[AFonts.inter],
       fontSize: 15,
       height: 1.55,
       leadingDistribution: TextLeadingDistribution.even,

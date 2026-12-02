@@ -260,7 +260,7 @@ class StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProvi
 
     final w = MediaQuery.sizeOf(context).width.clamp(0, 520).toDouble();
     double clampVw(double min, double vw, double max) => (w * vw / 100).clamp(min, max);
-    const display = TextStyle(fontFamily: AFonts.inter, fontWeight: FontWeight.w800, letterSpacing: -0.025 * 1, height: 1.05);
+    const display = TextStyle(fontFamily: AFonts.ui, fontWeight: FontWeight.w800, letterSpacing: -0.025 * 1, height: 1.05);
     final hSize = switch (sl['size'] ?? (t == 'cover' ? 'xl' : 'l')) {
       'xl' => clampVw(32, 10, 42),
       'm' => clampVw(23, 7, 28),
@@ -580,7 +580,7 @@ class StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProvi
                 child: Container(
                   color: th.bg,
                   child: DefaultTextStyle(
-                    style: TextStyle(fontFamily: AFonts.inter, color: th.ink, fontSize: 16, height: 1.5),
+                    style: TextStyle(fontFamily: AFonts.ui, color: th.ink, fontSize: 16, height: 1.5),
                     child: Stack(
                       children: [
                         Positioned.fill(

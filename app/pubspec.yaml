@@ -196,6 +196,18 @@ flutter:
     # Anacan Recap canvas fonts (src/lib/recap/fonts.ts). Plus Jakarta Sans: static instances of the OFL variable
     # font (google/fonts); Switzer: the woff2 files the app already ships (public/recap/fonts) converted to TTF;
     # Noto Sans / Noto Naskh Arabic: public/fonts.
+    - family: Plus Jakarta Sans UI
+      fonts:
+        - asset: assets/fonts/plus_jakarta_sans/PlusJakartaSans-400.ttf
+          weight: 400
+        - asset: assets/fonts/plus_jakarta_sans/PlusJakartaSans-500.ttf
+          weight: 500
+        - asset: assets/fonts/plus_jakarta_sans/PlusJakartaSans-600.ttf
+          weight: 600
+        - asset: assets/fonts/plus_jakarta_sans/PlusJakartaSans-700.ttf
+          weight: 700
+        - asset: assets/fonts/plus_jakarta_sans/PlusJakartaSans-800.ttf
+          weight: 800
     - family: Plus Jakarta Sans
       fonts:
         - asset: assets/fonts/recap/PlusJakartaSans-400.ttf

@@ -18,7 +18,7 @@ import '../nav/shell_controller.dart' show chatChromeHiddenProvider;
 import '../shell_inputs.dart';
 
 /// `.pb-nav`: nav height (~78px) + safe area + breathing room, the scroll container's bottom padding.
-const double kPbNav = 108;
+const double kPbNav = 110;
 
 /// `.a-nav-wrap` padding-bottom (plus the safe-area inset).
 const double kNavWrapBottom = 12;
@@ -70,8 +70,45 @@ class BottomNavBar extends StatelessWidget {
     return shows ? (communityUnread > 99 ? '99+' : '$communityUnread') : null;
   }
 
+  /// Anacan v4 (Yeni Dizayn) nav: floating white pill, left/right 16, bottom 24, height 72, radius 36,
+  /// 5 equal items (22px icon, 11px label, 4px dot under the active one).
+  Widget _v4(BuildContext context) {
+    final bottom = MediaQuery.paddingOf(context).bottom;
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom > 24 ? bottom : 24),
+      child: Semantics(
+        container: true,
+        label: trInline('BottomNav.tsx', 'Primary'),
+        explicitChildNodes: true,
+        child: Container(
+          height: 72,
+          padding: const EdgeInsets.symmetric(horizontal: 6),
+          decoration: BoxDecoration(
+            color: const Color(0xF5FFFFFF),
+            borderRadius: BorderRadius.circular(36),
+            boxShadow: V4.navShadow,
+          ),
+          child: Row(children: [
+            for (final spec in tabs)
+              Expanded(
+                child: _V4NavItem(
+                  key: itemKey(spec.tab),
+                  spec: spec,
+                  active: activeTab == spec.tab,
+                  isPartner: isPartner,
+                  badges: [messageBadgeFor(spec.tab), communityBadgeFor(spec.tab)].whereType<String>().toList(),
+                  onTap: () => onTabChange(spec.tab),
+                ),
+              ),
+          ]),
+        ),
+      ),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
+    if (style == BottomNavStyle.v4) return _v4(context);
     final capsule = style == BottomNavStyle.capsule;
     final bottom = MediaQuery.paddingOf(context).bottom;
     final t = AnacanTokens.of(context);
@@ -429,6 +466,70 @@ class _BadgeState extends State<_Badge> with SingleTickerProviderStateMixin {
   }
 }
 
+/// Design `<svg class="ic">` paths of the v4 nav.
+String _v4NavSvg(ShellTab tab, bool isPartner) => switch (tab) {
+      ShellTab.home || ShellTab.cakes => '<path d="M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z"/>',
+      ShellTab.tools => '<rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/>'
+          '<rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/>',
+      ShellTab.ai => isPartner
+          ? '<circle cx="12" cy="12" r="9"/><path d="M15.5 8.5l-2 5-5 2 2-5z"/>'
+          : '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/><path d="M19 15l.7 1.8 1.8.7-1.8.7L19 20l-.7-1.8-1.8-.7 1.8-.7z"/>',
+      ShellTab.community => '<circle cx="9" cy="8" r="4"/><path d="M2 21a7 7 0 0 1 14 0"/><path d="M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3"/>',
+      ShellTab.profile => '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>',
+      ShellTab.together => '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>',
+      ShellTab.chat => '<path d="M21 12a8 8 0 0 1-11.5 7.2L4 21l1.8-5.5A8 8 0 1 1 21 12z"/>',
+    };
+
+class _V4NavItem extends StatelessWidget {
+  const _V4NavItem({super.key, required this.spec, required this.active, required this.isPartner, required this.badges, required this.onTap});
+  final NavTabSpec spec;
+  final bool active;
+  final bool isPartner;
+  final List<String> badges;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final label = tr(spec.labelKey, spec.labelAz);
+    final color = active ? V4.primaryText : V4.soft2;
+    final item = SizedBox(
+      height: 56,
+      child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
+        V4Svg(_v4NavSvg(spec.tab, isPartner), size: 22, color: color, strokeWidth: 1.7),
+        const SizedBox(height: 3),
+        Text(label,
+            maxLines: 1,
+            softWrap: false,
+            overflow: TextOverflow.ellipsis,
+            style: V4.t(11, weight: active ? FontWeight.w600 : FontWeight.w500, color: color, height: 1.25)),
+        const SizedBox(height: 3),
+        Container(
+          width: 4,
+          height: 4,
+          decoration: BoxDecoration(shape: BoxShape.circle, color: active ? V4.primary : const Color(0x00D93A40)),
+        ),
+      ]),
+    );
+    return Semantics(
+      button: true,
+      selected: active,
+      label: label,
+      excludeSemantics: true,
+      child: KeyedSubtree(
+        key: BottomNavBar.tourKey(spec.tab),
+        child: PressScale(
+          scale: 0.92,
+          onTap: onTap,
+          child: Stack(clipBehavior: Clip.none, children: [
+            item,
+            for (final b in badges) _Badge(text: b, capsule: true),
+          ]),
+        ),
+      ),
+    );
+  }
+}
+
 /// The bottom nav wired to the shell inputs (`BottomNav` with its hooks). Hidden while a full-screen
 /// chat holds a lease (`useChatChromeHidden`).
 class BottomNavCapsule extends ConsumerWidget {
@@ -445,7 +546,8 @@ class BottomNavCapsule extends ConsumerWidget {
       activeTab: activeTab,
       onTabChange: onTabChange,
       isPartner: isPartner,
-      style: ref.watch(bottomNavStyleProvider),
+      // v4 design: one nav for everyone (app_settings.bottom_nav_style is a web-only switch now).
+      style: BottomNavStyle.v4,
       unreadMessages: ref.watch(unreadMessagesCountProvider),
       communityUnread: ref.watch(unreadCommunityPostsCountProvider),
       avatarUrl: user.avatarUrl,

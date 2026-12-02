@@ -39,8 +39,8 @@ class AppIntroduction extends ConsumerWidget {
     final arabic = language == 'ar';
     // `.onboarding`: Inter / Noto Sans Arabic, 15px, line-height 1.55.
     final base = TextStyle(
-      fontFamily: arabic ? AFonts.notoArabic : AFonts.inter,
-      fontFamilyFallback: arabic ? const [AFonts.inter] : const [AFonts.notoArabic],
+      fontFamily: arabic ? AFonts.notoArabic : AFonts.ui,
+      fontFamilyFallback: arabic ? const [AFonts.ui, AFonts.inter] : const [AFonts.inter, AFonts.notoArabic],
       fontSize: 15,
       height: 1.55,
       leadingDistribution: TextLeadingDistribution.even,

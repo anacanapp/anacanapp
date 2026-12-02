@@ -175,7 +175,8 @@ final unreadMessagesCountProvider = Provider<int>((ref) => _unwired('unreadMessa
 final unreadCommunityPostsCountProvider = Provider<int>((ref) => _unwired('unreadCommunityPostsCountProvider'));
 
 /// `app_settings.bottom_nav_style`: `capsule` → glass capsule, anything else (also while loading) → classic.
-enum BottomNavStyle { classic, capsule }
+/// [v4]: the Anacan v4 "Yeni Dizayn" floating pill, which the Flutter app always shows.
+enum BottomNavStyle { classic, capsule, v4 }
 
 /// `useAppSetting('bottom_nav_style') === 'capsule'`. **Override.**
 final bottomNavStyleProvider = Provider<BottomNavStyle>((ref) => _unwired('bottomNavStyleProvider'));

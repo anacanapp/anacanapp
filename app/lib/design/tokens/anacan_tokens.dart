@@ -4,11 +4,13 @@ import 'package:material_ui/material_ui.dart';
 
 import 'css_tokens.g.dart';
 import 'life_stage.g.dart';
+import 'v4_tokens.dart';
 
 export 'css_tokens.g.dart';
 export 'css_types.dart';
 export 'life_stage.g.dart';
 export 'tailwind.g.dart';
+export 'v4_tokens.dart';
 
 /// All generated CSS tokens for one theme, exposed through [ThemeData.extensions].
 ///
@@ -66,7 +68,7 @@ class AnacanTokens extends ThemeExtension<AnacanTokens> {
   static const AnacanTokens light = AnacanTokens(
     brightness: Brightness.light,
     shadcn: ShadcnTokens.light,
-    a: ATokens.light,
+    a: kATokensV4Light,
     navCapsule: NavCapsuleTokens.light,
     onboarding: OnboardingTokens.light,
     aRing: ARingCssTokens.light,
