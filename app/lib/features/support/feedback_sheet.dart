@@ -255,7 +255,15 @@ class CxChip extends StatelessWidget {
             border: Border.all(color: pressed ? a.peach2 : a.lineStrong, width: 1.5),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-            Text(label, style: px(13.5, weight: FontWeight.w700, color: pressed ? a.accentInk : a.ink)),
+            Flexible(
+              child: Text(
+                label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: px(13.5, weight: FontWeight.w700, color: pressed ? a.accentInk : a.ink),
+              ),
+            ),
           ]),
         ),
       ),

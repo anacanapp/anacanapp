@@ -257,8 +257,10 @@ class _Locked extends StatelessWidget {
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         const AIcon(AIcons.crown, size: 20, color: Color(0xFFFFFFFF)),
                         const SizedBox(width: 8),
-                        Text(tr('partneraipremiumgate_premium_a_kec_9dadb6', 'Premium-a keç'),
-                            style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFFFFFFFF))),
+                        Flexible(
+                          child: Text(tr('partneraipremiumgate_premium_a_kec_9dadb6', 'Premium-a keç'),
+                              maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFFFFFFFF))),
+                        ),
                       ]),
                     ),
                   ),

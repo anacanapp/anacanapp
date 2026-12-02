@@ -6,7 +6,8 @@ import 'package:flutter_test/flutter_test.dart';
 
 bool _fontsLoaded = false;
 
-/// Registers the bundled TTFs so goldens render real glyphs instead of boxes.
+/// Registers the bundled TTFs so goldens render real glyphs instead of boxes, including the app's default UI
+/// family (`AFonts.ui`, Plus Jakarta Sans UI).
 Future<void> loadAnacanFonts() async {
   if (_fontsLoaded) return;
   _fontsLoaded = true;
@@ -14,6 +15,7 @@ Future<void> loadAnacanFonts() async {
     'Nunito': 'assets/fonts/nunito',
     'Inter': 'assets/fonts/inter',
     'Noto Sans Arabic': 'assets/fonts/noto_sans_arabic',
+    'Plus Jakarta Sans UI': 'assets/fonts/plus_jakarta_sans',
   };
   for (final e in families.entries) {
     final loader = FontLoader(e.key);

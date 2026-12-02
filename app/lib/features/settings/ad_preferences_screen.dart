@@ -177,7 +177,7 @@ class _AdPreferencesScreenState extends ConsumerState<AdPreferencesScreen> {
                     child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
                       _requesting ? ALoader(size: 16, color: s.primaryForeground) : AIcon(AIcons.gift, size: 16, color: s.primaryForeground),
                       const SizedBox(width: 8),
-                      Flexible(child: Text(tr('ads_watch_reward', 'Reklama bax və fasilə qazan'))),
+                      Flexible(child: Text(tr('ads_watch_reward', 'Reklama bax və fasilə qazan'), maxLines: 1, overflow: TextOverflow.ellipsis)),
                     ]),
                   ),
                 ),
@@ -197,7 +197,7 @@ class _AdPreferencesScreenState extends ConsumerState<AdPreferencesScreen> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
                   AIcon(AIcons.circleCheck, size: 16, color: s.foreground),
                   const SizedBox(width: 8),
-                  Text(tr('ads_manage_privacy', 'Məxfilik seçimlərini aç')),
+                  Flexible(child: Text(tr('ads_manage_privacy', 'Məxfilik seçimlərini aç'), maxLines: 1, overflow: TextOverflow.ellipsis)),
                 ]),
               ),
               if (!ads.nativeAvailable) Text(tr('ads_native_required', 'Real AdMob reklamları və UMP seçimləri SDK daxil edilmiş yeni iOS/Android versiyasında işləyir.'), style: small),

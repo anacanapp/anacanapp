@@ -57,11 +57,17 @@ void main() {
     ];
     expect(order, ['blog-row-2', 'blog-row-3', 'blog-row-1'], reason: 'current life stage first, stable');
 
+    // The category chips sit in a horizontal scroller; how many fit depends on the font, so scroll the chip in
+    // first, as a user would.
+    await tester.ensureVisible(find.byKey(const ValueKey('blog-category-feeding')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('blog-category-feeding')));
     await tester.pump();
     expect(find.byKey(const ValueKey('blog-row-2')), findsOneWidget);
     expect(find.byKey(const ValueKey('blog-row-1')), findsNothing);
 
+    await tester.ensureVisible(find.byKey(const ValueKey('blog-filter-all')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('blog-filter-all')));
     await tester.enterText(find.byKey(const ValueKey('blog-search')), 'tag3');
     await tester.pump();

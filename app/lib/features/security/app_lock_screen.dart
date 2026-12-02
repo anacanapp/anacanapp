@@ -174,9 +174,14 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                                     child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
                                       AIcon(AIcons.logOut, size: 14, color: a.alertInk),
                                       const SizedBox(width: 6),
-                                      Text(
-                                        user != null ? tr('applock_signout_reset', 'Çıxış et və kilidi sıfırla') : tr('applock_reset', 'Kilidi sıfırla'),
-                                        style: px(12.5, weight: FontWeight.w700, color: a.alertInk),
+                                      Flexible(
+                                        child: Text(
+                                          user != null ? tr('applock_signout_reset', 'Çıxış et və kilidi sıfırla') : tr('applock_reset', 'Kilidi sıfırla'),
+                                          maxLines: 2,
+                                          overflow: TextOverflow.ellipsis,
+                                          textAlign: TextAlign.center,
+                                          style: px(12.5, weight: FontWeight.w700, color: a.alertInk),
+                                        ),
                                       ),
                                     ]),
                                   ),

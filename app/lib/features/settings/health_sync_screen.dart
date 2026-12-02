@@ -227,7 +227,7 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
                   spin ? ALoader(size: 14, color: a.ink) : AIcon(icon, size: 14, color: a.ink),
                   const SizedBox(width: 6),
-                  ExcludeSemantics(child: Text(text, style: px(13, weight: FontWeight.w700, color: a.ink))),
+                  Flexible(child: ExcludeSemantics(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(13, weight: FontWeight.w700, color: a.ink)))),
                 ]),
               ),
             ),
@@ -525,7 +525,11 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
                             Text(_platformName, style: px(20, weight: FontWeight.w700, color: a.ink, ls: -0.02)),
                           ]),
                         ),
-                        if (platform != null) ...<Widget>[const SizedBox(width: 12), _Status(cls: cls, label: statusLabel)],
+                        if (platform != null) ...<Widget>[
+                          const SizedBox(width: 12),
+                          // Long status copy (de, ru, kk) ellipsises inside the pill instead of pushing the header row.
+                          ConstrainedBox(constraints: const BoxConstraints(maxWidth: 160), child: _Status(cls: cls, label: statusLabel)),
+                        ],
                       ]),
                     ),
                     ...content,
@@ -579,7 +583,7 @@ class _Status extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
         Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Text(label, style: px(12, weight: FontWeight.w700, color: fg)),
+        Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(12, weight: FontWeight.w700, color: fg))),
       ]),
     );
   }

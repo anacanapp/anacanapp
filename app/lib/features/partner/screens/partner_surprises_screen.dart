@@ -238,7 +238,14 @@ class _SurpriseTabState extends ConsumerState<SurpriseTab> {
             Row(children: [
               AIcon(AIcons.clock, size: 16, color: s.partner),
               const SizedBox(width: 8),
-              Text('${tr('surprisetab_planlanmis_surprizler_3cd66a', 'Planlanmış Sürprizlər (')}${planned.length})', style: Tw.base.copyWith(fontWeight: FontWeight.w600)),
+              Flexible(
+                child: Text(
+                  '${tr('surprisetab_planlanmis_surprizler_3cd66a', 'Planlanmış Sürprizlər (')}${planned.length})',
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: Tw.base.copyWith(fontWeight: FontWeight.w600),
+                ),
+              ),
             ]),
             for (final p in planned) ...[
               const SizedBox(height: 12),
@@ -263,7 +270,14 @@ class _SurpriseTabState extends ConsumerState<SurpriseTab> {
                           Row(children: [
                             AIcon(AIcons.calendar, size: 12, color: muted),
                             const SizedBox(width: 4),
-                            Text(_dateLong(p['planned_date'], 'd MMMM yyyy'), style: Tw.sm.copyWith(color: muted)),
+                            Flexible(
+                              child: Text(
+                                _dateLong(p['planned_date'], 'd MMMM yyyy'),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: Tw.sm.copyWith(color: muted),
+                              ),
+                            ),
                           ]),
                         ]),
                       ),

@@ -234,24 +234,37 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                 ),
                 const SizedBox(height: 12),
                 Row(children: <Widget>[
-                  if (n.type == 'moderation_action' && widget.onNavigateToModeration != null)
-                    AButton(
-                      key: ValueKey<String>('notification-moderation-${n.id}'),
-                      variant: AButtonVariant.pillSoft,
-                      onPressed: () {
-                        unawaited(_actions.markAsRead(n.id));
-                        widget.onNavigateToModeration!();
-                      },
-                      child: Text(moderatorText('details')),
+                  // The open/details action yields to the read/delete pills on narrow phones and long locales: it
+                  // scales down instead of pushing the row past the card edge.
+                  Expanded(
+                    child: Align(
+                      alignment: AlignmentDirectional.centerStart,
+                      child: FittedBox(
+                        fit: BoxFit.scaleDown,
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                          if (n.type == 'moderation_action' && widget.onNavigateToModeration != null)
+                            AButton(
+                              key: ValueKey<String>('notification-moderation-${n.id}'),
+                              variant: AButtonVariant.pillSoft,
+                              onPressed: () {
+                                unawaited(_actions.markAsRead(n.id));
+                                widget.onNavigateToModeration!();
+                              },
+                              child: Text(moderatorText('details')),
+                            ),
+                          if (community && widget.onNavigateToCommunity != null)
+                            AButton(
+                              key: ValueKey<String>('notification-open-${n.id}'),
+                              variant: AButtonVariant.pillSoft,
+                              onPressed: () => _openCommunity(n),
+                              child: Text(n.type == 'community_follow' ? tr('community_view_profile', 'Profilə bax') : tr('notifications_open_content', 'Paylaşıma keç')),
+                            ),
+                        ]),
+                      ),
                     ),
-                  if (community && widget.onNavigateToCommunity != null)
-                    AButton(
-                      key: ValueKey<String>('notification-open-${n.id}'),
-                      variant: AButtonVariant.pillSoft,
-                      onPressed: () => _openCommunity(n),
-                      child: Text(n.type == 'community_follow' ? tr('community_view_profile', 'Profilə bax') : tr('notifications_open_content', 'Paylaşıma keç')),
-                    ),
-                  const Spacer(),
+                  ),
+                  const SizedBox(width: 8),
                   if (!n.isRead) ...<Widget>[
                     pill(tr('notificationsscreen_read', 'Oxundu'), key: ValueKey<String>('notification-read-${n.id}'), bg: a.peach1, fg: a.accentInk, onTap: () => unawaited(_actions.markAsRead(n.id))),
                     const SizedBox(width: 8),
