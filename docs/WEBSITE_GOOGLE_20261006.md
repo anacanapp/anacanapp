@@ -292,3 +292,7 @@ handoff-a daxil edilmir.
 - Also shipped from the repo: Spain 19-week / Poland 41-week leave data (cff54eb2) and the period-word redirects.
 - Canary before switch: en/ru/tr pages identical to live, az pages differ only by the footer link; /az/biznes/ 200,
   /en/biznes/ 404.
+- Redesign (2026-12-02, second deploy): photo-led layout, Azerbaijani-only wording, seven generated images in
+  `public/website/images/biznes/` (Runware, Nano Banana Pro). Website `17abf1b3…` (rollback
+  `website-runtime-plan.before-biz2.json` → `503a4cb7…`), gateway `6453fbd8…` (plan `biz2-web-plan.json`, rollback
+  `rollback-biz2-web-plan.json` → `243a7cc1…`). Canary: every other page identical to live.
