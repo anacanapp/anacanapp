@@ -123,7 +123,7 @@ class ByPartner extends StatelessWidget {
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        Text('by', style: TextStyle(fontSize: 12, color: s.mutedForeground)),
+        Text(trInline('PartnerShop.tsx', 'by'), style: TextStyle(fontSize: 12, color: s.mutedForeground)),
         const SizedBox(width: 6),
         if (p.logoUrl != null)
           Semantics(
@@ -1036,6 +1036,8 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                   child: EditableTextField(
                     controller: _query,
                     placeholder: tr('partnershop_search_placeholder', 'Axtar: salfet, krem, bez...'),
+                    // text-sm loses to keyboard.css on phones.
+                    style: phoneInputStyle(context, TextStyle(fontSize: 14, color: s.foreground)),
                     onChanged: (_) => setState(() {}),
                   ),
                 ),

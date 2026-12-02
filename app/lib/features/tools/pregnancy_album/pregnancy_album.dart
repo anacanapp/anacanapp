@@ -423,7 +423,7 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
               child: Row(children: [
                 cell(tr('pregnancyalbum_sehife_fd1fa9', 'Səhifə'), '9+'),
                 const SizedBox(width: 8),
-                cell('Format', 'A4'),
+                cell(trInline('PregnancyAlbum.tsx', 'Format'), trInline('PregnancyAlbum.tsx', 'A4')),
                 const SizedBox(width: 8),
                 cell(tr('pregnancyalbum_catdirilma_e955cf', 'Çatdırılma'), tr('pregnancyalbum_3_5_gun_5d513c', '3-5 gün')),
               ]),
@@ -681,13 +681,14 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                             key: const ValueKey('album-caption'),
                             controller: _caption,
                             autofocus: true,
-                            style: px(14, color: white),
+                            // keyboard.css lifts the inherited 14px to 16px on phones.
+                            style: phoneInputStyle(context, px(14, color: white)),
                             cursorColor: white,
                             decoration: InputDecoration(
                               isCollapsed: true,
                               border: InputBorder.none,
                               hintText: tr('pregnancyalbum_basliq_elave_edin_082901', 'Başlıq əlavə edin...'),
-                              hintStyle: px(14, color: const Color(0x80FFFFFF)),
+                              hintStyle: phoneInputStyle(context, px(14, color: const Color(0x80FFFFFF))),
                             ),
                           ),
                         ),

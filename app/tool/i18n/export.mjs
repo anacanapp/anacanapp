@@ -23,6 +23,8 @@ import { buildLanguagePacks, canonicalJson } from '../../../scripts/i18n/content
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const APP = join(ROOT, 'app');
 const CHECK = process.argv.includes('--check');
+const ICU_STAMP = `// ICU ${process.versions.icu}, CLDR ${process.versions.cldr}\n`;
+const stampedIcu = text => /^\/\/ ICU (\S+), CLDR (\S+)$/m.exec(text ?? '')?.slice(1).join('/') ?? null;
 const COPY_PREFIX = '@copy.';
 const sha256 = text => createHash('sha256').update(text, 'utf8').digest('hex');
 const readJson = path => JSON.parse(readFileSync(join(ROOT, path), 'utf8'));
@@ -217,7 +219,8 @@ const UNIT_KEYS = { day: ['long'], week: ['long'], month: ['long'], year: ['long
 const unitPatterns = {};
 for (const code of EXPANSION) {
   const rules = new Intl.PluralRules(locale(code));
-  const categories = rules.resolvedOptions().pluralCategories;
+  // V8 versions disagree on the order of pluralCategories; sort so the output only depends on ICU data.
+  const categories = [...rules.resolvedOptions().pluralCategories].sort();
   unitPatterns[code] = {};
   for (const [unit, widths] of Object.entries(UNIT_KEYS)) for (const width of widths) {
     const formatter = new Intl.NumberFormat(locale(code), { style: 'unit', unit, unitDisplay: width, maximumFractionDigits: 2 });
@@ -285,7 +288,7 @@ const Set<String> kRtlLanguages = {${RTL_LANGS.map(dartString).join(', ')}};
 emit('lib/core/i18n/generated/startup_copy.g.dart', `${header('src/lib/startup-i18n.ts')}
 const Map<String, Map<String, String>> kStartupCopy = ${dartValue(STARTUP_COPY)};
 `);
-emit('lib/core/i18n/generated/intl_data.g.dart', `${header('Node ICU (Intl) as used by src/lib/date-utils.ts, src/lib/count-format.ts')}
+emit('lib/core/i18n/generated/intl_data.g.dart', `${header('Node ICU (Intl) as used by src/lib/date-utils.ts, src/lib/count-format.ts')}${ICU_STAMP}
 /// Intl.DateTimeFormat(locale, options) templates for the pack languages. Tokens: {d} day, {M} month name,
 /// {y} year, {H} 2-digit hour (h23), {m} 2-digit minute. months[i] is the month text in that pattern.
 const Map<String, Map<String, (String, List<String>)>> kDateTemplates = {
@@ -337,6 +340,8 @@ const golden = { trCases, copyCases, startupCases, dates: dateGolden, weekdays, 
     return { input: words, sorted: [...words].sort((a, b) => a.localeCompare(b, 'en')) };
   })() };
 emit('test/core/i18n/fixtures/golden.json', `${JSON.stringify(golden)}\n`);
+// Outputs whose content comes from the running Node's ICU/CLDR data (formats, plural rules, collation).
+const ICU_DERIVED = new Set(['lib/core/i18n/generated/intl_data.g.dart', 'test/core/i18n/fixtures/golden.json'].map(out => join(APP, out)));
 
 // Content samples: real public rows (scripts/i18n/catalog-fixtures.json) and their translations in the
 // pack bundles, plus synthetic canonicalisation cases and a small Node-built pack.
@@ -380,8 +385,16 @@ const contentFixture = { source: 'scripts/i18n/catalog-fixtures.json + scripts/i
 emit('test/core/content_packs/fixtures/content_samples.json', `${JSON.stringify(contentFixture)}\n`);
 
 // ── Write or check ──
+// A different ICU/CLDR (another Node build, e.g. on CI) legitimately formats differently: --check then
+// skips the ICU-derived outputs instead of failing. Regenerate them with the stamped ICU version.
+const intlPath = join(APP, 'lib/core/i18n/generated/intl_data.g.dart');
+const committedIcu = stampedIcu(existsSync(intlPath) ? readFileSync(intlPath, 'utf8') : null);
+const runningIcu = `${process.versions.icu}/${process.versions.cldr}`;
+const skipIcu = CHECK && committedIcu !== null && committedIcu !== runningIcu;
+if (skipIcu) console.log(`ICU ${runningIcu} differs from the generator's ICU ${committedIcu}: ICU-derived outputs not checked`);
 let stale = [];
 for (const [path, text] of [...outputs].sort(([a], [b]) => a < b ? -1 : 1)) {
+  if (skipIcu && ICU_DERIVED.has(path)) continue;
   const current = existsSync(path) ? readFileSync(path, 'utf8') : null;
   if (current === text) continue;
   stale.push(relative(ROOT, path));

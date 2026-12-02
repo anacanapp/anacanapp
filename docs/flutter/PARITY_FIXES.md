@@ -32,6 +32,20 @@ Qərar (2026-11-27): köçürmədə tapılan qüsurlar Flutter-də düzəldilir.
 | Nailiyyət açılarkən istifadəçinin nailiyyətləri hələ yüklənməyibsə yoxlama boş siyahıya baxırdı (DB dublikat xətasına güvənirdi) | `useAchievements.ts` | Flutter-də əvvəl yüklənir |
 | Körpə albomunda silmə təsdiqi brauzerin `window.confirm`-i idi | `BabyMonthlyAlbum.tsx` | Flutter-də tətbiq daxili dialoq (Ləğv / Sil) |
 | Böyümə ölçülərində onluq vergül ("5,2") yazmaq olmurdu (number input) | `BabyGrowthTracker.tsx` | Flutter-də qəbul olunur |
+| **Çökmə (iOS 60.0.5):** premium istifadəçi Profil → "Abunəliyim" açanda tətbiq bağlanırdı: ekran RevenueCat qurulmamış `getCustomerInfo` göndərirdi və PurchasesHybridCommon `fatalError("Purchases has not been configured")` atırdı. İndi ekran quraşdırmanı gözləyir, bütün RevenueCat çağırışları `isConfigured` yoxlayır (`BILLING_UNAVAILABLE`) | Flutter qüsuru (crash log `Runner-2026-11-28-170519.ips`) | düzəldilib; `test/app/premium_profile_billing_test.dart` |
+| Klaviatura bağlanmırdı (rəy, mesaj, AI): Flutter mobil TextField kənara toxunanda heç nə etmir. Kökdə `KeyboardDismissScope`: kənara toxunma və şaquli sürüşdürmə klaviaturanı bağlayır (WebView kimi); çat composer-lərində göndər/emoji klaviaturanı saxlayır | Flutter qüsuru | düzəldilib |
+| iOS-da kənardan sürüşdürərək geri qayıtma yox idi: interaktiv edge swipe-back (20 px zona, 35% və ya sürətli flick), Android geri düyməsi ilə eyni handler-lər; Android-də sistem jesti qalır | native əlavə | əlavə edilib |
+| Native kanallar: Android reklam `show` və iOS TikTok `start` Flutter-ə iki dəfə cavab verə bilirdi; iOS kanalları obyekt yoxdursa cavabsız qalırdı | Flutter qüsuru | düzəldilib |
+| Health (Android): `isHealthAvailable`-dan əvvəl çağırış çökürdü; indi Health Connect klienti yaradılır | capacitor-health 8.1.2 | düzəldilib |
+| Health (Android): məşqin `sourceName`-i cihaz modelini iki dəfə təkrarlayırdı | capacitor-health 8.1.2 | düzəldilib |
+| Health (iOS): boş icazə siyahısı HealthKit daxilində çökürdü; indi "heç nə verilməyib" | capacitor-health 8.1.2 | düzəldilib |
+| Meta: App ID və client token repoda yazılmışdı; indi yalnız Codemagic dəyişənlərindən (`FACEBOOK_APP_ID`, `FACEBOOK_CLIENT_TOKEN`), boş olanda SDK işə düşmür | `strings.xml`, `Info.plist` | qəsdən |
+| TikTok (Android): plugin Flutter-ə iki dəfə cavab verirdi (Capacitor dözürdü, Flutter çökür) | `packages/tiktok-events` | düzəldilib |
+| Tarixlər: ay/gün adları 25 dilin 13-də React-dan fərqli idi (məs. az "5 yanvar" ↔ React "5 Yanvar"); indi React-ın date-fns adları | `date_utils.dart` (Flutter qüsuru) | düzəldilib; `date_fns_parity_test.dart` |
+| ~60 sərt yazılmış mətn (Match, SOS, PREMIUM, story etiketləri, placeholder-lər) React-da tərcümə olunurdu | Flutter qüsuru | `trInline` ilə düzəldilib |
+| React məlumat qüsuru: `settingsscreen_sil_27792d` və `safetylookup_ai_ile_axtaris_edin_780816` az/de/ar/ka/kk/uz-da tək `\`; `appearancescreen_vurgu` az-da xarab ("VurÄŸu"); `usestoryreplies_i_stifadeci_b6bdd6` az-da escape kodları | `src/locales/az.json`, `scripts/i18n/*.seed.json` | Flutter-də müvəqqəti həll; əsl düzəliş React mənbəsində, sonra `export.mjs` |
+| Yeniləmə: məxfilik razılığı (`anacan_privacy_consent_v1`) 53.0 ixracında yox idi və hər yeniləmədə itirdi; indi hər açılışda Preferences-dən bərpa olunur (React kimi) | `privacy-consent.ts` / importer | düzəldilib |
+| Yeniləmə: yeniləmə anında çıxış etmiş istifadəçinin cihazdakı məlumatları (göndərilməmiş qeydlər, planlar) atılırdı; indi bütün hesabların açarları idxal olunur | Flutter importer | düzəldilib |
 | Native reklam kartı: `offer` kartının qırıq xətli haşiyəsi düz çəkilir; `minimal` kartın vurğu zolağı vahid haşiyənin içindədir | `NativeAdCard.tsx` | Flutter məhdudiyyəti |
 | Reseptlər çıxış reklamı bütün `recipes_banner` səthləri ilə qeydə alınır (siyahını detaldan ayırmaq olmur) — siyahı açıq olanda da əvvəlcədən yüklənə bilər | `AdExperienceProvider.tsx` | boşluq |
 | Story fasiləsi səthi ilk `opportunity()`-dən sonuncudan 60 s sonraya qədər saxlanılır | `StoryViewer.tsx` | boşluq |

@@ -563,7 +563,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         fieldKey: const ValueKey('auth-email'),
         icon: AIcons.mail,
         controller: _email,
-        placeholder: 'E-mail',
+        placeholder: trInline('AuthScreen.tsx', 'E-mail'),
         focusColor: focus,
         keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email],
@@ -827,7 +827,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             fieldKey: const ValueKey('auth-partner-code'),
             icon: AIcons.sparkles,
             controller: _partnerCode,
-            placeholder: 'ANACAN-XXXX',
+            placeholder: trInline('AuthScreen.tsx', 'ANACAN-XXXX'),
             focusColor: focus,
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [_UpperCaseFormatter()],
@@ -965,7 +965,8 @@ class _PartnerPairingRetryState extends State<PartnerPairingRetry> {
             enabled: !_busy,
             autocorrect: false,
             inputFormatters: [_UpperCaseFormatter(maxLength: 64)],
-            style: sm,
+            // shadcn Input: text-base (16/24) below 768px (keyboard.css agrees), md:text-sm from there.
+            style: phoneInputStyle(context, sm, lineHeightPx: 24),
             decoration: InputDecoration(
               isCollapsed: true,
               border: InputBorder.none,

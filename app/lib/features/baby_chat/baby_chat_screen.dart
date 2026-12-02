@@ -297,7 +297,8 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
     );
 
     final canSend = _draft.text.trim().isNotEmpty && !_typing;
-    final input = DecoratedBox(
+    // Taps on the input bar (send) keep the keyboard open; the app-wide KeyboardDismissScope closes it elsewhere.
+    final input = TextFieldTapRegion(child: DecoratedBox(
       decoration: BoxDecoration(color: a.surface.withValues(alpha: a.surface.a * 0.7), border: Border(top: BorderSide(color: a.line))),
       child: Padding(
         padding: EdgeInsets.fromLTRB(12, 10, 12, 10 + (insets.bottom > 0 ? 0 : pad.bottom)),
@@ -318,7 +319,7 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
                 child: Stack(alignment: AlignmentDirectional.centerStart, children: [
                   if (_draft.text.isEmpty)
                     IgnorePointer(
-                      child: Text(u('placeholder'), maxLines: 1, overflow: TextOverflow.clip, style: TextStyle(fontSize: 15, color: a.inkFaint, height: 1.2)),
+                      child: Text(u('placeholder'), maxLines: 1, overflow: TextOverflow.clip, style: phoneInputStyle(context, TextStyle(fontSize: 15, color: a.inkFaint, height: 1.2))),
                     ),
                   EditableText(
                     key: const ValueKey('bc-input'),
@@ -326,7 +327,8 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
                     focusNode: _focus,
                     maxLines: 1,
                     inputFormatters: [LengthLimitingTextInputFormatter(300)],
-                    style: TextStyle(fontSize: 15, color: a.ink, height: 1.2),
+                    // `.bc-input input` (15px) loses to keyboard.css's phone rule.
+                    style: phoneInputStyle(context, TextStyle(fontSize: 15, color: a.ink, height: 1.2)),
                     cursorColor: a.ink,
                     backgroundCursorColor: a.inkFaint,
                     textInputAction: TextInputAction.send,
@@ -354,7 +356,7 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
           ),
         ]),
       ),
-    );
+    ));
 
     return DecoratedBox(
       decoration: BoxDecoration(
