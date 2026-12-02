@@ -10,6 +10,7 @@ import {DETAIL_PAGES,type DetailPage,isShopPage,isCalcPage,sitePath} from './rou
 import { rememberDownloadSource } from './store-links';
 import CalcPageView from './CalcPages';
 import ShopPage from './Shop';
+import BusinessPage from './Business';
 import { NewsArticlePage, NewsListPage } from './News';
 import { isToolPage } from './tools/tool-routes';
 import ToolPageView from './tools/ToolPages';
@@ -25,7 +26,7 @@ export default function Website({boot}:{boot:WebsiteBoot}) {
     rememberDownloadSource(`${page}_${section}`);
   };
   return <WebsiteContext.Provider value={boot}><div onClickCapture={remember} className="anacan-website" lang={boot.route.language} dir={boot.route.language==='ar'?'rtl':'ltr'}><WebsiteHeader/><main id="main" className={`site-main site-page-${page}`}>
-    {(DETAIL_PAGES as readonly string[]).includes(page)?<DetailPageView kind={page as DetailPage}/>:isShopPage(page)?<ShopPage kind={page}/>:isToolPage(page)?<ToolPageView kind={page}/>:isCalcPage(page)?<CalcPageView kind={page}/>:page==='news'?<NewsListPage/>:page==='newsArticle'?<NewsArticlePage/>:page==='home'?<Home/>:page==='journal'?<Journal/>:page==='article'?<ArticlePage/>:page==='ovulation'||page==='dueDate'?<CalculatorPage kind={page}/>:page==='tools'?<ToolsPage/>:page==='features'?<FeaturesPage/>:page==='faq'?<FaqPage/>:page==='editorial'?<EditorialPage/>:page==='contact'?<ContactPage/>:page==='download'?<DownloadPage/>:page==='privacy'||page==='terms'?<LegalPage kind={page}/>:page==='symptoms'?<SymptomsPage/>:page==='simulator'?<SimulatorPage/>:<NotFoundPage/>}
+    {(DETAIL_PAGES as readonly string[]).includes(page)?<DetailPageView kind={page as DetailPage}/>:isShopPage(page)?<ShopPage kind={page}/>:page==='business'?<BusinessPage/>:isToolPage(page)?<ToolPageView kind={page}/>:isCalcPage(page)?<CalcPageView kind={page}/>:page==='news'?<NewsListPage/>:page==='newsArticle'?<NewsArticlePage/>:page==='home'?<Home/>:page==='journal'?<Journal/>:page==='article'?<ArticlePage/>:page==='ovulation'||page==='dueDate'?<CalculatorPage kind={page}/>:page==='tools'?<ToolsPage/>:page==='features'?<FeaturesPage/>:page==='faq'?<FaqPage/>:page==='editorial'?<EditorialPage/>:page==='contact'?<ContactPage/>:page==='download'?<DownloadPage/>:page==='privacy'||page==='terms'?<LegalPage kind={page}/>:page==='symptoms'?<SymptomsPage/>:page==='simulator'?<SimulatorPage/>:<NotFoundPage/>}
     <LanguageLinks/>
   </main><WebsiteFooter/></div></WebsiteContext.Provider>;
 }

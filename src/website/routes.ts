@@ -14,14 +14,17 @@ export const SHOP_PAGES=['books','cakes'] as const;
 export type ShopPage=typeof SHOP_PAGES[number];
 export const SHOP_SLUGS: Record<ShopPage,string> = { books:'kitablar', cakes:'tortlar' };
 export const isShopPage=(kind:string):kind is ShopPage=>(SHOP_PAGES as readonly string[]).includes(kind);
+/** Azerbaijani-only corporate page for employers (Anacan iş yerində): /az/biznes/. */
+export const BUSINESS_SLUG='biznes';
+export type BusinessPage='business';
 /** News in az and en (data in news.ts): list /az/xeberler/ and /en/news/, detail /<lang>/<list>/<localized-slug>/.
  * Other languages have no news pages; an item without a translation exists only in Azerbaijani. */
 export const NEWS_SLUG='xeberler';
 export const NEWS_SLUGS: Record<NewsLanguage,string> = { az:NEWS_SLUG, en:'news' };
 export type NewsPage='news'|'newsArticle';
 export const isNewsPage=(kind:string):kind is NewsPage=>kind==='news'||kind==='newsArticle';
-/** Pages that exist only under /az/ (no other-language alternates): the shop. */
-export const isAzOnlyPage=(kind:string)=>isShopPage(kind);
+/** Pages that exist only under /az/ (no other-language alternates): the shop and the business page. */
+export const isAzOnlyPage=(kind:string)=>isShopPage(kind)||kind==='business';
 const newsLanguage=(language:WebsiteLanguageCode):NewsLanguage=>isNewsLanguage(language)?language:'az';
 /** News alternates: the list in every news language, an item only in the languages it is translated into. */
 function newsAlternate(route: WebsiteRoute, language: WebsiteLanguageCode): string | undefined {
@@ -53,8 +56,8 @@ export { isToolPage, type ToolPage };
 export const CALC_PAGES=['pregnancyWeight','conception','periodCalendar','babyGrowth'] as const;
 export type CalcPage=typeof CALC_PAGES[number];
 export const isCalcPage=(kind:string):kind is CalcPage=>(CALC_PAGES as readonly string[]).includes(kind);
-export type WebsitePage = ShopPage | NewsPage | ToolPage | CalcPage | 'home' | 'journal' | 'tools' | 'ovulation' | 'dueDate' | 'symptoms' | 'features' | 'faq' | 'editorial' | 'contact' | 'download' | 'privacy' | 'terms' | 'simulator' | 'article' | 'notFound' | DetailPage;
-export type StaticPage = Exclude<WebsitePage, 'home' | 'article' | 'notFound' | ShopPage | NewsPage | ToolPage>;
+export type WebsitePage = ShopPage | BusinessPage | NewsPage | ToolPage | CalcPage | 'home' | 'journal' | 'tools' | 'ovulation' | 'dueDate' | 'symptoms' | 'features' | 'faq' | 'editorial' | 'contact' | 'download' | 'privacy' | 'terms' | 'simulator' | 'article' | 'notFound' | DetailPage;
+export type StaticPage = Exclude<WebsitePage, 'home' | 'article' | 'notFound' | ShopPage | BusinessPage | NewsPage | ToolPage>;
 type CoreStaticPage=Exclude<StaticPage,DetailPage|CalcPage>;
 
 /** Public URLs are a published contract, independent of translated UI copy. */
@@ -117,6 +120,7 @@ export function sitePath(language: WebsiteLanguageCode, kind: WebsitePage = 'hom
   }
   if (kind === 'notFound') return `/${language}/404/`;
   if (isShopPage(kind)) return `/az/${SHOP_SLUGS[kind]}/`;
+  if (kind === 'business') return `/az/${BUSINESS_SLUG}/`;
   if (kind === 'news') { const code = newsLanguage(language); return `/${code}/${NEWS_SLUGS[code]}/`; }
   if (kind === 'newsArticle') {
     if (!validWebsiteSlug(slug)) throw new Error('WEBSITE_NEWS_SLUG_REQUIRED');
@@ -179,6 +183,7 @@ export function resolveWebsiteRoute(pathname: string, articles: readonly Article
   if (!rest.length) return { route:{language,kind:'home'}, ...(!raw.endsWith('/') ? {redirect:sitePath(language)} : {}) };
   const shop = language === 'az' && rest.length === 1 ? SHOP_PAGES.find(item => SHOP_SLUGS[item] === rest[0]) : undefined;
   if (shop) return {route:{language,kind:shop},...(!raw.endsWith('/') ? {redirect:sitePath('az',shop)} : {})};
+  if (language === 'az' && rest.length === 1 && rest[0] === BUSINESS_SLUG) return {route:{language,kind:'business'},...(!raw.endsWith('/') ? {redirect:sitePath('az','business')} : {})};
   if (isNewsLanguage(language) && rest[0] === NEWS_SLUGS[language] && rest.length <= 2) {
     if (rest.length === 1) return {route:{language,kind:'news'},...(!raw.endsWith('/') ? {redirect:sitePath(language,'news')} : {})};
     const item = findNews(rest[1], language);

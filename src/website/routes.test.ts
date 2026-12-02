@@ -40,6 +40,15 @@ describe('shop pages (Azerbaijani only)', () => {
     expect(sitePath('az', 'books')).toBe('/az/kitablar/');
     expect(alternateRoute({ language: 'az', kind: 'cakes' }, 'en')).toBeUndefined();
   });
+  it('resolves the Azerbaijani-only business page /az/biznes/', async () => {
+    const { resolveWebsiteRoute, sitePath, alternateRoute, isAzOnlyPage } = await import('./routes');
+    expect(resolveWebsiteRoute('/az/biznes/').route.kind).toBe('business');
+    expect(resolveWebsiteRoute('/az/biznes').redirect).toBe('/az/biznes/');
+    expect(resolveWebsiteRoute('/en/biznes/').route.kind).toBe('notFound');
+    expect(sitePath('az', 'business')).toBe('/az/biznes/');
+    expect(isAzOnlyPage('business')).toBe(true);
+    expect(alternateRoute({ language: 'az', kind: 'business' }, 'ru')).toBeUndefined();
+  });
 });
 
 describe('news pages (English)', () => {

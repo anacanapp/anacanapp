@@ -96,7 +96,8 @@ const toolEntries=toolSitemapEntries();
 const newsEntries=newsSitemapEntries();
 // Azerbaijani-only shop pages (/az/kitablar/, /az/tortlar/): kept out of sitemaps until the owner opens them globally.
 const SHOP_IN_SITEMAP=false;
-const shopEntries=generatedAt=>SHOP_IN_SITEMAP?(renderer.SHOP_PAGES||[]).map(kind=>({path:sitePath('az',kind),updated:generatedAt})):[];
+// The business page (/az/biznes/) is Azerbaijani-only too but is always listed.
+const shopEntries=generatedAt=>[...(SHOP_IN_SITEMAP?(renderer.SHOP_PAGES||[]):[]),'business'].map(kind=>({path:sitePath('az',kind),updated:generatedAt}));
 const escape=value=>String(value).replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 async function sitemap(kind) {
   const entries=[];

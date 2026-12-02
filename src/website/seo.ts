@@ -9,6 +9,7 @@ import { findNews, isNewsLanguage, NEWS_LABELS, newsIn } from './news';
 const SHOP_META={
   books:['PDF çap kitabları uşaqlar üçün','6 aydan 6 yaşa qədər 70 çap kitabı: boyama, say, hərflər, məntiq. PDF e-poçtla gəlir, evdə A4 çap edin. 1 kitab 2,99 ₼, 10 kitabdan 1,50 ₼.'],
   cakes:['Uşaq və ana tortları, bento tortlar','Aylıq bento tortlar, 1 yaş paketi, hamiləlik və ailə tortları. Bakıda çatdırılma və ya götürmə, sifariş 48 saat əvvəldən.'],
+  business:['Anacan iş yerində: işçilər üçün hamiləlik və analıq dəstəyi','Şirkətlər üçün Anacan Premium: dövr, hamiləlik, dekret və körpənin ilk ili üçün işçilərinizə dəstək. Sağlamlıq məlumatları şirkətə açılmır. Təklif istəyin.'],
 } as const;
 /** News (az, en): the list uses NEWS_LABELS, detail pages use the item title and lead. */
 const newsMeta=(language:WebsiteLanguageCode)=>isNewsLanguage(language)?[NEWS_LABELS[language].metaTitle,NEWS_LABELS[language].metaDescription] as const:undefined;
@@ -66,7 +67,7 @@ export function websiteMeta(boot:WebsiteBoot) {
   const news=newsItem(boot);
   const tool=toolMeta(boot.route,{home:boot.copy.home,tools:boot.copy.tools});
   const calc=isCalcPage(kind)?calcContent(boot.route.language)[kind]:undefined;
-  const shop=isShopPage(kind)?SHOP_META[kind]:kind==='news'?newsMeta(boot.route.language):news?[fitNewsTitle(news.title),fitDescription(news.lead)] as const:tool?[tool.title,tool.description] as const:calc?[calc.title,calc.description] as const:undefined;
+  const shop=isShopPage(kind)||kind==='business'?SHOP_META[kind]:kind==='news'?newsMeta(boot.route.language):news?[fitNewsTitle(news.title),fitDescription(news.lead)] as const:tool?[tool.title,tool.description] as const:calc?[calc.title,calc.description] as const:undefined;
   const title=shop?shop[0]:kind==='article'?boot.article?.seoTitle||copy.notFound:detail?copy[`${kind}Title` as WebsiteCopyKey]:copy[labels[0]];
   const baseDescription=shop?shop[1]:kind==='article'?boot.article?.seoDescription||copy.notFoundDescription:detail?copy[`${kind}Description` as WebsiteCopyKey]:copy[labels[1]];
   // Journal page 2+ is indexable with its own title and description ("… – Səhifə 2").

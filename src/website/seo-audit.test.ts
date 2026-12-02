@@ -51,7 +51,7 @@ function toolRoutes(code:WebsiteLanguageCode):WebsiteRoute[] {
 function staticRoutes(code:WebsiteLanguageCode):WebsiteRoute[] {
   const routes:WebsiteRoute[]=[{language:code,kind:'home'},...(Object.keys(PAGE_SLUGS[code]) as StaticPage[]).map(kind=>({language:code,kind,page:1}))];
   for(let page=2;page<=pageCount(code);page++)routes.push({language:code,kind:'journal',page});
-  if(code==='az')routes.push(...SHOP_PAGES.map(kind=>({language:code,kind})));
+  if(code==='az')routes.push(...SHOP_PAGES.map(kind=>({language:code,kind})),{language:code,kind:'business'});
   if(isNewsLanguage(code))routes.push({language:code,kind:'news'},...newsIn(code).map(item=>({language:code,kind:'newsArticle' as const,slug:item.slug})));
   routes.push(...toolRoutes(code));
   return routes;

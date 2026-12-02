@@ -20,8 +20,8 @@ export function Brand() {
 /** Azerbaijani-only shop links; the products are sold in Azerbaijan only. */
 const SHOP_LINKS=[['books','Kitablar'],['cakes','Tortlar']] as const;
 /** News link (footer and mobile menu) on the news languages (az, en); az also lists the shop links. */
-const localLinks=(language:string):ReadonlyArray<readonly ['books'|'cakes'|'news',string]>=>
-  language==='az'?[...SHOP_LINKS,['news',NEWS_LABELS.az.news]]:isNewsLanguage(language)?[['news',NEWS_LABELS[language].news]]:[];
+const localLinks=(language:string):ReadonlyArray<readonly ['books'|'cakes'|'news'|'business',string]>=>
+  language==='az'?[...SHOP_LINKS,['news',NEWS_LABELS.az.news],['business','Şirkətlər üçün']]:isNewsLanguage(language)?[['news',NEWS_LABELS[language].news]]:[];
 export function WebsiteHeader() {
   const { route, article, basePath, href, t } = useWebsite();
   const [open,setOpen] = useState(false);
