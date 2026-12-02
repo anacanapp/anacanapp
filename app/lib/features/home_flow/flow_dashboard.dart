@@ -269,7 +269,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
             child: Text.rich(
               TextSpan(
                 children: [
-                  TextSpan(text: trInline('flow_dashboard.dart', 'Tsiklin {day} günü').replaceFirst('{day}', '$currentDay${azOrdinal(currentDay)}')),
+                  TextSpan(text: trInline('flow_dashboard.dart', 'Tsiklin {day} günü').replaceFirst('{day}', _dayLabel(currentDay))),
                   const TextSpan(text: '\n'),
                   TextSpan(
                     text: info.labelAz,
@@ -412,7 +412,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
                 label: trInline(
                   'flow_dashboard.dart',
                   'Tsikl dairəsi: {len} günün {day} günü',
-                ).replaceFirst('{len}', '$cl').replaceFirst('{day}', '$currentDay${azOrdinal(currentDay)}'),
+                ).replaceFirst('{len}', '$cl').replaceFirst('{day}', _dayLabel(currentDay)),
                 excludeSemantics: true,
                 child: FlowCycleRing(
                   cycleLength: cl,
@@ -1146,3 +1146,6 @@ class _SpinnerPainter extends CustomPainter {
   @override
   bool shouldRepaint(_SpinnerPainter old) => old.color != color;
 }
+
+/// "14-cü" in Azerbaijani; other languages get the bare number (their templates carry their own wording).
+String _dayLabel(int day) => currentLanguage() == 'az' ? '$day${azOrdinal(day)}' : '$day';
