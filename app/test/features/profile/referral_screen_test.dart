@@ -8,6 +8,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../settings/support/harness.dart';
+import '../tools/hub/v4_fonts.dart';
 
 class FakeReferral implements ReferralRepository {
   FakeReferral({this.redeemed = false, this.answer = const {'success': true}});
@@ -41,7 +42,7 @@ class FakeReferral implements ReferralRepository {
 }
 
 void main() {
-  setUpAll(loadAnacanFonts);
+  setUpAll(loadHubV4Fonts);
 
   screenTest('shows the code, the stats and the invited list', (tester) async {
     await pumpApp(tester, ReferralScreen(onBack: () {}), scroll: false, overrides: [

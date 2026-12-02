@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../settings/support/harness.dart';
+import '../tools/hub/v4_fonts.dart';
 import 'profile_screen_test.dart' show FakeChildren;
 
 Map<String, dynamic> form({String stage = 'bump', String lmp = '', String due = '', String multiples = 'single', String chorion = '', String birth = '', String gender = ''}) => {
@@ -56,7 +57,7 @@ class FakeActions implements AccountActions {
 }
 
 void main() {
-  setUpAll(loadAnacanFonts);
+  setUpAll(loadHubV4Fonts);
 
   group('buildProfileUpdate', () {
     test('LMP mode on a new bump stage writes both dates (due = LMP + 280)', () {

@@ -18,7 +18,13 @@ import 'package:flutter_test/flutter_test.dart';
 import '../../support/i18n_fakes.dart';
 import 'support/tools_harness.dart';
 
-Finder inSection(String key, String text) => find.descendant(of: find.byKey(TourTargets.key('tools-$key')), matching: find.text(text));
+/// The PRO chip of a tool card (v4: Premium tools a free user would have to unlock).
+bool hasPro(String toolId) =>
+    find.descendant(of: find.byKey(TourTargets.key('tool-$toolId')), matching: find.text('PRO')).evaluate().isNotEmpty;
+
+/// The overview rows (tour target `tools-free` / `tools-premium`).
+Finder inRows(String text, {bool premium = false}) =>
+    find.descendant(of: find.byKey(TourTargets.key(premium ? 'tools-premium' : 'tools-free')), matching: find.text(text));
 
 void main() {
   group('ToolsHub loading, offline and search', () {
@@ -53,7 +59,7 @@ void main() {
       await tester.pump();
       expect(find.text('Ağlama tərcüməçisi'), findsOneWidget);
       expect(find.text('Reseptlər'), findsNothing);
-      expect(find.text('1 nəticə'), findsOneWidget);
+      expect(find.text('"aglama terc" üzrə 1 alət'), findsOneWidget);
       await tester.enterText(find.byType(EditableText), 'zzz');
       await tester.pump();
       expect(find.text('Alət tapılmadı'), findsOneWidget);
@@ -62,13 +68,13 @@ void main() {
       await tester.tap(find.text('Hamısını göstər'));
       await tester.pump();
       expect(find.text('Reseptlər'), findsOneWidget);
-      expect(find.text('Ödənişsiz alətlər'), findsOneWidget);
+      expect(find.byKey(TourTargets.key('tools-free')), findsOneWidget);
       await tearDownTree(tester);
     });
   });
 
   group('ToolsHub free vs Premium gating', () {
-    testWidgets('limited tools sit in the free section with a hint and open for free users; premium tools show the paywall', (tester) async {
+    testWidgets('limited tools carry a hint and no PRO chip and open for free users; premium tools show the paywall', (tester) async {
       final h = HubHarness(rows: [
         cfg('recipes', 'Reseptlər', {'premium_type': 'premium_only'}),
         cfg('cry-translator', 'Ağlama tərcüməçisi'),
@@ -84,19 +90,19 @@ void main() {
       // recipes (code list); poop-scanner has no in-tool limit, so an admin limited_total keeps it Premium.
       expect(find.text('Pulsuz · limitli'), findsOneWidget);
       // 2026-11-09: Əlavə qida bələdçisi is Premium-only.
-      expect(inSection('premium', sfg), findsOneWidget);
-      expect(inSection('free', 'Reseptlər'), findsOneWidget);
-      expect(inSection('free', 'Foto çəkiliş'), findsNothing);
-      expect(inSection('free', 'Nəcis skaneri'), findsNothing);
-      expect(inSection('free', tracker), findsNothing);
-      expect(inSection('premium', 'Ağlama tərcüməçisi'), findsOneWidget);
-      // Fotosessiya: Premium section, but it opens for a free user (no paywall on the tile).
-      expect(inSection('premium', 'Foto çəkiliş'), findsOneWidget);
+      expect(inRows(sfg), findsOneWidget);
+      expect(hasPro('solid-food-guide'), isTrue);
+      expect(hasPro('recipes'), isFalse);
+      expect(hasPro('poop-scanner'), isTrue);
+      expect(hasPro('cry-translator'), isTrue);
+      // Fotosessiya: Premium (PRO chip), but it opens for a free user (no paywall on the tile).
+      expect(hasPro('photoshoot'), isTrue);
       // Baby tracker stays fully Premium (owner decision 2026-11-08).
-      expect(inSection('premium', tracker), findsOneWidget);
+      expect(inRows(tracker), findsOneWidget);
+      expect(hasPro('baby-tracker'), isTrue);
       // Free: Reseptlər + the virtual Uşaq məşqləri tile (mommy, az content), as in React.
-      expect(find.text('2 alət'), findsOneWidget);
-      expect(find.text('5 alət'), findsOneWidget);
+      expect(hasPro('kid-exercises'), isFalse);
+      expect(find.text('PRO'), findsNWidgets(5));
 
       await tester.tap(find.text('Ağlama tərcüməçisi'));
       await tester.pump();
@@ -112,13 +118,13 @@ void main() {
       await tester.tap(find.text('Bürc'));
       await tester.pump();
       expect(h.paywalls, isEmpty);
-      expect(find.text('Ödənişsiz alətlər'), findsNothing);
+      expect(find.byKey(TourTargets.key('tools-free')), findsNothing);
       // No tool registered for the id: the shell placeholder stands in.
       expect(find.byKey(const ValueKey('placeholder-tool:horoscope')), findsOneWidget);
       await tearDownTree(tester);
     });
 
-    testWidgets('a preview tool opens for a free user; a premium user sees the Premium section as open', (tester) async {
+    testWidgets('a preview tool opens for a free user; a premium user sees no PRO chips', (tester) async {
       final h = HubHarness(rows: [cfg('photoshoot', 'Foto çəkiliş')], registry: fakeRegistry([ToolId.photoshoot]));
       await h.pump(tester);
       await tester.tap(find.text('Foto çəkiliş'));
@@ -134,7 +140,8 @@ void main() {
         subscription: const SubscriptionState(isPremium: true, entitlementReady: true),
       );
       await premium.pump(tester);
-      expect(find.text('Sizdə açıqdır'), findsOneWidget);
+      expect(find.text('PRO'), findsNothing);
+      expect(inRows('Ağlama tərcüməçisi', premium: true), findsOneWidget);
       await tester.tap(find.text('Ağlama tərcüməçisi'));
       await tester.pump();
       expect(premium.paywalls, isEmpty);
@@ -150,7 +157,9 @@ void main() {
       );
       await h.pump(tester);
       // mini-games: a DB premium flag makes it Premium; the tile goes through gatedOpenTool → paywall.
-      await tester.tap(find.text('Mini Oyunlar'));
+      // Featured card ("Həftənin seçimi") and the Əyləncə row card both open it.
+      expect(find.text('Mini Oyunlar'), findsNWidgets(2));
+      await tester.tap(find.text('Mini Oyunlar').last);
       await tester.pump();
       await tester.pump();
       expect(h.paywalls, ['mini-games']);
@@ -203,16 +212,51 @@ void main() {
     });
   });
 
-  group('ToolsHub ordering', () {
-    testWidgets('hero tools lead their section in hero_order', (tester) async {
+  group('ToolsHub v4 categories', () {
+    testWidgets('category chips and "Hamısı" filter the list into a grid; the header pill opens the paywall', (tester) async {
       final h = HubHarness(rows: [
-        cfg('first-aid', 'A first', {'is_premium': false}),
-        cfg('doctors', 'B second', {'is_premium': false, 'is_hero': true, 'hero_order': 2}),
-        cfg('hospital', 'C third', {'is_premium': false, 'is_hero': true, 'hero_order': 1}),
+        cfg('recipes', 'Reseptlər', {'is_premium': false}),
+        cfg('cry-translator', 'Ağlama tərcüməçisi'),
+        cfg('kick', 'Təpik', {'is_premium': false, 'life_stages': ['bump', 'mommy']}),
       ]);
       await h.pump(tester);
-      final xs = ['C third', 'B second', 'A first'].map((t) => tester.getCenter(find.text(t)).dx).toList();
+      expect(find.text('Körpə üçün'), findsOneWidget);
+      expect(find.text('Ana üçün'), findsOneWidget);
+      expect(find.byKey(const ValueKey('toolshub-cat-pregnancy')), findsOneWidget);
+      expect(find.byKey(const ValueKey('toolshub-cat-fun')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('toolshub-cat-baby')));
+      await tester.pump();
+      expect(find.text('Ağlama tərcüməçisi'), findsOneWidget);
+      expect(find.text('Reseptlər'), findsNothing);
+      expect(find.byKey(TourTargets.key('tools-free')), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('toolshub-cat-all')));
+      await tester.pump();
+      await tester.tap(find.byKey(const ValueKey('toolshub-all-mom')));
+      await tester.pump();
+      expect(find.text('Reseptlər'), findsOneWidget);
+      expect(find.text('Ağlama tərcüməçisi'), findsNothing);
+
+      await tester.tap(find.byKey(const ValueKey('toolshub-premium')));
+      await tester.pump();
+      await tester.pump();
+      expect(h.paywalls, ['tool']);
+      await tearDownTree(tester);
+    });
+  });
+
+  group('ToolsHub ordering', () {
+    testWidgets('hero tools lead their category row in hero_order; the first hero is the featured card', (tester) async {
+      final h = HubHarness(rows: [
+        cfg('recipes', 'A first', {'is_premium': false}),
+        cfg('doctors', 'B second', {'is_premium': false, 'is_hero': true, 'hero_order': 2}),
+        cfg('blog', 'C third', {'is_premium': false, 'is_hero': true, 'hero_order': 1}),
+      ]);
+      await h.pump(tester);
+      final xs = ['C third', 'B second', 'A first'].map((t) => tester.getCenter(inRows(t)).dx).toList();
       expect(xs[0] < xs[1] && xs[1] < xs[2], isTrue);
+      expect(find.descendant(of: find.byKey(const ValueKey('toolshub-featured')), matching: find.text('C third')), findsOneWidget);
       await tearDownTree(tester);
     });
   });
@@ -368,7 +412,7 @@ void main() {
       final h = HubHarness(rows: [cfg('first-aid', 'İlk yardım', {'is_premium': false})]);
       await h.pump(tester, dark: true);
       final chip = tester.widgetList<Container>(find.descendant(of: find.byKey(TourTargets.key('tool-first-aid')), matching: find.byType(Container)))
-          .where((c) => c.decoration is BoxDecoration && (c.decoration! as BoxDecoration).borderRadius == BorderRadius.circular(12));
+          .where((c) => c.decoration is BoxDecoration && (c.decoration! as BoxDecoration).borderRadius == BorderRadius.circular(18));
       expect((chip.first.decoration! as BoxDecoration).color, const Color(0xFFFFFFFF));
       await tearDownTree(tester);
     });

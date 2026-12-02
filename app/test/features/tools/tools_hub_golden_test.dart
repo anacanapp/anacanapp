@@ -11,6 +11,7 @@ import 'package:material_ui/material_ui.dart' show Material, MaterialApp;
 
 import '../../design/harness.dart';
 import '../../support/i18n_fakes.dart';
+import 'hub/v4_fonts.dart';
 import 'support/tools_harness.dart';
 
 /// `T(tool_id, icon, color, stages, order, premium, az, …, desc, extra)` of the fixture (bump-visible rows).
@@ -71,7 +72,7 @@ final _rows = <Map<String, dynamic>>[
 ];
 
 void main() {
-  setUpAll(loadAnacanFonts);
+  setUpAll(loadHubV4Fonts);
 
   testWidgets('golden: bump Premium tools hub (reference shot bump.tabs__tools, 390×844 light az)', (tester) async {
     final h = HubHarness(

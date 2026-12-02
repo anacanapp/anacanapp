@@ -1,7 +1,10 @@
-// Ported from: src/components/ProfileScreen.tsx, src/components/profile/ProfileTabs.tsx (layout), anacan-design.css
-//              (.a-cta, .a-rank-*, .a-teaser, .a-list-card, .a-cta-btn, .a-section)
+// Ported from: src/components/ProfileScreen.tsx (rows, actions, dialogs); layout: v4 "Yeni Dizayn" artboard `Profil`
+//              (2026-12)
 //
-// Mother profile tab. Layout from app_settings `profile_layout`: tabs (default) or the classic long page.
+// Mother profile tab, one page as on the artboard: header + settings, user row (avatar, name, Premium pill,
+// Redaktə), QayğıCash card, Uşaqlarım (mommy), partner code card (women), the menu list (Abunəlik … Bildirişlər
+// switch), the remaining settings / admin rows and Hüquqi in the same white list style, then Çıxış. The tabs /
+// classic `profile_layout` variants of the old design are both replaced by this page.
 // Admin → web admin (shell.openAdminWeb); moderator console → web; moderation history stays in-app.
 import 'dart:async';
 import 'dart:ui' show ImageFilter;
@@ -19,20 +22,13 @@ import '../../shell/nav/admin_web.dart';
 import '../../shell/nav/shell_controller.dart';
 import '../../shell/shell_inputs.dart';
 import '../../state/state.dart';
-import '../settings/copy/countries.g.dart';
 import '../settings/copy/feature_copy.dart';
 import '../settings/ui/settings_ui.dart';
+import '../settings/data/preferences.dart' show NotificationSettings, notificationSettingsQuery, settingsActionsProvider;
 import '../support/feedback_sheet.dart';
 import 'data/children.dart';
 import 'profile_interfaces.dart';
 import 'widgets/language_selector.dart';
-import 'widgets/profile_tabs.dart';
-
-/// `sessionStorage['anacan_profile_tab']` (process memory, like sessionStorage in the WebView).
-ProfileTab _sessionProfileTab = ProfileTab.me;
-
-@visibleForTesting
-void resetProfileSessionTab() => _sessionProfileTab = ProfileTab.me;
 
 /// Remote avatar image (overridable so tests do not hit the network).
 final profileAvatarBuilderProvider = Provider<Widget Function(String url)>(
@@ -94,7 +90,6 @@ class ProfileScreen extends ConsumerStatefulWidget {
 }
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
-  late ProfileTab _tab = _sessionProfileTab;
   String? _partnerCode;
 
   void _navigate(String id) {
@@ -121,11 +116,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } else {
       _navigate(id);
     }
-  }
-
-  void _chooseTab(ProfileTab tab) {
-    setState(() => _tab = tab);
-    _sessionProfileTab = tab;
   }
 
   void _premium() => unawaited(ref.read(premiumPromptProvider).show(context));
@@ -195,9 +185,43 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     await showShadDialog<void>(context, builder: (ctx) => _ChildDialog(editing: editing));
   }
 
+  static const String _f = 'profile_screen.dart';
+
+  void _openLanguage() => unawaited(showGeneralDialog<void>(
+        context: context,
+        barrierDismissible: false,
+        barrierLabel: 'language',
+        barrierColor: const Color(0x80000000),
+        transitionDuration: Duration.zero,
+        pageBuilder: (ctx, _, _) => const LanguagePickerModal(),
+      ));
+
+  Future<void> _setNotifications(bool value) async {
+    final toast = toasts(context);
+    final result = await ref.read(settingsActionsProvider).updateNotificationSetting('notifications_enabled', value, tr: tr);
+    if (result == null) return;
+    if (result.kind == 'success') {
+      toast.success(result.text);
+    } else {
+      toast.info(result.text);
+    }
+  }
+
+  String _languageName(String code) {
+    final remote = ref.watch(activeLanguagesProvider).value;
+    if (remote != null) {
+      for (final l in remote) {
+        if (l.code == code) return l.nativeName;
+      }
+    }
+    for (final l in kAppLanguages) {
+      if (l.code == code) return l.nativeName;
+    }
+    return code.toUpperCase();
+  }
+
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     final store = ref.watch(userStoreProvider);
     final language = store.language;
     final lifeStage = store.lifeStage;
@@ -208,7 +232,6 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final recap = ref.watch(recapProfileRowProvider);
     final qc = ref.watch(qaygiCashRowProvider);
     final slots = ref.watch(profileSlotsProvider);
-    final tabsLayout = ref.watch(profileLayoutSettingProvider) != 'classic';
     final stage = _stageInfo(lifeStage, language);
     final promo = promoText(language);
     final feedback = feedbackText(language);
@@ -216,251 +239,637 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final showWidgets = lifeStage == 'bump' || lifeStage == 'mommy';
     final displayName = (profile?.name.isNotEmpty ?? false) ? profile!.name : (store.name?.isNotEmpty ?? false) ? store.name! : tr('profilescreen_i_stifadeci_b6bdd6', 'İstifadəçi');
     final avatarBuilder = ref.watch(profileAvatarBuilderProvider);
+    final notificationsOn = (ref.watch(notificationSettingsQuery).data ?? const NotificationSettings()).notificationsEnabled;
 
-    (Color, Color) t(Color bg, Color ink) => (bg, ink);
-    final adminRows = <ProfileRow>[
-      ProfileRow(id: 'moderation-history', icon: AIcons.shield, label: moderatorText('user_history', language)),
-      if (isModerator || isAdmin) ProfileRow(id: 'moderator', icon: AIcons.shieldCheck, label: moderatorText('open_panel', language)),
-      if (isAdmin) ...<ProfileRow>[
-        ProfileRow(id: 'shop', icon: AIcons.shoppingCart, label: tr('profilescreen_magaza_test_72b060', 'Mağaza (Test)'), badge: 'Beta'),
-        ProfileRow(id: 'admin', icon: AIcons.shieldCheck, label: tr('profilescreen_admin_panel', 'Admin Panel'), badge: 'Admin'),
+    final adminRows = <_V4Row>[
+      _V4Row('moderation-history', AIcons.shield, moderatorText('user_history', language)),
+      if (isModerator || isAdmin) _V4Row('moderator', AIcons.shieldCheck, moderatorText('open_panel', language)),
+      if (isAdmin) ...<_V4Row>[
+        _V4Row('shop', AIcons.shoppingCart, tr('profilescreen_magaza_test_72b060', 'Mağaza (Test)'), badge: 'Beta'),
+        _V4Row('admin', AIcons.shieldCheck, tr('profilescreen_admin_panel', 'Admin Panel'), badge: 'Admin'),
       ],
     ];
-    final meRows = <ProfileRow>[
-      ProfileRow(
-        id: 'billing',
-        icon: AIcons.creditCard,
-        label: tr('profilescreen_abuneliyim_f6c8ed', 'Abunəliyim'),
-        sub: isPremium ? tr('profilescreen_premium_abuneliyiniz_aktivdir_9f6e62', 'Premium abunəliyiniz aktivdir') : tr('profilescreen_butun_xususiyyetleri_acin_a7583b', 'Bütün xüsusiyyətləri açın'),
-        tint: t(a.yellow1, a.warnInk),
-      ),
-      if (recap != null) ProfileRow(id: recap.id, icon: AIcons.clapperboard, label: recap.label, sub: recap.sub, tint: t(a.pink1, a.pinkInk)),
-      if (qc != null) ProfileRow(id: 'qaygicash', icon: AIcons.coins, label: qc.label, sub: qc.sub, tint: t(a.peach1, a.accentInk)),
-      ProfileRow(id: 'referral', icon: AIcons.gift, label: tr('profilescreen_referral', 'Dostunu dəvət et'), badge: tr('profilescreen_referral_badge', '+7 gün'), tint: t(a.green1, a.greenInk)),
-      ProfileRow(id: 'gift-code', icon: AIcons.ticket, label: promo('profile_title'), sub: promo('profile_sub'), tint: t(a.peach1, a.accentInk)),
-      ProfileRow(id: 'partners', icon: AIcons.sparkles, label: tr('profilescreen_partnyor_endirimleri_e44036', 'Partnyor Endirimləri'), badge: tr('profilescreen_badge_yeni', 'Yeni'), tint: t(a.pink1, a.pinkInk)),
-      ProfileRow(id: 'doctor-report', icon: AIcons.fileText, label: tr('profilescreen_hekim_hesabati', 'Həkim Hesabatı (PDF)'), tint: t(a.blue1, a.blueInk)),
+    // The artboard menu (Abunəlik, Dil, Məxfilik və təhlükəsizlik, Kömək və əlaqə, Bildirişlər) with the app's own
+    // account rows in between.
+    final mainRows = <_V4Row>[
+      _V4Row('billing', AIcons.crown, trInline(_f, 'Abunəlik'), value: isPremium ? 'Premium' : null, svg: _crownPath),
+      if (recap != null) _V4Row(recap.id, AIcons.clapperboard, recap.label, badge: '✨'),
+      _V4Row('referral', AIcons.gift, tr('profilescreen_referral', 'Dostunu dəvət et'), badge: tr('profilescreen_referral_badge', '+7 gün')),
+      _V4Row('gift-code', AIcons.ticket, promo('profile_title')),
+      _V4Row('partners', AIcons.sparkles, tr('profilescreen_partnyor_endirimleri_e44036', 'Partnyor Endirimləri'), badge: tr('profilescreen_badge_yeni', 'Yeni')),
+      _V4Row('doctor-report', AIcons.fileText, tr('profilescreen_hekim_hesabati', 'Həkim Hesabatı (PDF)')),
+      _V4Row('language', AIcons.globe, trInline(_f, 'Dil'), value: _languageName(language), svg: _globePath),
+      _V4Row('privacy', AIcons.shield, trInline(_f, 'Məxfilik və təhlükəsizlik'), svg: _shieldPath),
+      _V4Row('help', AIcons.circleHelp, trInline(_f, 'Kömək və əlaqə'), svg: _helpPath),
     ];
-    final settingsRows = <ProfileRow>[
-      // `var(--a-lilac-1, var(--a-surface-soft))`: --a-lilac-* is not defined → the fallbacks.
-      ProfileRow(id: 'appearance', icon: AIcons.palette, label: tr('profilescreen_gorunus_165fe3', 'Görünüş'), sub: tr('profiletabs_appearance_sub', 'Tema və şrift ölçüsü'), tint: t(a.surfaceSoft, a.inkSoft)),
-      ProfileRow(id: 'calendar', icon: AIcons.calendar, label: tr('profilescreen_teqvim_ayarlari_012790', 'Təqvim Ayarları'), sub: tr('profiletabs_calendar_sub', 'Xatırlatmalar və tarixlər'), tint: t(a.yellow1, a.warnInk)),
-      ProfileRow(id: 'health-sync', icon: AIcons.heartPulse, label: tr('settingsscreen_health_sync', 'Sağlamlıq inteqrasiyası'), tint: t(a.pink1, a.pinkInk)),
-      if (showWidgets) ProfileRow(id: 'widgets', icon: AIcons.layoutGrid, label: widgets('settings_title'), tint: t(a.blue1, a.blueInk)),
-      ProfileRow(id: 'privacy', icon: AIcons.shield, label: tr('profilescreen_gizlilik', 'Gizlilik'), sub: tr('profiletabs_privacy_sub', 'Razılıq, analitika, məlumatlar'), tint: t(a.green1, a.greenInk)),
-      ProfileRow(id: 'feedback', icon: AIcons.messageCircle, label: feedback('menu')),
-      ProfileRow(id: 'help', icon: AIcons.circleHelp, label: tr('profilescreen_yardim_da857a', 'Yardım')),
+    final moreRows = <_V4Row>[
+      _V4Row('appearance', AIcons.palette, tr('profilescreen_gorunus_165fe3', 'Görünüş')),
+      _V4Row('calendar', AIcons.calendar, tr('profilescreen_teqvim_ayarlari_012790', 'Təqvim Ayarları')),
+      _V4Row('health-sync', AIcons.heartPulse, tr('settingsscreen_health_sync', 'Sağlamlıq inteqrasiyası')),
+      if (showWidgets) _V4Row('widgets', AIcons.layoutGrid, widgets('settings_title')),
+      _V4Row('feedback', AIcons.messageCircle, feedback('menu')),
       ...adminRows,
     ];
-    final legalRows = <ProfileRow>[
-      ProfileRow(id: 'legal/privacy_policy', icon: AIcons.fileText, label: tr('profilescreen_gizlilik_siyaseti_dc3f28', 'Gizlilik Siyasəti')),
-      ProfileRow(id: 'legal/terms_of_service', icon: AIcons.scale, label: tr('profilescreen_i_stifade_sertleri_fbbe3d', 'İstifadə Şərtləri')),
-      ProfileRow(id: 'legal/disclaimer', icon: AIcons.circleAlert, label: tr('profilescreen_mesuliyyetden_i_mtina_beyanati_857abd', 'Məsuliyyətdən İmtina Bəyanatı')),
-      ProfileRow(id: 'legal/refund_policy', icon: AIcons.rotateCcw, label: tr('profilescreen_geri_qaytarma_siyaseti_767324', 'Geri Qaytarma Siyasəti')),
-      const ProfileRow(id: 'legal/gdpr_ccpa', icon: AIcons.shield, label: 'GDPR / CCPA'),
-      ProfileRow(id: 'legal/data_usage', icon: AIcons.database, label: tr('profilescreen_melumat_i_stifadesi_af1211', 'Məlumat İstifadəsi')),
+    final legalRows = <_V4Row>[
+      _V4Row('legal/privacy_policy', AIcons.fileText, tr('profilescreen_gizlilik_siyaseti_dc3f28', 'Gizlilik Siyasəti')),
+      _V4Row('legal/terms_of_service', AIcons.scale, tr('profilescreen_i_stifade_sertleri_fbbe3d', 'İstifadə Şərtləri')),
+      _V4Row('legal/disclaimer', AIcons.circleAlert, tr('profilescreen_mesuliyyetden_i_mtina_beyanati_857abd', 'Məsuliyyətdən İmtina Bəyanatı')),
+      _V4Row('legal/refund_policy', AIcons.rotateCcw, tr('profilescreen_geri_qaytarma_siyaseti_767324', 'Geri Qaytarma Siyasəti')),
+      const _V4Row('legal/gdpr_ccpa', AIcons.shield, 'GDPR / CCPA'),
+      _V4Row('legal/data_usage', AIcons.database, tr('profilescreen_melumat_i_stifadesi_af1211', 'Məlumat İstifadəsi')),
     ];
-    final menuItems = <ProfileRow>[
-      ProfileRow(id: 'billing', icon: AIcons.creditCard, label: tr('profilescreen_abuneliyim_f6c8ed', 'Abunəliyim')),
-      if (recap != null) ProfileRow(id: recap.id, icon: AIcons.clapperboard, label: recap.label, badge: '✨'),
-      if (qc != null) ProfileRow(id: 'qaygicash', icon: AIcons.coins, label: qc.label, badge: qc.badge),
-      ProfileRow(id: 'referral', icon: AIcons.gift, label: tr('profilescreen_referral', 'Dostunu dəvət et'), badge: tr('profilescreen_referral_badge', '+7 gün')),
-      ProfileRow(id: 'gift-code', icon: AIcons.ticket, label: promo('profile_title')),
-      ProfileRow(id: 'partners', icon: AIcons.sparkles, label: tr('profilescreen_partnyor_endirimleri_e44036', 'Partnyor Endirimləri'), badge: tr('profilescreen_badge_yeni', 'Yeni')),
-      ProfileRow(id: 'doctor-report', icon: AIcons.fileText, label: tr('profilescreen_hekim_hesabati', 'Həkim Hesabatı (PDF)')),
-      ProfileRow(id: 'health-sync', icon: AIcons.heartPulse, label: tr('settingsscreen_health_sync', 'Sağlamlıq inteqrasiyası')),
-      if (showWidgets) ProfileRow(id: 'widgets', icon: AIcons.layoutGrid, label: widgets('settings_title')),
-      ProfileRow(id: 'appearance', icon: AIcons.palette, label: tr('profilescreen_gorunus_165fe3', 'Görünüş')),
-      ProfileRow(id: 'calendar', icon: AIcons.calendar, label: tr('profilescreen_teqvim_ayarlari_012790', 'Təqvim Ayarları')),
-      ProfileRow(id: 'privacy', icon: AIcons.shield, label: tr('profilescreen_gizlilik', 'Gizlilik')),
-      ProfileRow(id: 'feedback', icon: AIcons.messageCircle, label: feedback('menu')),
-      ProfileRow(id: 'help', icon: AIcons.circleHelp, label: tr('profilescreen_yardim_da857a', 'Yardım')),
-      ...adminRows,
-    ];
+    void pick(String id) => id == 'language' ? _openLanguage() : _pickRow(id);
 
-    final premiumBlock = _PremiumBanner(isPremium: isPremium, onTap: () => isPremium ? _navigate('billing') : _premium());
-    final qcBlock = slots.qaygiCashCard?.call(context, () => _navigate('qaygicash'));
+    final qcBlock = qc != null
+        ? _V4QaygiCash(label: formatTrInline(_f, '{inline_0} balansı', [qc.label]), amount: qc.badge ?? qc.sub ?? '', onOpen: () => _navigate('qaygicash'))
+        : slots.qaygiCashCard?.call(context, () => _navigate('qaygicash'));
     final pregnancyBlock = slots.pregnancyCard?.call(context, _navigate);
-    final partnerBlock = store.role == 'woman'
-        ? _PartnerCodeCard(
-            code: _partnerCode ?? profile?.partnerCode ?? 'ANACAN-XXXX',
-            isPremium: isPremium,
-            linked: profile?.linkedPartnerId != null,
-            onCopy: _copyPartnerCode,
-            onShare: _sharePartnerCode,
-            onPremium: _premium,
-            onInfo: _openPartnerInfo,
-            onSharing: () => _navigate('partner-sharing'),
-          )
-        : null;
-    final childrenBlock = lifeStage == 'mommy' ? _ChildrenCard(onAdd: () => _openChildDialog(), onEdit: (c) => _openChildDialog(editing: c)) : null;
-    final languageBlock = const Padding(padding: EdgeInsets.only(top: 12), child: FadeRise(dy: 0, delay: Duration(milliseconds: 400), child: LanguageSelector()));
-    final logoutBlock = _LogoutButton(onTap: _confirmLogout);
-
-    final List<Widget> body;
-    if (tabsLayout) {
-      body = <Widget>[
-        ProfileTabs(
-          tab: _tab,
-          onTab: _chooseTab,
-          name: displayName,
-          avatarUrl: profile?.avatarUrl,
-          emoji: stage.emoji,
-          badge: '${isPremium ? 'Premium · ' : ''}${stage.name}',
-          onEdit: () => _navigate('edit-profile'),
-          avatarBuilder: avatarBuilder,
-          showFamily: lifeStage == 'mommy' || store.role == 'woman',
-          me: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-            premiumBlock,
-            ?qcBlock,
-            ?pregnancyBlock,
-            ProfileRows(rows: meRows, onPick: _pickRow),
-          ]),
-          family: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[?childrenBlock, ?partnerBlock]),
-          settings: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-            ProfileRows(rows: settingsRows, onPick: _pickRow),
-            languageBlock,
-            ProfileRows(rows: legalRows, onPick: _pickRow, compact: true, title: tr('profilescreen_huquqi_ceb5d3', 'Hüquqi')),
-            logoutBlock,
-          ]),
-        ),
-      ];
-    } else {
-      final country = kCountries.where((c) => c.$1 == profile?.countryCode).firstOrNull;
-      body = <Widget>[
-        _Hero(
-          name: displayName,
-          email: (profile?.email?.isNotEmpty ?? false) ? profile!.email! : (store.email?.isNotEmpty ?? false) ? store.email! : 'email@example.com',
-          stage: stage,
-          country: country,
-          isAdmin: isAdmin,
-          avatarUrl: profile?.avatarUrl,
-          avatarBuilder: avatarBuilder,
-          onEdit: () => _navigate('edit-profile'),
-        ),
-        premiumBlock,
-        ?qcBlock,
-        ?partnerBlock,
-        ?pregnancyBlock,
-        ?childrenBlock,
-        _ClassicMenu(rows: menuItems, onPick: _pickRow),
-        languageBlock,
-        logoutBlock,
-        _ClassicLegal(rows: legalRows, onPick: _navigate),
-      ];
-    }
 
     return AScope(
-      child: ColoredBox(
-        color: a.bg,
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-            FadeRise(
-              dy: -20,
-              child: ATopbar(
-                eyebrow: stage.name,
-                title: tr('untranslated_profil_v8b0sk', 'Profil'),
-                titleSize: 18,
-                actions: <Widget>[
-                  AIconBtn(
-                    key: const ValueKey<String>('profile-settings'),
-                    size: 44,
-                    onTap: () => _navigate('settings'),
-                    icon: const AIcon(AIcons.settings, size: 16),
-                  ),
-                ],
+      child: Padding(
+        padding: const EdgeInsets.only(top: 11, bottom: 24),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+          // Header: "Profil" (26px) + the settings circle.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: Row(children: <Widget>[
+              Expanded(child: Semantics(header: true, child: Text(tr('untranslated_profil_v8b0sk', 'Profil'), style: V4.t(26, weight: FontWeight.w600, ls: -0.02, height: 1.2)))),
+              V4RoundButton(
+                key: const ValueKey<String>('profile-settings'),
+                semanticLabel: trInline(_f, 'Tənzimləmələr'),
+                onTap: () => _navigate('settings'),
+                child: const V4Svg(_gearSvg, size: 20, strokeWidth: 1.8),
+              ),
+            ]),
+          ),
+          _V4User(
+            name: displayName,
+            avatarUrl: profile?.avatarUrl,
+            avatarBuilder: avatarBuilder,
+            badge: isPremium ? trInline(_f, 'Premium · aktiv') : trInline('ProfileScreen.tsx', 'Anacan Premium'),
+            stage: '${stage.emoji} ${stage.name}',
+            onBadge: () => isPremium ? _navigate('billing') : _premium(),
+            onEdit: () => _navigate('edit-profile'),
+          ),
+          if (slots.bannerSlot != null) Padding(padding: const EdgeInsets.fromLTRB(20, 16, 20, 0), child: slots.bannerSlot!(context, 'profile_top', _navigate)),
+          if (qcBlock != null) Padding(padding: const EdgeInsets.fromLTRB(20, 20, 20, 0), child: qcBlock),
+          if (pregnancyBlock != null) Padding(padding: const EdgeInsets.fromLTRB(20, 12, 20, 0), child: pregnancyBlock),
+          if (lifeStage == 'mommy') _V4Children(onAdd: () => _openChildDialog(), onEdit: (c) => _openChildDialog(editing: c)),
+          if (store.role == 'woman')
+            _V4PartnerCard(
+              code: _partnerCode ?? profile?.partnerCode ?? 'ANACAN-XXXX',
+              isPremium: isPremium,
+              linked: profile?.linkedPartnerId != null,
+              onCopy: _copyPartnerCode,
+              onShare: _sharePartnerCode,
+              onPremium: _premium,
+              onInfo: _openPartnerInfo,
+              onSharing: () => _navigate('partner-sharing'),
+              topGap: lifeStage == 'mommy' ? 10 : 24,
+            ),
+          _V4Menu(
+            rows: mainRows,
+            onPick: pick,
+            footer: _V4SwitchRow(label: trInline(_f, 'Bildirişlər'), value: notificationsOn, onChanged: (v) => unawaited(_setNotifications(v))),
+          ),
+          if (moreRows.isNotEmpty) _V4Menu(rows: moreRows, onPick: pick, top: 12),
+          _V4Menu(rows: legalRows, onPick: _navigate, top: 12, title: tr('profilescreen_huquqi_ceb5d3', 'Hüquqi'), compact: true),
+          Padding(
+            padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
+            child: Semantics(
+              button: true,
+              child: PressScale(
+                key: const ValueKey<String>('profile-logout'),
+                scale: 0.98,
+                onTap: _confirmLogout,
+                child: Container(
+                  height: 52,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(26)),
+                  child: Text(tr('profilescreen_cixis_c2de5c', 'Çıxış'), style: V4.t(14, weight: FontWeight.w600, color: V4.primaryText, height: 1)),
+                ),
               ),
             ),
-            if (slots.bannerSlot != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: slots.bannerSlot!(context, 'profile_top', _navigate)),
-            ...body,
-          ]),
-        ),
-      ),
-    );
-  }
-}
-
-class _PremiumBanner extends StatelessWidget {
-  const _PremiumBanner({required this.isPremium, required this.onTap});
-  final bool isPremium;
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final a = context.a;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: FadeRise(
-        delay: const Duration(milliseconds: 200),
-        child: PressScale(
-          scale: 0.98,
-          onTap: onTap,
-          child: Semantics(
-            button: true,
-            child: ACard(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: Row(children: <Widget>[
-                Container(
-                  width: 42,
-                  height: 42,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(gradient: a.gradYellow, borderRadius: BorderRadius.circular(13)),
-                  child: AIcon(AIcons.crown, size: 18, color: a.warnInk),
-                ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                    Text(trInline('ProfileScreen.tsx', isPremium ? 'Anacan Premium ✨' : 'Anacan Premium'), style: px(13, weight: FontWeight.w700, color: a.ink)),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        isPremium ? tr('profilescreen_premium_abuneliyiniz_aktivdir_9f6e62', 'Premium abunəliyiniz aktivdir') : tr('profilescreen_butun_xususiyyetleri_acin_a7583b', 'Bütün xüsusiyyətləri açın'),
-                        style: px(11, weight: FontWeight.w500, color: a.inkSoft),
-                      ),
-                    ),
-                  ]),
-                ),
-                AIcon(AIcons.chevronRight, size: 18, color: a.inkFaint, mirrorInRtl: true),
-              ]),
-            ),
           ),
-        ),
+        ]),
       ),
     );
   }
 }
 
-/// `.a-teaser` with the inline overrides (flex, gap 8, dashed top border).
-class _Teaser extends StatelessWidget {
-  const _Teaser({required this.icon, required this.iconColor, required this.label, required this.onTap, this.keyName});
-  final AIconData icon;
-  final Color iconColor;
+// ── v4 "Profil" artboard pieces ──
+
+const String _crownPath = '<path d="M2 18h20M4 18l-1-11 5 4 4-7 4 7 5-4-1 11"/>';
+const String _globePath = '<path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>';
+const String _shieldPath = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>';
+const String _helpPath = '<path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01"/>';
+const String _bellPath = '<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9M10.3 21a1.94 1.94 0 0 0 3.4 0"/>';
+const String _giftPath =
+    '<path d="M20 12v8a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1v-8M2 7h20v5H2zM12 21V7M12 7H7.5a2.5 2.5 0 0 1 0-5C11 2 12 7 12 7zM12 7h4.5a2.5 2.5 0 0 0 0-5C13 2 12 7 12 7z"/>';
+const String _gearSvg = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 '
+    '1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06A1.65 1.65 0 0 0 4.68 15a1.65 '
+    '1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06A1.65 1.65 0 0 0 9 4.68a1.65 1.65 0 0 0 '
+    '1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06A1.65 1.65 0 0 0 19.4 9a1.65 1.65 0 0 0 1.51 '
+    '1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>';
+
+/// `0 6px 18px rgba(196,38,46,.06)`: the white list / child / partner cards.
+final List<BoxShadow> _softShadow = [v4Shadow(6, 18, const Color(0x0FC4262E))];
+
+String _initial(String name) {
+  final t = name.trim();
+  return t.isEmpty ? '?' : t.characters.first.toUpperCase();
+}
+
+/// A white pill button (Redaktə / Tarixçə / partner actions): height 40, radius 20, 13px w600.
+class _Pill extends StatelessWidget {
+  const _Pill({super.key, required this.label, required this.onTap, this.bg = V4.white, this.fg = V4.ink, this.weight = FontWeight.w600, this.expand = false, this.leading, this.semanticLabel});
   final String label;
+  final String? semanticLabel;
   final VoidCallback onTap;
-  final String? keyName;
+  final Color bg;
+  final Color fg;
+  final FontWeight weight;
+  final bool expand;
+  final Widget? leading;
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
-    return PressScale(
-      key: keyName == null ? null : ValueKey<String>(keyName!),
-      scale: 0.98,
-      onTap: onTap,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: CustomPaint(
-          painter: DashedTopBorder(a.lineStrong),
-          child: Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Row(children: <Widget>[
-              AIcon(icon, size: 15, color: iconColor),
-              const SizedBox(width: 8),
-              Expanded(child: Text(label, style: px(12, color: a.inkSoft, height: 1.55))),
-              const SizedBox(width: 8),
-              AIcon(AIcons.chevronRight, size: 15, color: a.inkFaint, mirrorInRtl: true),
+    return Semantics(
+      button: true,
+      label: semanticLabel,
+      excludeSemantics: semanticLabel != null,
+      child: PressScale(
+        scale: 0.97,
+        onTap: onTap,
+        child: Container(
+          height: 40,
+          padding: EdgeInsets.symmetric(horizontal: expand ? 6 : 14),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
+          child: Center(
+            widthFactor: expand ? null : 1,
+            child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+              if (leading != null) ...<Widget>[leading!, const SizedBox(width: 5)],
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(13, weight: weight, color: fg, height: 1))),
             ]),
           ),
         ),
       ),
+    );
+  }
+}
+
+/// Avatar (72px white circle, initial or photo), name, Premium pill and "Redaktə".
+class _V4User extends StatelessWidget {
+  const _V4User({
+    required this.name,
+    required this.avatarUrl,
+    required this.avatarBuilder,
+    required this.badge,
+    required this.stage,
+    required this.onBadge,
+    required this.onEdit,
+  });
+  final String name;
+  final String? avatarUrl;
+  final Widget Function(String url) avatarBuilder;
+  final String badge;
+  final String stage;
+  final VoidCallback onBadge;
+  final VoidCallback onEdit;
+
+  @override
+  Widget build(BuildContext context) {
+    final hasPhoto = avatarUrl != null && avatarUrl!.isNotEmpty;
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+      child: Row(children: <Widget>[
+        Container(
+          width: 72,
+          height: 72,
+          clipBehavior: Clip.antiAlias,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            color: V4.white,
+            shape: BoxShape.circle,
+            boxShadow: <BoxShadow>[BoxShadow(color: Color(0x99FFFFFF), spreadRadius: 4)],
+          ),
+          child: hasPhoto
+              ? SizedBox.expand(child: avatarBuilder(avatarUrl!))
+              : Text(_initial(name), style: V4.t(28, weight: FontWeight.w600, color: V4.primaryText, height: 1)),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(20, weight: FontWeight.w600, height: 1.25)),
+            const SizedBox(height: 4),
+            Semantics(
+              button: true,
+              label: '$badge · $stage',
+              excludeSemantics: true,
+              child: GestureDetector(
+                key: const ValueKey<String>('profile-premium'),
+                behavior: HitTestBehavior.opaque,
+                onTap: onBadge,
+                child: Container(
+                  height: 26,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(13)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
+                    const V4Svg(_crownPath, size: 13, color: V4.deep, strokeWidth: 1.8),
+                    const SizedBox(width: 5),
+                    Flexible(child: Text(badge, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, weight: FontWeight.w600, color: V4.deep, height: 1))),
+                  ]),
+                ),
+              ),
+            ),
+          ]),
+        ),
+        const SizedBox(width: 14),
+        _Pill(key: const ValueKey<String>('profile-edit'), label: trInline('profile_screen.dart', 'Redaktə'), onTap: onEdit),
+      ]),
+    );
+  }
+}
+
+/// QayğıCash balance card (moved from home on the artboard): gift tile, balance, "Tarixçə".
+class _V4QaygiCash extends StatelessWidget {
+  const _V4QaygiCash({required this.label, required this.amount, required this.onOpen});
+  final String label;
+  final String amount;
+  final VoidCallback onOpen;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: V4.linear(140, const <Color>[Color(0xFFFFFFFF), Color(0xFFFFE3E4), Color(0xFFF9C4C7)], const <double>[0, 0.55, 1]),
+        boxShadow: <BoxShadow>[v4Shadow(10, 28, const Color(0x1AD93A40))],
+      ),
+      child: Row(children: <Widget>[
+        Container(
+          width: 52,
+          height: 52,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(18)),
+          child: const V4Svg(_giftPath, size: 24, color: V4.primary, strokeWidth: 1.8),
+        ),
+        const SizedBox(width: 14),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+            Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(13, color: V4.soft3, height: 1.3)),
+            const SizedBox(height: 2),
+            Text(amount, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(24, weight: FontWeight.w600, ls: -0.02, height: 1.25)),
+          ]),
+        ),
+        const SizedBox(width: 14),
+        _Pill(
+          key: const ValueKey<String>('profile-row-qaygicash'),
+          label: trInline('profile_screen.dart', 'Tarixçə'),
+          onTap: onOpen,
+          bg: V4.primary,
+          fg: V4.white,
+        ),
+      ]),
+    );
+  }
+}
+
+/// "Uşaqlarım" + "+ Əlavə et" and one white card per child (initial, name, age, "Aktiv" on the selected child).
+class _V4Children extends ConsumerWidget {
+  const _V4Children({required this.onAdd, required this.onEdit});
+  final VoidCallback onAdd;
+  final ValueChanged<Child> onEdit;
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final children = ref.watch(childrenQuery).data ?? const <Child>[];
+    final selectedId = ref.watch(childStoreProvider.select((s) => s.selectedChildId));
+    final activeId = children.where((c) => c.id == selectedId).firstOrNull?.id ?? children.firstOrNull?.id;
+    Widget card({required Widget child, Key? key, VoidCallback? onTap, double top = 10}) => Padding(
+          padding: EdgeInsets.fromLTRB(20, top, 20, 0),
+          child: Semantics(
+            button: onTap != null,
+            child: GestureDetector(
+              key: key,
+              behavior: HitTestBehavior.opaque,
+              onTap: onTap,
+              child: Container(
+                padding: const EdgeInsets.all(14),
+                decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: _softShadow),
+                child: child,
+              ),
+            ),
+          ),
+        );
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: <Widget>[
+          Expanded(child: Semantics(header: true, child: Text(tr('profilescreen_usaqlarim_d988f7', 'Uşaqlarım'), style: V4.t(18, weight: FontWeight.w600, height: 1.25)))),
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              key: const ValueKey<String>('children-add'),
+              behavior: HitTestBehavior.opaque,
+              onTap: onAdd,
+              child: Text('+ ${tr('profilescreen_elave_et_6e1b9b', 'Əlavə et')}', style: V4.t(14, weight: FontWeight.w600, color: V4.primaryText, height: 1.25)),
+            ),
+          ),
+        ]),
+      ),
+      for (var i = 0; i < children.length; i++)
+        card(
+          key: ValueKey<String>('child-edit-${children[i].id}'),
+          top: i == 0 ? 12 : 10,
+          onTap: () => onEdit(children[i]),
+          child: Row(children: <Widget>[
+            Container(
+              width: 48,
+              height: 48,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: V4.coralTint, shape: BoxShape.circle),
+              child: Text(_initial(children[i].name), style: V4.t(18, weight: FontWeight.w600, color: V4.primaryText, height: 1)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                Text(children[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
+                const SizedBox(height: 2),
+                Text(childAgeText(children[i]), maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, color: V4.soft, height: 1.3)),
+              ]),
+            ),
+            if (children[i].id == activeId) ...<Widget>[
+              const SizedBox(width: 12),
+              Container(
+                height: 26,
+                padding: const EdgeInsets.symmetric(horizontal: 10),
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: V4.greenTint, borderRadius: BorderRadius.circular(13)),
+                child: Text(trInline('profile_screen.dart', 'Aktiv'), style: V4.t(11, weight: FontWeight.w600, color: const Color(0xFF1F5C32), height: 1)),
+              ),
+            ],
+          ]),
+        ),
+      if (children.isEmpty)
+        card(
+          key: const ValueKey<String>('children-empty-add'),
+          top: 12,
+          onTap: onAdd,
+          child: Row(children: <Widget>[
+            Container(
+              width: 48,
+              height: 48,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: V4.coralTint, shape: BoxShape.circle),
+              child: const AIcon(AIcons.baby, size: 22, color: V4.primaryText),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(tr('profilescreen_ilk_usagi_elave_et_251a77', 'İlk uşağı əlavə et'), style: V4.t(15, weight: FontWeight.w600, height: 1.3))),
+          ]),
+        ),
+    ]);
+  }
+}
+
+/// Partner card (artboard "Partnyor" card): blue avatar, title + subtitle, the partner code and three tinted actions.
+class _V4PartnerCard extends StatelessWidget {
+  const _V4PartnerCard({
+    required this.code,
+    required this.isPremium,
+    required this.linked,
+    required this.onCopy,
+    required this.onShare,
+    required this.onPremium,
+    required this.onInfo,
+    required this.onSharing,
+    required this.topGap,
+  });
+  final String code;
+  final bool isPremium;
+  final bool linked;
+  final VoidCallback onCopy;
+  final VoidCallback onShare;
+  final VoidCallback onPremium;
+  final VoidCallback onInfo;
+  final VoidCallback onSharing;
+  final double topGap;
+
+  @override
+  Widget build(BuildContext context) {
+    Widget codeText = Text(
+      code,
+      textAlign: TextAlign.center,
+      style: V4.t(17, weight: FontWeight.w700, ls: 0.08, height: 1.3),
+    );
+    if (!isPremium) codeText = ImageFiltered(imageFilter: ImageFilter.blur(sigmaX: 2, sigmaY: 2), child: codeText);
+    // Short label for the 1/3-width button; the full question is its semantics label.
+    final sees = trInline('profile_screen.dart', 'Nələri görür?');
+    final seesLong = linked ? tr('partnerv2_partnyor_nleri_gorur', 'Partnyor nələri görür?') : feature37Text('ph_what_sees');
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, topGap, 20, 0),
+      child: Container(
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: _softShadow),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+          Row(children: <Widget>[
+            Container(
+              width: 48,
+              height: 48,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: Color(0xFFDFF0FB), shape: BoxShape.circle),
+              child: const AIcon(AIcons.heart, size: 20, color: V4.blueInk, strokeWidth: 1.8),
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                Text(tr('profile_partnyor_kodu', 'Partnyor Kodu'), style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
+                const SizedBox(height: 2),
+                Text(
+                  isPremium ? tr('profilescreen_heyat_yoldasinizla_paylasin_49ec6d', 'Həyat yoldaşınızla paylaşın') : tr('profilescreen_premium_ile_partnyorunuzu_deve_d6917f', 'Premium ilə partnyorunuzu dəvət edin'),
+                  style: V4.t(12, color: V4.soft, height: 1.3),
+                ),
+              ]),
+            ),
+            V4RoundButton(
+              key: const ValueKey<String>('partner-info'),
+              size: 36,
+              color: const Color(0xFFF6EFEE),
+              semanticLabel: tr('profilescreen_partnyor_neler_gore_ve_ede_biler_3fa7fa', 'Partnyor nələr görə və edə bilər?'),
+              onTap: onInfo,
+              child: const AIcon(AIcons.info, size: 17, color: V4.soft3, strokeWidth: 1.8),
+            ),
+          ]),
+          const SizedBox(height: 12),
+          Container(
+            height: 48,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: const Color(0xFFF6EFEE), borderRadius: BorderRadius.circular(16)),
+            child: codeText,
+          ),
+          const SizedBox(height: 12),
+          if (isPremium)
+            Row(children: <Widget>[
+              Expanded(child: _Pill(key: const ValueKey<String>('partner-code-copy'), label: trInline('profile_screen.dart', 'Kopyala'), onTap: onCopy, bg: const Color(0xFFDFF0FB), fg: const Color(0xFF1F4E86), expand: true)),
+              const SizedBox(width: 8),
+              Expanded(child: _Pill(key: const ValueKey<String>('partner-code-share'), label: trInline('profile_screen.dart', 'Paylaş'), onTap: onShare, bg: V4.lavTint, fg: V4.lavDeep, expand: true)),
+              const SizedBox(width: 8),
+              Expanded(child: _Pill(key: const ValueKey<String>('partner-sharing'), label: sees, semanticLabel: seesLong, onTap: onSharing, bg: V4.coralTint, fg: V4.primaryText, weight: FontWeight.w700, expand: true)),
+            ])
+          else
+            Row(children: <Widget>[
+              Expanded(
+                flex: 2,
+                child: _Pill(
+                  key: const ValueKey<String>('partner-code-unlock'),
+                  label: tr('profilescreen_premium_ile_ac_7aa6ba', 'Premium ilə aç'),
+                  onTap: onPremium,
+                  bg: V4.lavTint,
+                  fg: V4.lavDeep,
+                  expand: true,
+                  leading: const V4Svg(_crownPath, size: 14, color: V4.lavDeep, strokeWidth: 1.8),
+                ),
+              ),
+              const SizedBox(width: 8),
+              Expanded(child: _Pill(key: const ValueKey<String>('partner-sharing'), label: sees, semanticLabel: seesLong, onTap: onSharing, bg: V4.coralTint, fg: V4.primaryText, weight: FontWeight.w700, expand: true)),
+            ]),
+        ]),
+      ),
+    );
+  }
+}
+
+/// One menu row of the v4 profile list.
+class _V4Row {
+  const _V4Row(this.id, this.icon, this.label, {this.value, this.badge, this.svg});
+  final String id;
+  final AIconData icon;
+  final String label;
+  final String? value;
+  final String? badge;
+
+  /// The artboard's own icon path (rows it shows), else [icon].
+  final String? svg;
+}
+
+/// White list card (radius 24): 58px rows with a 36px #F6EFEE icon tile, label, value and chevron, separated by
+/// #F4ECEC lines; optional footer row (the notifications switch) and small uppercase title above.
+class _V4Menu extends StatelessWidget {
+  const _V4Menu({required this.rows, required this.onPick, this.footer, this.top = 24, this.title, this.compact = false});
+  final List<_V4Row> rows;
+  final ValueChanged<String> onPick;
+  final Widget? footer;
+  final double top;
+  final String? title;
+  final bool compact;
+
+  @override
+  Widget build(BuildContext context) {
+    const line = BorderSide(color: Color(0xFFF4ECEC));
+    final children = <Widget>[
+      for (var i = 0; i < rows.length; i++)
+        Semantics(
+          button: true,
+          child: GestureDetector(
+            key: ValueKey<String>('profile-row-${rows[i].id}'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onPick(rows[i].id),
+            child: Container(
+              constraints: BoxConstraints(minHeight: compact ? 50 : 58),
+              padding: const EdgeInsets.symmetric(horizontal: 16),
+              decoration: BoxDecoration(border: i < rows.length - 1 || footer != null ? const Border(bottom: line) : null),
+              child: Row(children: <Widget>[
+                Container(
+                  width: compact ? 30 : 36,
+                  height: compact ? 30 : 36,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: const Color(0xFFF6EFEE), borderRadius: BorderRadius.circular(compact ? 10 : 12)),
+                  child: rows[i].svg != null
+                      ? V4Svg(rows[i].svg!, size: compact ? 15 : 18, color: V4.soft3, strokeWidth: 1.8)
+                      : AIcon(rows[i].icon, size: compact ? 15 : 18, color: V4.soft3, strokeWidth: 1.8),
+                ),
+                const SizedBox(width: 12),
+                Expanded(child: Text(rows[i].label, style: V4.t(compact ? 13 : 14, weight: FontWeight.w500, height: 1.3))),
+                if (rows[i].value != null) ...<Widget>[const SizedBox(width: 8), Text(rows[i].value!, style: V4.t(13, color: V4.soft, height: 1.3))],
+                if (rows[i].badge != null) ...<Widget>[
+                  const SizedBox(width: 8),
+                  Container(
+                    height: 22,
+                    padding: const EdgeInsets.symmetric(horizontal: 8),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: V4.coralTint, borderRadius: BorderRadius.circular(11)),
+                    child: Text(rows[i].badge!, style: V4.t(11, weight: FontWeight.w600, color: V4.primaryText, height: 1)),
+                  ),
+                ],
+                const SizedBox(width: 12),
+                AIcon(AIcons.chevronRight, size: 16, color: const Color(0xFFA99A9E), strokeWidth: 1.8, mirrorInRtl: true),
+              ]),
+            ),
+          ),
+        ),
+      ?footer,
+    ];
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, top, 20, 0),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+        if (title != null)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
+            child: Text(title!, style: V4.t(13, weight: FontWeight.w600, color: V4.soft, height: 1.3)),
+          ),
+        Container(
+          clipBehavior: Clip.antiAlias,
+          decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: _softShadow),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
+        ),
+      ]),
+    );
+  }
+}
+
+/// "Bildirişlər" row with the 52×32 switch (#D93A40 on, #D9C9CC off).
+class _V4SwitchRow extends StatelessWidget {
+  const _V4SwitchRow({required this.label, required this.value, required this.onChanged});
+  final String label;
+  final bool value;
+  final ValueChanged<bool> onChanged;
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 58),
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      child: Row(children: <Widget>[
+        Container(
+          width: 36,
+          height: 36,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: const Color(0xFFF6EFEE), borderRadius: BorderRadius.circular(12)),
+          child: const V4Svg(_bellPath, size: 18, color: V4.soft3, strokeWidth: 1.8),
+        ),
+        const SizedBox(width: 12),
+        Expanded(child: Text(label, style: V4.t(14, weight: FontWeight.w500, height: 1.3))),
+        Semantics(
+          toggled: value,
+          label: label,
+          child: GestureDetector(
+            key: const ValueKey<String>('profile-notifications'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => onChanged(!value),
+            child: AnimatedContainer(
+              duration: const Duration(milliseconds: 180),
+              width: 52,
+              height: 32,
+              padding: const EdgeInsets.all(3),
+              alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
+              decoration: BoxDecoration(color: value ? V4.primary : const Color(0xFFD9C9CC), borderRadius: BorderRadius.circular(16)),
+              child: Container(
+                width: 26,
+                height: 26,
+                decoration: BoxDecoration(color: V4.white, shape: BoxShape.circle, boxShadow: <BoxShadow>[v4Shadow(1, 3, const Color(0x33000000))]),
+              ),
+            ),
+          ),
+        ),
+      ]),
     );
   }
 }
@@ -493,128 +902,6 @@ class DashedTopBorder extends CustomPainter {
 
   @override
   bool shouldRepaint(DashedTopBorder old) => old.color != color;
-}
-
-class _PartnerCodeCard extends StatelessWidget {
-  const _PartnerCodeCard({
-    required this.code,
-    required this.isPremium,
-    required this.linked,
-    required this.onCopy,
-    required this.onShare,
-    required this.onPremium,
-    required this.onInfo,
-    required this.onSharing,
-  });
-  final String code;
-  final bool isPremium;
-  final bool linked;
-  final VoidCallback onCopy;
-  final VoidCallback onShare;
-  final VoidCallback onPremium;
-  final VoidCallback onInfo;
-  final VoidCallback onSharing;
-
-  @override
-  Widget build(BuildContext context) {
-    final a = context.a;
-    final x = context.aText;
-    Widget codeText = Text(
-      code,
-      textAlign: TextAlign.center,
-      style: TextStyle(fontFamily: 'monospace', fontFamilyFallback: const <String>['Courier'], fontWeight: FontWeight.w700, fontSize: 18, height: 28 / 18, letterSpacing: 0.05 * 18, color: a.ink),
-    );
-    if (!isPremium) codeText = ImageFiltered(imageFilter: ImageFilter.blur(sigmaX: 2, sigmaY: 2), child: codeText);
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: FadeRise(
-        delay: const Duration(milliseconds: 250),
-        child: ACard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(children: <Widget>[
-                Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(gradient: a.gradPink, borderRadius: BorderRadius.circular(13)),
-                  child: AIcon(AIcons.heart, size: 17, color: a.berryInk),
-                ),
-                const SizedBox(width: 13),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                    Row(children: <Widget>[
-                      Text(tr('profile_partnyor_kodu', 'Partnyor Kodu'), style: x.aListTitle),
-                      if (!isPremium) ...<Widget>[const SizedBox(width: 6), AIcon(AIcons.crown, size: 13, color: a.yellow2)],
-                    ]),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        isPremium ? tr('profilescreen_heyat_yoldasinizla_paylasin_49ec6d', 'Həyat yoldaşınızla paylaşın') : tr('profilescreen_premium_ile_partnyorunuzu_deve_d6917f', 'Premium ilə partnyorunuzu dəvət edin'),
-                        style: x.aListSub,
-                      ),
-                    ),
-                  ]),
-                ),
-              ]),
-            ),
-            Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
-              child: Stack(clipBehavior: Clip.none, children: <Widget>[
-                Row(children: <Widget>[
-                  Expanded(child: codeText),
-                  if (isPremium) ...<Widget>[
-                    const SizedBox(width: 8),
-                    AIconBtn(key: const ValueKey<String>('partner-code-copy'), onTap: onCopy, icon: const AIcon(AIcons.copy, size: 16)),
-                    const SizedBox(width: 8),
-                    AIconBtn(
-                      key: const ValueKey<String>('partner-code-share'),
-                      onTap: onShare,
-                      background: a.peach2,
-                      foreground: const Color(0xFFFFFFFF),
-                      border: false,
-                      icon: const AIcon(AIcons.share2, size: 16),
-                    ),
-                  ],
-                ]),
-                if (!isPremium)
-                  Positioned(
-                    left: -12,
-                    right: -12,
-                    top: -12,
-                    bottom: -12,
-                    child: PressScale(
-                      key: const ValueKey<String>('partner-code-unlock'),
-                      scale: 0.97,
-                      onTap: onPremium,
-                      child: Container(
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(gradient: a.gradYellow, borderRadius: BorderRadius.circular(16)),
-                        child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                          AIcon(AIcons.crown, size: 15, strokeWidth: 2.2, color: a.warnInk),
-                          const SizedBox(width: 8),
-                          Text(tr('profilescreen_premium_ile_ac_7aa6ba', 'Premium ilə aç'), style: px(13, weight: FontWeight.w800, color: a.warnInk)),
-                        ]),
-                      ),
-                    ),
-                  ),
-              ]),
-            ),
-            _Teaser(icon: AIcons.info, iconColor: a.pink2, label: tr('profilescreen_partnyor_neler_gore_ve_ede_biler_3fa7fa', 'Partnyor nələr görə və edə bilər?'), onTap: onInfo, keyName: 'partner-info'),
-            _Teaser(
-              icon: AIcons.shield,
-              iconColor: a.blue2,
-              label: linked ? tr('partnerv2_partnyor_nleri_gorur', 'Partnyor nələri görür?') : feature37Text('ph_what_sees'),
-              onTap: onSharing,
-              keyName: 'partner-sharing',
-            ),
-          ]),
-        ),
-      ),
-    );
-  }
 }
 
 class _PartnerInfoSheet extends StatelessWidget {
@@ -729,86 +1016,6 @@ class _PartnerInfoSheet extends StatelessWidget {
               ),
             ),
           ),
-        ),
-      ),
-    );
-  }
-}
-
-class _ChildrenCard extends ConsumerWidget {
-  const _ChildrenCard({required this.onAdd, required this.onEdit});
-  final VoidCallback onAdd;
-  final ValueChanged<Child> onEdit;
-  @override
-  Widget build(BuildContext context, WidgetRef ref) {
-    final a = context.a;
-    final x = context.aText;
-    final children = ref.watch(childrenQuery).data ?? const <Child>[];
-    final count = children.isEmpty
-        ? tr('profilescreen_usaq_elave_et_48f1f0', 'Uşaq əlavə et')
-        : children.length == 1
-            ? tr('profilescreen_one_child_count', '1 uşaq')
-            : '${children.length} ${tr('profilescreen_child_plural_suffix', 'uşaq')}';
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: FadeRise(
-        delay: const Duration(milliseconds: 280),
-        child: ACard(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-            Padding(
-              padding: EdgeInsets.only(bottom: children.isNotEmpty ? 4 : 12),
-              child: Row(children: <Widget>[
-                AListIcon(small: true, background: a.pink1, foreground: a.berryInk, child: const AIcon(AIcons.users, size: 15)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                    Text(tr('profilescreen_usaqlarim_d988f7', 'Uşaqlarım'), style: x.heading(x.aCardTitle)),
-                    Padding(padding: const EdgeInsets.only(top: 2), child: Text(count, style: x.aListSub)),
-                  ]),
-                ),
-                AIconBtn(key: const ValueKey<String>('children-add'), size: 32, onTap: onAdd, icon: const AIcon(AIcons.plus, size: 15, strokeWidth: 2.4)),
-              ]),
-            ),
-            for (var i = 0; i < children.length; i++)
-              Container(
-                padding: EdgeInsets.only(top: i == 0 ? 2 : 13, bottom: 13),
-                decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: a.line))),
-                child: Row(children: <Widget>[
-                  Container(
-                    width: 42,
-                    height: 42,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(13)),
-                    child: Text(children[i].avatarEmoji, style: const TextStyle(fontSize: 20)),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                      Text(children[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(13, weight: FontWeight.w700, color: a.ink)),
-                      Padding(padding: const EdgeInsets.only(top: 2), child: Text(childAgeText(children[i]), style: px(11, weight: FontWeight.w500, color: a.inkSoft))),
-                    ]),
-                  ),
-                  AIconBtn(key: ValueKey<String>('child-edit-${children[i].id}'), size: 30, onTap: () => onEdit(children[i]), icon: const AIcon(AIcons.squarePen, size: 13)),
-                ]),
-              ),
-            if (children.isEmpty)
-              GestureDetector(
-                key: const ValueKey<String>('children-empty-add'),
-                behavior: HitTestBehavior.opaque,
-                onTap: onAdd,
-                child: CustomPaint(
-                  painter: DashedTopBorder(a.lineStrong, width: 2, all: true, radius: 16),
-                  child: Padding(
-                    padding: const EdgeInsets.all(16),
-                    child: Column(children: <Widget>[
-                      AIcon(AIcons.baby, size: 28, color: a.inkSoft),
-                      const SizedBox(height: 8),
-                      Text(tr('profilescreen_ilk_usagi_elave_et_251a77', 'İlk uşağı əlavə et'), style: px(13, weight: FontWeight.w600, color: a.inkSoft)),
-                    ]),
-                  ),
-                ),
-              ),
-          ]),
         ),
       ),
     );
@@ -1042,36 +1249,6 @@ class _ConfirmBox extends StatelessWidget {
       ]);
 }
 
-class _LogoutButton extends StatelessWidget {
-  const _LogoutButton({required this.onTap});
-  final VoidCallback onTap;
-  @override
-  Widget build(BuildContext context) {
-    final a = context.a;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: FadeRise(
-        dy: 0,
-        delay: const Duration(milliseconds: 500),
-        child: PressScale(
-          key: const ValueKey<String>('profile-logout'),
-          scale: 0.98,
-          onTap: onTap,
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-            decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(999)),
-            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-              AIcon(AIcons.logOut, size: 16, strokeWidth: 2.2, color: a.pinkInk),
-              const SizedBox(width: 6),
-              Text(tr('profilescreen_cixis_c2de5c', 'Çıxış'), style: px(12.5, weight: FontWeight.w700, color: a.pinkInk)),
-            ]),
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 class _LogoutDialog extends StatelessWidget {
   const _LogoutDialog();
   @override
@@ -1118,173 +1295,5 @@ class _LogoutDialog extends StatelessWidget {
         ),
       ]),
     ]);
-  }
-}
-
-class _Hero extends StatelessWidget {
-  const _Hero({
-    required this.name,
-    required this.email,
-    required this.stage,
-    required this.country,
-    required this.isAdmin,
-    required this.avatarUrl,
-    required this.avatarBuilder,
-    required this.onEdit,
-  });
-  final String name;
-  final String email;
-  final ({String name, String emoji}) stage;
-  final (String, String)? country;
-  final bool isAdmin;
-  final String? avatarUrl;
-  final Widget Function(String url) avatarBuilder;
-  final VoidCallback onEdit;
-
-  @override
-  Widget build(BuildContext context) {
-    final a = context.a;
-    Widget badge(List<Widget> children) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-          decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(999)),
-          child: Row(mainAxisSize: MainAxisSize.min, children: children),
-        );
-    final badgeStyle = px(10, weight: FontWeight.w800, color: a.ctaInk, ls: 0.03);
-    return FadeRise(
-      dy: 0,
-      scaleFrom: 0.95,
-      delay: const Duration(milliseconds: 100),
-      child: Container(
-        padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
-        clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line), boxShadow: a.cardShadow),
-        child: Row(children: <Widget>[
-          Container(
-            width: 56,
-            height: 56,
-            clipBehavior: Clip.antiAlias,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: a.chipOverlay,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x668A4514), offset: Offset(0, 8), blurRadius: 16, spreadRadius: -8)],
-            ),
-            child: avatarUrl != null && avatarUrl!.isNotEmpty ? SizedBox.expand(child: avatarBuilder(avatarUrl!)) : Text(stage.emoji, style: const TextStyle(fontSize: 30)),
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-              Text(name, style: px(17, weight: FontWeight.w700, color: a.ctaInk, ls: -0.02)),
-              Padding(
-                padding: const EdgeInsets.only(top: 2),
-                child: Opacity(opacity: 0.75, child: Text(email, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(11.5, weight: FontWeight.w600, color: a.ctaInk))),
-              ),
-              const SizedBox(height: 8),
-              Wrap(spacing: 6, runSpacing: 6, children: <Widget>[
-                badge(<Widget>[Text('${stage.emoji} ${stage.name}', style: badgeStyle)]),
-                if (country != null)
-                  badge(<Widget>[
-                    ClipRRect(borderRadius: BorderRadius.circular(2), child: Image.asset('assets/images/profile/flags/${country!.$1}.png', width: 14, height: 10, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox(width: 14, height: 10))),
-                    const SizedBox(width: 6),
-                    Text(country!.$2, style: badgeStyle),
-                  ]),
-                if (isAdmin) badge(<Widget>[Text(trInline('ProfileScreen.tsx', '👑 Admin'), style: badgeStyle)]),
-              ]),
-            ]),
-          ),
-          AIconBtn(onTap: onEdit, icon: const AIcon(AIcons.squarePen, size: 15)),
-        ]),
-      ),
-    );
-  }
-}
-
-class _ClassicMenu extends StatelessWidget {
-  const _ClassicMenu({required this.rows, required this.onPick});
-  final List<ProfileRow> rows;
-  final ValueChanged<String> onPick;
-  @override
-  Widget build(BuildContext context) {
-    final a = context.a;
-    final x = context.aText;
-    return Padding(
-      padding: const EdgeInsets.only(top: 12),
-      child: ACard(
-        variant: ACardVariant.list,
-        child: Column(children: <Widget>[
-          for (var i = 0; i < rows.length; i++)
-            FadeRise(
-              dy: 0,
-              dx: -20,
-              delay: Duration(milliseconds: 50 * i),
-              child: GestureDetector(
-                key: ValueKey<String>('profile-row-${rows[i].id}'),
-                behavior: HitTestBehavior.opaque,
-                onTap: () => onPick(rows[i].id),
-                child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                  decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: a.line))),
-                  child: Row(children: <Widget>[
-                    AListIcon(background: a.surfaceSoft, foreground: a.inkSoft, child: AIcon(rows[i].icon, size: 17)),
-                    const SizedBox(width: 13),
-                    Expanded(child: Text(rows[i].label, style: x.aListTitle)),
-                    if (rows[i].badge != null) ...<Widget>[const SizedBox(width: 13), ATagOn(rows[i].badge!)],
-                    const SizedBox(width: 13),
-                    AIcon(AIcons.chevronRight, size: 16, color: a.inkFaint, mirrorInRtl: true),
-                  ]),
-                ),
-              ),
-            ),
-        ]),
-      ),
-    );
-  }
-}
-
-class _ClassicLegal extends StatelessWidget {
-  const _ClassicLegal({required this.rows, required this.onPick});
-  final List<ProfileRow> rows;
-  final ValueChanged<String> onPick;
-  @override
-  Widget build(BuildContext context) {
-    final a = context.a;
-    final x = context.aText;
-    return Padding(
-      padding: const EdgeInsets.only(top: 22),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-        Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(tr('profilescreen_huquqi_ceb5d3', 'Hüquqi'), style: x.aSectionTitle.copyWith(fontSize: 15, letterSpacing: -0.3))),
-        FadeRise(
-          dy: 0,
-          delay: const Duration(milliseconds: 550),
-          child: ACard(
-            variant: ACardVariant.list,
-            child: Column(children: <Widget>[
-              for (var i = 0; i < rows.length; i++)
-                PressScale(
-                  scale: 0.99,
-                  onTap: () => onPick(rows[i].id),
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 11),
-                    decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: a.line))),
-                    child: Row(children: <Widget>[
-                      Container(
-                        width: 30,
-                        height: 30,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(10)),
-                        child: AIcon(rows[i].icon, size: 13, color: a.inkSoft),
-                      ),
-                      const SizedBox(width: 13),
-                      Expanded(child: Text(rows[i].label, style: x.aListSub.copyWith(fontWeight: FontWeight.w600))),
-                      const SizedBox(width: 13),
-                      AIcon(AIcons.chevronRight, size: 14, color: a.inkFaint, mirrorInRtl: true),
-                    ]),
-                  ),
-                ),
-            ]),
-          ),
-        ),
-      ]),
-    );
   }
 }

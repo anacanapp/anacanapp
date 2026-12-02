@@ -3,14 +3,14 @@
 //              (.is-locked), .a-tool-icon, .a-tool-title, .a-crown-chip, .dark .a-tool-icon, .a-card, .a-list-title,
 //              .a-list-sub, .a-btn-soft), src/lib/analytics.ts (logToolOpened, logToolSession, logToolUsed)
 //
-// The Tools tab: search, Free / Premium sections of compact tiles, paywall routing, stage / week gates, merged host
-// sections and the open tool (looked up in the shell registry). Index renders it keyed by `toolsResetKey` with
+// The Tools tab (v4 "Alətlər" artboard, 2026-12): header with the Premium pill, search, category chips, the featured
+// card and one horizontal row per category (filtered 2-column grid for a chip or a search); paywall routing, stage /
+// week gates, merged host sections and the open tool (looked up in the shell registry). Index renders it keyed by `toolsResetKey` with
 // `initialTool = activeTool` and `onBack = handleToolBack`.
-import 'dart:async';
 import 'dart:math' as math;
 
-import 'package:flutter/physics.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/cache/cache.dart' show FetchStatus;
@@ -24,6 +24,7 @@ import '../onboarding/glass_tour.dart' show TourTargets;
 import '../premium/premium_gates.dart' show PremiumToolBoundary;
 import 'data/tool_config.dart';
 import 'hub/fold_text.dart';
+import 'hub/hub_categories.dart';
 import 'hub/hub_inputs.dart';
 import 'hub/hub_model.dart';
 import 'kit/tool_kit.dart';
@@ -304,61 +305,123 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
     return ToolSections(value: sections, child: tool);
   }
 
-  // ── list ──
+  // ── list (v4 "Alətlər" artboard) ──
 
-  static String _stageEmoji(String? stage) => switch (stage) {
-        'flow' => '🌸',
-        'bump' => '🤰',
-        'mommy' => '👶',
-        _ => '✨',
+  static const String _f = 'tools_hub.dart';
+
+  /// Design tile palette (`pal` of the artboard): c1, c2 (gradient), c3 (decor), fg (icon / dot).
+  static const List<List<Color>> _pal = [
+    [Color(0xFFFFE4E6), Color(0xFFFBC4C9), Color(0xFFFF8D89), Color(0xFFC4262E)],
+    [Color(0xFFEFE9FD), Color(0xFFD9CCFA), Color(0xFFB9A6F2), Color(0xFF5B3FA8)],
+    [Color(0xFFFFF1DE), Color(0xFFFBD9A8), Color(0xFFF7C98B), Color(0xFF9A5A00)],
+    [Color(0xFFE6F5EA), Color(0xFFC5E8CF), Color(0xFF9FD4AE), Color(0xFF2F7A45)],
+    [Color(0xFFE3F2FC), Color(0xFFC2E1F7), Color(0xFF97CBEF), Color(0xFF1F5E8C)],
+  ];
+
+  HubCategory _category = HubCategory.all;
+
+  static String _chipLabel(HubCategory c) => switch (c) {
+        HubCategory.all => trInline(_f, 'Hamısı'),
+        HubCategory.baby => trInline(_f, 'Körpə'),
+        HubCategory.pregnancy => trInline(_f, 'Hamiləlik'),
+        HubCategory.mom => trInline(_f, 'Ana'),
+        HubCategory.fun => trInline(_f, 'Əyləncə'),
       };
+
+  static String _rowTitle(HubCategory c) => switch (c) {
+        HubCategory.baby => trInline(_f, 'Körpə üçün'),
+        HubCategory.pregnancy => trInline(_f, 'Hamiləlik'),
+        HubCategory.mom => trInline(_f, 'Ana üçün'),
+        HubCategory.fun => trInline(_f, 'Əyləncə'),
+        HubCategory.all => trInline(_f, 'Hamısı'),
+      };
+
+  static String _count(int n) => '$n ${tr('toolshub_alet_9a099a', 'alət')}';
 
   Widget _buildList(BuildContext context, HubContext c, List<ToolConfig> configs, List<HubTool> tools,
       {required bool loading, required bool loadFailed, VoidCallback? refetch}) {
-    final a = context.a;
     final slots = ref.watch(toolsHubSlotsProvider);
+    final all = hubLists(tools, configs, '');
     final lists = hubLists(tools, configs, _query);
     final searching = _query.trim().isNotEmpty;
-    final groups = searching
-        ? [(key: 'results', title: '${lists.displayed.length} ${tr('toolshub_netice', 'nəticə')}', list: lists.displayed, premium: false)]
-        : [
-            (key: 'free', title: tr('toolshub_free_tools', 'Ödənişsiz alətlər'), list: lists.free, premium: false),
-            (key: 'premium', title: tr('toolshub_premium_tools', 'Premium alətlər'), list: lists.premium, premium: true),
-          ];
+    final palette = {for (final (i, t) in all.displayed.indexed) t.id: _pal[i % _pal.length]};
+    final rows = hubCategoryRows(all.displayed, configs, c);
+    final cats = [HubCategory.all, for (final r in rows) r.category];
+    final category = cats.contains(_category) ? _category : HubCategory.all;
+    final overview = category == HubCategory.all && !searching;
+    final filtered = overview ? const <HubTool>[] : hubCategoryTools(lists.displayed, configs, c, category);
+    final featured = overview ? hubFeatured(all.displayed, configs, c) : null;
+    List<Color> pal(HubTool t) => palette[t.id] ?? _pal[0];
 
     return AScope(
-      child: ColoredBox(
-        color: a.bg,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 32),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              if (slots.adSurface != null) slots.adSurface!(context, 'tools_banner'),
+      child: Padding(
+        padding: const EdgeInsets.only(top: 13, bottom: 24),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            if (slots.adSurface != null) slots.adSurface!(context, 'tools_banner'),
+            _header(context, c),
+            Padding(padding: const EdgeInsets.fromLTRB(20, 18, 20, 0), child: _searchBox(context, all.displayed.length)),
+            if (searching && slots.aptekSearchResults != null)
               Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 20),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Padding(padding: const EdgeInsets.only(top: 14), child: _searchBox(context, c)),
-                    if (slots.bannerSlot != null) Padding(padding: const EdgeInsets.only(top: 12), child: slots.bannerSlot!(context, 'tools_top', _gatedOpenTool)),
-                    if (searching && slots.aptekSearchResults != null)
-                      slots.aptekSearchResults!(context, foldQuery(_query), () => _search.clear(), (screen) => _openAptek(screen)),
-                    if (slots.adInlineAnchor != null) slots.adInlineAnchor!(context, 'tools_banner'),
-                    if (loading) const _HubSkeleton(),
-                    if (loadFailed) _offlineCard(context, refetch),
-                    if (!loading)
-                      for (final g in groups)
-                        if (g.list.isNotEmpty) _section(context, c, g.key, g.title, g.list, premiumSection: g.premium),
-                    if (lists.displayed.isEmpty && !loading && !loadFailed) _emptyState(context),
-                    if (slots.bannerSlot != null) Padding(padding: const EdgeInsets.only(top: 24), child: slots.bannerSlot!(context, 'tools_bottom', _gatedOpenTool)),
-                  ],
+                child: slots.aptekSearchResults!(context, foldQuery(_query), () => _search.clear(), (screen) => _openAptek(screen)),
+              ),
+            if (!loading && !loadFailed && cats.length > 1)
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: Semantics(
+                  label: trInline(_f, 'Kateqoriyalar'),
+                  container: true,
+                  child: V4ChipRow(children: [
+                    for (final cat in cats)
+                      V4Chip(
+                        key: ValueKey('toolshub-cat-${cat.name}'),
+                        label: _chipLabel(cat),
+                        selected: cat == category,
+                        onTap: () => setState(() => _category = cat),
+                      ),
+                  ]),
                 ),
               ),
+            if (slots.bannerSlot != null)
+              Padding(padding: const EdgeInsets.fromLTRB(20, 14, 20, 0), child: slots.bannerSlot!(context, 'tools_top', _gatedOpenTool)),
+            if (slots.adInlineAnchor != null)
+              Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: slots.adInlineAnchor!(context, 'tools_banner')),
+            if (loading) const _HubSkeleton(),
+            if (loadFailed) _offlineCard(context, refetch),
+            if (!loading && overview) ...[
+              if (featured != null) _featuredCard(context, c, featured.tool, featured.config),
+              if (rows.isNotEmpty)
+                Column(
+                  key: TourTargets.key(c.isPremium ? 'tools-premium' : 'tools-free'),
+                  crossAxisAlignment: CrossAxisAlignment.stretch,
+                  mainAxisSize: MainAxisSize.min,
+                  children: [for (final r in rows) _categoryRow(context, c, r, pal)],
+                ),
             ],
-          ),
+            if (!loading && !overview && !loadFailed) ...[
+              if (filtered.isNotEmpty) ...[
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+                  child: Text(
+                    searching
+                        ? formatTrInline(_f, '"{inline_0}" üzrə {inline_1} alət', [_query.trim(), filtered.length])
+                        : _count(filtered.length),
+                    style: V4.t(13, color: V4.soft),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+                  child: _grid([for (final t in filtered) _tile(context, c, t, pal(t), grid: true)]),
+                ),
+              ],
+              if (filtered.isEmpty) _emptyState(context),
+            ],
+            if (slots.bannerSlot != null)
+              Padding(padding: const EdgeInsets.fromLTRB(20, 24, 20, 0), child: slots.bannerSlot!(context, 'tools_bottom', _gatedOpenTool)),
+          ],
         ),
       ),
     );
@@ -367,22 +430,63 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
   /// `openAptek(screen)`: the push-nav event `{ screen }`.
   void _openAptek(String screen) => ref.read(shellProvider.notifier).dispatchPushEvent(PushNavIntent(screen: screen));
 
-  Widget _searchBox(BuildContext context, HubContext c) {
-    final a = context.a;
-    final placeholder = tr('toolshub_alet_axtarin_fad58b', 'Alət axtarın...');
-    // Preflight: inputs inherit the .a-scope font. keyboard.css lifts text inputs to `max(16px, 1em)` on phones
-    // (max-width 767px, iOS zoom guard), over `.a-search input { font-size: 13px }`.
-    final style = DefaultTextStyle.of(context).style.merge(TextStyle(fontSize: phoneInputFontSize(context, 13), color: a.ink, height: 1.5));
-    return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(
-        color: a.surface,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: a.line),
-        boxShadow: a.cardShadow,
-      ),
+  /// Header: "Gündəlik **alətləriniz**" (24px, 400 / 600) + the white Premium pill.
+  Widget _header(BuildContext context, HubContext c) {
+    final pill = Container(
+      height: 30,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
+      decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(15)),
+      child: Row(mainAxisSize: MainAxisSize.min, children: [
+        const V4Svg(_crownSvg, size: 14, color: V4.deep),
+        const SizedBox(width: 6),
+        Text('Premium', style: V4.t(12, weight: FontWeight.w600, color: V4.deep, height: 1)),
+      ]),
+    );
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
       child: Row(children: [
-        Text(_stageEmoji(c.lifeStage), style: const TextStyle(fontSize: 15, height: 1.5)),
+        Expanded(
+          child: Semantics(
+            header: true,
+            child: Text.rich(
+              TextSpan(children: [
+                TextSpan(text: '${trInline(_f, 'Gündəlik')} '),
+                TextSpan(text: trInline(_f, 'alətləriniz'), style: const TextStyle(fontWeight: FontWeight.w600)),
+              ]),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: V4.t(24, height: 1.2, ls: -0.02),
+            ),
+          ),
+        ),
+        const SizedBox(width: 10),
+        if (c.isPremium)
+          pill
+        else
+          Semantics(
+            button: true,
+            child: GestureDetector(key: const ValueKey('toolshub-premium'), behavior: HitTestBehavior.opaque, onTap: _openPremium, child: pill),
+          ),
+      ]),
+    );
+  }
+
+  /// The header pill for a free user: the paywall (attributed to the generic 'tool' source).
+  void _openPremium() => setState(() {
+        _paywallTool = null;
+        _showPaywall = true;
+      });
+
+  Widget _searchBox(BuildContext context, int total) {
+    final placeholder = tr('toolshub_alet_axtarin_fad58b', 'Alət axtarın...');
+    final hint = total > 0 ? formatTrInline(_f, '{inline_0} alət arasında axtarın…', [total]) : placeholder;
+    final style = V4.t(phoneInputFontSize(context, 15), color: V4.ink, height: 1.3);
+    return Container(
+      height: 54,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(27), boxShadow: V4.cardShadow),
+      child: Row(children: [
+        const V4Svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', size: 19, color: V4.soft),
         const SizedBox(width: 10),
         Expanded(
           child: Material(
@@ -394,53 +498,163 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
                 key: const ValueKey('toolshub-search'),
                 controller: _search,
                 style: style,
-                cursorColor: a.ink,
-                decoration: InputDecoration.collapsed(hintText: placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
+                cursorColor: V4.ink,
+                decoration: InputDecoration.collapsed(hintText: hint, hintStyle: style.copyWith(color: V4.faint)),
               ),
             ),
           ),
         ),
-        if (_query.isEmpty) ...[const SizedBox(width: 10), AIcon(AIcons.search, size: 15, color: a.inkFaint)],
       ]),
     );
   }
 
-  Widget _section(BuildContext context, HubContext c, String key, String title, List<HubTool> list, {required bool premiumSection}) {
-    final a = context.a;
-    final x = context.aText;
+  void _onTileTap(HubTool tool, HubContext c) => tool.id == 'cakes'
+      ? _openTool('cakes')
+      : tool.id == 'mini-games'
+          ? _gatedOpenTool('mini-games')
+          : _handleToolClick(tool, c);
+
+  /// "Həftənin seçimi": lavender → pink card (176px, radius 30) with the illustration on the right.
+  Widget _featuredCard(BuildContext context, HubContext c, HubTool tool, ToolConfig? config) {
+    final subtitle = (config?.heroSubtitle?.isNotEmpty ?? false) ? config!.heroSubtitle! : tool.description;
+    final description = subtitle.isNotEmpty
+        ? subtitle
+        : tool.id == 'mini-games'
+            ? tr('minigames_hub_subtitle', 'Stresi at, oyna, rahatla')
+            : '';
+    final cta = tool.id == 'mini-games' ? trInline(_f, 'Oyna') : trInline(_f, 'Aç');
+    final needsPremium = (tool.isLocked || tool.isPremium) && !tool.preview && !c.isPremium;
     return Padding(
-      key: TourTargets.key('tools-$key'),
-      padding: const EdgeInsets.only(top: 22),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        mainAxisSize: MainAxisSize.min,
-        children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(
-              mainAxisAlignment: MainAxisAlignment.spaceBetween,
-              crossAxisAlignment: CrossAxisAlignment.center,
-              children: [
-                Flexible(
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (premiumSection) ...[AIcon(AIcons.crown, size: 15, strokeWidth: 2.4, color: a.yellow2), const SizedBox(width: 6)],
-                    Flexible(child: Text(title, style: x.aSectionTitle)),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+      child: Semantics(
+        button: true,
+        label: '${trInline(_f, 'Həftənin seçimi')}: ${tool.name}${needsPremium ? ' · Premium' : ''}',
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const ValueKey('toolshub-featured'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => _onTileTap(tool, c),
+          child: Container(
+            height: 176,
+            clipBehavior: Clip.antiAlias,
+            decoration: BoxDecoration(
+              borderRadius: BorderRadius.circular(30),
+              gradient: V4.linear(140, const [Color(0xFFEFE9FD), Color(0xFFFBD3DA)]),
+              boxShadow: [v4Shadow(10, 28, const Color(0x1F5B3FA8))],
+            ),
+            child: Stack(children: [
+              Positioned(
+                right: -6,
+                top: 0,
+                width: 190,
+                height: 176,
+                child: tool.id == 'mini-games'
+                    ? SvgPicture.string(_gamesArt, width: 190, height: 176)
+                    : Stack(children: [
+                        SvgPicture.string(_featuredBaseArt, width: 190, height: 176),
+                        Positioned(
+                          left: 74,
+                          top: 52,
+                          child: Transform.rotate(
+                            angle: -6 * math.pi / 180,
+                            child: Container(
+                              width: 72,
+                              height: 72,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: [v4Shadow(10, 20, const Color(0x1F782837))]),
+                              child: AIcon(tool.icon, size: 34, color: V4.lavInk, strokeWidth: 1.7),
+                            ),
+                          ),
+                        ),
+                      ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(20, 20, 0, 18),
+                child: SizedBox(
+                  width: 170,
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(trInline(_f, 'Həftənin seçimi'), style: V4.t(12, weight: FontWeight.w600, color: V4.lavDeep, height: 1.25)),
+                    const SizedBox(height: 6),
+                    Text(tool.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(22, weight: FontWeight.w600, height: 1.15, ls: -0.01)),
+                    if (description.isNotEmpty) ...[
+                      const SizedBox(height: 6),
+                      Flexible(child: Text(description, maxLines: 2, overflow: TextOverflow.ellipsis, style: V4.t(13, color: V4.soft3, height: 1.4))),
+                    ],
+                    const Spacer(),
+                    const SizedBox(height: 6),
+                    Container(
+                      height: 36,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(color: V4.lavInk, borderRadius: BorderRadius.circular(18)),
+                      child: Center(
+                        widthFactor: 1,
+                        child: Row(mainAxisSize: MainAxisSize.min, children: [
+                          if (needsPremium) ...[const V4Svg(_crownSvg, size: 13, color: V4.white), const SizedBox(width: 5)],
+                          Text(cta, style: V4.t(13, weight: FontWeight.w600, color: V4.white, height: 1)),
+                        ]),
+                      ),
+                    ),
                   ]),
                 ),
-                Text(
-                  premiumSection && c.isPremium ? tr('toolshub_premium_open', 'Sizdə açıqdır') : '${list.length} ${tr('toolshub_alet_9a099a', 'alət')}',
-                  style: x.aSectionLink,
-                ),
-              ],
-            ),
+              ),
+            ]),
           ),
-          _grid([for (final (i, t) in list.indexed) _tile(context, c, t, i)]),
-        ],
+        ),
       ),
     );
   }
 
-  Widget _tile(BuildContext context, HubContext c, HubTool tool, int index) {
+  /// One category row: title + "N alət", "Hamısı ›" (selects the chip) and a horizontal row of 120×144 tiles.
+  Widget _categoryRow(BuildContext context, HubContext c, HubCategoryRow row, List<Color> Function(HubTool) pal) {
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Semantics(header: true, child: Text(_rowTitle(row.category), style: V4.t(18, weight: FontWeight.w600, height: 1.25))),
+              const SizedBox(height: 2),
+              Text(_count(row.tools.length), style: V4.t(12, color: V4.soft, height: 1.25)),
+            ]),
+          ),
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              key: ValueKey('toolshub-all-${row.category.name}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _category = row.category),
+              child: SizedBox(
+                height: 44,
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(horizontal: 4),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    Text(trInline(_f, 'Hamısı'), style: V4.t(14, weight: FontWeight.w600, color: V4.primaryText, height: 1)),
+                    const SizedBox(width: 2),
+                    const V4Svg('<path d="M9 6l6 6-6 6"/>', size: 16, color: V4.primaryText),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.only(top: 8),
+        child: SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (final (i, t) in row.tools.indexed) ...[
+              if (i > 0) const SizedBox(width: 10),
+              SizedBox(width: 120, height: 144, child: _tile(context, c, t, pal(t), grid: false)),
+            ],
+          ]),
+        ),
+      ),
+    ]);
+  }
+
+  Widget _tile(BuildContext context, HubContext c, HubTool tool, List<Color> pal, {required bool grid}) {
     final available = isHubToolAvailable(tool, c);
     final needsPremium = (tool.isLocked || tool.isPremium) && !c.isPremium;
     final limitedHint = tool.limited && !needsPremium && !c.isPremium;
@@ -454,31 +668,28 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
     return _HubTile(
       key: TourTargets.key('tool-${tool.id}'),
       tool: tool,
-      index: index,
+      palette: pal,
+      grid: grid,
       available: available,
       locked: needsPremium && available,
       hint: !available ? unavailableHint(tool, c.lifeStage) : null,
       limitedHint: limitedHint && available,
       semanticLabel: label,
-      onTap: () => tool.id == 'cakes'
-          ? _openTool('cakes')
-          : tool.id == 'mini-games'
-              ? _gatedOpenTool('mini-games')
-              : _handleToolClick(tool, c),
+      onTap: () => _onTileTap(tool, c),
     );
   }
 
-  /// `.a-tool-grid.compact`: 3 equal columns, 8px gaps; a row is as tall as its tallest tile (grid stretch).
-  static Widget _grid(List<Widget> tiles) {
+  /// Filtered view: 2 equal columns, 10px gaps.
+  static Widget _grid(List<Widget> tiles, {double height = 136}) {
     final rows = <Widget>[];
-    for (var i = 0; i < tiles.length; i += 3) {
-      if (i > 0) rows.add(const SizedBox(height: 8));
-      rows.add(IntrinsicHeight(
+    for (var i = 0; i < tiles.length; i += 2) {
+      if (i > 0) rows.add(const SizedBox(height: 10));
+      rows.add(SizedBox(
+        height: height,
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          for (var j = i; j < i + 3; j++) ...[
-            if (j > i) const SizedBox(width: 8),
-            Expanded(child: j < tiles.length ? tiles[j] : const SizedBox.shrink()),
-          ],
+          Expanded(child: tiles[i]),
+          const SizedBox(width: 10),
+          Expanded(child: i + 1 < tiles.length ? tiles[i + 1] : const SizedBox.shrink()),
         ]),
       ));
     }
@@ -486,26 +697,25 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
   }
 
   Widget _offlineCard(BuildContext context, VoidCallback? refetch) {
-    final a = context.a;
-    final x = context.aText;
     return Padding(
-      padding: const EdgeInsets.only(top: 22),
+      padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
       child: Semantics(
         liveRegion: true,
-        child: ACard(
+        child: V4Card(
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: AIcon(AIcons.wifiOff, size: 32, color: a.inkFaint)),
-            Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(tr('hub_tools_offline_title', 'Alətlər yüklənmədi'), textAlign: TextAlign.center, style: x.aListTitle)),
-            Text(tr('hub_tools_offline_sub', 'İnternet bağlantısını yoxlayın və yenidən cəhd edin.'), textAlign: TextAlign.center, style: x.aListSub),
-            Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: AButton(
-                variant: AButtonVariant.pillSoft,
-                onPressed: () => refetch?.call(),
-                leading: const AIcon(AIcons.refreshCw, size: 14),
-                child: Text(tr('hub_tools_retry', 'Yenidən cəhd edin')),
-              ),
+            const Padding(padding: EdgeInsets.only(bottom: 10), child: AIcon(AIcons.wifiOff, size: 32, color: V4.faint)),
+            Text(tr('hub_tools_offline_title', 'Alətlər yüklənmədi'), textAlign: TextAlign.center, style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
+            const SizedBox(height: 4),
+            Text(tr('hub_tools_offline_sub', 'İnternet bağlantısını yoxlayın və yenidən cəhd edin.'), textAlign: TextAlign.center, style: V4.t(13, color: V4.soft, height: 1.4)),
+            const SizedBox(height: 14),
+            V4Button(
+              label: tr('hub_tools_retry', 'Yenidən cəhd edin'),
+              expand: false,
+              height: 40,
+              fontSize: 13,
+              onTap: () => refetch?.call(),
+              leading: const AIcon(AIcons.refreshCw, size: 14, color: V4.white),
             ),
           ]),
         ),
@@ -514,50 +724,69 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
   }
 
   Widget _emptyState(BuildContext context) {
-    final a = context.a;
-    final x = context.aText;
     return Padding(
-      padding: const EdgeInsets.only(top: 22),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
       child: _FadeIn(
-        child: ACard(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 36),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: AIcon(AIcons.search, size: 36, color: a.inkFaint)),
-            Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(tr('toolshub_alet_tapilmadi_f358cb', 'Alət tapılmadı'), textAlign: TextAlign.center, style: x.aListTitle)),
-            Text(
-              _query.isNotEmpty
-                  ? '"$_query" ${tr('toolshub_no_matching_tools', 'ilə uyğun alət yoxdur')}'
-                  : tr('toolshub_bu_kateqoriyada_alet_yoxdur_6c04fc', 'Bu kateqoriyada alət yoxdur'),
-              textAlign: TextAlign.center,
-              style: x.aListSub,
-            ),
-            Padding(
-              padding: const EdgeInsets.only(top: 14),
-              child: PressScale(
-                scale: 0.95,
-                child: AButton(
-                  variant: AButtonVariant.pillSoft,
-                  onPressed: () => _search.clear(),
-                  child: Text(tr('toolshub_hamisini_goster_b13d82', 'Hamısını göstər')),
-                ),
-              ),
-            ),
-          ]),
-        ),
+        child: Column(mainAxisSize: MainAxisSize.min, children: [
+          Text(tr('toolshub_alet_tapilmadi_f358cb', 'Alət tapılmadı'), textAlign: TextAlign.center, style: V4.t(14, weight: FontWeight.w600, color: V4.ink, height: 1.4)),
+          const SizedBox(height: 2),
+          Text(
+            _query.isNotEmpty
+                ? '"$_query" ${tr('toolshub_no_matching_tools', 'ilə uyğun alət yoxdur')}'
+                : tr('toolshub_bu_kateqoriyada_alet_yoxdur_6c04fc', 'Bu kateqoriyada alət yoxdur'),
+            textAlign: TextAlign.center,
+            style: V4.t(14, color: V4.soft, height: 1.4),
+          ),
+          const SizedBox(height: 14),
+          V4Chip(
+            label: tr('toolshub_hamisini_goster_b13d82', 'Hamısını göstər'),
+            onTap: () {
+              _search.clear();
+              setState(() => _category = HubCategory.all);
+            },
+          ),
+        ]),
       ),
     );
   }
 }
 
+// ── art ──
+
+const String _crownSvg = '<path d="M2 18h20M4 18l-1-11 5 4 4-7 4 7 5-4-1 11"/>';
+const String _starPath = 'M7 0l1.6 5.4L14 7l-5.4 1.6L7 14l-1.6-5.4L0 7l5.4-1.6z';
+
+/// Featured background (halo circle and sparkles of the artboard illustration).
+const String _featuredBaseArt = '<svg xmlns="http://www.w3.org/2000/svg" width="190" height="176" viewBox="0 0 190 176">'
+    '<circle cx="110" cy="88" r="78" fill="#FFFFFF" opacity="0.5"/>'
+    '<path d="M40 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#B9A6F2"/>'
+    '<path d="M168 120l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FF8D89"/>'
+    '</svg>';
+
+/// The mini games illustration of the artboard (controller, letter tiles, sparkles).
+const String _gamesArt = '<svg xmlns="http://www.w3.org/2000/svg" width="190" height="176" viewBox="0 0 190 176">'
+    '<circle cx="110" cy="88" r="78" fill="#FFFFFF" opacity="0.5"/>'
+    '<path d="M40 30l3 7 7 3-7 3-3 7-3-7-7-3 7-3z" fill="#B9A6F2"/>'
+    '<path d="M168 120l2 5 5 2-5 2-2 5-2-5-5-2 5-2z" fill="#FF8D89"/>'
+    '<rect x="44" y="70" width="128" height="68" rx="34" fill="#FFFFFF"/>'
+    '<rect x="44" y="70" width="128" height="68" rx="34" fill="none" stroke="#E7DDF9" stroke-width="3"/>'
+    '<rect x="68" y="98" width="28" height="10" rx="4" fill="#D93A40"/>'
+    '<rect x="77" y="89" width="10" height="28" rx="4" fill="#D93A40"/>'
+    '<circle cx="132" cy="96" r="7" fill="#F7C98B"/>'
+    '<circle cx="148" cy="108" r="7" fill="#9FD4AE"/>'
+    '<circle cx="132" cy="118" r="7" fill="#97CBEF"/>'
+    '<g transform="rotate(-12 86 40)"><rect x="70" y="24" width="34" height="34" rx="9" fill="#F7C98B"/>'
+    '<text x="87" y="48" text-anchor="middle" font-family="${AFonts.ui}" font-weight="700" font-size="18" fill="#7A4700">Ə</text></g>'
+    '<g transform="rotate(10 140 44)"><rect x="124" y="28" width="32" height="32" rx="9" fill="#B9A6F2"/>'
+    '<text x="140" y="51" text-anchor="middle" font-family="${AFonts.ui}" font-weight="700" font-size="17" fill="#3D2780">A</text></g>'
+    '<g transform="rotate(-6 100 156)"><rect x="86" y="144" width="26" height="26" rx="7" fill="#FF8D89"/></g>'
+    '</svg>';
+
+String _hex(Color c) => '#${(c.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0').toUpperCase()}';
+
 // ── tiles ──
 
-/// CSS `filter: saturate(s)` / `grayscale(1)` colour matrices (Filter Effects spec).
-ColorFilter _saturate(double s) => ColorFilter.matrix(<double>[
-      0.213 + 0.787 * s, 0.715 - 0.715 * s, 0.072 - 0.072 * s, 0, 0, //
-      0.213 - 0.213 * s, 0.715 + 0.285 * s, 0.072 - 0.072 * s, 0, 0, //
-      0.213 - 0.213 * s, 0.715 - 0.715 * s, 0.072 + 0.928 * s, 0, 0, //
-      0, 0, 0, 1, 0,
-    ]);
+/// CSS `filter: grayscale(1)` colour matrix (Filter Effects spec).
 const ColorFilter _grayscale = ColorFilter.matrix(<double>[
   0.2126, 0.7152, 0.0722, 0, 0, //
   0.2126, 0.7152, 0.0722, 0, 0, //
@@ -565,14 +794,15 @@ const ColorFilter _grayscale = ColorFilter.matrix(<double>[
   0, 0, 0, 1, 0,
 ]);
 
-/// `.a-tool-tile` in `.a-tool-grid.compact` (+ `.is-locked`, `.a-crown-chip`, the hints) with the framer entrance
-/// `initial={{ opacity: 0, scale: 0.96 }} animate={{ opacity: available ? 1 : 0.45, scale: 1 }}` delayed
-/// `min(index × 12 ms, 150 ms)`.
+/// v4 tool card: 160° gradient (c1 → c2), white halo, tinted circle, two sparkles, the tilted white icon box with a
+/// coloured dot, optional PRO chip and the name at the bottom. [grid] = the 2-column filtered grid (136px, 14px
+/// padding, 14px name); otherwise the 120×144 row card. Unavailable tools fade to 0.45 in grayscale.
 class _HubTile extends StatefulWidget {
   const _HubTile({
     super.key,
     required this.tool,
-    required this.index,
+    required this.palette,
+    required this.grid,
     required this.available,
     required this.locked,
     required this.hint,
@@ -582,7 +812,8 @@ class _HubTile extends StatefulWidget {
   });
 
   final HubTool tool;
-  final int index;
+  final List<Color> palette;
+  final bool grid;
   final bool available;
   final bool locked;
   final String? hint;
@@ -595,149 +826,131 @@ class _HubTile extends StatefulWidget {
 }
 
 class _HubTileState extends State<_HubTile> with SingleTickerProviderStateMixin {
-  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
-  Timer? _delay;
-  double _fromOpacity = 0;
-  double _toOpacity = 1;
-  static final SpringSimulation _scale = SpringSimulation(ASprings.tapScale, 0.96, 1, 0);
-
-  @override
-  void initState() {
-    super.initState();
-    _toOpacity = widget.available ? 1 : 0.45;
-  }
-
-  @override
-  void didChangeDependencies() {
-    super.didChangeDependencies();
-    if (_delay != null || _c.isAnimating || _c.value > 0) return;
-    if (animationsDisabled(context)) {
-      _c.value = 1;
-      _fromOpacity = _toOpacity;
-      return;
-    }
-    final ms = math.min(widget.index * 12, 150);
-    _delay = Timer(Duration(milliseconds: ms), () {
-      if (mounted) _c.forward();
-    });
-  }
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 300));
+  late double _from = widget.available ? 1 : 0.45;
+  late double _to = _from;
 
   @override
   void didUpdateWidget(_HubTile old) {
     super.didUpdateWidget(old);
     final target = widget.available ? 1.0 : 0.45;
-    if (target != _toOpacity) {
-      _fromOpacity = _currentOpacity;
-      _toOpacity = target;
+    if (target != _to) {
+      _from = _opacity;
+      _to = target;
       if (animationsDisabled(context)) {
-        _fromOpacity = target;
+        _from = target;
       } else {
         _c.forward(from: 0);
       }
     }
   }
 
-  double get _t => _c.value * _c.duration!.inMilliseconds;
-  double get _currentOpacity {
-    // framer's default tween for opacity: 300 ms [0.25, 0.1, 0.35, 1].
-    final p = (_t / 300).clamp(0.0, 1.0);
-    return _fromOpacity + (_toOpacity - _fromOpacity) * ACurves.framerDefault.transform(p);
-  }
+  double get _opacity => _from + (_to - _from) * ACurves.framerDefault.transform(_c.value);
 
   @override
   void dispose() {
-    _delay?.cancel();
     _c.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
-    final tile = _tileBody(context);
+    final tile = _body(context);
     return AnimatedBuilder(
       animation: _c,
       child: tile,
-      builder: (context, child) {
-        final scale = _c.value >= 1 ? 1.0 : _scale.x(_t / 1000);
-        return Opacity(opacity: _currentOpacity.clamp(0.0, 1.0), child: Transform.scale(scale: scale, child: child));
-      },
+      builder: (context, child) => Opacity(opacity: _opacity.clamp(0.0, 1.0), child: child),
     );
   }
 
-  Widget _tileBody(BuildContext context) {
-    final tokens = context.tokens;
-    final a = tokens.a;
+  Widget _body(BuildContext context) {
     final tool = widget.tool;
-    final gradients = [a.gradPeach, a.gradPink, a.gradLav, a.gradBlue, a.gradGreen, a.gradYellow];
-    final inks = [a.accentInk, a.berryInk, a.lavInk, a.blueInk, a.greenInk, a.warnInk];
-    final i = widget.index % gradients.length;
-    // `.dark .a-tool-icon { background: #ffffff !important; color: var(--a-peach-2) !important }`
-    final iconBox = Container(
-      width: 38,
-      height: 38,
-      margin: const EdgeInsets.only(bottom: 8),
-      alignment: Alignment.center,
-      decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(12),
-        gradient: tokens.isDark ? null : gradients[i],
-        color: tokens.isDark ? const Color(0xFFFFFFFF) : null,
-      ),
-      child: AIcon(tool.icon, size: 17, color: tokens.isDark ? a.peach2 : inks[i]),
-    );
-    final hintStyle = TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, height: 1.2, leadingDistribution: TextLeadingDistribution.even);
+    final grid = widget.grid;
+    final c1 = widget.palette[0], c2 = widget.palette[1], c3 = widget.palette[2], fg = widget.palette[3];
+    final box = grid ? 52.0 : 54.0;
+    final iconTop = 14.0;
+    final hintStyle = V4.t(10, weight: FontWeight.w600, height: 1.25);
     Widget body = Container(
-      constraints: const BoxConstraints(minHeight: 92),
-      decoration: BoxDecoration(
-        color: a.surface,
-        border: Border.all(color: a.line),
-        borderRadius: BorderRadius.circular(a.radiusMd),
-        boxShadow: a.cardShadow,
-      ),
-      // `.a-tool-grid.compact .a-tool-tile`: flex column, align-items center (one-line titles stay centred).
-      child: Stack(alignment: AlignmentDirectional.topCenter, children: [
-        Padding(
-          padding: const EdgeInsets.fromLTRB(6, 12, 6, 11),
-          child: Column(mainAxisSize: MainAxisSize.min, children: [
-            widget.locked ? Opacity(opacity: 0.75, child: ColorFiltered(colorFilter: _saturate(0.55), child: iconBox)) : iconBox,
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), gradient: V4.linear(160, [c1, c2])),
+      child: Stack(children: [
+        Positioned(
+          right: -30,
+          top: -30,
+          child: Container(width: 120, height: 120, decoration: const BoxDecoration(color: Color(0x80FFFFFF), shape: BoxShape.circle)),
+        ),
+        Positioned(
+          left: -18,
+          top: grid ? 56 : 58,
+          child: Container(width: 46, height: 46, decoration: BoxDecoration(color: c3.withValues(alpha: 0.45), shape: BoxShape.circle)),
+        ),
+        Positioned(
+          left: grid ? 96 : 82,
+          top: 16,
+          child: SvgPicture.string('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><path d="$_starPath" fill="${_hex(c3)}"/></svg>', width: 14, height: 14),
+        ),
+        if (!grid)
+          Positioned(
+            left: 96,
+            top: 58,
+            child: SvgPicture.string('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><path d="$_starPath" fill="#FFFFFF"/></svg>', width: 9, height: 9),
+          ),
+        Positioned(
+          left: 12,
+          top: iconTop,
+          child: Transform.rotate(
+            angle: -6 * math.pi / 180,
+            child: Container(
+              width: box,
+              height: box,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(18), boxShadow: [v4Shadow(10, 20, const Color(0x1F782837))]),
+              child: AIcon(tool.icon, size: grid ? 25 : 26, color: fg, strokeWidth: 1.7),
+            ),
+          ),
+        ),
+        Positioned(
+          left: grid ? 50 : 52,
+          top: grid ? 48 : 50,
+          child: Container(
+            width: 24,
+            height: 24,
+            decoration: BoxDecoration(color: fg, shape: BoxShape.circle, border: Border.all(color: V4.white, width: 3)),
+          ),
+        ),
+        if (widget.locked)
+          Positioned(
+            right: grid ? 12 : 8,
+            top: grid ? 12 : 8,
+            child: Container(
+              height: grid ? 24 : 20,
+              padding: EdgeInsets.symmetric(horizontal: grid ? 8 : 6),
+              decoration: BoxDecoration(color: const Color(0xE6FFFFFF), borderRadius: BorderRadius.circular(grid ? 12 : 10)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                if (!grid) ...[const V4Svg(_crownSvg, size: 11, color: V4.deep), const SizedBox(width: 2)],
+                Text('PRO', style: V4.t(grid ? 10 : 9, weight: FontWeight.w700, color: V4.deep, height: 1)),
+              ]),
+            ),
+          ),
+        Positioned(
+          left: grid ? 14 : 12,
+          right: grid ? 14 : 12,
+          bottom: grid ? 14 : 12,
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(
               tool.name,
-              textAlign: TextAlign.center,
               maxLines: 2,
               overflow: TextOverflow.ellipsis,
-              style: TextStyle(
-                fontSize: 11.5,
-                fontWeight: FontWeight.w700,
-                height: 1.25,
-                leadingDistribution: TextLeadingDistribution.even,
-                color: widget.locked ? a.inkSoft : a.ink,
-              ),
+              style: V4.t(grid ? 14 : 12.5, weight: FontWeight.w600, height: 1.25),
             ),
-            if (widget.hint != null)
-              Padding(padding: const EdgeInsets.only(top: 3), child: Text(widget.hint!, textAlign: TextAlign.center, style: hintStyle.copyWith(color: a.inkSoft))),
+            if (widget.hint != null) Padding(padding: const EdgeInsets.only(top: 3), child: Text(widget.hint!, maxLines: 1, overflow: TextOverflow.ellipsis, style: hintStyle.copyWith(color: V4.soft))),
             if (widget.limitedHint)
               Padding(
                 padding: const EdgeInsets.only(top: 3),
-                child: Text(tr('hub_tools_free_limited', 'Pulsuz · limitli'), textAlign: TextAlign.center, style: hintStyle.copyWith(color: a.greenInk)),
+                child: Text(tr('hub_tools_free_limited', 'Pulsuz · limitli'), maxLines: 1, overflow: TextOverflow.ellipsis, style: hintStyle.copyWith(color: V4.greenInk)),
               ),
           ]),
         ),
-        if (widget.locked)
-          PositionedDirectional(
-            top: 6,
-            end: 6,
-            child: Container(
-              width: 18,
-              height: 18,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                shape: BoxShape.circle,
-                gradient: a.gradPeach,
-                // 0 4px 10px -4px rgba(255, 138, 76, 0.8)
-                boxShadow: [BoxShadow(color: const Color(0xCCFF8A4C), offset: const Offset(0, 4), blurRadius: (10 / 2 - 0.5) / 0.57735, spreadRadius: -4)],
-              ),
-              child: const AIcon(AIcons.lock, size: 9, strokeWidth: 2.8, color: Color(0xFFFFFFFF)),
-            ),
-          ),
       ]),
     );
     if (!widget.available) body = ColorFiltered(colorFilter: _grayscale, child: body);
@@ -746,13 +959,13 @@ class _HubTileState extends State<_HubTile> with SingleTickerProviderStateMixin 
       enabled: widget.available,
       label: widget.semanticLabel,
       excludeSemantics: true,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: widget.onTap, child: body),
+      child: PressScale(scale: 0.97, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: widget.onTap, child: body)),
     );
   }
 }
 
-/// Loading skeleton: `.a-section` (aria-busy) with a 120×16 bar and nine pulsing tiles (`animate-pulse`: opacity
-/// 1 → .5 → 1 every 2 s, `cubic-bezier(.4, 0, .6, 1)`; held still under reduced motion).
+/// Loading skeleton: a 120×16 bar and a row of pulsing 120×144 cards (`animate-pulse`: opacity 1 → .5 → 1 every 2 s,
+/// `cubic-bezier(.4, 0, .6, 1)`; held still under reduced motion).
 class _HubSkeleton extends StatefulWidget {
   const _HubSkeleton();
   @override
@@ -783,39 +996,42 @@ class _HubSkeletonState extends State<_HubSkeleton> with SingleTickerProviderSta
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     Widget pulse(Widget child) => AnimatedBuilder(animation: _c, child: child, builder: (_, c) => Opacity(opacity: _opacity(_c.value), child: c));
-    final tile = Container(
-      constraints: const BoxConstraints(minHeight: 92),
-      padding: const EdgeInsets.fromLTRB(6, 12, 6, 11),
-      decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow),
-      child: Column(mainAxisSize: MainAxisSize.min, children: [
-        Container(width: 38, height: 38, margin: const EdgeInsets.only(bottom: 8), decoration: BoxDecoration(color: a.line, borderRadius: BorderRadius.circular(12))),
-        FractionallySizedBox(
-          widthFactor: 0.7,
-          child: Container(height: 10, decoration: BoxDecoration(color: a.line, borderRadius: BorderRadius.circular(5))),
-        ),
-      ]),
-    );
+    final card = Container(width: 120, height: 144, decoration: BoxDecoration(color: const Color(0x99FFFFFF), borderRadius: BorderRadius.circular(22)));
+    Widget row() => ClipRect(
+          child: OverflowBox(
+            alignment: AlignmentDirectional.centerStart,
+            maxWidth: double.infinity,
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                for (var i = 0; i < 4; i++) ...[if (i > 0) const SizedBox(width: 10), pulse(card)],
+              ]),
+            ),
+          ),
+        );
+    Widget bar() => Padding(
+          padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
+          child: Align(
+            alignment: AlignmentDirectional.centerStart,
+            child: pulse(Container(width: 120, height: 16, decoration: BoxDecoration(color: const Color(0x99FFFFFF), borderRadius: BorderRadius.circular(8)))),
+          ),
+        );
     return Semantics(
       label: tr('hub_tools_loading', 'Alətlər yüklənir'),
       container: true,
-      child: Padding(
-        padding: const EdgeInsets.only(top: 22),
+      child: ExcludeSemantics(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Align(
-              alignment: AlignmentDirectional.centerStart,
-              child: pulse(Container(width: 120, height: 16, decoration: BoxDecoration(color: a.line, borderRadius: BorderRadius.circular(8)))),
-            ),
-          ),
-          ExcludeSemantics(child: _ToolsHubState._grid([for (var i = 0; i < 9; i++) pulse(tile)])),
+          bar(),
+          SizedBox(height: 144, child: row()),
+          bar(),
+          SizedBox(height: 144, child: row()),
         ]),
       ),
     );
   }
 }
+
 
 /// framer `initial={{ opacity: 0 }} animate={{ opacity: 1 }}` (300 ms default tween).
 class _FadeIn extends StatefulWidget {

@@ -12,7 +12,7 @@ import 'package:anacan/features/billing/billing_screen.dart';
 import 'package:anacan/native/purchases/purchases.dart';
 import 'package:anacan/native/purchases/web_premium_client.dart';
 import 'package:anacan/shell/shell.dart';
-import 'package:flutter/widgets.dart' show SizedBox;
+import 'package:flutter/widgets.dart' show SizedBox, ValueKey;
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/i18n_fakes.dart';
@@ -73,7 +73,8 @@ void main() {
       await tester.pump(const Duration(milliseconds: 200));
     }
 
-    final card = find.text('Anacan Premium ✨');
+    // v4 profile: the "Premium · aktiv" pill under the name.
+    final card = find.byKey(const ValueKey<String>('profile-premium'));
     expect(card, findsOneWidget);
     await tester.tap(card);
     for (var i = 0; i < 10; i++) {
