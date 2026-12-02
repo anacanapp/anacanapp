@@ -12,33 +12,33 @@ Widget _app(Widget home, {bool rtl = false}) => MaterialApp(
 
 void main() {
   group('theme', () {
-    testWidgets('body defaults: Nunito 16px, line-height 1.5, foreground colour', (tester) async {
+    testWidgets('body defaults: Plus Jakarta Sans UI 16px, line-height 1.5, foreground colour', (tester) async {
       late TextStyle style;
       await tester.pumpWidget(_app(Builder(builder: (c) {
         style = DefaultTextStyle.of(c).style.merge(Theme.of(c).textTheme.bodyMedium);
         return const SizedBox();
       })));
-      expect(style.fontFamily, 'Nunito');
+      expect(style.fontFamily, 'Plus Jakarta Sans UI');
       expect(style.fontSize, 16);
       expect(style.height, 1.5);
       expect(style.color, ShadcnTokens.light.foreground);
     });
 
-    testWidgets('AScope switches to Inter, and to Noto Sans Arabic for ar', (tester) async {
+    testWidgets('AScope switches to Plus Jakarta Sans UI, and to Noto Sans Arabic for ar', (tester) async {
       late TextStyle s;
       await tester.pumpWidget(_app(AScope(child: Builder(builder: (c) {
         s = DefaultTextStyle.of(c).style;
         return const SizedBox();
       }))));
-      expect(s.fontFamily, 'Inter');
-      expect(s.color, ATokens.light.ink);
+      expect(s.fontFamily, 'Plus Jakarta Sans UI');
+      expect(s.color, AnacanTokens.light.a.ink);
       await tester.pumpWidget(_app(AScope(child: Builder(builder: (c) {
         s = DefaultTextStyle.of(c).style;
         return const SizedBox();
       })), rtl: true));
       await tester.pumpAndSettle();
       expect(s.fontFamily, 'Noto Sans Arabic');
-      expect(s.fontFamilyFallback, <String>['Inter', 'Nunito']);
+      expect(s.fontFamilyFallback, <String>['Plus Jakarta Sans UI', 'Inter', 'Nunito']);
     });
 
     test('lite disables blur; noBlur swaps capsule glass', () {

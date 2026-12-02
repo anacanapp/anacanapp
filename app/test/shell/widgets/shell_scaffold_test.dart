@@ -314,9 +314,8 @@ void main() {
     final app = App(register: (r) => r.registerFrameOverlay('timer', (c) => const Positioned(top: 10, left: 10, child: Text('TIMER'))));
     await app.pump(tester);
     expect(find.text('TIMER'), findsOneWidget);
-    final ctx = tester.element(find.byType(ShellFrame));
-    final frameBox = tester.widget<ColoredBox>(find.descendant(of: find.byType(ShellFrame), matching: find.byType(ColoredBox)).first);
-    expect(frameBox.color, AnacanTokens.of(ctx).a.bg, reason: 'mommy home is a redesigned screen');
+    expect(find.descendant(of: find.byType(ShellFrame), matching: find.byType(V4PageBackground)), findsWidgets,
+        reason: 'mommy home is a redesigned screen: v4 gradient frame');
     await tester.pump(const Duration(seconds: 2)); // let scroll retries / timers finish
   });
 }

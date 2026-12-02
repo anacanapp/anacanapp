@@ -117,7 +117,23 @@ void main() {
   });
 
   group('active indicator (per-item bubble)', () {
-    for (final style in BottomNavStyle.values) {
+    testWidgets('v4: exactly one selected item per tab, with the coral dot', (tester) async {
+      for (final t in womanTabs) {
+        await pumpNav(tester, nav(active: t, style: BottomNavStyle.v4));
+        await tester.pump(const Duration(milliseconds: 300));
+        for (final o in womanTabs) {
+          final s = tester.getSemantics(find.byKey(BottomNavBar.itemKey(o)));
+          expect(s.flagsCollection.isSelected, o == t ? Tristate.isTrue : Tristate.isFalse, reason: '$t/$o');
+        }
+        final dots = tester.widgetList<Container>(find.byType(Container)).where((c) {
+          final d = c.decoration;
+          return d is BoxDecoration && d.shape == BoxShape.circle && d.color == V4.primary;
+        });
+        expect(dots.length, 1);
+      }
+    });
+
+    for (final style in [BottomNavStyle.classic, BottomNavStyle.capsule]) {
       testWidgets('one active item per tab, at the tab position (${style.name})', (tester) async {
         for (final t in womanTabs) {
           await pumpNav(tester, nav(active: t, style: style));
@@ -196,13 +212,15 @@ void main() {
       bottomNavStyleProvider.overrideWithValue(BottomNavStyle.capsule),
     ]);
     addTearDown(container.dispose);
+    // v4: the wired nav is always the v4 pill (labels, no avatar), whatever app_settings says.
     await tester.pumpWidget(UncontrolledProviderScope(
       container: container,
       child: frame(BottomNavCapsule(activeTab: ShellTab.home, onTabChange: (_) {}, isPartner: false)),
     ));
     await settleSvgs(tester);
     expect(find.text('4'), findsOneWidget);
-    expect(find.text('F'), findsOneWidget, reason: 'Fixture User initial');
+    expect(find.byType(BottomNavBar), findsOneWidget);
+    expect(tester.widget<BottomNavBar>(find.byType(BottomNavBar)).style, BottomNavStyle.v4);
     container.read(fullScreenChatLeasesProvider.notifier).acquire();
     await tester.pump();
     expect(find.byType(BottomNavBar), findsNothing);
@@ -222,6 +240,8 @@ void main() {
     testWidgets('capsule rtl', (t) => golden(t, 'nav_capsule_rtl', nav(active: ShellTab.ai, unread: 3), rtl: true));
     testWidgets('capsule partner', (t) => golden(t, 'nav_capsule_partner', nav(partner: true, active: ShellTab.chat, unread: 2)));
     testWidgets('classic light', (t) => golden(t, 'nav_classic_light', nav(style: BottomNavStyle.classic, active: ShellTab.tools, unread: 3)));
+    testWidgets('v4 light', (t) => golden(t, 'nav_v4_light', nav(style: BottomNavStyle.v4, unread: 3, community: 12)));
+    testWidgets('v4 partner', (t) => golden(t, 'nav_v4_partner', nav(style: BottomNavStyle.v4, partner: true, active: ShellTab.chat, unread: 2)));
     testWidgets('classic dark', (t) => golden(t, 'nav_classic_dark', nav(style: BottomNavStyle.classic, unread: 12), dark: true));
   });
 }

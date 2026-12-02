@@ -41,8 +41,8 @@ void main() {
     expect(ids.toSet(), hasLength(ids.length));
   });
 
-  test('tabs per role in nav order, the AI pill is the 4th', () {
-    expect(kWomanNavTabs.map((t) => t.tab.id), ['home', 'tools', 'community', 'ai', 'profile']);
+  test('tabs per role in nav order, the AI pill is the 3rd for women (v4)', () {
+    expect(kWomanNavTabs.map((t) => t.tab.id), ['home', 'tools', 'ai', 'community', 'profile']);
     expect(kPartnerNavTabs.map((t) => t.tab.id), ['home', 'together', 'chat', 'ai', 'profile']);
     expect(kWomanNavTabs.where((t) => t.special).single.tab, ShellTab.ai);
     expect(kPartnerNavTabs.where((t) => t.special).single.tab, ShellTab.ai);
