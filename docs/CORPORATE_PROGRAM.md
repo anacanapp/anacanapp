@@ -1,7 +1,7 @@
 # Anacan iş yerində: corporate programme
 
 An employer buys Anacan Premium for its employees. The employee's health data never reaches the employer: the company
-sees counts only. Status 2026-12-02: website + gateway deployed (website `ceb28b70…`, gateway `a2978e89…`). Migration, functions and the
+sees counts only. Status 2026-12-02: website + gateway deployed (website `9fde61f9…`, gateway `4526663c…`, biz5: neater app-screen mockups; rollback plans `rollback-biz5-web-plan.json` and `website-runtime-plan.before-biz5.json` on the VM). Migration, functions and the
 app web build are **not deployed** yet; until then the form falls back to mailto and the HR dashboard has no data.
 
 ## Pieces
