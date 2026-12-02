@@ -10,10 +10,10 @@ import './business.css';
  * The company pays, the employee's health data never reaches the employer. The form posts to the business-lead
  * function (stored in business_leads, team told by e-mail); when that fails it falls back to the visitor's mail app.
  * Photos: /website/images/biznes/ (generated illustrations, no real people; app-*.webp are real app screens with demo data).
- * HR dashboard: /website/biznes/panel/. */
+ * HR dashboard: /website/biznes/panel/index.html (the static server needs the file name). */
 const IMG = '/website/images/biznes/';
 export const BUSINESS_LEAD_FUNCTION = 'https://api.anacan.az/functions/v1/business-lead';
-const PANEL = '/website/biznes/panel/';
+const PANEL = '/website/biznes/panel/index.html';
 const SAMPLE_MONTHS = [9, 22, 18, 14, 12, 11];
 
 function Photo({ name, alt, width, height, eager = false }: { name: string; alt: string; width: number; height: number; eager?: boolean }) {

@@ -15,7 +15,7 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@
 import { promoRpc } from '@/lib/promo';
 
 // Korporativ: employer accounts, HR users, join codes and business-page requests (20261202120000_corporate_program.sql).
-// HR sees its own panel at anacan.az/website/biznes/panel/; this screen is for the Anacan team.
+// HR sees its own panel at anacan.az/website/biznes/panel/index.html; this screen is for the Anacan team.
 type Pkg = 'basic' | 'family_friendly' | 'custom';
 type Status = 'active' | 'paused' | 'ended';
 export interface CorpAccount {
@@ -218,7 +218,7 @@ function AccountDetail({ account, onClose }: { account: CorpAccount; onClose: ()
         <DialogHeader><DialogTitle>{account.name}</DialogTitle></DialogHeader>
         <section className="space-y-2">
           <h3 className="font-semibold">İnsan resursları istifadəçiləri</h3>
-          <p className="text-xs text-muted-foreground">Panel: anacan.az/website/biznes/panel/. Yalnız ümumi sayları və anonim hesabatı görür.</p>
+          <p className="text-xs text-muted-foreground">Panel: anacan.az/website/biznes/panel/index.html. Yalnız ümumi sayları və anonim hesabatı görür.</p>
           {account.admins.map((h) => (
             <div key={h.user_id} className="flex items-center justify-between text-sm">
               <span>{h.email ?? h.user_id}</span>

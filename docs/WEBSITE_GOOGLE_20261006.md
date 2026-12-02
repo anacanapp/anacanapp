@@ -296,3 +296,12 @@ handoff-a daxil edilmir.
   `public/website/images/biznes/` (Runware, Nano Banana Pro). Website `17abf1b3…` (rollback
   `website-runtime-plan.before-biz2.json` → `503a4cb7…`), gateway `6453fbd8…` (plan `biz2-web-plan.json`, rollback
   `rollback-biz2-web-plan.json` → `243a7cc1…`). Canary: every other page identical to live.
+- Business page in az/ru/en + corporate programme front end (2026-12-02, third deploy, commit e021ce18 + panel link fix):
+  `/ru/biznes/` and `/en/business/` added with hreflang between the three and sitemap entries; menu link in ru/en; form posts
+  to `business-lead` (falls back to mailto until that function is enabled); app screens, sample report, PDFs
+  `website/biznes/*.pdf`, HR dashboard `website/biznes/panel/index.html` (the bare folder URL is 404 on the static server).
+  Website `ceb28b70…` (rollback `website-runtime-plan.before-biz4.json` → `22b68176…`, before that
+  `website-runtime-plan.before-biz3.json` → `17abf1b3…`), gateway `a2978e89…` (plan `biz4-web-plan.json`, rollback
+  `rollback-biz4-web-plan.json` → `3fa0c5fd…`; `rollback-biz3-web-plan.json` → `6453fbd8…`). Canary: other pages identical
+  except the new ru/en menu link. Migration and functions are NOT deployed yet, so the form uses mailto and the HR
+  dashboard cannot load data.

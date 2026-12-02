@@ -1,8 +1,8 @@
 # Anacan iş yerində: corporate programme
 
 An employer buys Anacan Premium for its employees. The employee's health data never reaches the employer: the company
-sees counts only. Status 2026-12-02: code in `main-630mc7`, **not deployed** (migration, functions, website, app all
-pending owner approval).
+sees counts only. Status 2026-12-02: website + gateway deployed (website `ceb28b70…`, gateway `a2978e89…`). Migration, functions and the
+app web build are **not deployed** yet; until then the form falls back to mailto and the HR dashboard has no data.
 
 ## Pieces
 
@@ -13,7 +13,7 @@ pending owner approval).
 | Join function | `supabase/functions/corporate-join` | Signed-in user. `code` (company code / QR), `email_start` (work e-mail on a company domain, 6-digit code by Customer.io, 15 min, 60 s cooldown, 5 sends/hour, 5 attempts), `email_confirm`. Syncs the entitlement right after joining. Work e-mail stored only as sha256(lower(email)). |
 | Lead function | `supabase/functions/business-lead` | Public, origin-locked to `WEBSITE_ORIGINS`. Honeypot field, 5 requests/hour per hashed IP (IP itself never stored), e-mail to `BUSINESS_LEAD_TO` (default info@anacan.az). |
 | App | `src/components/corporate/*`, `src/lib/corporate.ts`, `src/data/corporate/` | Profil › Şirkət proqramı (code or work e-mail tab, shows current membership). `/sirket/<CODE>` and `/sirket?kod=` (web, universal link, `anacan://sirket/…`) save the code; `CorporateRedeemer` joins after sign-in. Copy: az, ru, en, tr; other app languages fall back to English. AASA lists `/sirket` and `/sirket/*` (needs a native build to take effect on iOS). |
-| HR dashboard | `public/website/biznes/panel/` (anacan.az/website/biznes/panel/) | Static page on the account.js login. Places used, joins by month, life-stage split with k = 10 (cells under 10 hidden; with exactly one hidden cell the next smallest is hidden too), codes (create, switch off, link, QR PNG), leaver release by work e-mail (hashed in the browser, same answer whether or not the person joined), CSV of counts, printable social-responsibility (ESG) report. |
+| HR dashboard | `public/website/biznes/panel/` (anacan.az/website/biznes/panel/index.html; the bare folder URL is 404) | Static page on the account.js login. Places used, joins by month, life-stage split with k = 10 (cells under 10 hidden; with exactly one hidden cell the next smallest is hidden too), codes (create, switch off, link, QR PNG), leaver release by work e-mail (hashed in the browser, same answer whether or not the person joined), CSV of counts, printable social-responsibility (ESG) report. |
 | Admin | `src/components/admin/AdminCorporate.tsx` (Admin › Korporativ) | Accounts (domains, seats, package, dates, status), HR users by Anacan account e-mail, codes with QR, website leads with status. |
 | Website | `src/website/Business.tsx`, `business-copy.ts`, `business.css` | `/az/biznes/`, `/ru/biznes/`, `/en/business/` with hreflang between the three; real form (falls back to mailto), app screens, sample report (labelled as sample), medical-trust block, start price, one-page PDFs `public/website/biznes/*.pdf` (regenerate with `npx tsx scripts/website/business-onepager.ts`). |
 
