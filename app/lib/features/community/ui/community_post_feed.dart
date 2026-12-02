@@ -282,9 +282,8 @@ class _CommunityPostFeedState extends ConsumerState<CommunityPostFeed> {
     ];
     final posts = feed.posts;
     return SliverMainAxisGroup(slivers: [
-      for (final w in head) SliverPadding(padding: const EdgeInsets.only(bottom: 16), sliver: SliverToBoxAdapter(child: w)),
-      // The 1px top sentinel and the `space-y-4` gap after it always precede the cards.
-      if (posts.isNotEmpty) const SliverToBoxAdapter(child: SizedBox(height: 17)),
+      // v4: 12px between the cards (and the notices above them).
+      for (final w in head) SliverPadding(padding: const EdgeInsets.only(bottom: 12), sliver: SliverToBoxAdapter(child: w)),
       SliverList.builder(
         itemCount: posts.length,
         itemBuilder: (context, index) {
@@ -292,7 +291,7 @@ class _CommunityPostFeedState extends ConsumerState<CommunityPostFeed> {
           final post = posts[index];
           return Padding(
             key: ValueKey('post-${post['id']}'),
-            padding: const EdgeInsets.only(bottom: 16),
+            padding: const EdgeInsets.only(bottom: 12),
             child: PostSeenObserver(
               postId: '${post['id']}',
               createdAt: '${post['created_at']}',

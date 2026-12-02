@@ -9,6 +9,7 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../design/harness.dart';
 import 'support/mommy_fixture.dart';
+import 'support/mommy_v4_fonts.dart';
 import 'support/mommy_harness.dart';
 
 /// Sections scrolled to the top of the 390×844 viewport (null = page top).
@@ -22,7 +23,7 @@ const sections = <String, String?>{
 void main() {
   setUpAll(() async {
     await ensureDateLocales();
-    await loadAnacanFonts();
+    await loadMommyV4Fonts();
   });
   tearDown(DomainClock.reset);
 

@@ -71,6 +71,14 @@ Gradient avatarGradFor(BuildContext context, String seed) {
   return [a.gradPeach, a.gradPink, a.gradLav, a.gradBlue, a.gradGreen, a.gradYellow][avatarGradIndex(seed)];
 }
 
+/// v4 avatar tints (`#FFE7E1/#C4262E`, `#EDE6FB/#5B3FA8`, `#FFF0DC/#9A5A00`, `#E7F4EA/#2F7A45`), stable per user.
+({Color bg, Color ink}) v4AvatarTint(String seed) => const [
+      (bg: V4.coralTint, ink: V4.primaryText),
+      (bg: V4.lavTint, ink: V4.lavInk),
+      (bg: V4.amberTint, ink: V4.amberInk),
+      (bg: V4.greenTint, ink: V4.greenInk),
+    ][avatarGradIndex(seed) % 4];
+
 /// Instagram's quick-reaction row above the comment field.
 const List<String> kQuickEmoji = ['❤️', '🙌', '🔥', '👏', '😢', '😍', '😮', '😂'];
 
@@ -405,24 +413,25 @@ class _PostCardState extends ConsumerState<PostCard> {
     final bookmark = ref.watch(communityBookmarkProvider(_id));
     final authorName = (_author['name'] as String?)?.isNotEmpty == true ? _author['name'] as String : tr('postcard_i_stifadeci_b6bdd6', 'İstifadəçi');
 
+    // v4: 42px tinted circle with the initial (w600) in the matching ink.
+    final tint = v4AvatarTint('${p['user_id'] ?? _id}');
     final avatar = Container(
-      width: 38,
-      height: 38,
+      width: 42,
+      height: 42,
       decoration: BoxDecoration(
         shape: BoxShape.circle,
+        color: hidden ? null : tint.bg,
         // anonymous: linear-gradient(135deg, #d8d3c6, #b3ac9a) (PostCard.tsx literal)
-        gradient: hidden
-            ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFD8D3C6), Color(0xFFB3AC9A)])
-            : avatarGradFor(context, '${p['user_id'] ?? _id}'),
+        gradient: hidden ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFD8D3C6), Color(0xFFB3AC9A)]) : null,
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
       child: hidden
-          ? const AIcon(AIcons.eyeOff, size: 15, color: Color(0xFFFFFFFF))
+          ? const AIcon(AIcons.eyeOff, size: 16, color: Color(0xFFFFFFFF))
           : (_author['avatar_url'] is String && (_author['avatar_url'] as String).isNotEmpty)
-              ? Image.network(_author['avatar_url'] as String, width: 38, height: 38, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox())
+              ? Image.network(_author['avatar_url'] as String, width: 42, height: 42, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox())
               : Text((charAt0(_author['name'] as String?).isEmpty ? tr('common_initial_i', 'İ') : charAt0(_author['name'] as String?)).toUpperCase(),
-                  style: px(14, weight: FontWeight.w800, color: const Color(0xFFFFFFFF), height: 1)),
+                  style: V4.t(16, weight: FontWeight.w600, color: tint.ink, height: 1)),
     );
 
     final nameRow = Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 2, children: [
@@ -438,7 +447,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                     TextSpan(text: ' (${_author['name'] ?? tr('postcard_i_stifadeci_b6bdd6', 'İstifadəçi')})', style: px(11, weight: FontWeight.w600, color: a.peach2)),
                   ]), style: px(14, weight: FontWeight.w700, color: a.ink, height: 1.3))
                 : Text(tr('untranslated_anonim_89j5l6', 'Anonim'), style: px(14, weight: FontWeight.w700, color: a.inkSoft, height: 1.3).copyWith(fontStyle: FontStyle.italic)))
-            : Text(authorName, style: px(14, weight: FontWeight.w700, color: a.ink, height: 1.3)),
+            : Text(authorName, style: V4.t(14, weight: FontWeight.w600, height: 1.3)),
       ),
       if (!anonymous && verified) const VerifiedTick(),
       if (!anonymous) UserBadge(type: badge, premium: _author['is_premium'] as bool?),
@@ -446,22 +455,22 @@ class _PostCardState extends ConsumerState<PostCard> {
     ]);
 
     final head = Padding(
-      padding: const EdgeInsets.only(bottom: 11),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+      padding: const EdgeInsets.only(bottom: 12),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
         CommunityButton(enabled: !hidden, tapScale: 0.9, onTap: () => _avatarTap(isAdmin), child: ExcludeSemantics(child: avatar)),
-        const SizedBox(width: 11),
+        const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             nameRow,
             Padding(
-              padding: const EdgeInsets.only(top: 1),
+              padding: const EdgeInsets.only(top: 2),
               child: Text.rich(
                 TextSpan(children: [
-                  const TextSpan(text: '· '),
-                  if (stage != null) TextSpan(text: '${stage.label} · ', style: TextStyle(color: stage.ink, fontWeight: FontWeight.w700)),
+                  if (stage != null) TextSpan(text: stage.label, style: const TextStyle(color: V4.primaryText, fontWeight: FontWeight.w600)),
+                  if (stage != null) const TextSpan(text: ' · '),
                   TextSpan(text: timeAgo),
                 ]),
-                style: px(12, weight: FontWeight.w500, color: a.inkFaint, height: 1.4),
+                style: V4.t(12, color: V4.soft, height: 1.3),
               ),
             ),
           ]),
@@ -515,7 +524,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                   onSelect: () => unawaited(_deletePost(isAdmin, own)),
                 ),
             ]),
-            child: SizedBox(width: 30, height: 30, child: Center(child: AIcon(AIcons.ellipsis, size: 16, color: a.inkFaint))),
+            child: const SizedBox(width: 44, height: 44, child: Center(child: V4Svg('<path d="M5 12h.01M12 12h.01M19 12h.01"/>', size: 18, color: V4.soft, strokeWidth: 1.8))),
           ),
         ),
       ]),
@@ -590,7 +599,7 @@ class _PostCardState extends ConsumerState<PostCard> {
               Padding(
                 padding: const EdgeInsets.only(top: 12),
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(20),
                   child: MediaCarousel(media: media, onOpenFullscreen: (i) => _openImage(media, i)),
                 ),
               ),
@@ -608,7 +617,8 @@ class _PostCardState extends ConsumerState<PostCard> {
     final tagged = p['tagged_group_ids'] is List ? [for (final id in p['tagged_group_ids'] as List) '$id'] : const <String>[];
     final blogId = p['blog_post_id'] as String?;
 
-    Widget action({required Widget child, required String label, required VoidCallback? onTap, bool? pressed, Color? color, double scale = 0.8}) =>
+    // v4 action: height 44, padding 0 12, radius 19, 13px w600 #5E474D (liked: #FFE7E1 / #C4262E, heart #FF5A5F).
+    Widget action({required Widget child, required String label, required VoidCallback? onTap, bool? pressed, Color? color, Color? bg, double scale = 0.8, bool square = false}) =>
         CommunityButton(
           label: label,
           selected: pressed,
@@ -616,67 +626,78 @@ class _PostCardState extends ConsumerState<PostCard> {
           tapScale: scale,
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(minWidth: 44, minHeight: 44),
-            padding: const EdgeInsets.all(8),
+            height: 44,
+            constraints: const BoxConstraints(minWidth: 44),
+            padding: EdgeInsets.symmetric(horizontal: square ? 0 : 12),
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(19)),
             child: DefaultTextStyle.merge(
-              style: px(13, weight: FontWeight.w700, color: color ?? a.inkSoft, height: 1.2).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
+              style: V4.t(13, weight: FontWeight.w600, color: color ?? V4.soft3, height: 1.2).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [child]),
             ),
           ),
         );
-    const likedColor = Color(0xFFE05575); // .a-post-action.liked literal
+    const commentSvg = '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>';
+    const shareSvg = '<circle cx="18" cy="5" r="3"/><circle cx="6" cy="12" r="3"/><circle cx="18" cy="19" r="3"/><path d="M8.6 13.5l6.8 4M15.4 6.5l-6.8 4"/>';
+    const heartSvg = '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>';
+    const bookmarkSvg = '<path d="M19 21l-7-4-7 4V5a2 2 0 0 1 2-2h10a2 2 0 0 1 2 2z"/>';
 
     final footer = Container(
-      margin: const EdgeInsets.only(top: 13),
-      padding: const EdgeInsets.only(top: 12),
-      decoration: BoxDecoration(border: Border(top: BorderSide(color: a.line))),
+      margin: const EdgeInsets.only(top: 12),
+      padding: const EdgeInsets.only(top: 8),
+      decoration: const BoxDecoration(border: Border(top: BorderSide(color: V4.line))),
       child: Row(children: [
         action(
           label: tr('commentreply_beyen', 'Bəyən'),
           pressed: liked,
           onTap: _like,
-          color: liked ? likedColor : null,
+          color: liked ? V4.primaryText : null,
+          bg: liked ? V4.coralTint : null,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            liked ? const LucideFilled('heart', size: 19, fill: likedColor) : AIcon(AIcons.heart, size: 19, color: a.inkSoft),
+            V4Svg(heartSvg, size: 18, color: liked ? V4.primaryText : V4.soft3, strokeWidth: 1.8, fill: liked ? '#FF5A5F' : 'none'),
             if (likes > 0) ...[const SizedBox(width: 6), Text('$likes')],
           ]),
         ),
-        const SizedBox(width: 8),
+        const SizedBox(width: 6),
         action(
           label: tr('community_comments', 'Şərhlər'),
           pressed: _showComments,
           onTap: _openComments,
-          color: _showComments ? a.accentInk : null,
+          color: _showComments ? V4.primaryText : null,
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            AIcon(AIcons.messageCircle, size: 19, color: _showComments ? a.accentInk : a.inkSoft),
+            V4Svg(commentSvg, size: 18, color: _showComments ? V4.primaryText : V4.soft3, strokeWidth: 1.8),
             if (commentsCount > 0) ...[const SizedBox(width: 6), Text('$commentsCount')],
           ]),
         ),
-        const SizedBox(width: 8),
-        action(label: tr('community_share', 'Paylaş'), onTap: () => unawaited(_share()), child: AIcon(AIcons.share2, size: 18, color: a.inkSoft)),
+        const SizedBox(width: 6),
+        action(
+            label: tr('community_share', 'Paylaş'),
+            square: true,
+            onTap: () => unawaited(_share()),
+            child: const V4Svg(shareSvg, size: 18, color: V4.soft3, strokeWidth: 1.8)),
         const Spacer(),
         action(
           label: saved ? tr('community_unsave_post', 'Saxlanmışlardan çıxar') : tr('community_save_post', 'Paylaşımı saxla'),
           pressed: saved,
           scale: 0.9,
+          square: true,
           onTap: user == null || bookmark.isPending
               ? null
               : () {
                   _haptics.light();
                   bookmark.setSaved(!saved);
                 },
-          child: saved ? LucideFilled('bookmark', size: 19, fill: a.accentInk) : AIcon(AIcons.bookmark, size: 19, color: a.inkSoft),
+          child: V4Svg(bookmarkSvg, size: 18, color: saved ? V4.primaryText : V4.soft3, strokeWidth: 1.8, fill: saved ? '#C4262E' : 'none'),
         ),
       ]),
     );
 
+    // v4 card: white, radius 28, padding 16, `0 6px 18px rgba(196,38,46,.06)`.
     final card = Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
-        color: a.surface,
-        borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: a.line),
-        boxShadow: a.cardShadow,
+        color: V4.white,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [v4Shadow(6, 18, const Color(0x0FC4262E))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (p['is_pinned'] == true)
@@ -804,7 +825,7 @@ class _PostTextState extends ConsumerState<_PostText> {
         spans.add(TextSpan(text: word));
       }
     }
-    return Text.rich(TextSpan(children: spans), style: px(15, color: a.ink, height: 1.65));
+    return Text.rich(TextSpan(children: spans), style: V4.t(14, height: 1.5));
   }
 }
 

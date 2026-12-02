@@ -9,6 +9,7 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:cached_network_image/cached_network_image.dart';
+import 'package:flutter/rendering.dart' show RenderProxyBox;
 import 'package:flutter/services.dart' show Clipboard, ClipboardData;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -24,7 +25,7 @@ import '../../state/persisted_store.dart' show localStoreProvider;
 import '../../state/user_store.dart';
 import '../baby/locale_format.dart' show localeTimeHm;
 import '../home/data/pregnancy_content.dart';
-import '../legal/content/content_typography.dart' show ContentVariant;
+import '../legal/content/content_typography.dart' show ContentTypography, ContentVariant;
 import '../legal/content/markdown_content.dart';
 import '../legal/medical_disclaimer.dart' show emergencyNumberProvider;
 import 'ai_chat_history.dart';
@@ -263,7 +264,6 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     final partner = _partner;
     final user = ref.watch(userStoreProvider);
     final lifeStage = partner != null ? partner.lifeStage : user.lifeStage;
@@ -300,71 +300,82 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
       }
     }
 
+    final greetingName = (user.name ?? '').trim();
     final list = ListView(
       key: const ValueKey('ai-chat-list'),
       controller: _scroll,
-      padding: const EdgeInsets.symmetric(horizontal: 20),
+      // v4: the list runs under the header (132px from the top of the artboard = 85px inside the tab).
+      padding: const EdgeInsets.fromLTRB(20, 85, 20, 16),
       children: [
-        Padding(padding: const EdgeInsets.only(top: 4, bottom: 16), child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: rows)),
-        if (messages.length <= 1 && !loading) _Suggestions(questions: suggested, onTap: _send),
+        _Greeting(
+          name: greetingName,
+          warn: _warnVisible
+              ? _WarnLine(
+                  expanded: _warnExpanded,
+                  text: _warnExpanded
+                      ? fillEmergencyNumber(
+                          tr('aichatscreen_medical_disclaimer_banner',
+                              'Anacan.AI tibbi məsləhət, diaqnoz və ya müalicə əvəzi DEYİL. Verilən məlumatlar yalnız informasiya xarakterli olub yalnız təhsil məqsədi daşıyır. Hər hansı tibbi qərar verməzdən əvvəl mütləq həkiminizə və ya ixtisaslı tibb işçisinə müraciət edin. Təcili hallarda {emergency} nömrəsinə zəng edin.'),
+                          emergency)
+                      : tr('aichatscreen_warn_short', 'Tibbi məsləhət əvəzi deyil — ətraflı üçün toxunun'),
+                  onToggle: () => setState(() => _warnExpanded = !_warnExpanded),
+                  onDismiss: _dismissWarn,
+                )
+              : null,
+        ),
+        const SizedBox(height: 14),
+        ...rows,
       ],
     );
 
-    return ColoredBox(
-      color: a.bg,
-      child: Padding(
-        padding: EdgeInsets.only(bottom: keyboard),
-        child: Stack(children: [
-          Column(children: [
-            Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 20),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                _Header(partner: partner != null, online: online, onReset: () => unawaited(_clearChat())),
-                if (_warnVisible)
-                  _WarnBanner(
-                    expanded: _warnExpanded,
-                    text: _warnExpanded
-                        ? fillEmergencyNumber(
-                            tr('aichatscreen_medical_disclaimer_banner',
-                                'Anacan.AI tibbi məsləhət, diaqnoz və ya müalicə əvəzi DEYİL. Verilən məlumatlar yalnız informasiya xarakterli olub yalnız təhsil məqsədi daşıyır. Hər hansı tibbi qərar verməzdən əvvəl mütləq həkiminizə və ya ixtisaslı tibb işçisinə müraciət edin. Təcili hallarda {emergency} nömrəsinə zəng edin.'),
-                            emergency)
-                        : tr('aichatscreen_warn_short', 'Tibbi məsləhət əvəzi deyil — ətraflı üçün toxunun'),
-                    onToggle: () => setState(() => _warnExpanded = !_warnExpanded),
-                    onDismiss: _dismissWarn,
-                  ),
-              ]),
+    final showSuggestions = messages.length <= 1 && !loading;
+    return Padding(
+      padding: EdgeInsets.only(bottom: keyboard),
+      child: Column(children: [
+        Expanded(
+          child: Stack(children: [
+            Positioned.fill(child: list),
+            Positioned(
+              top: 0,
+              left: 0,
+              right: 0,
+              child: _Header(partner: partner != null, online: online, onReset: () => unawaited(_clearChat())),
             ),
-            Expanded(child: list),
-            _InputArea(
-              controller: _input,
-              focus: _focus,
-              loading: loading,
-              attached: _attached,
-              onPick: () => unawaited(_pickImage()),
-              onRemoveImage: clearAttachedImage,
-              onSend: () => _send(),
-              onStop: _session.stop,
-            ),
-          ]),
-          if (_showJumpDown)
-            PositionedDirectional(
-              end: 18,
-              bottom: 86,
-              child: _JumpDown(
-                loading: loading,
-                onTap: () {
-                  _pinned = true;
-                  setState(() => _showJumpDown = false);
-                  _scrollToBottomSoon(smooth: true);
-                },
+            if (_showJumpDown)
+              PositionedDirectional(
+                end: 18,
+                bottom: 12,
+                child: _JumpDown(
+                  loading: loading,
+                  onTap: () {
+                    _pinned = true;
+                    setState(() => _showJumpDown = false);
+                    _scrollToBottomSoon(smooth: true);
+                  },
+                ),
               ),
-            ),
-        ]),
-      ),
+          ]),
+        ),
+        if (showSuggestions) _Suggestions(questions: suggested, onTap: _send),
+        _InputArea(
+          controller: _input,
+          focus: _focus,
+          loading: loading,
+          attached: _attached,
+          onPick: () => unawaited(_pickImage()),
+          onRemoveImage: clearAttachedImage,
+          onSend: () => _send(),
+          onStop: _session.stop,
+        ),
+      ]),
     );
   }
 }
 
+const String _sparkleSvg = '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>';
+
+/// v4 header: 46px coral-gradient avatar, title 18px w600, status line 12px soft, 46px white "new chat" button; it
+/// floats over the list on `linear-gradient(180deg, #F9CFD0 70%, transparent)`.
 class _Header extends StatelessWidget {
   const _Header({required this.partner, required this.online, required this.onReset});
   final bool partner;
@@ -373,16 +384,27 @@ class _Header extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     final disclaimer = tr('aichatscreen_hekim_mesleheti_evezi_deyil_a1808c', '⚕️ Həkim məsləhəti əvəzi deyil').replaceFirst('⚕️ ', '');
-    return Padding(
-      padding: const EdgeInsets.only(top: 14, bottom: 12),
+    return Container(
+      padding: const EdgeInsets.fromLTRB(20, 11, 20, 12),
+      decoration: const BoxDecoration(
+        gradient: LinearGradient(
+          begin: Alignment.topCenter,
+          end: Alignment.bottomCenter,
+          colors: [Color(0xFFF9CFD0), Color(0xFFF9CFD0), Color(0x00F9CFD0)],
+          stops: [0, 0.7, 1],
+        ),
+      ),
       child: Row(children: [
         Container(
-          width: 44,
-          height: 44,
-          decoration: BoxDecoration(gradient: a.gradLav, shape: BoxShape.circle),
-          child: Center(child: AIcon(AIcons.sparkles, size: 19, color: a.lavInk)),
+          width: 46,
+          height: 46,
+          decoration: BoxDecoration(
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF8D89), V4.primary]),
+            shape: BoxShape.circle,
+            boxShadow: [v4Shadow(6, 16, const Color(0x4DD93A40))],
+          ),
+          child: const Center(child: V4Svg(_sparkleSvg, size: 22, color: V4.white, strokeWidth: 1.8)),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -391,7 +413,9 @@ class _Header extends StatelessWidget {
               header: true,
               child: Text(
                 partner ? aiFeature37Text('pm_ata_ai') : tr('bottomnav_anacan_ai', 'Anacan.AI'),
-                style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.02 * 16, color: a.ink, height: 1.5),
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: V4.t(18, weight: FontWeight.w600, height: 1.3),
               ),
             ),
             const SizedBox(height: 2),
@@ -400,12 +424,7 @@ class _Header extends StatelessWidget {
                 key: const ValueKey('ai-status-dot'),
                 width: 7,
                 height: 7,
-                decoration: BoxDecoration(
-                  color: online ? a.green2 : a.inkSoft,
-                  shape: BoxShape.circle,
-                  // `0 0 0 3px rgba(99, 189, 139, 0.22)` (one-off literal of anacan-design.css).
-                  boxShadow: online ? const [BoxShadow(color: Color.fromRGBO(99, 189, 139, 0.22), spreadRadius: 3)] : null,
-                ),
+                decoration: BoxDecoration(color: online ? V4.green2 : V4.faint, shape: BoxShape.circle),
               ),
               const SizedBox(width: 5),
               Flexible(
@@ -413,53 +432,58 @@ class _Header extends StatelessWidget {
                   '${online ? tr('untranslated_onlayn_xfaffi', 'Onlayn') : tr('aichat_status_offline', 'Oflayn')} · $disclaimer',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: a.inkSoft, height: 1.5),
+                  style: V4.t(12, color: V4.soft, height: 1.3),
                 ),
               ),
             ]),
           ]),
         ),
         const SizedBox(width: 12),
-        _IconBtn(semanticLabel: trInline('AIChatScreen.tsx', 'Reset'), onTap: onReset, child: AIcon(AIcons.refreshCw, size: 15, color: a.ink)),
+        V4RoundButton(
+          key: const ValueKey('ai-reset'),
+          semanticLabel: trInline('AIChatScreen.dart', 'Yeni söhbət'),
+          onTap: onReset,
+          child: const V4Svg('<path d="M12 20h9M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4z"/>', size: 20, strokeWidth: 1.8),
+        ),
       ]),
     );
   }
 }
 
-/// `.a-icon-btn` (38×38, radius 12, surface, 1px `--a-btn-border`, `0 6px 14px -8px rgba(217,108,74,.35)`).
-class _IconBtn extends StatelessWidget {
-  const _IconBtn({required this.child, required this.onTap, required this.semanticLabel});
-  final Widget child;
-  final VoidCallback onTap;
-  final String semanticLabel;
+/// The greeting card (`radius 28, linear-gradient(150deg, #FFFFFF, #FFE3E4), padding 18, gap 6`) with the
+/// medical-disclaimer line under it.
+class _Greeting extends StatelessWidget {
+  const _Greeting({required this.name, required this.warn});
+  final String name;
+  final Widget? warn;
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
-    return Semantics(
-      button: true,
-      label: semanticLabel,
-      child: GestureDetector(
-        key: const ValueKey('ai-reset'),
-        onTap: onTap,
-        child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: a.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: a.btnBorder),
-            boxShadow: const [BoxShadow(color: Color.fromRGBO(217, 108, 74, 0.35), offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8)],
-          ),
-          child: Center(child: child),
-        ),
+    final hello = name.isEmpty ? trInline('AIChatScreen.dart', 'Salam.') : trInline('AIChatScreen.dart', 'Salam, {name}.').replaceAll('{name}', name);
+    return Container(
+      key: const ValueKey('ai-greeting'),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE3E4)]),
       ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        Text.rich(
+          TextSpan(children: [
+            TextSpan(text: '$hello\n'),
+            TextSpan(text: trInline('AIChatScreen.dart', 'Bu gün nə ilə kömək edim?'), style: const TextStyle(fontWeight: FontWeight.w600)),
+          ]),
+          style: V4.t(22, ls: -0.01, height: 1.2),
+        ),
+        if (warn != null) ...[const SizedBox(height: 6), warn!],
+      ]),
     );
   }
 }
 
-class _WarnBanner extends StatelessWidget {
-  const _WarnBanner({required this.expanded, required this.text, required this.onToggle, required this.onDismiss});
+/// The medical warning (tap: expand / collapse; x: dismiss for good), 12px soft like the design's note line.
+class _WarnLine extends StatelessWidget {
+  const _WarnLine({required this.expanded, required this.text, required this.onToggle, required this.onDismiss});
   final bool expanded;
   final String text;
   final VoidCallback onToggle;
@@ -467,38 +491,28 @@ class _WarnBanner extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
-    return Container(
+    return Semantics(
       key: const ValueKey('ai-warn'),
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(
-        color: a.yellow1,
-        // `1px solid rgba(255, 201, 77, 0.4)` (one-off literal of anacan-design.css).
-        border: Border.all(color: const Color.fromRGBO(255, 201, 77, 0.4)),
-        borderRadius: BorderRadius.circular(a.radiusMd),
-      ),
-      child: Semantics(
-        button: true,
-        expanded: expanded,
-        child: GestureDetector(
-          key: const ValueKey('ai-warn-toggle'),
-          behavior: HitTestBehavior.opaque,
-          onTap: onToggle,
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            const Text('⚕️', style: TextStyle(fontSize: 15, height: 1)),
-            const SizedBox(width: 9),
-            Expanded(
-              child: Text(
-                text,
-                maxLines: expanded ? null : 1,
-                overflow: expanded ? null : TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: a.warnInk, height: 1.5),
-              ),
+      button: true,
+      expanded: expanded,
+      child: GestureDetector(
+        key: const ValueKey('ai-warn-toggle'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onToggle,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Expanded(
+            child: Text(
+              text,
+              maxLines: expanded ? null : 2,
+              overflow: expanded ? null : TextOverflow.ellipsis,
+              style: V4.t(12, color: V4.soft, height: 1.45),
             ),
-            const SizedBox(width: 9),
-            Row(mainAxisSize: MainAxisSize.min, children: [
-              Opacity(opacity: 0.6, child: AIcon(expanded ? AIcons.chevronUp : AIcons.chevronDown, size: 13, strokeWidth: 2.2, color: a.warnInk)),
+          ),
+          const SizedBox(width: 8),
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              AIcon(expanded ? AIcons.chevronUp : AIcons.chevronDown, size: 13, strokeWidth: 2.2, color: V4.soft),
               const SizedBox(width: 6),
               Semantics(
                 button: true,
@@ -507,23 +521,58 @@ class _WarnBanner extends StatelessWidget {
                   key: const ValueKey('ai-warn-close'),
                   onTap: onDismiss,
                   child: Container(
-                    width: 20,
-                    height: 20,
-                    // `rgba(0,0,0,0.06)` (one-off literal of AIChatScreen.tsx).
-                    decoration: const BoxDecoration(color: Color.fromRGBO(0, 0, 0, 0.06), shape: BoxShape.circle),
-                    child: Center(child: AIcon(AIcons.x, size: 11, strokeWidth: 2.4, color: a.warnInk)),
+                    width: 18,
+                    height: 18,
+                    decoration: const BoxDecoration(color: Color(0x0F2A1A1F), shape: BoxShape.circle),
+                    child: const Center(child: AIcon(AIcons.x, size: 10, strokeWidth: 2.4, color: V4.soft)),
                   ),
                 ),
               ),
             ]),
-          ]),
-        ),
+          ),
+        ]),
       ),
     );
   }
 }
 
-/// `ChatMessageRow`.
+/// v4 chat typography: 14px / 1.5 paragraphs and list items.
+/// Paragraphs are a blank line (21px) apart like the design's `white-space: pre-line` answer.
+const ContentTypography _chatTypography = ContentTypography(h1: (20, 28), h2: (18, 26), h3: (16, 24), p: (14, 21), li: (14, 21), pMargin: 21);
+
+/// Drops the trailing [trim] px of its child's height (the last paragraph's bottom margin of the markdown).
+class _TrimBottom extends SingleChildRenderObjectWidget {
+  const _TrimBottom({required this.trim, super.child});
+  final double trim;
+  @override
+  RenderObject createRenderObject(BuildContext context) => _RenderTrimBottom(trim);
+  @override
+  void updateRenderObject(BuildContext context, _RenderTrimBottom renderObject) => renderObject.trim = trim;
+}
+
+class _RenderTrimBottom extends RenderProxyBox {
+  _RenderTrimBottom(this._trim);
+  double _trim;
+  set trim(double v) {
+    if (v == _trim) return;
+    _trim = v;
+    markNeedsLayout();
+  }
+
+  @override
+  void performLayout() {
+    final c = child;
+    if (c == null) {
+      size = constraints.smallest;
+      return;
+    }
+    c.layout(constraints.loosen(), parentUsesSize: true);
+    size = constraints.constrain(Size(c.size.width, math.max(0, c.size.height - _trim)));
+  }
+}
+
+/// `ChatMessageRow`: user `#D93A40` / white, AI white / ink; `max-width 290, radius 22 (6 at the tail),
+/// padding 12 16, 14px / 1.5, 0 4px 14px rgba(196,38,46,.06)`.
 class _AiMessageRow extends StatelessWidget {
   const _AiMessageRow({super.key, required this.message, required this.copied, required this.onCopy});
   final AiMessage message;
@@ -532,59 +581,59 @@ class _AiMessageRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     final user = message.isUser;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final avatar = Container(
-      width: 28,
-      height: 28,
-      decoration: BoxDecoration(gradient: user ? a.gradPeach : a.gradLav, shape: BoxShape.circle),
-      child: Center(child: AIcon(user ? AIcons.user : AIcons.bot, size: 13, strokeWidth: 2.2, color: user ? a.accentInk : a.lavInk)),
-    );
+    final align = user ? CrossAxisAlignment.end : CrossAxisAlignment.start;
+    if (message.isStreaming && message.content.isEmpty && !user) {
+      return Padding(
+        padding: const EdgeInsets.only(bottom: 14),
+        child: Align(
+          alignment: rtl ? Alignment.centerRight : Alignment.centerLeft,
+          child: Semantics(label: tr('aichat_thinking', 'Düşünür...'), child: const _TypingDots()),
+        ),
+      );
+    }
     final hasImage = message.previewBytes != null || (message.imageUrl != null && message.imageUrl!.isNotEmpty);
+    final fg = user ? V4.white : V4.ink;
     final Widget body;
-    if (message.isStreaming && message.content.isEmpty) {
-      body = Semantics(label: tr('aichat_thinking', 'Düşünür...'), child: const _TypingDots());
-    } else if (!user && !message.isStreaming) {
-      body = MarkdownContent(content: message.content, variant: ContentVariant.chat, textColor: a.ink);
+    if (!user && !message.isStreaming) {
+      body = _TrimBottom(
+        trim: _chatTypography.pMargin,
+        child: MarkdownContent(content: message.content, variant: ContentVariant.chat, typography: _chatTypography, textColor: fg),
+      );
     } else {
       body = Text.rich(TextSpan(children: [
         TextSpan(text: message.content),
         if (message.isStreaming && message.content.isNotEmpty) const WidgetSpan(alignment: PlaceholderAlignment.middle, child: _Cursor()),
       ]));
     }
+    const big = Radius.circular(22), tail = Radius.circular(6);
     final bubble = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
       decoration: BoxDecoration(
-        color: user ? a.ink : a.surface,
-        border: user ? null : Border.all(color: a.line),
-        // border-bottom-left / -right radius are physical in the CSS.
-        borderRadius: BorderRadius.only(
-          topLeft: const Radius.circular(18),
-          topRight: const Radius.circular(18),
-          bottomLeft: Radius.circular(user ? 18 : 4),
-          bottomRight: Radius.circular(user ? 4 : 18),
-        ),
-        boxShadow: user ? null : a.cardShadow,
+        color: user ? V4.primary : V4.white,
+        // The tail corner is physical in the CSS (bottom-right for the user, bottom-left for the AI).
+        borderRadius: BorderRadius.only(topLeft: big, topRight: big, bottomLeft: user ? big : tail, bottomRight: user ? tail : big),
+        boxShadow: [v4Shadow(4, 14, const Color(0x0FC4262E))],
       ),
       child: DefaultTextStyle.merge(
-        style: TextStyle(fontSize: 13, height: 1.55, color: user ? a.bg : a.ink),
+        style: V4.t(14, color: fg, height: 1.5),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
           if (hasImage)
             Padding(
-              padding: EdgeInsets.only(bottom: message.content.isNotEmpty ? 6 : 0),
+              padding: EdgeInsets.only(bottom: message.content.isNotEmpty ? 8 : 0),
               child: _BubbleImage(message: message),
             ),
-          body,
+          if (message.content.isNotEmpty || !hasImage) body,
         ]),
       ),
     );
     final time = message.isStreaming
         ? null
         : Padding(
-            padding: const EdgeInsets.only(top: 5, left: 3, right: 3),
+            padding: const EdgeInsets.only(top: 5, left: 6, right: 6),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(localeTimeHm(message.timestamp), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: a.inkFaint, height: 1.5)),
+              Text(localeTimeHm(message.timestamp), style: V4.t(10, weight: FontWeight.w500, color: V4.faint, height: 1.5)),
               if (!user && message.content.isNotEmpty) ...[
                 const SizedBox(width: 8),
                 Semantics(
@@ -594,18 +643,15 @@ class _AiMessageRow extends StatelessWidget {
                     key: ValueKey('ai-copy-${message.id}'),
                     behavior: HitTestBehavior.opaque,
                     onTap: () => onCopy(message.id, message.content),
-                    child: Opacity(
-                      opacity: 0.75,
-                      child: Padding(
-                        padding: const EdgeInsets.all(2),
-                        child: copied
-                            ? Row(mainAxisSize: MainAxisSize.min, children: [
-                                AIcon(AIcons.check, size: 11, strokeWidth: 2.4, color: a.greenInk),
-                                const SizedBox(width: 3),
-                                Text(tr('aichat_copied', 'Kopyalandı'), style: TextStyle(fontSize: 9.5, color: a.greenInk, fontWeight: FontWeight.w700)),
-                              ])
-                            : AIcon(AIcons.copy, size: 11, strokeWidth: 2.2, color: a.inkFaint),
-                      ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(2),
+                      child: copied
+                          ? Row(mainAxisSize: MainAxisSize.min, children: [
+                              const AIcon(AIcons.check, size: 11, strokeWidth: 2.4, color: V4.greenInk),
+                              const SizedBox(width: 3),
+                              Text(tr('aichat_copied', 'Kopyalandı'), style: V4.t(10, color: V4.greenInk, weight: FontWeight.w600)),
+                            ])
+                          : const AIcon(AIcons.copy, size: 11, strokeWidth: 2.2, color: V4.faint),
                     ),
                   ),
                 ),
@@ -614,24 +660,18 @@ class _AiMessageRow extends StatelessWidget {
           );
     return Padding(
       padding: const EdgeInsets.only(bottom: 14),
-      child: LayoutBuilder(builder: (context, c) {
-        final wrap = ConstrainedBox(
-          constraints: BoxConstraints(maxWidth: c.maxWidth * 0.8),
-          child: Column(
-            crossAxisAlignment: user ? CrossAxisAlignment.end : CrossAxisAlignment.start,
-            mainAxisSize: MainAxisSize.min,
-            children: [bubble, ?time],
+      child: Row(
+        mainAxisAlignment: user ? MainAxisAlignment.end : MainAxisAlignment.start,
+        textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
+        children: [
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 290),
+              child: Column(crossAxisAlignment: align, mainAxisSize: MainAxisSize.min, children: [bubble, ?time]),
+            ),
           ),
-        );
-        // `flex-direction: row-reverse` for the user's row.
-        final children = user ? [wrap, const SizedBox(width: 8), avatar] : [avatar, const SizedBox(width: 8), wrap];
-        return Row(
-          mainAxisAlignment: user ? MainAxisAlignment.end : MainAxisAlignment.start,
-          crossAxisAlignment: CrossAxisAlignment.end,
-          textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
-          children: children,
-        );
-      }),
+        ],
+      ),
     );
   }
 }
@@ -705,20 +745,23 @@ class _PulseState extends State<_Pulse> with SingleTickerProviderStateMixin {
       );
 }
 
+/// Typing pill: `height 40, padding 0 16, radius 20, white`, dots 7px `#FF8D89, #E5727E, #D93A40` (gap 5).
 class _TypingDots extends StatelessWidget {
   const _TypingDots();
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
-    return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 4),
+    const colors = [Color(0xFFFF8D89), Color(0xFFE5727E), V4.primary];
+    return Container(
+      height: 40,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(20)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         for (var i = 0; i < 3; i++) ...[
-          if (i > 0) const SizedBox(width: 4),
+          if (i > 0) const SizedBox(width: 5),
           _Pulse(
             delay: Duration(milliseconds: i * 150),
-            child: Container(width: 6, height: 6, decoration: BoxDecoration(color: a.peach2, shape: BoxShape.circle)),
+            child: Container(width: 7, height: 7, decoration: BoxDecoration(color: colors[i], shape: BoxShape.circle)),
           ),
         ],
       ]),
@@ -733,11 +776,12 @@ class _Cursor extends StatelessWidget {
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsetsDirectional.only(start: 4),
         child: _Pulse(
-          child: Container(width: 6, height: 14, decoration: BoxDecoration(color: context.a.peach2, borderRadius: BorderRadius.circular(2))),
+          child: Container(width: 6, height: 14, decoration: BoxDecoration(color: V4.heart, borderRadius: BorderRadius.circular(2))),
         ),
       );
 }
 
+/// Suggested questions above the composer: `height 38, padding 0 14, radius 19, 1px #F3CDD1, white .92, 13px w500`.
 class _Suggestions extends StatelessWidget {
   const _Suggestions({required this.questions, required this.onTap});
   final List<String> questions;
@@ -745,40 +789,43 @@ class _Suggestions extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 16),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsets.only(top: 4, bottom: 10),
-          child: Text(
-            tr('aichatscreen_meslehet_ucun_sual_secin_3c0236', 'Məsləhət üçün sual seçin:'),
-            textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: a.inkSoft, height: 1.5),
-          ),
-        ),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 20),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            for (var i = 0; i < questions.length; i++) ...[
-              if (i > 0) const SizedBox(height: 8),
-              PressScale(
-                scale: 0.97,
-                onTap: () => onTap(questions[i]),
-                child: Semantics(
-                  button: true,
-                  child: Container(
-                    key: ValueKey('ai-suggest-$i'),
-                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
-                    decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(999)),
-                    child: Text(questions[i], textAlign: TextAlign.start, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: a.ink, height: 1.5)),
+    return Semantics(
+      key: const ValueKey('ai-suggestions'),
+      container: true,
+      label: tr('aichatscreen_meslehet_ucun_sual_secin_3c0236', 'Məsləhət üçün sual seçin:'),
+      child: Padding(
+        padding: const EdgeInsets.fromLTRB(16, 0, 16, 10),
+        child: ClipRect(
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            clipBehavior: Clip.none,
+            child: Row(children: [
+              for (var i = 0; i < questions.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                PressScale(
+                  scale: 0.97,
+                  onTap: () => onTap(questions[i]),
+                  child: Semantics(
+                    button: true,
+                    child: Container(
+                      key: ValueKey('ai-suggest-$i'),
+                      height: 38,
+                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(
+                        color: const Color(0xEBFFFFFF),
+                        border: Border.all(color: const Color(0xFFF3CDD1)),
+                        borderRadius: BorderRadius.circular(19),
+                      ),
+                      child: Text(questions[i], maxLines: 1, style: V4.t(13, weight: FontWeight.w500, height: 1.2)),
+                    ),
                   ),
                 ),
-              ),
-            ],
-          ]),
+              ],
+            ]),
+          ),
         ),
-      ]),
+      ),
     );
   }
 }
@@ -790,7 +837,6 @@ class _JumpDown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     return Semantics(
       button: true,
       label: tr('aichat_jump_down', 'Ən son mesaja keç'),
@@ -798,22 +844,18 @@ class _JumpDown extends StatelessWidget {
         key: const ValueKey('ai-jump-down'),
         onTap: onTap,
         child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: a.surface,
-            shape: BoxShape.circle,
-            border: Border.all(color: a.line),
-            // `0 10px 24px -8px rgba(217, 108, 74, 0.45)` (one-off literal of AIChatScreen.tsx).
-            boxShadow: const [BoxShadow(color: Color.fromRGBO(217, 108, 74, 0.45), offset: Offset(0, 10), blurRadius: 24, spreadRadius: -8)],
-          ),
-          child: Center(child: AIcon(AIcons.arrowDown, size: 16, strokeWidth: 2.4, color: a.accentInk)),
+          width: 40,
+          height: 40,
+          decoration: BoxDecoration(color: V4.white, shape: BoxShape.circle, boxShadow: [v4Shadow(8, 24, const Color(0x1F782837))]),
+          child: const Center(child: V4Svg('<path d="M12 5v14M19 12l-7 7-7-7"/>', size: 18, color: V4.primary, strokeWidth: 2)),
         ),
       ),
     );
   }
 }
 
+/// Composer: `height 56, radius 28, white, padding 0 6 0 18, 0 8px 24px rgba(120,40,55,.12)`; 15px input; 44px
+/// image button (`#F6EFEE`, the design's mic slot) and 44px `#D93A40` send / stop.
 class _InputArea extends StatelessWidget {
   const _InputArea({
     required this.controller,
@@ -837,33 +879,31 @@ class _InputArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     final canSend = controller.text.trim().isNotEmpty || attached != null;
     final image = attached;
-    // `.a-chat-input textarea` (13px) out-ranks keyboard.css's phone rule for a bare `textarea`.
-    const fontSize = 13.0;
+    const fontSize = 15.0;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 8, 16, 10),
+      padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (image != null)
           Container(
             key: const ValueKey('ai-attached'),
-            margin: const EdgeInsets.only(bottom: 6),
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-            decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(14)),
+            margin: const EdgeInsets.only(bottom: 8),
+            padding: const EdgeInsets.fromLTRB(8, 8, 12, 8),
+            decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(20), boxShadow: V4.cardShadow),
             child: Row(children: [
               ClipRRect(
-                borderRadius: BorderRadius.circular(10),
+                borderRadius: BorderRadius.circular(12),
                 child: SizedBox(width: 42, height: 42, child: Image.memory(image.bytes, fit: BoxFit.cover, gaplessPlayback: true)),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   tr('aichat_image_attached', 'Şəkil qoşuldu — sualınızı yazın və göndərin'),
                   maxLines: 1,
                   softWrap: false,
                   overflow: TextOverflow.ellipsis,
-                  style: TextStyle(fontSize: 11.5, color: a.inkSoft, height: 1.5),
+                  style: V4.t(12, color: V4.soft, height: 1.4),
                 ),
               ),
               const SizedBox(width: 8),
@@ -873,102 +913,111 @@ class _InputArea extends StatelessWidget {
                 child: GestureDetector(
                   key: const ValueKey('ai-attached-remove'),
                   onTap: onRemoveImage,
-                  child: Padding(padding: const EdgeInsets.all(4), child: AIcon(AIcons.x, size: 15, strokeWidth: 2.2, color: a.inkFaint)),
+                  child: const Padding(padding: EdgeInsets.all(4), child: AIcon(AIcons.x, size: 15, strokeWidth: 2.2, color: V4.faint)),
                 ),
               ),
             ]),
           ),
         // Taps on the input pill (attach, send, stop) keep the keyboard open; the app-wide KeyboardDismissScope
         // closes it for taps elsewhere.
-        TextFieldTapRegion(child: Container(
-          padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
-          decoration: BoxDecoration(
-            color: a.surface,
-            border: Border.all(color: a.line),
-            borderRadius: BorderRadius.circular(24),
-            // `0 16px 32px -18px rgba(23, 21, 15, 0.3)` (one-off literal of anacan-design.css).
-            boxShadow: const [BoxShadow(color: Color.fromRGBO(23, 21, 15, 0.3), offset: Offset(0, 16), blurRadius: 32, spreadRadius: -18)],
-          ),
-          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-            Semantics(
-              button: true,
-              enabled: !loading,
-              label: tr('aichat_attach_image', 'Şəkil əlavə et'),
-              child: GestureDetector(
-                key: const ValueKey('ai-attach'),
-                onTap: loading ? null : onPick,
+        TextFieldTapRegion(
+          child: Container(
+            constraints: const BoxConstraints(minHeight: 56),
+            padding: const EdgeInsetsDirectional.fromSTEB(18, 6, 6, 6),
+            decoration: BoxDecoration(
+              color: V4.white,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: [v4Shadow(8, 24, const Color(0x1F782837))],
+            ),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+              Expanded(
                 child: Opacity(
                   opacity: loading ? 0.5 : 1,
-                  child: Padding(
-                    padding: const EdgeInsetsDirectional.fromSTEB(0, 6, 4, 6),
-                    child: AIcon(AIcons.imagePlus, size: 17, strokeWidth: 2.1, color: image != null ? a.peach2 : a.inkFaint),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(minHeight: 44, maxHeight: 120),
+                    child: Padding(
+                      padding: const EdgeInsets.symmetric(vertical: 12),
+                      child: Stack(children: [
+                        if (controller.text.isEmpty)
+                          IgnorePointer(
+                            child: Text(trInline('AIChatScreen.dart', 'Sualınızı yazın…'),
+                                maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(fontSize, color: V4.faint, height: 20 / fontSize)),
+                          ),
+                        Semantics(
+                          textField: true,
+                          label: tr('aichat_input_ph', 'Anacan.AI-yə sualınızı yazın...'),
+                          child: EditableText(
+                            key: const ValueKey('ai-input'),
+                            controller: controller,
+                            focusNode: focus,
+                            readOnly: loading,
+                            minLines: 1,
+                            maxLines: 4,
+                            keyboardType: TextInputType.multiline,
+                            textInputAction: TextInputAction.send,
+                            onSubmitted: (_) => onSend(),
+                            style: V4.t(fontSize, height: 20 / fontSize),
+                            cursorColor: V4.primary,
+                            backgroundCursorColor: V4.faint,
+                          ),
+                        ),
+                      ]),
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Opacity(
-                opacity: loading ? 0.5 : 1,
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(minHeight: 34, maxHeight: 100),
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 8),
-                    child: Stack(children: [
-                      if (controller.text.isEmpty)
-                        IgnorePointer(
-                          child: Text(tr('aichat_input_ph', 'Anacan.AI-yə sualınızı yazın...'),
-                              maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: fontSize, color: a.inkFaint, height: 20 / fontSize)),
-                        ),
-                      Semantics(
-                        textField: true,
-                        label: tr('aichat_input_ph', 'Anacan.AI-yə sualınızı yazın...'),
-                        child: EditableText(
-                          key: const ValueKey('ai-input'),
-                          controller: controller,
-                          focusNode: focus,
-                          readOnly: loading,
-                          // `<textarea>` keeps its default rows=2 (React shot: 56px field); `text-sm` line-height 20px.
-                          minLines: 2,
-                          maxLines: null,
-                          keyboardType: TextInputType.multiline,
-                          textInputAction: TextInputAction.send,
-                          onSubmitted: (_) => onSend(),
-                          style: TextStyle(fontSize: fontSize, color: a.ink, height: 20 / fontSize),
-                          cursorColor: a.ink,
-                          backgroundCursorColor: a.inkFaint,
+              const SizedBox(width: 6),
+              Semantics(
+                button: true,
+                enabled: !loading,
+                label: tr('aichat_attach_image', 'Şəkil əlavə et'),
+                child: GestureDetector(
+                  key: const ValueKey('ai-attach'),
+                  onTap: loading ? null : onPick,
+                  child: Opacity(
+                    opacity: loading ? 0.5 : 1,
+                    child: Container(
+                      width: 44,
+                      height: 44,
+                      decoration: BoxDecoration(color: image != null ? V4.coralTint : const Color(0xFFF6EFEE), shape: BoxShape.circle),
+                      child: Center(
+                        child: V4Svg(
+                          '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',
+                          size: 19,
+                          color: image != null ? V4.primaryText : V4.soft3,
+                          strokeWidth: 1.8,
                         ),
                       ),
-                    ]),
+                    ),
                   ),
                 ),
               ),
-            ),
-            const SizedBox(width: 8),
-            if (loading)
-              _SendButton(
-                key: const ValueKey('ai-stop'),
-                label: tr('aichat_stop', 'Dayandır'),
-                enabled: true,
-                onTap: onStop,
-                child: Container(width: 10, height: 10, decoration: BoxDecoration(color: _white, borderRadius: BorderRadius.circular(2))),
-              )
-            else
-              _SendButton(
-                key: const ValueKey('ai-send'),
-                label: trInline('AIChatScreen.tsx', 'Send'),
-                enabled: canSend,
-                onTap: onSend,
-                child: const AIcon(AIcons.send, size: 15, strokeWidth: 2.2, color: _white),
-              ),
-          ]),
-        )),
+              const SizedBox(width: 6),
+              if (loading)
+                _SendButton(
+                  key: const ValueKey('ai-stop'),
+                  label: tr('aichat_stop', 'Dayandır'),
+                  enabled: true,
+                  onTap: onStop,
+                  child: Container(width: 12, height: 12, decoration: BoxDecoration(color: _white, borderRadius: BorderRadius.circular(3))),
+                )
+              else
+                _SendButton(
+                  key: const ValueKey('ai-send'),
+                  label: trInline('AIChatScreen.tsx', 'Send'),
+                  enabled: canSend,
+                  onTap: onSend,
+                  child: const V4Svg('<path d="M12 19V5M5 12l7-7 7 7"/>', size: 19, color: _white, strokeWidth: 1.8),
+                ),
+            ]),
+          ),
+        ),
       ]),
     );
   }
 }
 
-/// `.a-chat-send` (38 px peach circle; disabled opacity .4 without shadow; `:active` scale .92).
+/// 44px `#D93A40` circle (`:active` scale .92); disabled only ignores taps (the design keeps the colour).
 class _SendButton extends StatelessWidget {
   const _SendButton({super.key, required this.label, required this.enabled, required this.onTap, required this.child});
   final String label;
@@ -978,31 +1027,19 @@ class _SendButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
-    return Padding(
-      padding: const EdgeInsets.only(bottom: 1),
-      child: Semantics(
-        button: true,
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      label: label,
+      child: PressScale.css(
+        scale: 0.92,
         enabled: enabled,
-        label: label,
-        child: PressScale.css(
-          scale: 0.92,
-          enabled: enabled,
-          onTap: enabled ? onTap : null,
-          child: Opacity(
-            opacity: enabled ? 1 : 0.4,
-            child: Container(
-              width: 38,
-              height: 38,
-              decoration: BoxDecoration(
-                color: a.peach2,
-                shape: BoxShape.circle,
-                // `0 6px 14px -6px rgba(255, 90, 95, 0.55)` (one-off literal of anacan-design.css).
-                boxShadow: enabled ? const [BoxShadow(color: Color.fromRGBO(255, 90, 95, 0.55), offset: Offset(0, 6), blurRadius: 14, spreadRadius: -6)] : null,
-              ),
-              child: Center(child: child),
-            ),
-          ),
+        onTap: enabled ? onTap : null,
+        child: Container(
+          width: 44,
+          height: 44,
+          decoration: const BoxDecoration(color: V4.primary, shape: BoxShape.circle),
+          child: Center(child: child),
         ),
       ),
     );

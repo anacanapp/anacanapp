@@ -7,7 +7,6 @@ import 'package:flutter/widgets.dart';
 import '../../shell/feature_registry.dart';
 import '../../state/user_store.dart' show LifeStages;
 import '../baby/hooks/use_pending_timer_stops.dart';
-import '../baby/widgets/child_selector.dart';
 import '../home/home_stage_registry.dart';
 import 'mommy_dashboard.dart';
 
@@ -21,5 +20,7 @@ void registerHomeMommyFeature(FeatureRegistry r) {
   r.registerFrameOverlay('pending-timer-stops', (context) => const PendingTimerStopsHost());
 }
 
-/// The top-bar action the shared home shows for the mommy stage (`<ChildSelector compact />`).
-Widget buildMommyTopBarAction(BuildContext context) => const ChildSelector(compact: true);
+/// The top-bar action the shared home shows for the mommy stage. In the v4 design (artboard `Main`) the child
+/// switcher sits next to the headline inside [MommyDashboard] (`ChildSelector(v4: true)`), so the shared top bar
+/// gets nothing here (no second switcher).
+Widget buildMommyTopBarAction(BuildContext context) => const SizedBox.shrink();

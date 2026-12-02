@@ -29,7 +29,7 @@ void main() {
     await env.pump(tester, const AIChatScreen());
     await _settle(tester);
     expect(find.textContaining('Mən Anacan.AI. Körpə baxımı'), findsOneWidget);
-    expect(find.text('Məsləhət üçün sual seçin:'), findsOneWidget);
+    expect(find.byKey(const ValueKey('ai-suggestions')), findsOneWidget);
     expect(find.text('Körpəmi necə düzgün əmizdirməliyəm?'), findsOneWidget);
     expect(env.suggestedArgs.last, ('mommy', 'mother'));
 
@@ -43,7 +43,7 @@ void main() {
     await _settle(tester, 300);
     expect(env.consumed, 1);
     expect(find.byKey(const ValueKey('ai-stop')), findsOneWidget);
-    expect(find.text('Məsləhət üçün sual seçin:'), findsNothing);
+    expect(find.byKey(const ValueKey('ai-suggestions')), findsNothing);
     expect(find.textContaining('**Əmizdirmə**'), findsOneWidget); // plain text while streaming
     expect(call.request.headers['Authorization'], 'Bearer jwt-1');
     expect(call.json['lifeStage'], 'mommy');
@@ -113,7 +113,7 @@ void main() {
     expect(find.text('Köhnə sual'), findsOneWidget);
     expect(find.text('Partnyor'), findsNothing);
     expect(find.textContaining('Mən Anacan.AI'), findsNothing);
-    expect(find.text('Məsləhət üçün sual seçin:'), findsNothing);
+    expect(find.byKey(const ValueKey('ai-suggestions')), findsNothing);
     await tester.tap(find.byKey(const ValueKey('ai-copy-r2')));
     await tester.pump();
     await tester.pump();

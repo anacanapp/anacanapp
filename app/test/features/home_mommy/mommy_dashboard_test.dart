@@ -3,7 +3,6 @@
 import 'package:anacan/core/i18n/date_utils.dart' show ensureDateLocales;
 import 'package:anacan/domain/js_compat.dart';
 import 'package:anacan/features/baby/hooks/use_children.dart';
-import 'package:anacan/features/baby/widgets/child_selector.dart';
 import 'package:anacan/features/home_mommy/mommy_dashboard.dart';
 import 'package:anacan/features/home_mommy/widgets/prematurity_backfill_card.dart';
 import 'package:anacan/features/home_mommy/widgets/teething_widget.dart';
@@ -12,14 +11,14 @@ import 'package:flutter/widgets.dart' hide FocusManager;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
 
-import '../../design/harness.dart';
 import 'support/mommy_fixture.dart';
+import 'support/mommy_v4_fonts.dart';
 import 'support/mommy_harness.dart';
 
 void main() {
   setUpAll(() async {
     await ensureDateLocales();
-    await loadAnacanFonts();
+    await loadMommyV4Fonts();
   });
   late MommyHarness h;
   setUp(() {
@@ -55,27 +54,38 @@ void main() {
 
   testWidgets('renders the hero, daily info, message and sections for the selected child', (tester) async {
     await pumpHome(tester);
-    expect(find.text('192 gündür Aylin həyatınızdadır'), findsOneWidget);
+    // v4 headline (days) + the child switcher with the selected child's name.
+    expect(find.text('192 gündür\nhəyatınızdadır'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('child-selector-button')), matching: find.text('Aylin')), findsOneWidget);
+    expect(find.text('6-cı ay · 7-ci gün'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('hero-weight')), matching: find.text('7.4 kq')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('hero-height')), matching: find.text('66 sm')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('hero-teeth')), matching: find.text('1 / 20')), findsOneWidget);
+    // Reading tabs: today's info first, the message for mom behind its tab.
     expect(find.textContaining('Körpəniz artıq əşyaları'), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('reading-tab-mom')));
     expect(find.textContaining('Özünüzə də vaxt ayırın'), findsOneWidget);
-    expect(find.text('Bu gün: 2 dəfə'), findsNWidgets(2)); // feeding + diaper
+    expect(find.descendant(of: find.byKey(const ValueKey('care-feeding')), matching: find.text('2 dəfə')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('care-diaper')), matching: find.text('2 dəfə')), findsOneWidget);
     expect(find.text('Kriz Təqvimi'), findsOneWidget);
     expect(find.text('Diş Çıxarma'), findsOneWidget);
-    expect(find.text('2/6'), findsOneWidget); // milestones achieved
+    expect(find.textContaining('2/6'), findsOneWidget); // milestones achieved
     await h.finish(tester);
   });
 
   testWidgets('switching the child in the selector re-renders the home for that child', (tester) async {
-    await pumpHome(tester, top: const Align(alignment: AlignmentDirectional.centerEnd, child: ChildSelector(compact: true)));
+    await pumpHome(tester);
     await tap(tester, find.byKey(const ValueKey('child-selector-button')));
     expect(find.byKey(const ValueKey('child-selector-dropdown')), findsOneWidget);
     await tap(tester, find.byKey(const ValueKey('child-option-c2')));
     for (var i = 0; i < 5; i++) {
       await tester.pump(const Duration(milliseconds: 100));
     }
-    expect(find.text('64 gündür Elif həyatınızdadır'), findsOneWidget);
+    expect(find.text('64 gündür\nhəyatınızdadır'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('child-selector-button')), matching: find.text('Elif')), findsOneWidget);
     expect(find.textContaining('Körpə səslərə'), findsOneWidget);
-    expect(find.text('Bu gün: 0 dəfə'), findsNWidgets(2));
+    expect(find.descendant(of: find.byKey(const ValueKey('care-feeding')), matching: find.text('0 dəfə')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('care-diaper')), matching: find.text('0 dəfə')), findsOneWidget);
     expect(h.store.getItem('selected-child-storage'), contains('"c2"'));
     await h.finish(tester);
   });
@@ -90,7 +100,7 @@ void main() {
     expect(running.single.childId, 'c1');
     expect(running.single.childName, 'Aylin', reason: 'two children: the name goes to the lock screen');
     expect(find.text('Yuxu başladı! 😴'), findsOneWidget);
-    expect(find.textContaining('Yuxu davam edir'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('care-sleep')), matching: find.text('Yatıb')), findsOneWidget);
     await tap(tester, find.byKey(const ValueKey('sleep-toggle')));
     await tester.pump(const Duration(milliseconds: 200));
     expect(container.read(timerStoreProvider).activeTimers, isEmpty);
@@ -134,12 +144,13 @@ void main() {
     expect(h.outbox.readOutbox('u1'), hasLength(1));
     expect(h.outbox.readOutbox('u1').single.payload['diaper_type'], 'wet');
     expect(find.text('Saxlanıldı, internet gələndə göndəriləcək'), findsOneWidget);
-    expect(find.text('Bu gün: 3 dəfə'), findsOneWidget, reason: 'the queued row counts immediately');
+    expect(find.descendant(of: find.byKey(const ValueKey('care-diaper')), matching: find.text('3 dəfə')), findsOneWidget,
+        reason: 'the queued row counts immediately');
     h.server.mode = 'ok';
     await h.outbox.flush('u1');
     await tester.pump(const Duration(milliseconds: 100));
     expect(h.outbox.readOutbox('u1'), isEmpty);
-    expect(find.text('Bu gün: 3 dəfə'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('care-diaper')), matching: find.text('3 dəfə')), findsOneWidget);
     await h.finish(tester);
   });
 

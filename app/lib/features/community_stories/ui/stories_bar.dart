@@ -4,6 +4,7 @@
 // badge), the other authors' rings (gradient while unviewed), the "Story Əlavə Et" sheet (gallery / camera), the
 // editor, the upload, and the deep-link auto-open (`autoOpenStoryId`: refetch a stale list once, then open or give up).
 import 'dart:async';
+import 'dart:math' as math;
 import 'dart:typed_data';
 
 import 'package:flutter/widgets.dart';
@@ -301,16 +302,17 @@ class _StoriesBarState extends ConsumerState<StoriesBar> {
     final groups = view.storyGroups;
     final ownGroup = groups.where((g) => g.userId == user?.id).firstOrNull;
     final hasOwn = ownGroup != null;
-    final a = context.a;
-    final ringGradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a.peach2, a.pink2, a.lav2]);
+    // v4 story ring: 60px, 3px `linear-gradient(135deg, #FF8D89, #D93A40)` (viewed: #E9DCDD), 2px white inner
+    // border, tinted initial (18px w600); label 12px ink under a 6px gap; items 64px wide, 14px apart.
+    const ringGradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF8D89), V4.primary]);
 
-    Widget ring({required bool active, required Widget child}) => Container(
-          width: 62,
-          height: 62,
-          padding: const EdgeInsets.all(2.5),
-          decoration: BoxDecoration(shape: BoxShape.circle, gradient: active ? ringGradient : null, color: active ? null : a.lineStrong),
+    Widget ring({required bool active, required Widget child, Color fill = V4.white}) => Container(
+          width: 60,
+          height: 60,
+          padding: const EdgeInsets.all(3),
+          decoration: BoxDecoration(shape: BoxShape.circle, gradient: active ? ringGradient : null, color: active ? null : V4.line2),
           child: Container(
-            decoration: BoxDecoration(shape: BoxShape.circle, color: a.surface),
+            decoration: BoxDecoration(shape: BoxShape.circle, color: fill, border: Border.all(color: V4.white, width: 2)),
             clipBehavior: Clip.antiAlias,
             alignment: Alignment.center,
             child: child,
@@ -318,14 +320,31 @@ class _StoriesBarState extends ConsumerState<StoriesBar> {
         );
 
     Widget label(String text) => SizedBox(
-          width: 62,
-          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: px(10, weight: FontWeight.w700, color: a.inkSoft, height: 1.25)),
+          width: 64,
+          child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: V4.t(12, height: 1.25)),
         );
 
-    Widget initial(String name) => ColoredBox(
-          color: a.surfaceSoft,
-          child: Center(child: Text(charAt0(name).toUpperCase(), style: px(16, weight: FontWeight.w900, color: a.accentInk, height: 1))),
-        );
+    ({Color bg, Color ink}) tint(String seed) {
+      const tints = [
+        (bg: V4.coralTint, ink: V4.primaryText),
+        (bg: V4.lavTint, ink: V4.lavInk),
+        (bg: V4.amberTint, ink: V4.amberInk),
+        (bg: V4.greenTint, ink: V4.greenInk),
+      ];
+      var h = 0;
+      for (final unit in seed.codeUnits) {
+        h = ((h * 31 + unit) & 0xffffffff).toSigned(32);
+      }
+      return tints[h.abs() % 4];
+    }
+
+    Widget initial(String name, String seed) {
+      final t = tint(seed);
+      return ColoredBox(
+        color: t.bg,
+        child: Center(child: Text(charAt0(name).toUpperCase(), style: V4.t(18, weight: FontWeight.w600, color: t.ink, height: 1))),
+      );
+    }
 
     final items = <Widget>[
       PressScale(
@@ -341,25 +360,32 @@ class _StoriesBarState extends ConsumerState<StoriesBar> {
           button: true,
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             SizedBox(
-              width: 62,
-              height: 62,
-              child: Stack(clipBehavior: Clip.none, children: [
-                ring(
-                  active: hasOwn,
-                  child: hasOwn
-                      ? ((profile?.avatarUrl ?? '').isNotEmpty
-                          ? Image.network(profile!.avatarUrl!, width: 57, height: 57, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox())
-                          : Text(charAt0(profile?.name.isNotEmpty == true ? profile!.name : 'S').toUpperCase(),
-                              style: px(16, weight: FontWeight.w900, color: a.accentInk, height: 1)))
-                      : Container(
-                          decoration: BoxDecoration(shape: BoxShape.circle, color: a.surfaceSoft),
-                          alignment: Alignment.center,
-                          child: AIcon(AIcons.plus, size: 20, color: a.peach2),
-                        ),
-                ),
+              width: 64,
+              height: 60,
+              child: Stack(clipBehavior: Clip.none, alignment: Alignment.center, children: [
+                if (hasOwn)
+                  ring(
+                    active: true,
+                    fill: tint(user?.id ?? '').bg,
+                    child: (profile?.avatarUrl ?? '').isNotEmpty
+                        ? Image.network(profile!.avatarUrl!, width: 50, height: 50, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox())
+                        : Text(charAt0(profile?.name.isNotEmpty == true ? profile!.name : 'S').toUpperCase(),
+                            style: V4.t(18, weight: FontWeight.w600, color: tint(user?.id ?? '').ink, height: 1)),
+                  )
+                else
+                  // `border: 1.5px dashed #D99AA2; background: #FFFFFF`, plus 22px #D93A40.
+                  const SizedBox(
+                    width: 60,
+                    height: 60,
+                    child: CustomPaint(
+                      painter: _DashedCirclePainter(),
+                      child: Center(child: V4Svg('<path d="M12 5v14M5 12h14"/>', size: 22, color: V4.primary, strokeWidth: 1.8)),
+                    ),
+                  ),
+                if (hasOwn)
                 PositionedDirectional(
                   bottom: -2,
-                  end: -2,
+                  end: 0,
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () {
@@ -370,8 +396,8 @@ class _StoriesBarState extends ConsumerState<StoriesBar> {
                       height: 20,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: a.peach2,
-                        border: Border.all(color: a.surface, width: 2),
+                        color: V4.primary,
+                        border: Border.all(color: V4.white, width: 2),
                         boxShadow: const [BoxShadow(color: Color(0x0D000000), offset: Offset(0, 1), blurRadius: 2)],
                       ),
                       alignment: Alignment.center,
@@ -382,7 +408,7 @@ class _StoriesBarState extends ConsumerState<StoriesBar> {
               ]),
             ),
             const SizedBox(height: 6),
-            label(hasOwn ? tr('storiesbar_sizin', 'Sizin') : tr('storiesbar_elave_et_6e1b9b', 'Əlavə et')),
+            label(hasOwn ? tr('storiesbar_sizin', 'Sizin') : trInline('StoriesBar.dart', 'Hekayə')),
           ]),
         ),
       ),
@@ -399,8 +425,8 @@ class _StoriesBarState extends ConsumerState<StoriesBar> {
                 ring(
                   active: group.hasUnviewed,
                   child: group.userAvatar != null
-                      ? Image.network(group.userAvatar!, width: 57, height: 57, fit: BoxFit.cover, errorBuilder: (_, _, _) => initial(group.userName))
-                      : initial(group.userName),
+                      ? Image.network(group.userAvatar!, width: 50, height: 50, fit: BoxFit.cover, errorBuilder: (_, _, _) => initial(group.userName, group.userId))
+                      : initial(group.userName, group.userId),
                 ),
                 const SizedBox(height: 6),
                 label(group.userName.split(' ').first),
@@ -410,9 +436,9 @@ class _StoriesBarState extends ConsumerState<StoriesBar> {
       if (view.isLoading)
         for (var i = 0; i < 3; i++)
           Column(mainAxisSize: MainAxisSize.min, children: [
-            _Pulse(child: Container(width: 62, height: 62, decoration: BoxDecoration(shape: BoxShape.circle, color: a.surfaceSoft))),
+            _Pulse(child: Container(width: 60, height: 60, decoration: const BoxDecoration(shape: BoxShape.circle, color: V4.white))),
             const SizedBox(height: 6),
-            _Pulse(child: Container(width: 36, height: 8, decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), color: a.surfaceSoft))),
+            _Pulse(child: Container(width: 36, height: 8, margin: const EdgeInsets.symmetric(vertical: 3.5), decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), color: V4.white))),
           ]),
     ];
 
@@ -431,13 +457,13 @@ class _StoriesBarState extends ConsumerState<StoriesBar> {
         // `-mx-5 px-5`: the row bleeds to the screen edges.
         LayoutBuilder(
           builder: (context, constraints) => SizedBox(
-            height: 97,
+            height: 82,
             child: OverflowBox(
               minWidth: constraints.maxWidth + 40,
               maxWidth: constraints.maxWidth + 40,
               child: SingleChildScrollView(
                 scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(width: 14), items[i]],
                 ]),
@@ -448,6 +474,35 @@ class _StoriesBarState extends ConsumerState<StoriesBar> {
       ]),
     );
   }
+}
+
+/// `1.5px dashed #D99AA2` circle on white (the "add story" button).
+class _DashedCirclePainter extends CustomPainter {
+  const _DashedCirclePainter();
+
+  @override
+  void paint(Canvas canvas, Size size) {
+    final center = size.center(Offset.zero);
+    final r = size.shortestSide / 2;
+    canvas.drawCircle(center, r, Paint()..color = V4.white);
+    final paint = Paint()
+      ..color = const Color(0xFFD99AA2)
+      ..style = PaintingStyle.stroke
+      ..strokeWidth = 1.5;
+    final rr = r - 0.75;
+    const dash = 4.5, gap = 3.0;
+    final circumference = 2 * math.pi * rr;
+    final n = (circumference / (dash + gap)).floor();
+    final step = 2 * math.pi / n;
+    final sweep = step * dash / (dash + gap);
+    final rect = Rect.fromCircle(center: center, radius: rr);
+    for (var i = 0; i < n; i++) {
+      canvas.drawArc(rect, -math.pi / 2 + i * step, sweep, false, paint);
+    }
+  }
+
+  @override
+  bool shouldRepaint(covariant _DashedCirclePainter oldDelegate) => false;
 }
 
 /// `animate-pulse`.

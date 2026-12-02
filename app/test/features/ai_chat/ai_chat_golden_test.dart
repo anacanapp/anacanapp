@@ -24,7 +24,10 @@ Future<void> _golden(WidgetTester tester, String name) async {
 }
 
 void main() {
-  setUpAll(loadAnacanFonts);
+  setUpAll(() async {
+    await loadAnacanFonts();
+    await loadV4UiFont();
+  });
 
   for (final dark in [false, true]) {
     testWidgets('chat welcome (${dark ? 'dark' : 'light'})', (tester) async {

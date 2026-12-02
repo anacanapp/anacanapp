@@ -19,8 +19,11 @@ List<(String, String, String)> _genderOptions() => [
     ];
 
 class ChildSelector extends ConsumerStatefulWidget {
-  const ChildSelector({super.key, this.compact = false});
+  const ChildSelector({super.key, this.compact = false, this.v4 = false});
   final bool compact;
+
+  /// v4 "Yeni Dizayn" pill (mommy home header): 44px white pill, initial avatar, name, chevron.
+  final bool v4;
 
   @override
   ConsumerState<ChildSelector> createState() => _ChildSelectorState();
@@ -124,8 +127,46 @@ class _ChildSelectorState extends ConsumerState<ChildSelector> {
     }
 
     final selected = view.selectedChild;
-    final compact = widget.compact;
-    final button = PressScale(
+    final compact = widget.compact || widget.v4;
+    final name = selected?.name ?? tr('childselector_usaq_sec_bbe44f', 'Uşaq seç');
+    final initial = name.trim().isEmpty ? '?' : String.fromCharCodes(name.trim().runes.take(1)).toUpperCase();
+    final button = widget.v4
+        ? Semantics(
+            button: true,
+            label: name,
+            excludeSemantics: true,
+            child: PressScale(
+              scale: 0.98,
+              onTap: _toggle,
+              child: Container(
+                key: const ValueKey('child-selector-button'),
+                height: 44,
+                padding: const EdgeInsetsDirectional.only(start: 6, end: 12),
+                decoration: BoxDecoration(color: const Color(0xD9FFFFFF), borderRadius: BorderRadius.circular(22)),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Container(
+                    width: 30,
+                    height: 30,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(color: V4.coralTint, shape: BoxShape.circle),
+                    child: Text(initial, style: V4.t(12, weight: FontWeight.w600, color: V4.primaryText, height: 1)),
+                  ),
+                  const SizedBox(width: 6),
+                  ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 120),
+                    child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(13, weight: FontWeight.w600, height: 1)),
+                  ),
+                  const SizedBox(width: 6),
+                  AnimatedRotation(
+                    turns: _open ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 150),
+                    child: const V4Svg('<path d="M6 9l6 6 6-6"/>', size: 16, strokeWidth: 1.8),
+                  ),
+                ]),
+              ),
+            ),
+          )
+        : PressScale(
       scale: 0.98,
       onTap: _toggle,
       child: Container(

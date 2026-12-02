@@ -1,8 +1,11 @@
 // Ported from: src/components/Dashboard.tsx (MommyDashboard, getBabyFunFacts / getBabyDailyFunFact are unused there)
 //
-// The mommy stage body of the shared home (inside `.a-shell`, below stories / banners / recap). Order of the
-// blocks, conditions and spacing follow the TSX one to one; blocks owned by other features come from
-// [MommyHomeSlots]. Navigation defaults to the shell (`openScreen` / `openToolId`).
+//              v4 look: design artboard `Main` (headline + child switcher, baby hero card, "Körpənin inkişafı"
+//              reading tabs, "Bu günü qeyd et" tiles, Aptek slot, milestone strip); blocks the artboard does not
+//              show follow below in the v4 card style.
+//
+// The mommy stage body of the shared home (inside `.a-shell`, below stories / banners / recap). Blocks owned by
+// other features come from [MommyHomeSlots]. Navigation defaults to the shell (`openScreen` / `openToolId`).
 import 'dart:async';
 
 import 'package:flutter/widgets.dart';
@@ -10,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/auth/auth_providers.dart';
 import '../../core/i18n/language_controller.dart';
+import '../../core/i18n/count_format.dart' show getOrdinal;
 import '../../core/i18n/tr.dart';
 import '../../core/offline/outbox_copy.dart';
 import '../../design/design.dart';
@@ -23,6 +27,8 @@ import '../baby/hooks/use_baby_logs.dart';
 import '../baby/hooks/use_baby_records.dart';
 import '../baby/hooks/use_children.dart';
 import '../baby/hooks/use_content_queries.dart';
+import '../baby/models/baby_rules.dart' show solidFoodGuideRelevant;
+import '../baby/widgets/child_selector.dart';
 import '../recovery/recovery_home_card.dart';
 import 'mommy_home_slots.dart';
 import 'period/mommy_period_banner.dart';
@@ -30,7 +36,8 @@ import 'widgets/baby_crisis_widget.dart';
 import 'widgets/care_trackers.dart';
 import 'widgets/development_tips_widget.dart';
 import 'widgets/growth_tracker_widget.dart';
-import 'widgets/mommy_ui.dart';
+import 'widgets/mommy_ui.dart' show upper;
+import 'widgets/mommy_v4.dart';
 import 'widgets/prematurity_backfill_card.dart';
 import 'widgets/quick_stats_widget.dart';
 import 'widgets/teething_widget.dart';
@@ -81,7 +88,11 @@ BabyInsightStats insightStatsOf(TodayStats s) => BabyInsightStats(
     );
 
 class MommyDashboard extends ConsumerStatefulWidget {
-  const MommyDashboard({super.key, this.onNavigate, this.onNavigateToTool});
+  const MommyDashboard({super.key, this.onNavigate, this.onNavigateToTool, this.showHeader = true});
+
+  /// Draws the v4 headline + child switcher (artboard `Main`). The shared home frame may hide it when it renders
+  /// [MommyHomeHeader] itself.
+  final bool showHeader;
 
   /// `onNavigate(screen)`; default: the shell opens the screen.
   final void Function(String screen)? onNavigate;
@@ -100,6 +111,11 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
   bool _milestonePageInit = false;
   final _rail = ScrollController();
   bool _railPositioned = false;
+  int _tipOffset = 0;
+  final _trackersKey = GlobalKey<MommyCareTrackersState>();
+  final _summaryKey = GlobalKey();
+
+  static const _file = 'mommy_dashboard.dart';
 
   @override
   void initState() {
@@ -136,8 +152,6 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
     final slots = ref.watch(mommyHomeSlotsProvider);
     final env = ref.watch(mommyHomeEnvProvider);
     final disabled = ref.watch(mommyDisabledToolsProvider);
-    final t = context.a;
-    final x = context.aText;
     final selected = children.selectedChild;
     final age = selected == null ? null : getChildAge(selected);
 
@@ -226,7 +240,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
       final first = achieved.indexOf(false);
       if (first > 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_rail.hasClients) _rail.jumpTo((first * 70.0).clamp(0, _rail.position.maxScrollExtent));
+          if (_rail.hasClients) _rail.jumpTo((first * 72.0).clamp(0, _rail.position.maxScrollExtent));
         });
       }
     }
@@ -249,69 +263,125 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
       }
     }
 
-    final headline = tr('mommy_hero_headline', '{days} gündür {name} həyatınızdadır').replaceFirst('{days}', '${age.dayNumber}');
-    final nameAt = headline.indexOf('{name}');
-    final heroBefore = nameAt < 0 ? headline : headline.substring(0, nameAt);
-    final heroAfter = nameAt < 0 ? '' : headline.substring(nameAt + 6);
-    final eyebrow = TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: em(0.1, 11), color: t.onBgSoft, height: 1.5);
-    final eyebrowStrong = eyebrow.copyWith(color: t.onBg);
+    final lang = language;
+    final eyebrow = V4.t(11, weight: FontWeight.w600, color: V4.soft, ls: 0.06);
 
-    Widget section(Widget child) => Padding(padding: const EdgeInsets.only(top: 22), child: child);
+    Widget section(Widget child, {double top = 26}) => Padding(padding: EdgeInsets.only(top: top), child: child);
+    Widget sec({double top = 26, required Widget child}) => section(child, top: top);
     Widget gate(String feature, String title, String subtitle, Widget child, {String? blur}) =>
         slots.gate(context, PremiumGateArgs(feature: feature, title: title, subtitle: subtitle, blur: blur, child: child));
 
     final weeks = (age.days / 7).floor();
 
+    // Hero: development tip of the (corrected) age group; tapping the card shows the next tip.
+    final tipMonths = age.correctionApplied ? age.correctedMonths : months;
+    final tips = ref.watch(developmentTipsQuery(developmentAgeGroup(tipMonths))).data ?? const <DevelopmentTip>[];
+    final tip = tips.isEmpty ? null : tips[(contentDay + _tipOffset) % tips.length];
+    final growth = ref.watch(babyGrowthQuery).data ?? const <Map<String, dynamic>>[];
+    final latestGrowth = growth.isNotEmpty ? growth.first : null;
+    final teeth = ref.watch(teethingSummaryProvider);
+    String num1(Object? v) {
+      if (v is! num) return '–';
+      final s = v.toStringAsFixed(v == v.roundToDouble() ? 0 : (v * 10 == (v * 10).roundToDouble() ? 1 : 2));
+      return s;
+    }
+
+    final weight = latestGrowth?['weight_kg'];
+    final height = latestGrowth?['height_cm'];
+
+    // Reading tabs: today's info and the message for mom.
+    final meta = StringBuffer('${tr('mommy_hero_day_label', 'Gün')} $contentDay');
+    if (age.correctionApplied) meta.write(' (${tr('preemie_corrected_short', 'korreksiya')})');
+    meta.write(' · ');
+    meta.write(age.days == 0
+        ? tr('pregnancy_utils_first_day', '1-ci gün')
+        : '$months ${tr('mommy_meta_months', 'ay')}, $remainingDays ${tr('mommy_meta_days', 'gün')}');
+    (String?, String) split(String text) {
+      final lines = text.split('\n').map((l) => l.trim()).where((l) => l.isNotEmpty).toList();
+      if (lines.length > 1) return (lines.first, lines.skip(1).join('\n'));
+      return (null, lines.isEmpty ? '' : lines.first);
+    }
+
+    final readings = <MommyReading>[
+      if (dailyInfo != null)
+        () {
+          final (title, body) = split('${dailyInfo['info'] ?? ''}');
+          return MommyReading(
+            id: 'dev',
+            label: trInline(_file, 'Körpənin inkişafı'),
+            dot: V4.green2,
+            kicker: upper(tr('dashboard_todays_info', 'Bu günün məlumatları')),
+            kickerColor: V4.greenInk,
+            title: title,
+            body: body,
+            meta: meta.toString(),
+            contentKey: const ValueKey('today-info'),
+          );
+        }(),
+      if (mommyMessage != null)
+        () {
+          final (title, body) = split('${mommyMessage['message'] ?? ''}');
+          return MommyReading(
+            id: 'mom',
+            label: trInline(_file, 'Anaya mesaj'),
+            dot: V4.primary,
+            kicker: upper(tr('dashboard_message_for_mom', 'Anaya Mesaj')),
+            kickerColor: V4.primaryText,
+            title: title,
+            body: body,
+            meta: meta.toString(),
+            contentKey: const ValueKey('mommy-message'),
+          );
+        }(),
+    ];
+
+    final achievedCount = achieved.where((a) => a).length;
+
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      // Editorial hero
-      AFadeIn(
-        child: Padding(
-          padding: const EdgeInsets.fromLTRB(2, 18, 2, 6),
-          child: Column(children: [
-            Padding(
-              // `.a-hero-eyebrow` is inline-flex: it sits on a line box with the section's 16px/1.5 strut, which
-              // puts ~6px above it (measured on the reference shot).
-              padding: const EdgeInsets.only(top: 6, bottom: 10),
-              child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(upper(tr('mommy_hero_day_label', 'Gün')), style: eyebrow),
-                const SizedBox(width: 6),
-                Text('${age.dayNumber}', style: eyebrowStrong),
-                const SizedBox(width: 6),
-                Flexible(child: Text(upper('· ${selected.name}'), style: eyebrow, overflow: TextOverflow.ellipsis)),
-              ]),
-            ),
-            ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 320),
-              child: Text.rich(
-                key: const ValueKey('mommy-hero-headline'),
-                TextSpan(children: [
-                  TextSpan(text: heroBefore),
-                  // `.a-hero-headline em { font-style: italic; color: #e8734a }` (anacan-design.css:357)
-                  TextSpan(text: selected.name, style: const TextStyle(fontStyle: FontStyle.italic, color: Color(0xFFE8734A))),
-                  TextSpan(text: heroAfter),
-                ]),
-                textAlign: TextAlign.center,
-                style: x.heading(TextStyle(fontSize: 26, height: 1.22, color: t.onBg)),
-              ),
-            ),
-            if (age.correctionApplied)
-              Padding(
-                padding: const EdgeInsets.only(top: 6, bottom: 10),
-                child: Opacity(
-                  opacity: 0.85,
-                  child: Wrap(alignment: WrapAlignment.center, spacing: 6, children: [
-                    Text(upper('${tr('preemie_corrected_label', 'Korreksiya olunmuş yaş')}:'), style: eyebrow),
-                    Text(upper(age.correctedDisplayText), style: eyebrowStrong),
-                    if (age.gestationalWeeksAtBirth != null)
-                      Text(
-                        upper('· ${age.gestationalWeeksAtBirth}${(age.gestationalExtraDays ?? 0) != 0 ? '+${age.gestationalExtraDays}' : ''} '
-                            '${tr('preemie_weeks_born', 'həftəlik doğulub')}'),
-                        style: eyebrow,
-                      ),
-                  ]),
-                ),
-              ),
-          ]),
+      // Headline + child switcher
+      if (widget.showHeader)
+        Padding(
+          padding: const EdgeInsets.only(top: 13),
+          child: MommyHomeHeader(
+            days: age.dayNumber,
+            switcher: const ChildSelector(v4: true),
+            below: age.correctionApplied
+                ? Padding(
+                    padding: const EdgeInsets.only(top: 8),
+                    child: Wrap(spacing: 6, children: [
+                      Text(upper('${tr('preemie_corrected_label', 'Korreksiya olunmuş yaş')}:'), style: eyebrow),
+                      Text(upper(age.correctedDisplayText), style: eyebrow.copyWith(color: V4.ink)),
+                      if (age.gestationalWeeksAtBirth != null)
+                        Text(
+                          upper('· ${age.gestationalWeeksAtBirth}${(age.gestationalExtraDays ?? 0) != 0 ? '+${age.gestationalExtraDays}' : ''} '
+                              '${tr('preemie_weeks_born', 'həftəlik doğulub')}'),
+                          style: eyebrow,
+                        ),
+                    ]),
+                  )
+                : null,
+          ),
+        ),
+
+      // Baby hero card
+      sec(
+        top: 18,
+        child: MommyHeroCard(
+          badge: trInline(_file, '{month} ay · {day} gün')
+              .replaceFirst('{month}', getOrdinal(months, lang))
+              .replaceFirst('{day}', getOrdinal(remainingDays, lang)),
+          title: tip?.title ?? age.displayText,
+          body: tip?.content,
+          initial: selected.name.trim().isEmpty ? '' : String.fromCharCodes(selected.name.trim().runes.take(1)).toUpperCase(),
+          onTap: tips.length > 1 ? () => setState(() => _tipOffset++) : null,
+          stats: [
+            MommyHeroStat(tr('growthtrackerwidget_ceki_b10cc4', 'Çəki'),
+                weight is num ? '${num1(weight)} ${tr('growthtrackerwidget_unit_kg', 'kq')}' : '–', key: const ValueKey('hero-weight')),
+            MommyHeroStat(tr('growthtrackerwidget_height', 'Boy'),
+                height is num ? '${num1(height)} ${tr('growthtrackerwidget_unit_cm', 'sm')}' : '–', key: const ValueKey('hero-height')),
+            MommyHeroStat(trInline(_file, 'Diş'), '${teeth.emergedCount} / ${teeth.totalTeeth > 0 ? teeth.totalTeeth : 20}',
+                key: const ValueKey('hero-teeth')),
+          ],
         ),
       ),
 
@@ -320,33 +390,117 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
       slots.slot(context, MommySlot.weaningHome, slotArgs),
 
       if (!disabled.contains('preemie-hub') && age.isPremature && months < 36)
-        section(PressScale(
-          scale: 0.98,
-          onTap: () => _navigateTool('preemie-hub'),
-          child: AFadeIn(
-            child: ACard(
-              padding: const EdgeInsets.all(14),
-              child: Row(children: [
-                ARankAvatar(background: t.peach1, fontSize: 20, child: const Text('💛')),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('preemie_dash_entry_title', 'Preemie Bələdçisi'), style: ARankText.title(t)),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(tr('preemie_dash_entry_sub', 'NICU, kenquru qayğısı, qidalanma və korreksiya olunmuş yaş'), style: ARankText.sub(t)),
+        sec(
+          top: 12,
+          child: _NavCard(
+            emoji: '💛',
+            title: tr('preemie_dash_entry_title', 'Preemie Bələdçisi'),
+            subtitle: tr('preemie_dash_entry_sub', 'NICU, kenquru qayğısı, qidalanma və korreksiya olunmuş yaş'),
+            onTap: () => _navigateTool('preemie-hub'),
+          ),
+        ),
+
+      // Körpənin inkişafı: today's info / message for mom
+      if (readings.isNotEmpty)
+        section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          MommySectionHead(title: trInline(_file, 'Körpənin inkişafı'), trailing: '${tr('mommy_hero_day_label', 'Gün')} $contentDay'),
+          MommyReadingTabs(key: ValueKey('reading-${selected.id}'), items: readings),
+        ])),
+
+      // Bu günü qeyd et: sleep / feeding / diaper
+      section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        MommySectionHead(
+          title: tr('mommy_log_today_title', 'Bu günü qeyd et'),
+          link: trInline(_file, 'Statistika'),
+          linkKey: const ValueKey('care-stats-link'),
+          onLink: () {
+            final c = _summaryKey.currentContext;
+            if (c != null) Scrollable.ensureVisible(c, alignment: 0.1, duration: const Duration(milliseconds: 300));
+          },
+        ),
+        const SizedBox(height: 6),
+        gate(
+          'baby_care_tracking',
+          tr('premiumgate_babycare_title', 'Qulluq izləmə alətləri'),
+          tr('premiumgate_babycare_sub', 'Yuxu, qidalanma və bez dəyişmə qeydləri Premium-da'),
+          MommyCareTrackers(
+            key: _trackersKey,
+            baby: CareBaby(ageInMonths: months),
+            insight: insight,
+            slotArgs: slotArgs,
+            onNavigate: _navigate,
+            onNavigateToTool: _navigateTool,
+          ),
+        ),
+        if (slots.has(MommySlot.waterWidget)) Padding(padding: const EdgeInsets.only(top: 10), child: slots.slot(context, MommySlot.waterWidget, slotArgs)),
+      ])),
+
+      // Anacan Aptek (commerce feature slot)
+      if (slots.has(MommySlot.aptekHome)) section(slots.slot(context, MommySlot.aptekHome, slotArgs)),
+
+      // İnkişaf mərhələləri: milestone strip + progress
+      if (all.isNotEmpty)
+        section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          MommySectionHead(
+            title: tr('dashboard_inkisaf_merheleleri_d6d887', 'İnkişaf mərhələləri'),
+            subtitle: '${developmentAgeLabel(tipMonths)} · $achievedCount/${all.length}',
+            subtitleSize: 12,
+            subtitleColor: V4.soft2,
+          ),
+          const SizedBox(height: 8),
+          V4Card(
+            radius: 24,
+            padding: const EdgeInsets.only(top: 14, bottom: 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+              SingleChildScrollView(
+                key: const ValueKey('milestone-rail'),
+                controller: _rail,
+                scrollDirection: Axis.horizontal,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  for (var i = 0; i < all.length; i++) ...[
+                    if (i > 0) const SizedBox(width: 4),
+                    MommyMilestoneTile(
+                      key: ValueKey('milestone-${all[i].id}'),
+                      id: all[i].id,
+                      emoji: all[i].emoji,
+                      label: all[i].label,
+                      done: achieved[i],
+                      onTap: () => onMilestone(all[i].id),
                     ),
-                  ]),
-                ),
-                const SizedBox(width: 12),
-                AIcon(AIcons.chevronRight, size: 16, color: t.inkFaint, mirrorInRtl: true),
-              ]),
+                  ],
+                ]),
+              ),
+              Padding(
+                padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
+                child: V4Progress(value: all.isEmpty ? 0 : achievedCount / all.length, height: 6),
+              ),
+            ]),
+          ),
+        ])),
+
+      // Blocks the design has no place for, kept below in the v4 card style.
+      if (solidFoodGuideRelevant(months)) section(SolidFoodGuideEntry(months: months, onOpen: () => _navigateTool('solid-food-guide')), top: 14),
+      Padding(
+        padding: const EdgeInsets.only(top: 14),
+        child: gate(
+          'baby_care_tracking',
+          tr('premiumgate_babycare_title', 'Qulluq izləmə alətləri'),
+          tr('premiumgate_babycare_sub', 'Yuxu, qidalanma və bez dəyişmə qeydləri Premium-da'),
+          KeyedSubtree(
+            key: _summaryKey,
+            child: MommyCareSummary(
+              insight: insight,
+              onNavigate: _navigate,
+              onOpenDiaper: () {
+                _trackersKey.currentState?.openDiaperPicker();
+                final c = _trackersKey.currentContext;
+                if (c != null) Scrollable.ensureVisible(c, alignment: 0.2, duration: const Duration(milliseconds: 300));
+              },
             ),
           ),
-        )),
-
-      if (dailyInfo != null) section(_TodayInfo(info: dailyInfo, contentDay: contentDay, age: age, months: months, remainingDays: remainingDays)),
-      if (mommyMessage != null) section(_MommyMessage(message: '${mommyMessage['message'] ?? ''}', contentDay: contentDay)),
+        ),
+      ),
 
       MommyPeriodBanner(onOpen: () => _navigate('mommy-period')),
       slots.slot(context, MommySlot.upcomingAppointments, slotArgs),
@@ -355,27 +509,6 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
       slots.slot(context, MommySlot.parentingHome, slotArgs),
       if (env.isAdmin || language == 'az') slots.slot(context, MommySlot.booksCarousel, slotArgs),
 
-      section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ASectionHead(
-          title: tr('mommy_log_today_title', 'Bu günü qeyd et'),
-          link: ASectionLinkText(tr('mommy_log_today_hint', 'Toxun və əlavə et')),
-        ),
-        slots.slot(context, MommySlot.waterWidget, slotArgs),
-      ])),
-
-      gate(
-        'baby_care_tracking',
-        tr('premiumgate_babycare_title', 'Qulluq izləmə alətləri'),
-        tr('premiumgate_babycare_sub', 'Yuxu, qidalanma və bez dəyişmə qeydləri Premium-da'),
-        MommyCareTrackers(
-          baby: CareBaby(ageInMonths: months),
-          insight: insight,
-          slotArgs: slotArgs,
-          onNavigate: _navigate,
-          onNavigateToTool: _navigateTool,
-        ),
-      ),
-
       gate(
         'weekly_stats',
         tr('premiumgate_weekly_title', 'Həftəlik inkişaf icmalı'),
@@ -383,256 +516,76 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
         const QuickStatsWidget(),
       ),
 
-      section(gate(
-        'teething',
-        tr('premiumgate_teething_title', 'Diş çıxarma izləyicisi'),
-        tr('premiumgate_teething_sub', 'Hər dişin vaxtı, simptomlar və rahatlatma bələdçisi Premium-da'),
-        TeethingWidget(onOpen: () => _navigateTool('teething')),
-        blur: 'sm',
-      )),
+      sec(
+        top: 22,
+        child: gate(
+          'teething',
+          tr('premiumgate_teething_title', 'Diş çıxarma izləyicisi'),
+          tr('premiumgate_teething_sub', 'Hər dişin vaxtı, simptomlar və rahatlatma bələdçisi Premium-da'),
+          TeethingWidget(onOpen: () => _navigateTool('teething')),
+          blur: 'sm',
+        ),
+      ),
 
-      section(gate(
-        'growth',
-        tr('premiumgate_growth_title', 'Boy-çəki artım əyriləri'),
-        tr('premiumgate_growth_sub', 'ÜST standartları ilə müqayisəli inkişaf qrafikləri Premium-da'),
-        const GrowthTrackerWidget(),
-      )),
+      sec(
+        top: 22,
+        child: gate(
+          'growth',
+          tr('premiumgate_growth_title', 'Boy-çəki artım əyriləri'),
+          tr('premiumgate_growth_sub', 'ÜST standartları ilə müqayisəli inkişaf qrafikləri Premium-da'),
+          const GrowthTrackerWidget(),
+        ),
+      ),
 
-      slots.slot(context, MommySlot.aptekHome, slotArgs),
       slots.slot(context, MommySlot.partnerHome, slotArgs),
 
       if (!disabled.contains('cakes') && isCakesAvailable(env.countryCode, language) && months < 12)
-        section(PressScale(
-          scale: 0.98,
-          onTap: () => _navigateTool('cakes'),
-          child: AFadeIn(
-            child: ACard(
-              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-              child: Row(children: [
-                ARankAvatar(background: t.peach1, fontSize: 20, child: const Text('🎂')),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('dashboard_xususi_tortlar_ba1400', 'Xüsusi Tortlar'), style: ARankText.title(t)),
-                    Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: Text(
-                        months > 0
-                            ? tr('dashboard_order_monthly_cake', '{n}-ci aylıq tortunu sifariş ver!').replaceFirst('{n}', '${months + 1}')
-                            : tr('dashboard_korpeniz_ucun_milestone_tortla_3bcbc1', 'Körpəniz üçün milestone tortları'),
-                        style: ARankText.sub(t),
-                      ),
-                    ),
-                  ]),
-                ),
-                AIcon(AIcons.chevronRight, size: 18, color: t.inkFaint, mirrorInRtl: true),
-              ]),
-            ),
-          ),
-        )),
-
-      // Development: milestones rail + one tip
-      section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ASectionHead(
-          title: tr('dashboard_inkisaf_merheleleri_d6d887', 'İnkişaf mərhələləri'),
-          link: ASectionLinkText('${achieved.where((a) => a).length}/${all.length}'),
-        ),
-        AFadeIn(
-          child: ACard(
-            padding: const EdgeInsets.only(top: 14, bottom: 12),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              SingleChildScrollView(
-                key: const ValueKey('milestone-rail'),
-                controller: _rail,
-                scrollDirection: Axis.horizontal,
-                padding: const EdgeInsets.fromLTRB(14, 0, 14, 2),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  for (var i = 0; i < all.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 6),
-                    _MilestoneChip(
-                      key: ValueKey('milestone-${all[i].id}'),
-                      emoji: all[i].emoji,
-                      label: all[i].label,
-                      on: achieved[i],
-                      onTap: () => onMilestone(all[i].id),
-                    ),
-                  ],
-                ]),
-              ),
-              const DevelopmentTipsWidget(embedded: true),
-            ]),
+        sec(
+          top: 22,
+          child: _NavCard(
+            emoji: '🎂',
+            title: tr('dashboard_xususi_tortlar_ba1400', 'Xüsusi Tortlar'),
+            subtitle: months > 0
+                ? tr('dashboard_order_monthly_cake', '{n}-ci aylıq tortunu sifariş ver!').replaceFirst('{n}', '${months + 1}')
+                : tr('dashboard_korpeniz_ucun_milestone_tortla_3bcbc1', 'Körpəniz üçün milestone tortları'),
+            onTap: () => _navigateTool('cakes'),
           ),
         ),
-      ])),
 
       // Baby crisis calendar: hidden after week 75 (last crisis ends)
-      if (weeks <= 75) section(BabyCrisisWidget(babyAgeWeeks: weeks, babyName: selected.name)),
+      if (weeks <= 75) section(BabyCrisisWidget(babyAgeWeeks: weeks, babyName: selected.name), top: 22),
     ]);
   }
 }
 
-class _TodayInfo extends StatelessWidget {
-  const _TodayInfo({required this.info, required this.contentDay, required this.age, required this.months, required this.remainingDays});
-  final Map<String, dynamic> info;
-  final int contentDay;
-  final ChildAge age;
-  final int months;
-  final int remainingDays;
-
-  @override
-  Widget build(BuildContext context) {
-    final t = context.a;
-    final lines = '${info['info'] ?? ''}'.split('\n').where((l) => l.trim().isNotEmpty).map((l) => l.trim()).toList();
-    final meta = StringBuffer('${tr('mommy_hero_day_label', 'Gün')} $contentDay');
-    if (age.correctionApplied) meta.write(' (${tr('preemie_corrected_short', 'korreksiya')})');
-    meta.write(' · ');
-    meta.write(age.days == 0
-        ? tr('pregnancy_utils_first_day', '1-ci gün')
-        : '$months ${tr('mommy_meta_months', 'ay')}, $remainingDays ${tr('mommy_meta_days', 'gün')}');
-    return AFadeIn(
-      child: Container(
-        key: const ValueKey('today-info'),
-        padding: const EdgeInsets.all(20),
-        decoration: BoxDecoration(
-          color: t.surface,
-          borderRadius: BorderRadius.circular(t.radiusLg),
-          border: Border.all(color: t.line),
-          boxShadow: t.cardShadow,
-        ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 14),
-            child: Row(children: [
-              Container(
-                width: 44,
-                height: 44,
-                decoration: BoxDecoration(gradient: t.gradPeach, borderRadius: BorderRadius.circular(15)),
-                child: Center(child: AIcon(AIcons.lightbulb, size: 19, color: t.accentInk)),
-              ),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 3),
-                    child: Text(upper(tr('dashboard_todays_info', 'Bu günün məlumatları')), style: aTodayInfoEyebrow(t)),
-                  ),
-                  Text(meta.toString(), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: t.ink, height: 1.5)),
-                ]),
-              ),
-              const SizedBox(width: 12),
-              Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                decoration: BoxDecoration(color: t.surfaceSoft, border: Border.all(color: t.line), borderRadius: BorderRadius.circular(999)),
-                child: Text(upper(tr('dashboard_daily_badge', 'Gündəlik')),
-                    style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: em(0.05, 10), color: t.inkSoft, height: 1.5)),
-              ),
-            ]),
-          ),
-          for (var i = 0; i < lines.length; i++)
-            Padding(
-              padding: EdgeInsets.only(bottom: i == lines.length - 1 ? 0 : 8),
-              child: Text(lines[i], style: TextStyle(fontSize: 13, height: 1.75, color: t.bodyText)),
-            ),
-        ]),
-      ),
-    );
-  }
-}
-
-class _MommyMessage extends StatelessWidget {
-  const _MommyMessage({required this.message, required this.contentDay});
-  final String message;
-  final int contentDay;
-
-  @override
-  Widget build(BuildContext context) {
-    final tokens = AnacanTokens.of(context);
-    final t = tokens.a;
-    final lines = message.split('\n').where((l) => l.trim().isNotEmpty).map((l) => l.trim()).toList();
-    return AFadeIn(
-      child: ACard(
-        key: const ValueKey('mommy-message'),
-        variant: ACardVariant.cta,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            Flexible(
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                decoration: BoxDecoration(color: t.peach1, borderRadius: BorderRadius.circular(999)),
-                child: Text('${tr('mommy_hero_day_label', 'Gün')} $contentDay · ${tr('dashboard_message_for_mom', 'Anaya Mesaj')}',
-                    style: context.aText.aCtaBadge),
-              ),
-            ),
-            Container(
-              width: 42,
-              height: 42,
-              decoration: BoxDecoration(color: t.peach1, borderRadius: BorderRadius.circular(14)),
-              // `.a-cta-deco { color: #d96c2b }`, `.dark .a-cta-deco { color: rgba(255,255,255,.4) }` (anacan-design.css:766/1423)
-              child: Center(child: AIcon(AIcons.heart, size: 18, color: tokens.isDark ? const Color(0x66FFFFFF) : const Color(0xFFD96C2B))),
-            ),
-          ]),
-          for (var i = 0; i < lines.length; i++)
-            Padding(padding: EdgeInsets.only(top: i == 0 ? 0 : 8), child: Text(lines[i], style: context.aText.aCtaText)),
-        ]),
-      ),
-    );
-  }
-}
-
-/// `.a-dev-ms` (64px column: 38px circle + 2-line label; `.on`: grad-peach + green check).
-class _MilestoneChip extends StatelessWidget {
-  const _MilestoneChip({super.key, required this.emoji, required this.label, required this.on, required this.onTap});
+/// v4 navigation row card (emoji tile, title, subtitle, chevron).
+class _NavCard extends StatelessWidget {
+  const _NavCard({required this.emoji, required this.title, required this.subtitle, required this.onTap});
   final String emoji;
-  final String label;
-  final bool on;
+  final String title;
+  final String subtitle;
   final VoidCallback onTap;
 
   @override
   Widget build(BuildContext context) {
-    final t = context.a;
-    return Semantics(
-      button: true,
-      toggled: on,
-      child: PressScale.css(
-        scale: 0.9,
-        duration: const Duration(milliseconds: 150),
-        onTap: onTap,
-        child: SizedBox(
-          width: 64,
-          child: Column(children: [
-            Stack(clipBehavior: Clip.none, children: [
-              Opacity(
-                opacity: on ? 1 : 0.65,
-                child: Container(
-                  width: 38,
-                  height: 38,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: on ? null : t.surfaceSoft, gradient: on ? t.gradPeach : null),
-                  child: Text(emoji, style: const TextStyle(fontSize: 17)),
-                ),
-              ),
-              if (on)
-                PositionedDirectional(
-                  end: -2,
-                  bottom: -2,
-                  child: Container(
-                    width: 15,
-                    height: 15,
-                    decoration: BoxDecoration(color: t.green2, shape: BoxShape.circle),
-                    child: const Center(child: AIcon(AIcons.check, size: 10, color: Color(0xFFFFFFFF))),
-                  ),
-                ),
+    return PressScale(
+      scale: 0.98,
+      onTap: onTap,
+      child: V4Card(
+        padding: const EdgeInsets.all(16),
+        child: Row(children: [
+          V4IconTile(size: 44, radius: 14, tint: V4.coralTint, ink: V4.primaryText, child: Text(emoji, style: const TextStyle(fontSize: 20))),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(title, style: V4.t(15, weight: FontWeight.w600)),
+              const SizedBox(height: 2),
+              Text(subtitle, style: V4.t(12, color: V4.soft, height: 1.35)),
             ]),
-            const SizedBox(height: 4),
-            Text(
-              label,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 10, height: 1.2, fontWeight: on ? FontWeight.w700 : FontWeight.w500, color: on ? t.ink : t.inkSoft),
-            ),
-          ]),
-        ),
+          ),
+          const SizedBox(width: 12),
+          const V4Svg(MommyIcons.chevronRight, size: 18, color: V4.faint, strokeWidth: 1.8),
+        ]),
       ),
     );
   }

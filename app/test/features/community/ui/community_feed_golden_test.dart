@@ -15,6 +15,7 @@ import '../support/community_fakes.dart';
 void main() {
   setUpAll(() async {
     await loadAnacanFonts();
+    await loadV4UiFont();
     // The real-async SVG settle lets useActiveBlock reach the (fail-open) backend client, which reads prefs.
     SharedPreferences.setMockInitialValues({});
   });

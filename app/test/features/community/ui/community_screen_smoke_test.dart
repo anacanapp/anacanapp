@@ -67,7 +67,8 @@ void main() {
     expect(find.text('Ayla'), findsOneWidget);
     expect(find.text('Pinlənmiş'), findsOneWidget);
     expect(find.text('2'), findsOneWidget);
-    await tester.tap(find.text('Nə düşünürsünüz?'));
+    // v4: the new-post FAB replaced the "Nə düşünürsünüz?" composer prompt.
+    await tester.tap(find.byKey(const ValueKey('community-fab')));
     await settleUi(tester);
     expect(find.text('Yeni Paylaşım'), findsOneWidget);
     await flushCommunity(tester);

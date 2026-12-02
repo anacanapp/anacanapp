@@ -278,7 +278,6 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   }
 
   Widget _feed(BuildContext context, CommunityScreenParts parts) {
-    final a = context.a;
     final user = ref.watch(authUserProvider);
     final profile = ref.watch(authProfileProvider);
     final own = profile != null && profile.userId == user?.id ? profile : null;
@@ -291,172 +290,210 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     final banner = ref.watch(communityBannerProvider);
     final stories = ref.watch(communityStoriesBarProvider);
 
-    // `.a-topbar .a-icon-btn { min-width: 44px; min-height: 44px }` (startup.css).
-    Widget iconButton({required String label, required Widget icon, required VoidCallback onTap, String? badge}) => Stack(clipBehavior: Clip.none, children: [
-          AIconBtn(size: 44, onTap: onTap, semanticLabel: label, icon: icon),
-          if (badge != null) CommunityCountBadge(badge),
-        ]);
+    // v4 header: eyebrow 13px soft, title 26px w600 (-0.02em), 46px white circle buttons (gap 10).
+    Widget round({required String label, required Widget icon, required VoidCallback onTap, String? badge}) => SizedBox(
+          width: 46,
+          height: 46,
+          child: Stack(clipBehavior: Clip.none, children: [
+            V4RoundButton(onTap: onTap, semanticLabel: label, child: icon),
+            if (badge != null) _V4CountBadge(badge),
+          ]),
+        );
 
-    final topbar = ATopbar(
-      onBack: widget.onBack,
-      backScale: 0.9,
-      leading: Row(children: [
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(20, 11, 20, 0),
+      child: Row(children: [
         if (widget.onBack != null) ...[
-          AIconBtn(size: 44, onTap: widget.onBack, icon: const AIcon(AIcons.arrowLeft, size: 16, mirrorInRtl: true)),
+          V4RoundButton(onTap: widget.onBack, child: const V4Svg('<path d="M15 18l-6-6 6-6"/>', size: 20, strokeWidth: 1.8)),
           const SizedBox(width: 10),
         ],
-        Flexible(
+        Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(cssUpperText(headerText), maxLines: 1, overflow: TextOverflow.ellipsis, style: px(11, weight: FontWeight.w700, color: a.onBgSoft, ls: 0.1)),
-            AWordmark(chatTr('communityscreen_cemiyyet_2dc44d', 'Cəmiyyət'), fontSize: 18),
+            Text(headerText, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(13, color: V4.soft, height: 1.3)),
+            const SizedBox(height: 2),
+            Semantics(
+              header: true,
+              child: Text(chatTr('communityscreen_cemiyyet_2dc44d', 'Cəmiyyət'),
+                  maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(26, weight: FontWeight.w600, ls: -0.02, height: 1.25)),
+            ),
           ]),
         ),
-      ]),
-      title: '',
-      actions: [
-        if (user != null)
-          AIconBtn(
-            size: 44,
+        if (user != null) ...[
+          const SizedBox(width: 10),
+          round(
+            label: tr('community_my_profile', 'Cəmiyyət profilim'),
             onTap: () => _userClick(user.id),
-            semanticLabel: tr('community_my_profile', 'Cəmiyyət profilim'),
-            icon: CommunityAvatar(size: 32, url: own?.avatarUrl, fallbackColor: a.peach1, fallbackWidget: AIcon(AIcons.userRound, size: 18, color: a.ink)),
+            icon: (own?.avatarUrl ?? '').isNotEmpty
+                ? CommunityAvatar(size: 46, url: own!.avatarUrl, fallbackColor: V4.white, fallbackWidget: const V4Svg(_userSvg, size: 20, strokeWidth: 1.8))
+                : const V4Svg(_userSvg, size: 20, strokeWidth: 1.8),
           ),
-        if (widget.onOpenNotifications != null)
-          iconButton(
+        ],
+        if (widget.onOpenNotifications != null) ...[
+          const SizedBox(width: 10),
+          round(
             label: tr('notificationsscreen_bildirisler_54eb88', 'Bildirişlər'),
-            icon: const AIcon(AIcons.bell, size: 19),
+            icon: const V4Svg('<path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/>', size: 21, strokeWidth: 1.8),
             onTap: widget.onOpenNotifications!,
             badge: notifications > 0 ? (notifications > 99 ? '99+' : '$notifications') : null,
           ),
-        iconButton(
+        ],
+        const SizedBox(width: 10),
+        round(
           label: chatTr('bottomnav_mesajlar', 'Mesajlar'),
-          icon: const AIcon(AIcons.messageCircle, size: 19),
+          icon: const V4Svg('<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/>', size: 21, strokeWidth: 1.8),
           onTap: () => setState(() => _showConversations = true),
           badge: dms > 0 ? (dms > 9 ? '9+' : '$dms') : null,
         ),
-      ],
-    );
-
-    final tabs = Container(
-      margin: const EdgeInsets.only(bottom: 12),
-      padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: context.tokens.shadcn.muted.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(16)),
-      child: Row(children: [
-        for (final (id, label, icon) in [
-          ('feed', chatTr('communityscreen_umumi_1b5521', 'Ümumi'), AIcons.trendingUp),
-          ('groups', chatTr('chat_groups', 'Qruplar'), AIcons.users),
-        ])
-          Expanded(
-            child: CommunityButton(
-              label: label,
-              selected: _activeTab == id,
-              onTap: () {
-                setState(() => _activeTab = id);
-                _scrollToTop();
-              },
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: _activeTab == id
-                    ? BoxDecoration(
-                        color: context.tokens.shadcn.background,
-                        borderRadius: BorderRadius.circular(12),
-                        boxShadow: const [BoxShadow(color: Color(0x0D000000), offset: Offset(0, 1), blurRadius: 2)],
-                      )
-                    : null,
-                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  AIcon(icon, size: 15, color: _activeTab == id ? context.tokens.shadcn.foreground : context.tokens.shadcn.mutedForeground),
-                  const SizedBox(width: 8),
-                  Text(label,
-                      style: px(12, weight: FontWeight.w700, color: _activeTab == id ? context.tokens.shadcn.foreground : context.tokens.shadcn.mutedForeground, height: 1.3)),
-                ]),
-              ),
-            ),
-          ),
       ]),
     );
 
-    final composerPrompt = CommunityButton(
-      tapScale: 0.98,
-      onTap: () => setState(() => _showCreatePost = true),
-      child: Container(
-        margin: const EdgeInsets.only(top: 12),
-        padding: const EdgeInsetsDirectional.fromSTEB(14, 12, 12, 12),
-        decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(22), boxShadow: a.cardShadow),
-        child: Row(children: [
-          Container(
-            width: 36,
-            height: 36,
-            decoration: BoxDecoration(gradient: a.gradPeach, shape: BoxShape.circle),
-            clipBehavior: Clip.antiAlias,
-            alignment: Alignment.center,
-            child: (own?.avatarUrl ?? '').isNotEmpty
-                ? Image.network(own!.avatarUrl!, width: 36, height: 36, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox())
-                // shadcn `<AvatarFallback>` (rounded-full bg-muted) covers the `.a-composer-avatar` gradient.
-                : Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: context.tokens.shadcn.muted, shape: BoxShape.circle),
-                    child: Text(charAt0(own?.name).isEmpty ? 'A' : charAt0(own?.name), style: px(16, color: a.ink, height: 1)),
-                  ),
+    void pickFeed(CommunityFeedView view) {
+      setState(() {
+        _activeTab = 'feed';
+        _feedView = view;
+      });
+    }
+
+    // Filter chips (Qruplar included): height 44, radius 22, 14px w600; selected #D93A40.
+    final chips = Semantics(
+      container: true,
+      label: tr('community_feed_filters', 'Paylaşım bölmələri'),
+      child: V4ChipRow(children: [
+        for (final (id, label, view) in <(String, String, CommunityFeedView?)>[
+          ('recent', tr('postsearchfilter_en_son_473654', 'Ən son'), CommunityFeedView.recent),
+          ('popular', tr('postsearchfilter_populyar', 'Populyar'), CommunityFeedView.popular),
+          ('groups', chatTr('chat_groups', 'Qruplar'), null),
+          ('mine', tr('community_my_posts', 'Mənim postlarım'), CommunityFeedView.mine),
+          ('following', tr('community_following', 'İzlədiklərim'), CommunityFeedView.following),
+          ('saved', tr('community_saved', 'Saxlanmışlar'), CommunityFeedView.saved),
+        ])
+          V4Chip(
+            key: ValueKey('community-filter-$id'),
+            label: label,
+            selected: view == null ? _activeTab == 'groups' : (_activeTab == 'feed' && _feedView == view),
+            onTap: () {
+              if (view == null) {
+                setState(() => _activeTab = 'groups');
+              } else {
+                pickFeed(view);
+              }
+              _scrollToTop();
+            },
           ),
-          const SizedBox(width: 12),
-          Expanded(child: Text(chatTr('communityscreen_ne_dusunursunuz_0378b3', 'Nə düşünürsünüz?'), style: px(13, weight: FontWeight.w500, color: a.inkFaint))),
-          IgnorePointer(
-            child: AButton(
-              variant: AButtonVariant.cta,
-              onPressed: () {},
-              leading: const AIcon(AIcons.sparkles, size: 12, color: Color(0xFFFFFFFF)),
-              child: Text(chatTr('storiesbar_elave_et_6e1b9b', 'Əlavə et'), style: const TextStyle(fontSize: 11.5)),
-            ),
-          ),
-        ]),
-      ),
+      ]),
     );
 
     void create() => setState(() => _showCreatePost = true);
     final feed = parts.feed?.call(context, onCreatePost: create, onUserClick: _userClick) ??
-        SliverMainAxisGroup(slivers: [
-          SliverToBoxAdapter(child: PostSearchFilter(sortBy: _feedView, onSortChange: (v) => setState(() => _feedView = v))),
-          // GroupFeed embedded is `space-y-3`: its 12px collapses with the tabs' 8px margin-bottom.
-          const SliverToBoxAdapter(child: SizedBox(height: 4)),
-          CommunityPostFeed(
-            key: ValueKey('feed-${_feedView.id}'),
-            view: _feedView,
-            onUserClick: _userClick,
-            onCreatePost: create,
-            onExplore: () => setState(() => _feedView = CommunityFeedView.recent),
-          ),
-        ]);
+        CommunityPostFeed(
+          key: ValueKey('feed-${_feedView.id}'),
+          view: _feedView,
+          onUserClick: _userClick,
+          onCreatePost: create,
+          onExplore: () => setState(() => _feedView = CommunityFeedView.recent),
+        );
+
+    // The new-post FAB (`right 20, bottom 112`, fixed to the viewport above the floating nav).
+    final fab = _CommunityFab(label: trInline('CommunityScreen.dart', 'Yeni post yaz'), onTap: create);
 
     return SliverPadding(
-      padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
+      // Bottom: clears the FAB (60px at 112px from the bottom) under the last card.
+      padding: const EdgeInsets.only(bottom: 80),
       sliver: SliverMainAxisGroup(slivers: [
         SliverToBoxAdapter(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            banner(context, 'community_banner'),
-            topbar,
-            tabs,
+            fab,
+            Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: banner(context, 'community_banner')),
+            header,
+            const SizedBox(height: 18),
+            Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 20),
+              child: stories(context, groupId: null, autoOpenStoryId: _openStoryId, onAutoOpenConsumed: () => setState(() => _openStoryId = null)),
+            ),
+            const SizedBox(height: 18),
+            chips,
           ]),
         ),
         if (_activeTab == 'groups')
-          SliverToBoxAdapter(child: ref.watch(communityGroupsPanelProvider)(context, search: '', onOpen: (id) => setState(() => _selectedGroupId = id)))
+          SliverPadding(
+            padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+            sliver: SliverToBoxAdapter(
+              child: ref.watch(communityGroupsPanelProvider)(context, search: '', onOpen: (id) => setState(() => _selectedGroupId = id)),
+            ),
+          )
         else ...[
-          SliverToBoxAdapter(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              banner(context, 'community_top'),
-              Padding(
-                padding: const EdgeInsets.only(top: 14),
-                child: stories(context, groupId: null, autoOpenStoryId: _openStoryId, onAutoOpenConsumed: () => setState(() => _openStoryId = null)),
-              ),
-              composerPrompt,
-              banner(context, 'community_inline'),
-              const SizedBox(height: 16),
-            ]),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            sliver: SliverToBoxAdapter(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                banner(context, 'community_top'),
+                banner(context, 'community_inline'),
+                const SizedBox(height: 14),
+              ]),
+            ),
           ),
-          feed,
+          SliverPadding(padding: const EdgeInsets.symmetric(horizontal: 20), sliver: feed),
         ],
       ]),
+    );
+  }
+}
+
+const String _userSvg = '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
+
+/// Header count badge: `top -2, right -4, h 20, min-w 20, padding 0 5, radius 10, #D93A40, 10px w700 white`.
+class _V4CountBadge extends StatelessWidget {
+  const _V4CountBadge(this.text);
+  final String text;
+  @override
+  Widget build(BuildContext context) => Positioned(
+        top: -2,
+        right: -4,
+        child: IgnorePointer(
+          child: Container(
+            constraints: const BoxConstraints(minWidth: 20),
+            height: 20,
+            padding: const EdgeInsets.symmetric(horizontal: 5),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: V4.primary, borderRadius: BorderRadius.circular(10)),
+            child: Text(text, style: V4.t(10, weight: FontWeight.w700, color: V4.white, height: 1)),
+          ),
+        ),
+      );
+}
+
+/// The v4 new-post FAB, shown through an [OverlayPortal] so it stays fixed above the scrolling feed (the tab is a
+/// sliver of the shell's scroll view). Without an [Overlay] ancestor nothing is shown.
+class _CommunityFab extends StatefulWidget {
+  const _CommunityFab({required this.label, required this.onTap});
+  final String label;
+  final VoidCallback onTap;
+  @override
+  State<_CommunityFab> createState() => _CommunityFabState();
+}
+
+class _CommunityFabState extends State<_CommunityFab> {
+  final OverlayPortalController _portal = OverlayPortalController();
+
+  @override
+  void initState() {
+    super.initState();
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (mounted && !_portal.isShowing) _portal.show();
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    if (Overlay.maybeOf(context) == null) return const SizedBox.shrink();
+    return OverlayPortal(
+      controller: _portal,
+      overlayChildBuilder: (context) => PositionedDirectional(
+        end: 20,
+        bottom: 112 + MediaQuery.paddingOf(context).bottom,
+        child: V4Fab(key: const ValueKey('community-fab'), onTap: widget.onTap, semanticLabel: widget.label),
+      ),
+      child: const SizedBox.shrink(),
     );
   }
 }

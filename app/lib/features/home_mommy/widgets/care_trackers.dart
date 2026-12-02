@@ -1,6 +1,7 @@
 // Ported from: src/components/Dashboard.tsx (MommyDashboard: ElapsedTime, saveAndStopTimer, toggleSleep, toggleFeeding,
 //              addFeeding, addDiaper and the Sleep / Feeding / Diaper / Today's-summary cards inside the
-//              "baby_care_tracking" PremiumBlurGate, plus the solid-food-guide entry between them)
+//              "baby_care_tracking" PremiumBlurGate, plus the solid-food-guide entry between them);
+//              v4 look: design artboard `Main` ("Bu günü qeyd et" sleep / feeding / diaper tiles)
 //
 // Timers live in the timer store (per child for twins: `childId` of the selected child, child name only when
 // there is more than one child). Stopping a timer saves a baby_logs row through the offline outbox; the timer is
@@ -28,6 +29,7 @@ import '../../baby/widgets/tracker_ai_insight.dart';
 import '../copy/mommy_copy.dart';
 import '../mommy_home_slots.dart';
 import 'mommy_ui.dart';
+import 'mommy_v4.dart';
 
 /// `formatTimerDuration(seconds)` → `m:ss`.
 String formatTimerDuration(int seconds) => '${seconds ~/ 60}:${(seconds % 60).toString().padLeft(2, '0')}';
@@ -96,10 +98,8 @@ class MommyCareTrackersState extends ConsumerState<MommyCareTrackers> {
   bool _showFormula = false;
   bool _showSolid = false;
   bool _showDiaperModal = false;
-  bool _sleepExpanded = false;
   final _formulaMl = TextEditingController();
   final _solidName = TextEditingController();
-  final _summaryKey = GlobalKey();
 
   static const formulaMlPresets = [30, 60, 90, 120, 150, 180];
 
@@ -260,9 +260,41 @@ class MommyCareTrackersState extends ConsumerState<MommyCareTrackers> {
     return '$h ${tr('dashboard_hour', 'saat')} $m ${tr('dashboard_min', 'dəq')}';
   }
 
+  /// Opens the diaper picker (the summary's diaper row).
+  void openDiaperPicker() => setState(() => _showDiaperModal = true);
+
+  /// Opens the feeding picker.
+  void openFeedingPicker() => setState(() => _showFeedingModal = true);
+
+  /// Latest log of [logs] by start time.
+  static BabyLog? latest(List<BabyLog> logs) {
+    BabyLog? best;
+    for (final l in logs) {
+      final s = l.start;
+      if (s == null) continue;
+      if (best == null || s.isAfter(best.start!)) best = l;
+    }
+    return best;
+  }
+
+  /// Azerbaijani ablative suffix of a spoken `HH:MM` ("12:40-dan", "11:05-dən").
+  static bool _backVowelTime(DateTime d) {
+    bool backOf(int n) {
+      final u = n % 10;
+      if (u != 0) return u == 6 || u == 9;
+      final tens = n % 100;
+      if (tens == 0) return true; // sıfır
+      return tens == 10 || tens == 30 || tens == 40;
+    }
+
+    return d.minute != 0 ? backOf(d.minute) : backOf(d.hour);
+  }
+
+  static const _file = 'care_trackers.dart';
+
   @override
   Widget build(BuildContext context) {
-    final language = ref.watch(appLanguageProvider);
+    ref.watch(appLanguageProvider);
     ref.watch(timerStoreProvider);
     final view = ref.watch(babyLogsProvider);
     final stats = view.todayStats;
@@ -276,420 +308,516 @@ class MommyCareTrackersState extends ConsumerState<MommyCareTrackers> {
     final x = context.aText;
     final months = widget.baby.ageInMonths;
     final sleepMinutes = stats.sleepMinutes != 0 ? stats.sleepMinutes : jsRoundInt(stats.sleepHours * 60);
-    final todayLabel = tr('dashboard_today_label', 'Bu gün');
     final timesUnit = tr('dashboard_times_unit', 'dəfə');
+    final last = trInline(_file, 'son');
 
-    Widget listIcon(AIconData icon, {Gradient? gradient, Color? bg}) => Container(
-          width: 40,
-          height: 40,
-          decoration: BoxDecoration(gradient: gradient, color: bg, borderRadius: BorderRadius.circular(13)),
-          child: Center(child: AIcon(icon, size: 17, color: t.accentInk)),
-        );
+    String sub(String label, BabyLog? log, {bool end = false}) {
+      final at = log == null ? null : (end ? (log.end ?? log.start) : log.start);
+      return at == null ? label : '$label · $last ${localeTimeHm(at)}';
+    }
 
-    Widget titleSub(String title, String sub) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(title, style: x.aListTitle),
-          Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub, style: x.aListSub)),
-        ]);
-
-    Widget card({required Widget child, required String section}) => Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: AFadeIn(child: KeyedSubtree(key: ValueKey('care-$section'), child: ACard(child: child))),
-        );
-
-    // ── Sleep ──
-    final sleepCard = card(
-      section: 'sleep',
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Row(children: [
-          listIcon(AIcons.moon, gradient: t.gradPeach),
-          const SizedBox(width: 12),
-          Expanded(child: titleSub(tr('dashboard_yuxu_izleme_adaa4f', 'Yuxu İzləmə'), '$todayLabel: ${sleepToday(sleepMinutes)}')),
-          APillButton(
-            key: const ValueKey('sleep-toggle'),
-            solid: sleepTimer != null,
-            onPressed: toggleSleep,
-            child: sleepTimer != null
-                ? Row(mainAxisSize: MainAxisSize.min, children: [const Text('☀️ '), ElapsedTime(id: sleepTimer.id)])
-                : Text('😴 ${tr('dashboard_slept_btn', 'Yatdı')}'),
-          ),
-        ]),
-        if (sleepTimer != null)
-          Container(
-            margin: const EdgeInsets.only(top: 14),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(t.radiusSm)),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(fontSize: 12, height: 1.6, fontWeight: FontWeight.w600, color: t.ink),
-              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(padding: const EdgeInsets.only(top: 3), child: APulseDot(color: t.peach2)),
-                const SizedBox(width: 9),
-                Flexible(child: Text('${tr('dashboard_sleep_ongoing', 'Yuxu davam edir')}: ')),
-                ElapsedTime(id: sleepTimer.id),
-              ]),
+    Widget tile({
+      required Key key,
+      required String icon,
+      required Color iconBg,
+      required Color iconFg,
+      required String value,
+      required String label,
+      required String button,
+      required Key buttonKey,
+      required Color buttonBg,
+      required Color buttonFg,
+      required VoidCallback onTap,
+      Color bg = V4.white,
+      Color valueColor = V4.ink,
+      Color labelColor = V4.soft,
+      Border? border,
+      bool shadow = true,
+    }) =>
+        Expanded(
+          child: Container(
+            key: key,
+            padding: const EdgeInsets.fromLTRB(12, 14, 12, 12),
+            decoration: BoxDecoration(
+              color: bg,
+              borderRadius: BorderRadius.circular(24),
+              border: border,
+              boxShadow: shadow ? V4.cardShadow : null,
             ),
-          ),
-        TrackerAIInsight(section: 'sleep', controller: widget.insight),
-      ]),
-    );
-
-    // ── Feeding ──
-    final breast = offersBreastfeeding(months);
-    final feedingCard = card(
-      section: 'feeding',
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(children: [
-            Expanded(
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: () {
-                  final c = _summaryKey.currentContext;
-                  if (c != null) Scrollable.ensureVisible(c, alignment: 0.5, duration: const Duration(milliseconds: 300));
-                },
-                child: Row(children: [
-                  listIcon(AIcons.baby, gradient: t.gradPeach),
-                  const SizedBox(width: 12),
-                  Flexible(child: titleSub(tr('dashboard_qidalanmaya_nezaret_1b60b4', 'Qidalanmaya nəzarət'), '$todayLabel: ${stats.feedingCount} $timesUnit')),
-                ]),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Container(
+                width: 38,
+                height: 38,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: iconBg, shape: BoxShape.circle),
+                child: V4Svg(icon, size: 19, color: iconFg, strokeWidth: 1.8),
               ),
-            ),
-            APillButton(
-              key: const ValueKey('feeding-add'),
-              onPressed: () => setState(() => _showFeedingModal = true),
-              child: Text(tr('dashboard_elave_et_a5fb21', '+ Əlavə et')),
-            ),
-          ]),
-        ),
-        FramerExpand(
-          open: _showFeedingModal,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: AGrid(columns: 2, marginTop: 0, children: [
-              if (breast) ...[
-                AChoice(
-                  key: const ValueKey('feed-left'),
-                  tint: (t) => t.pink1,
-                  running: leftTimer != null,
-                  onTap: () => toggleFeeding('left'),
-                  children: [
-                    const Text('🤱', style: TextStyle(fontSize: 24, height: 1.33)),
-                    leftTimer != null ? ElapsedTime(id: leftTimer.id) : Text(tr('dashboard_sol_sine_92503e', 'Sol Sinə')),
-                  ],
-                ),
-                AChoice(
-                  key: const ValueKey('feed-right'),
-                  tint: (t) => t.pink1,
-                  running: rightTimer != null,
-                  onTap: () => toggleFeeding('right'),
-                  children: [
-                    const Text('🤱', style: TextStyle(fontSize: 24, height: 1.33)),
-                    rightTimer != null ? ElapsedTime(id: rightTimer.id) : Text(tr('dashboard_sag_sine_590332', 'Sağ Sinə')),
-                  ],
-                ),
-              ],
-              AChoice(
-                key: const ValueKey('feed-formula'),
-                tint: (t) => t.blue1,
-                onTap: () => setState(() => _showFormula = true),
-                children: [const Text('🍼', style: TextStyle(fontSize: 20, height: 1.4)), Text(tr('dashboard_sud_evezedicisi_4ba2dd', 'Süd Əvəzedicisi'))],
+              const SizedBox(height: 10),
+              Text(value, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(15, weight: FontWeight.w600, color: valueColor)),
+              const SizedBox(height: 2),
+              FittedBox(
+                fit: BoxFit.scaleDown,
+                alignment: AlignmentDirectional.centerStart,
+                child: Text(label, maxLines: 1, style: V4.t(11, color: labelColor)),
               ),
-              AChoice(
-                key: const ValueKey('feed-solid'),
-                tint: (t) => t.peach1,
-                onTap: () => setState(() => _showSolid = true),
-                children: [const Text('🥣', style: TextStyle(fontSize: 20, height: 1.4)), Text(tr('dashboard_elave_qida_676032', 'Əlavə Qida'))],
+              const Spacer(),
+              const SizedBox(height: 10),
+              Semantics(
+                button: true,
+                child: PressScale(
+                  key: buttonKey,
+                  scale: 0.96,
+                  onTap: onTap,
+                  child: Container(
+                    height: 44,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: buttonBg, borderRadius: BorderRadius.circular(22)),
+                    child: Text(button, maxLines: 1, style: V4.t(13, weight: FontWeight.w600, color: buttonFg, height: 1)),
+                  ),
+                ),
               ),
             ]),
           ),
-        ),
+        );
+
+    // ── Sleep tile (awake: today's total; sleeping: lavender "Yatıb" with the start time) ──
+    final Widget sleepTile;
+    if (sleepTimer != null) {
+      final since = DateTime.fromMillisecondsSinceEpoch(sleepTimer.startTime);
+      final sinceText = (_backVowelTime(since) ? trInline(_file, '{time}-dan bəri') : trInline(_file, '{time}-dən bəri'))
+          .replaceFirst('{time}', localeTimeHm(since));
+      sleepTile = tile(
+        key: const ValueKey('care-sleep'),
+        icon: MommyIcons.moon,
+        bg: V4.lavTint,
+        border: Border.all(color: const Color(0xFFB9A6F2), width: 1.5),
+        shadow: false,
+        iconBg: V4.white,
+        iconFg: V4.lavInk,
+        value: trInline(_file, 'Yatıb'),
+        valueColor: const Color(0xFF3D2780),
+        label: sinceText,
+        labelColor: V4.lavDeep,
+        button: trInline(_file, 'Oyandı'),
+        buttonKey: const ValueKey('sleep-toggle'),
+        buttonBg: V4.lavInk,
+        buttonFg: V4.white,
+        onTap: toggleSleep,
+      );
+    } else {
+      sleepTile = tile(
+        key: const ValueKey('care-sleep'),
+        icon: MommyIcons.moon,
+        iconBg: V4.lavTint,
+        iconFg: V4.lavInk,
+        value: sleepToday(sleepMinutes),
+        label: sub(trInline(_file, 'Yuxu'), latest(stats.sleepLogs), end: true),
+        button: trInline(_file, '+ Yatdı'),
+        buttonKey: const ValueKey('sleep-toggle'),
+        buttonBg: V4.lavTint,
+        buttonFg: V4.lavDeep,
+        onTap: toggleSleep,
+      );
+    }
+
+    final feedTile = tile(
+      key: const ValueKey('care-feeding'),
+      icon: MommyIcons.bottle,
+      iconBg: V4.coralTint,
+      iconFg: V4.primaryText,
+      value: '${stats.feedingCount} $timesUnit',
+      label: sub(trInline(_file, 'Qida'), latest(stats.feedingLogs)),
+      button: trInline(_file, '+ Qeyd'),
+      buttonKey: const ValueKey('feeding-add'),
+      buttonBg: V4.coralTint,
+      buttonFg: V4.deep,
+      onTap: () => setState(() => _showFeedingModal = !_showFeedingModal),
+    );
+
+    final diaperTile = tile(
+      key: const ValueKey('care-diaper'),
+      icon: MommyIcons.diaper,
+      iconBg: V4.amberTint,
+      iconFg: V4.amberInk,
+      value: '${stats.diaperCount} $timesUnit',
+      label: sub(trInline(_file, 'Bez'), latest(stats.diaperLogs)),
+      button: trInline(_file, '+ Qeyd'),
+      buttonKey: const ValueKey('diaper-add'),
+      buttonBg: V4.amberTint,
+      buttonFg: V4.amberDeep,
+      onTap: () => setState(() => _showDiaperModal = !_showDiaperModal),
+    );
+
+    Widget panel(Widget child) => Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: V4Card(padding: const EdgeInsets.all(14), radius: 24, child: child),
+        );
+
+    // ── Feeding picker ──
+    final breast = offersBreastfeeding(months);
+    final feedingPicker = FramerExpand(
+      open: _showFeedingModal || _showFormula || _showSolid,
+      child: panel(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (_showFeedingModal)
+          AGrid(columns: 2, marginTop: 0, children: [
+            if (breast) ...[
+              AChoice(
+                key: const ValueKey('feed-left'),
+                tint: (t) => t.pink1,
+                running: leftTimer != null,
+                onTap: () => toggleFeeding('left'),
+                children: [
+                  const Text('🤱', style: TextStyle(fontSize: 24, height: 1.33)),
+                  leftTimer != null ? ElapsedTime(id: leftTimer.id) : Text(tr('dashboard_sol_sine_92503e', 'Sol Sinə')),
+                ],
+              ),
+              AChoice(
+                key: const ValueKey('feed-right'),
+                tint: (t) => t.pink1,
+                running: rightTimer != null,
+                onTap: () => toggleFeeding('right'),
+                children: [
+                  const Text('🤱', style: TextStyle(fontSize: 24, height: 1.33)),
+                  rightTimer != null ? ElapsedTime(id: rightTimer.id) : Text(tr('dashboard_sag_sine_590332', 'Sağ Sinə')),
+                ],
+              ),
+            ],
+            AChoice(
+              key: const ValueKey('feed-formula'),
+              tint: (t) => t.blue1,
+              onTap: () => setState(() => _showFormula = true),
+              children: [const Text('🍼', style: TextStyle(fontSize: 20, height: 1.4)), Text(tr('dashboard_sud_evezedicisi_4ba2dd', 'Süd Əvəzedicisi'))],
+            ),
+            AChoice(
+              key: const ValueKey('feed-solid'),
+              tint: (t) => t.peach1,
+              onTap: () => setState(() => _showSolid = true),
+              children: [const Text('🥣', style: TextStyle(fontSize: 20, height: 1.4)), Text(tr('dashboard_elave_qida_676032', 'Əlavə Qida'))],
+            ),
+          ]),
         if (_showFeedingModal && breast) slots.slot(context, MommySlot.weaningFeedingLink, widget.slotArgs),
         FramerExpand(
           open: _showFormula,
-          child: AInsetPanel(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(children: [
-                  const Text('🍼', style: TextStyle(fontSize: 18, height: 1.55)),
-                  const SizedBox(width: 8),
-                  Text(tr('dashboard_nece_ml_c9f7a6', 'Neçə ml?'), style: x.aListTitle),
-                ]),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Wrap(spacing: 6, runSpacing: 6, children: [
-                  for (final ml in formulaMlPresets)
-                    ATag(key: ValueKey('formula-$ml'), on: true, onTap: () => addFeeding('formula', amountMl: ml), child: Text('$ml ml')),
-                ]),
-              ),
-              Row(children: [
-                Expanded(child: AInput(controller: _formulaMl, number: true, placeholder: tr('dashboard_diger_ml_ph', 'Digər (ml)'))),
-                const SizedBox(width: 8),
-                APillButton(solid: true, onPressed: submitFormula, child: Text(tr('dashboard_qeyd_et_f12345', 'Qeyd et'))),
-                const SizedBox(width: 8),
-                ATag(
-                  onTap: () {
-                    setState(() => _showFormula = false);
-                    _formulaMl.clear();
-                  },
-                  child: Text(tr('dashboard_legv_f7100a', 'Ləğv')),
+          child: Padding(
+            padding: EdgeInsets.only(top: _showFeedingModal ? 10 : 0),
+            child: AInsetPanel(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(children: [
+                    const Text('🍼', style: TextStyle(fontSize: 18, height: 1.55)),
+                    const SizedBox(width: 8),
+                    Text(tr('dashboard_nece_ml_c9f7a6', 'Neçə ml?'), style: x.aListTitle),
+                  ]),
                 ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Wrap(spacing: 6, runSpacing: 6, children: [
+                    for (final ml in formulaMlPresets)
+                      ATag(key: ValueKey('formula-$ml'), on: true, onTap: () => addFeeding('formula', amountMl: ml), child: Text('$ml ml')),
+                  ]),
+                ),
+                Row(children: [
+                  Expanded(child: AInput(controller: _formulaMl, number: true, placeholder: tr('dashboard_diger_ml_ph', 'Digər (ml)'))),
+                  const SizedBox(width: 8),
+                  APillButton(solid: true, onPressed: submitFormula, child: Text(tr('dashboard_qeyd_et_f12345', 'Qeyd et'))),
+                  const SizedBox(width: 8),
+                  ATag(
+                    onTap: () {
+                      setState(() => _showFormula = false);
+                      _formulaMl.clear();
+                    },
+                    child: Text(tr('dashboard_legv_f7100a', 'Ləğv')),
+                  ),
+                ]),
               ]),
-            ]),
+            ),
           ),
         ),
         FramerExpand(
           open: _showSolid,
-          child: AInsetPanel(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 8),
-                child: Row(children: [
-                  const Text('🥣', style: TextStyle(fontSize: 18, height: 1.55)),
+          child: Padding(
+            padding: EdgeInsets.only(top: _showFeedingModal || _showFormula ? 10 : 0),
+            child: AInsetPanel(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Row(children: [
+                    const Text('🥣', style: TextStyle(fontSize: 18, height: 1.55)),
+                    const SizedBox(width: 8),
+                    Text(tr('dashboard_elave_qida_676032', 'Əlavə Qida'), style: x.aListTitle),
+                  ]),
+                ),
+                Row(children: [
+                  Expanded(child: AInput(controller: _solidName, placeholder: tr('dashboard_qida_ph', 'Məs: balkabaqlı püre'))),
                   const SizedBox(width: 8),
-                  Text(tr('dashboard_elave_qida_676032', 'Əlavə Qida'), style: x.aListTitle),
+                  APillButton(
+                    solid: true,
+                    onPressed: () {
+                      final name = _solidName.text.trim();
+                      if (name.isNotEmpty) addFeeding('solid', foodName: name);
+                    },
+                    child: Text(tr('dashboard_qeyd_et_f12345', 'Qeyd et')),
+                  ),
+                  const SizedBox(width: 8),
+                  ATag(
+                    onTap: () {
+                      setState(() => _showSolid = false);
+                      _solidName.clear();
+                    },
+                    child: Text(tr('dashboard_legv_f7100a', 'Ləğv')),
+                  ),
                 ]),
-              ),
-              Row(children: [
-                Expanded(child: AInput(controller: _solidName, placeholder: tr('dashboard_qida_ph', 'Məs: balkabaqlı püre'))),
-                const SizedBox(width: 8),
-                APillButton(
-                  solid: true,
-                  onPressed: () {
-                    final name = _solidName.text.trim();
-                    if (name.isNotEmpty) addFeeding('solid', foodName: name);
-                  },
-                  child: Text(tr('dashboard_qeyd_et_f12345', 'Qeyd et')),
-                ),
-                const SizedBox(width: 8),
-                ATag(
-                  onTap: () {
-                    setState(() => _showSolid = false);
-                    _solidName.clear();
-                  },
-                  child: Text(tr('dashboard_legv_f7100a', 'Ləğv')),
-                ),
               ]),
-            ]),
+            ),
           ),
         ),
-        if ((leftTimer != null || rightTimer != null) && !_showFeedingModal)
-          AInsetPanel(
-            child: Row(children: [
-              APulseDot(color: t.pink2),
-              const SizedBox(width: 12),
-              Expanded(
-                child: DefaultTextStyle.merge(
-                  style: x.aListTitle,
-                  child: Row(children: [
-                    Flexible(child: Text('${leftTimer != null ? tr('dashboard_left_breast', 'Sol sinə') : tr('dashboard_right_breast', 'Sağ sinə')}: ')),
-                    ElapsedTime(id: (leftTimer ?? rightTimer)!.id),
-                  ]),
-                ),
-              ),
-              APillButton(
-                key: const ValueKey('feeding-finish'),
-                solid: true,
-                onPressed: () => toggleFeeding(leftTimer != null ? 'left' : 'right'),
-                child: Text(tr('dashboard_bitir_btn', 'Bitir')),
-              ),
-            ]),
-          ),
-        TrackerAIInsight(section: 'feeding', controller: widget.insight),
-      ]),
+      ])),
     );
 
-    // ── Solid food guide entry ──
-    final sfg = solidFoodGuideRelevant(months) && widget.onNavigateToTool != null
-        ? Padding(
-            padding: const EdgeInsets.only(top: 10),
-            child: AFadeIn(
-              child: GestureDetector(
-                onTap: () => widget.onNavigateToTool!('solid-food-guide'),
-                child: ACard(
-                  child: Row(children: [
-                    Container(
-                      width: 40,
-                      height: 40,
-                      decoration: BoxDecoration(gradient: t.gradGreen, borderRadius: BorderRadius.circular(13)),
-                      child: const Center(child: Text('🥣', style: TextStyle(fontSize: 18))),
-                    ),
-                    const SizedBox(width: 12),
-                    Expanded(
-                      child: titleSub(feature37Text('sfg_home_title', language),
-                          feature37Text(months < 6 ? 'sfg_home_sub_before' : 'sfg_home_sub_after', language)),
-                    ),
-                    const SizedBox(width: 12),
-                    AIcon(AIcons.chevronRight, size: 16, color: t.inkFaint, mirrorInRtl: true),
-                  ]),
-                ),
+    // ── Running breast timer ──
+    final runningFeed = (leftTimer != null || rightTimer != null) && !_showFeedingModal
+        ? panel(Row(children: [
+            APulseDot(color: t.pink2),
+            const SizedBox(width: 12),
+            Expanded(
+              child: DefaultTextStyle.merge(
+                style: V4.t(14, weight: FontWeight.w600),
+                child: Row(children: [
+                  Flexible(child: Text('${leftTimer != null ? tr('dashboard_left_breast', 'Sol sinə') : tr('dashboard_right_breast', 'Sağ sinə')}: ')),
+                  ElapsedTime(id: (leftTimer ?? rightTimer)!.id),
+                ]),
               ),
             ),
-          )
+            APillButton(
+              key: const ValueKey('feeding-finish'),
+              solid: true,
+              onPressed: () => toggleFeeding(leftTimer != null ? 'left' : 'right'),
+              child: Text(tr('dashboard_bitir_btn', 'Bitir')),
+            ),
+          ]))
         : null;
 
-    // ── Diaper ──
+    // ── Diaper picker + today's diapers ──
     final recentDiapers = stats.diaperLogs.length > 5 ? stats.diaperLogs.sublist(stats.diaperLogs.length - 5) : stats.diaperLogs;
-    final diaperCard = card(
-      section: 'diaper',
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(
-          padding: const EdgeInsets.only(bottom: 12),
-          child: Row(children: [
-            listIcon(AIcons.clock, gradient: t.gradPeach),
-            const SizedBox(width: 12),
-            Expanded(child: titleSub(tr('dashboard_bez_deyisme_ba242a', 'Bez Dəyişmə'), '$todayLabel: ${stats.diaperCount} $timesUnit')),
-            APillButton(
-              key: const ValueKey('diaper-add'),
-              onPressed: () => setState(() => _showDiaperModal = true),
-              child: Text(tr('dashboard_elave_et_a5fb21', '+ Əlavə et')),
-            ),
+    final diaperPicker = FramerExpand(
+      open: _showDiaperModal,
+      child: panel(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        AGrid(columns: 3, marginTop: 0, children: [
+          AChoice(key: const ValueKey('diaper-wet'), tint: (t) => t.blue1, onTap: () => addDiaper('wet'), children: const [
+            Text('💧', style: TextStyle(fontSize: 24, height: 1.33)),
           ]),
-        ),
-        FramerExpand(
-          open: _showDiaperModal,
-          child: Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: AGrid(columns: 3, marginTop: 0, children: [
-              AChoice(key: const ValueKey('diaper-wet'), tint: (t) => t.blue1, onTap: () => addDiaper('wet'), children: const [
-                Text('💧', style: TextStyle(fontSize: 24, height: 1.33)),
+          AChoice(key: const ValueKey('diaper-dirty'), tint: (t) => t.yellow1, onTap: () => addDiaper('dirty'), children: const [
+            Text('💩', style: TextStyle(fontSize: 24, height: 1.33)),
+          ]),
+          AChoice(key: const ValueKey('diaper-both'), tint: (t) => t.lav1, onTap: () => addDiaper('both'), children: const [
+            Text('💧💩', style: TextStyle(fontSize: 20, height: 1.4)),
+          ]),
+        ]),
+        if (recentDiapers.isNotEmpty)
+          Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: SingleChildScrollView(
+              scrollDirection: Axis.horizontal,
+              child: Row(children: [
+                for (final (i, log) in recentDiapers.reversed.indexed) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  ATag(
+                    key: ValueKey('diaper-log-${log.id}'),
+                    child: Row(mainAxisSize: MainAxisSize.min, children: [
+                      Text(diaperIcon(log.diaperType ?? 'wet'), style: const TextStyle(fontSize: 16, height: 1.5)),
+                      const SizedBox(width: 6),
+                      Text(log.start == null ? '' : localeTimeHm(log.start!)),
+                    ]),
+                  ),
+                ],
               ]),
-              AChoice(key: const ValueKey('diaper-dirty'), tint: (t) => t.yellow1, onTap: () => addDiaper('dirty'), children: const [
-                Text('💩', style: TextStyle(fontSize: 24, height: 1.33)),
-              ]),
-              AChoice(key: const ValueKey('diaper-both'), tint: (t) => t.lav1, onTap: () => addDiaper('both'), children: const [
-                Text('💧💩', style: TextStyle(fontSize: 20, height: 1.4)),
-              ]),
-            ]),
+            ),
           ),
-        ),
-        SingleChildScrollView(
-          scrollDirection: Axis.horizontal,
-          child: Row(children: [
-            for (final (i, log) in recentDiapers.reversed.indexed) ...[
-              if (i > 0) const SizedBox(width: 6),
-              ATag(
-                key: ValueKey('diaper-log-${log.id}'),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(diaperIcon(log.diaperType ?? 'wet'), style: const TextStyle(fontSize: 16, height: 1.5)),
-                  const SizedBox(width: 6),
-                  Text(log.start == null ? '' : localeTimeHm(log.start!)),
-                ]),
-              ),
-            ],
-          ]),
-        ),
-        TrackerAIInsight(section: 'diaper', controller: widget.insight),
-      ]),
-    );
-
-    // ── Today's summary ──
-    final sleepRows = stats.sleepLogs.reversed.toList();
-    final summaryCard = card(
-      section: 'summary',
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ACardHead(
-          title: tr('dashboard_bugunku_xulase_e1e1b3', 'Bugünkü xülasə'),
-          trailing: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (widget.onNavigate != null) ...[
-              AIconBtn(
-                semanticLabel: tr('dash_pdf_report', 'Həkim hesabatı (PDF)'),
-                onTap: () => widget.onNavigate!('doctor-report'),
-                icon: const AIcon(AIcons.fileText, size: 13),
-              ),
-              const SizedBox(width: 6),
-            ],
-            AIconBtn(onTap: () => ref.read(babyLogsActionsProvider).refetch(), icon: const AIcon(AIcons.refreshCw, size: 13)),
-          ]),
-        ),
-        Container(
-          clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(t.radiusLg), border: Border.all(color: t.line)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            GestureDetector(
-              key: const ValueKey('sleep-summary-toggle'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() => _sleepExpanded = !_sleepExpanded),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                child: Row(children: [
-                  listIcon(AIcons.moon, bg: t.peach1),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: titleSub(tr('dashboard_yuxu_xulasesi_b2dc87', 'Yuxu xülasəsi'),
-                        '${stats.sleepLogs.length} ${tr('dashboard_sleep_recorded', 'yuxu qeydə alınıb')}'),
-                  ),
-                  const SizedBox(width: 13),
-                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text(sleepSummary(sleepMinutes), style: x.aListValue),
-                    Padding(padding: const EdgeInsets.only(top: 1), child: Text(tr('dashboard_bu_gun_7d7f30', 'bu gün'), style: x.aListTime)),
-                  ]),
-                  const SizedBox(width: 8),
-                  AIcon(_sleepExpanded ? AIcons.chevronUp : AIcons.chevronDown, size: 15, color: t.inkFaint),
-                ]),
-              ),
-            ),
-            FramerExpand(
-              open: _sleepExpanded,
-              duration: const Duration(milliseconds: 200),
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(16, 0, 16, 12),
-                child: sleepRows.isEmpty
-                    ? Padding(
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        child: Text(tr('dashboard_bu_gun_yuxu_qeyde_alinmayib_8a3535', 'Bu gün yuxu qeydə alınmayıb'),
-                            textAlign: TextAlign.center, style: x.aListSub),
-                      )
-                    : Column(children: [
-                        for (final (i, log) in sleepRows.indexed) ...[if (i > 0) const SizedBox(height: 6), _sleepRow(log)],
-                      ]),
-              ),
-            ),
-            Container(
-              key: _summaryKey,
-              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: t.line))),
-              child: const FeedingHistoryPanel(),
-            ),
-            GestureDetector(
-              behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() => _showDiaperModal = true),
-              child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                decoration: BoxDecoration(border: Border(top: BorderSide(color: t.line))),
-                child: Row(children: [
-                  listIcon(AIcons.clock, bg: t.peach1),
-                  const SizedBox(width: 13),
-                  Expanded(
-                    child: titleSub(tr('dashboard_bez_deyisme_647cbc', 'Bez dəyişmə'),
-                        '💧${stats.wetCount} 💩${stats.dirtyCount} 💧💩${stats.bothCount}'),
-                  ),
-                  const SizedBox(width: 13),
-                  Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                    Text('${stats.diaperCount} ${tr('dashboard_defe_420246', 'dəfə')}', style: x.aListValue.copyWith(color: t.accentInk)),
-                    Padding(padding: const EdgeInsets.only(top: 1), child: Text(tr('dashboard_bu_gun_7d7f30', 'bu gün'), style: x.aListTime)),
-                  ]),
-                ]),
-              ),
-            ),
-          ]),
-        ),
-      ]),
+      ])),
     );
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      sleepCard,
-      feedingCard,
-      ?sfg,
-      diaperCard,
-      summaryCard,
+      // min-height 146, equal heights, the button pinned to the bottom (`margin-top: auto`).
+      IntrinsicHeight(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(minHeight: 146),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        sleepTile,
+        const SizedBox(width: 10),
+        feedTile,
+        const SizedBox(width: 10),
+        diaperTile,
+          ]),
+        ),
+      ),
+      feedingPicker,
+      ?runningFeed,
+      diaperPicker,
     ]);
+  }
+}
+
+/// Solid food guide entry (6+ months; was between the feeding and diaper cards).
+class SolidFoodGuideEntry extends ConsumerWidget {
+  const SolidFoodGuideEntry({super.key, required this.months, required this.onOpen});
+  final int months;
+  final VoidCallback onOpen;
+
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final language = ref.watch(appLanguageProvider);
+    if (!solidFoodGuideRelevant(months)) return const SizedBox.shrink();
+    return V4Card(
+      key: const ValueKey('sfg-entry'),
+      onTap: onOpen,
+      padding: const EdgeInsets.all(16),
+      child: Row(children: [
+        const V4IconTile(size: 44, radius: 14, tint: V4.greenTint, ink: V4.greenInk, child: Text('🥣', style: TextStyle(fontSize: 20))),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            Text(feature37Text('sfg_home_title', language), style: V4.t(15, weight: FontWeight.w600)),
+            const SizedBox(height: 2),
+            Text(feature37Text(months < 6 ? 'sfg_home_sub_before' : 'sfg_home_sub_after', language), style: V4.t(12, color: V4.soft)),
+          ]),
+        ),
+        const SizedBox(width: 12),
+        const V4Svg(MommyIcons.chevronRight, size: 18, color: V4.faint, strokeWidth: 1.8),
+      ]),
+    );
+  }
+}
+
+/// "Bugünkü xülasə": sleep list, feeding history, diaper counts and the three AI insights (v4 white card).
+class MommyCareSummary extends ConsumerStatefulWidget {
+  const MommyCareSummary({super.key, required this.insight, this.onNavigate, this.onOpenDiaper});
+  final BabyInsightController insight;
+  final void Function(String screen)? onNavigate;
+  final VoidCallback? onOpenDiaper;
+
+  @override
+  ConsumerState<MommyCareSummary> createState() => _MommyCareSummaryState();
+}
+
+class _MommyCareSummaryState extends ConsumerState<MommyCareSummary> {
+  bool _sleepExpanded = false;
+
+  @override
+  Widget build(BuildContext context) {
+    ref.watch(appLanguageProvider);
+    final stats = ref.watch(babyLogsProvider).todayStats;
+    final sleepMinutes = stats.sleepMinutes != 0 ? stats.sleepMinutes : jsRoundInt(stats.sleepHours * 60);
+    final sleepRows = stats.sleepLogs.reversed.toList();
+
+    Widget icon(String svg, Color tint, Color ink) => Container(
+          width: 40,
+          height: 40,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: tint, shape: BoxShape.circle),
+          child: V4Svg(svg, size: 18, color: ink, strokeWidth: 1.8),
+        );
+    Widget titleSub(String title, String sub) => Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+          Text(title, style: V4.t(14, weight: FontWeight.w600)),
+          const SizedBox(height: 2),
+          Text(sub, style: V4.t(12, color: V4.soft)),
+        ]);
+    Widget value(String v, {Color color = V4.ink}) => Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
+          Text(v, style: V4.t(14, weight: FontWeight.w600, color: color)),
+          const SizedBox(height: 1),
+          Text(tr('dashboard_bu_gun_7d7f30', 'bu gün'), style: V4.t(11, color: V4.soft)),
+        ]);
+    Widget round(String svg, VoidCallback onTap, {String? label}) => V4RoundButton(
+          size: 36,
+          color: V4.coralTint,
+          onTap: onTap,
+          semanticLabel: label,
+          child: V4Svg(svg, size: 16, color: V4.primaryText, strokeWidth: 1.8),
+        );
+
+    return V4Card(
+      key: const ValueKey('care-summary'),
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 16),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          Expanded(child: Text(tr('dashboard_bugunku_xulase_e1e1b3', 'Bugünkü xülasə'), style: V4.t(17, weight: FontWeight.w600, height: 1.3))),
+          if (widget.onNavigate != null) ...[
+            round('<path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><path d="M14 2v6h6M16 13H8M16 17H8M10 9H8"/>',
+                () => widget.onNavigate!('doctor-report'),
+                label: tr('dash_pdf_report', 'Həkim hesabatı (PDF)')),
+            const SizedBox(width: 8),
+          ],
+          round('<path d="M21 12a9 9 0 1 1-9-9c2.52 0 4.93 1 6.74 2.74L21 8"/><path d="M21 3v5h-5"/>',
+              () => ref.read(babyLogsActionsProvider).refetch()),
+        ]),
+        const SizedBox(height: 8),
+        GestureDetector(
+          key: const ValueKey('sleep-summary-toggle'),
+          behavior: HitTestBehavior.opaque,
+          onTap: () => setState(() => _sleepExpanded = !_sleepExpanded),
+          child: Padding(
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            child: Row(children: [
+              icon(MommyIcons.moon, V4.lavTint, V4.lavInk),
+              const SizedBox(width: 12),
+              Expanded(
+                child: titleSub(tr('dashboard_yuxu_xulasesi_b2dc87', 'Yuxu xülasəsi'),
+                    '${stats.sleepLogs.length} ${tr('dashboard_sleep_recorded', 'yuxu qeydə alınıb')}'),
+              ),
+              const SizedBox(width: 12),
+              value(MommyCareTrackersState.sleepSummary(sleepMinutes)),
+              const SizedBox(width: 8),
+              V4Svg(_sleepExpanded ? '<path d="M18 15l-6-6-6 6"/>' : MommyIcons.chevronDown, size: 16, color: V4.faint, strokeWidth: 1.8),
+            ]),
+          ),
+        ),
+        FramerExpand(
+          open: _sleepExpanded,
+          duration: const Duration(milliseconds: 200),
+          child: Padding(
+            padding: const EdgeInsets.only(bottom: 10),
+            child: sleepRows.isEmpty
+                ? Padding(
+                    padding: const EdgeInsets.symmetric(vertical: 8),
+                    child: Text(tr('dashboard_bu_gun_yuxu_qeyde_alinmayib_8a3535', 'Bu gün yuxu qeydə alınmayıb'),
+                        textAlign: TextAlign.center, style: V4.t(12, color: V4.soft)),
+                  )
+                : Column(children: [
+                    for (final (i, log) in sleepRows.indexed) ...[if (i > 0) const SizedBox(height: 6), _sleepRow(log)],
+                  ]),
+          ),
+        ),
+        Container(
+          padding: const EdgeInsets.symmetric(vertical: 10),
+          decoration: const BoxDecoration(border: Border(top: BorderSide(color: V4.line))),
+          child: const FeedingHistoryPanel(),
+        ),
+        GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: widget.onOpenDiaper,
+          child: Container(
+            padding: const EdgeInsets.symmetric(vertical: 12),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: V4.line))),
+            child: Row(children: [
+              icon(MommyIcons.diaper, V4.amberTint, V4.amberInk),
+              const SizedBox(width: 12),
+              Expanded(
+                child: titleSub(tr('dashboard_bez_deyisme_647cbc', 'Bez dəyişmə'),
+                    '💧${stats.wetCount} 💩${stats.dirtyCount} 💧💩${stats.bothCount}'),
+              ),
+              const SizedBox(width: 12),
+              value('${stats.diaperCount} ${tr('dashboard_defe_420246', 'dəfə')}', color: V4.primaryText),
+            ]),
+          ),
+        ),
+        TrackerAIInsight(section: 'sleep', controller: widget.insight),
+        TrackerAIInsight(section: 'feeding', controller: widget.insight),
+        TrackerAIInsight(section: 'diaper', controller: widget.insight),
+      ]),
+    );
   }
 
   Widget _sleepRow(BabyLog log) {
-    final t = context.a;
-    final x = context.aText;
     final start = log.start;
     final end = log.end;
     final durationSec = start != null && end != null ? jsRoundInt((end.millisecondsSinceEpoch - start.millisecondsSinceEpoch) / 1000) : 0;
@@ -700,18 +828,18 @@ class MommyCareTrackersState extends ConsumerState<MommyCareTrackers> {
             ? '$dM ${tr('dashboard_min', 'dəq')} $dS ${tr('dashboard_sec', 'san')}'
             : '$dS ${tr('dashboard_sec', 'san')}';
     return Container(
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+      decoration: BoxDecoration(color: V4.lavTint.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(14)),
       child: Row(children: [
-        const Text('😴', style: TextStyle(fontSize: 14)),
+        const V4Svg(MommyIcons.moon, size: 14, color: V4.lavInk, strokeWidth: 1.8),
         const SizedBox(width: 8),
         Expanded(
           child: Text(
             '${start == null ? '' : localeTimeHm(start)}${end != null ? ' – ${localeTimeHm(end)}' : ''}',
-            style: x.aListSub.copyWith(color: t.ink),
+            style: V4.t(12, color: V4.ink),
           ),
         ),
-        Text(end != null ? dur : tr('dashboard_davam_edir_88d3a2', 'Davam edir...'), style: x.aListValue.copyWith(color: t.accentInk)),
+        Text(end != null ? dur : tr('dashboard_davam_edir_88d3a2', 'Davam edir...'), style: V4.t(12, weight: FontWeight.w600, color: V4.primaryText)),
       ]),
     );
   }

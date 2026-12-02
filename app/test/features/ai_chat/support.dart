@@ -3,6 +3,8 @@
 // paywall opener.
 import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
+import 'dart:typed_data';
 
 import 'package:anacan/core/auth/auth.dart';
 import 'package:anacan/core/cache/cache.dart';
@@ -15,6 +17,7 @@ import 'package:anacan/features/ai_chat/ai_chat_inputs.dart';
 import 'package:anacan/features/ai_chat/ai_chat_logic.dart' show AiWomanContext;
 import 'package:anacan/features/legal/medical_disclaimer.dart' show emergencyNumberProvider;
 import 'package:anacan/state/state.dart';
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override;
@@ -208,4 +211,19 @@ class AiChatEnv {
     await tester.pump(const Duration(seconds: 6));
     await tester.pump(const Duration(days: 8));
   }
+}
+
+bool _v4UiFontLoaded = false;
+
+/// Loads the v4 UI family (Plus Jakarta Sans UI, the app default) for goldens; call after `loadAnacanFonts()`.
+Future<void> loadV4UiFont() async {
+  if (_v4UiFontLoaded) return;
+  _v4UiFontLoaded = true;
+  final loader = FontLoader(AFonts.ui);
+  final files = Directory('assets/fonts/plus_jakarta_sans').listSync().whereType<File>().where((f) => f.path.endsWith('.ttf')).toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
+  for (final f in files) {
+    loader.addFont(Future<ByteData>.value(ByteData.view(Uint8List.fromList(f.readAsBytesSync()).buffer)));
+  }
+  await loader.load();
 }

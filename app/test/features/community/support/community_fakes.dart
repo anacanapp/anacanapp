@@ -2,6 +2,7 @@
 //              useCommunitySocial.test.tsx, useUnreadCommunityPosts*.test.ts(x), src/components/community/*.test.tsx,
 //              src/components/moderation/*.test.tsx)
 import 'dart:async';
+import 'dart:io';
 import 'dart:typed_data';
 
 import 'package:anacan/core/auth/auth.dart';
@@ -17,6 +18,7 @@ import 'package:anacan/features/community/data/community_backend.dart';
 import 'package:anacan/features/community/data/community_env.dart';
 import 'package:anacan/features/moderation/moderation_queries.dart';
 import 'package:anacan/state/state.dart';
+import 'package:flutter/services.dart' show FontLoader;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_riverpod/misc.dart' show Override, ProviderListenable;
@@ -305,4 +307,19 @@ Future<void> pumpCommunity(WidgetTester tester, Widget child,
 Future<void> flushCommunity(WidgetTester tester) async {
   await tester.pumpWidget(const SizedBox());
   await tester.pump(const Duration(days: 8));
+}
+
+bool _v4UiFontLoaded = false;
+
+/// Loads the v4 UI family (Plus Jakarta Sans UI, the app default) for goldens; call after `loadAnacanFonts()`.
+Future<void> loadV4UiFont() async {
+  if (_v4UiFontLoaded) return;
+  _v4UiFontLoaded = true;
+  final loader = FontLoader(AFonts.ui);
+  final files = Directory('assets/fonts/plus_jakarta_sans').listSync().whereType<File>().where((f) => f.path.endsWith('.ttf')).toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
+  for (final f in files) {
+    loader.addFont(Future<ByteData>.value(ByteData.view(Uint8List.fromList(f.readAsBytesSync()).buffer)));
+  }
+  await loader.load();
 }
