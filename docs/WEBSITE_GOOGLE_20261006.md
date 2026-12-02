@@ -281,3 +281,14 @@ handoff-a daxil edilmir.
   (bundle 404, no hydration); fixed with website `01c0c0c7…` + gateway `ae0a13bc…` (Mərcan banners, docs/MERCAN_CUME.md).
 - Smoke tests that render with the prerendered `az/index.html` must first empty `<div id="root">` like server.mjs does,
   otherwise every language shows the Azerbaijani body.
+
+## Business page /az/biznes/ (2026-12-02)
+- `src/website/Business.tsx` + `business.css`: "Anacan iş yerində" employer page (Azerbaijani only, in the az sitemap,
+  footer and mobile menu link "Şirkətlər üçün"). Request form opens mail to info@anacan.az; prices on request.
+- Website runtime `503a4cb7…` (FROM `01c0c0c7…` + new `/app/server`, entry assets, `az/index.html`, redirects;
+  copy/details JSON kept as live). Rollback: `website-runtime-plan.before-biz.json`.
+- Gateway `243a7cc1…` (FROM p7 `1d91b9cf…` + website assets only; app unchanged). Plans `biz-web-plan.json`,
+  `rollback-biz-web-plan.json`.
+- Also shipped from the repo: Spain 19-week / Poland 41-week leave data (cff54eb2) and the period-word redirects.
+- Canary before switch: en/ru/tr pages identical to live, az pages differ only by the footer link; /az/biznes/ 200,
+  /en/biznes/ 404.
