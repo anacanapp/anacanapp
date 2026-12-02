@@ -1,11 +1,15 @@
 // Ported from: src/components/flow/FlowDashboard.test.tsx
+import 'package:anacan/core/cache/cache.dart' show queryClientProvider;
+import 'package:anacan/design/design.dart' show V4RoundButton;
 import 'package:anacan/features/home_flow/widgets/flow_common.dart' show flowFormat;
+import 'package:anacan/features/home_flow/flow_cycle_screen.dart';
 import 'package:anacan/features/home_flow/flow_dashboard.dart';
 import 'package:anacan/features/home_flow/flow_period_calendar.dart';
-import 'package:anacan/features/home_flow/flow_platform.dart';
+
 import 'package:anacan/features/home_flow/widgets/flow_ui.dart';
 import 'package:flutter_test/flutter_test.dart';
-import 'package:material_ui/material_ui.dart';
+import 'package:material_ui/material_ui.dart' show SizedBox;
+
 
 import 'flow_test_support.dart';
 
@@ -13,11 +17,7 @@ void main() {
   flowSetUpAll();
   late FlowTestEnv env;
   setUp(() {
-    env = FlowTestEnv(now: DateTime(2026, 9, 14, 12), lastPeriod: DateTime(2026, 9, 10), extra: [
-      flowHomeSlotsProvider.overrideWithValue(FlowHomeSlots(
-        waterWidget: (_) => const SizedBox(key: ValueKey('water'), height: 40, child: Text('Water')),
-      )),
-    ]);
+    env = FlowTestEnv(now: DateTime(2026, 9, 14, 12), lastPeriod: DateTime(2026, 9, 10));
   });
   tearDown(() => env.dispose());
 
@@ -32,17 +32,38 @@ void main() {
         matching: find.bySemanticsLabel(flowFormat(DateTime(2026, 9, d), 'd MMMM yyyy')),
       );
 
-  testWidgets('places the period calendar immediately before water tracking', (tester) async {
+  testWidgets('opens the period calendar screen from the home and tracks water on the home', (tester) async {
     await pump(tester);
-    final calendar = tester.getRect(find.byType(FlowPeriodCalendar));
-    final water = tester.getRect(find.byKey(const ValueKey('water')));
-    // Next sibling: only the 22 px `.a-section` margin lies between them.
-    expect(water.top - calendar.bottom, moreOrLessEquals(22, epsilon: 0.5));
+    // v4: the calendar / statistics moved to their own screen (PeriodStat); the home keeps the week strip.
+    expect(find.byType(FlowPeriodCalendar), findsNothing);
+    await tester.tap(find.bySemanticsLabel('1 stəkan əlavə et'));
+    await tester.pump();
+    expect(env.water, 1);
+    await tester.tap(find.bySemanticsLabel('Bütün təqvim'));
+    await settle(tester);
+    expect(find.byType(FlowCycleScreen), findsOneWidget);
+    expect(find.byType(FlowPeriodCalendar), findsOneWidget);
+  });
+
+  testWidgets('mood / symptom trackers open the daily log expanded; the pill tracker opens the reminders tab', (tester) async {
+    await pump(tester);
+    await tester.tap(find.bySemanticsLabel('Əhvalı qeyd et'));
+    await settle(tester);
+    expect(find.byType(FlowCycleScreen), findsOneWidget);
+    expect(find.text('Saxla'), findsOneWidget); // the logger form is open
+    await tester.tap(find.byType(V4RoundButton));
+    await settle(tester);
+    await tester.tap(find.bySemanticsLabel('Həb Xatırlatması'));
+    await settle(tester);
+    expect(find.text('Gündəlik kontrasepsiya və ya dərman xatırlatması üçün aktiv edin.'), findsOneWidget);
+    // Queries whose observers left with the popped screen keep a gc timer; cancel it before the invariant check.
+    await tester.pumpWidget(const SizedBox());
+    env.container.read(queryClientProvider).dispose();
   });
 
   testWidgets('submits all five chosen days as observations rather than a single start date', (tester) async {
     await pump(tester);
-    await tester.tap(find.bySemanticsLabel('Period günlərini qeyd et'));
+    await tester.tap(find.bySemanticsLabel('Period başladı'));
     await settle(tester);
     for (final d in [10, 11, 12, 13]) {
       await tester.tap(pickerDay(d)); // the 14th (today) is preselected
@@ -62,7 +83,7 @@ void main() {
       {'id': 'b', 'log_date': '2026-09-10', 'flow_intensity': 'unspecified'},
     ];
     await pump(tester);
-    await tester.tap(find.bySemanticsLabel('Period günlərini qeyd et'));
+    await tester.tap(find.bySemanticsLabel('Period başladı'));
     await settle(tester);
     for (final d in [8, 11, 12, 13, 14]) {
       await tester.tap(pickerDay(d));

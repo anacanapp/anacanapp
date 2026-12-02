@@ -12,6 +12,7 @@ import 'data/flow_hooks.dart';
 import 'flow_platform.dart';
 import 'widgets/flow_common.dart';
 import 'widgets/flow_ui.dart';
+import 'widgets/flow_v4.dart';
 
 /// Local notification id of the daily pill reminder.
 const int pillNotificationId = 91201;
@@ -99,7 +100,6 @@ class _PillReminderCardState extends ConsumerState<PillReminderCard> {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     final reminders = ref.watch(flowRemindersQuery).data ?? const [];
     final pill = reminders.where((r) => r['reminder_type'] == 'pill').firstOrNull;
     final language = ref.watch(userStoreProvider.select((s) => s.language));
@@ -160,57 +160,55 @@ class _PillReminderCardState extends ConsumerState<PillReminderCard> {
           ]),
         ]);
 
-    Widget display() => GestureDetector(
-          behavior: HitTestBehavior.opaque,
-          onTap: () => setState(() => _editing = true),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
-            child: Row(children: [
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_title.text, style: x.aListTitle),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Row(children: [
-                      AIcon(AIcons.clock, size: 11, color: a.inkSoft),
-                      const SizedBox(width: 5),
-                      Text('${tr('pillremindercard_her_gun_f4fe36', 'Hər gün')} $_time', style: x.aListSub),
-                    ]),
-                  ),
-                ]),
-              ),
-              const SizedBox(width: 10),
-              Text(tr('pillremindercard_redakte_d53ba7', 'Redaktə'), style: x.aListValue.copyWith(color: a.accentInk)),
-            ]),
-          ),
-        );
-
+    final title = tr('pillremindercard_heb_xatirlatmasi_e3e934', 'Həb Xatırlatması');
     return AFadeIn(
-      child: ACard(
+      child: V4Card(
+        radius: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: EdgeInsets.only(bottom: enabled ? 12 : 8),
-            child: Row(children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: a.gradYellow, borderRadius: BorderRadius.circular(11)),
-                child: AIcon(AIcons.pill, size: 16, color: a.warnInk),
+          Row(children: [
+            const V4IconTile(size: 42, radius: 14, tint: FlowColors.amberTint, ink: V4.amberInk, svg: FlowIcons.pill, iconSize: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(title, style: V4.t(15, weight: FontWeight.w700, height: 1.3)),
+                const SizedBox(height: 2),
+                if (enabled)
+                  Row(children: [
+                    const V4Svg(FlowIcons.clock, size: 13, color: V4.soft2),
+                    const SizedBox(width: 5),
+                    Flexible(child: Text('${tr('pillremindercard_her_gun_f4fe36', 'Hər gün')} $_time', style: V4.t(12, color: V4.soft2, height: 1.3))),
+                  ])
+                else
+                  Text(tr('pillremindercard_gundelik_kontrasepsiya_ve_ya_d_8f8e44', 'Gündəlik kontrasepsiya və ya dərman xatırlatması üçün aktiv edin.'),
+                      style: V4.t(12, color: V4.soft2, height: 1.4)),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            FlowSwitch(
+              checked: enabled,
+              semanticLabel: title,
+              onChanged: saving || toggling ? null : (_) => unawaited(_toggle(pill)),
+            ),
+          ]),
+          if (enabled && !_editing)
+            Padding(
+              padding: const EdgeInsets.only(top: 10),
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => setState(() => _editing = true),
+                child: Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                  decoration: BoxDecoration(color: V4.bg, borderRadius: BorderRadius.circular(16)),
+                  child: Row(children: [
+                    Expanded(child: Text(_title.text, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(13, weight: FontWeight.w600, height: 1.3))),
+                    const SizedBox(width: 10),
+                    Text(tr('pillremindercard_redakte_d53ba7', 'Redaktə'), style: V4.t(13, weight: FontWeight.w600, color: V4.primaryText, height: 1.3)),
+                  ]),
+                ),
               ),
-              const SizedBox(width: 10),
-              Expanded(child: Text(tr('pillremindercard_heb_xatirlatmasi_e3e934', 'Həb Xatırlatması'), style: x.heading(x.aCardTitle))),
-              ShadSwitch(
-                checked: enabled,
-                semanticLabel: tr('pillremindercard_heb_xatirlatmasi_e3e934', 'Həb Xatırlatması'),
-                onChanged: saving || toggling ? null : (_) => unawaited(_toggle(pill)),
-              ),
-            ]),
-          ),
-          if (enabled) _editing ? editing() : display(),
-          if (!enabled)
-            Text(tr('pillremindercard_gundelik_kontrasepsiya_ve_ya_d_8f8e44', 'Gündəlik kontrasepsiya və ya dərman xatırlatması üçün aktiv edin.'), style: x.aListSub),
+            ),
+          if (enabled && _editing) Padding(padding: const EdgeInsets.only(top: 12), child: editing()),
         ]),
       ),
     );

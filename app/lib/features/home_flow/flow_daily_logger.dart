@@ -11,6 +11,7 @@ import '../../state/user_store.dart';
 import 'data/flow_hooks.dart';
 import 'widgets/flow_common.dart';
 import 'widgets/flow_ui.dart';
+import 'widgets/flow_v4.dart';
 
 class _Opt<T> {
   const _Opt(this.value, this.label, this.emoji, [this.colors]);
@@ -517,9 +518,9 @@ class _FlowDailyLoggerState extends ConsumerState<FlowDailyLogger> {
     );
 
     return AFadeIn(
-      child: ACard(
-        padding: EdgeInsets.zero,
-        variant: ACardVariant.list,
+      child: Container(
+        clipBehavior: Clip.antiAlias,
+        decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Semantics(
             button: true,
@@ -527,29 +528,38 @@ class _FlowDailyLoggerState extends ConsumerState<FlowDailyLogger> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => setState(() => _expanded = !_expanded),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 68),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                 child: Row(children: [
-                  AListIcon(
-                    background: const Color(0x00000000),
-                    child: DecoratedBox(
-                      decoration: BoxDecoration(gradient: a.gradPink, borderRadius: BorderRadius.circular(13)),
-                      child: SizedBox(width: 40, height: 40, child: Center(child: AIcon(AIcons.heart, size: 17, color: a.berryInk))),
-                    ),
-                  ),
-                  const SizedBox(width: 13),
+                  const V4IconTile(size: 42, radius: 14, tint: V4.pinkTint, ink: V4.primaryText, svg: FlowIcons.heart, iconSize: 20),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('flowdailylogger_gundelik_qeyd_32e154', 'Gündəlik Qeyd'), style: context.aText.aListTitle),
-                      Padding(padding: const EdgeInsets.only(top: 2), child: Text(flowFormat(_date, 'd MMMM, EEEE'), style: context.aText.aListSub)),
+                      Text(tr('flowdailylogger_gundelik_qeyd_32e154', 'Gündəlik Qeyd'), style: V4.t(15, weight: FontWeight.w700, height: 1.3)),
+                      const SizedBox(height: 2),
+                      Text(flowFormat(_date, 'd MMMM, EEEE'), style: V4.t(12, color: V4.soft2, height: 1.3)),
                     ]),
                   ),
-                  const SizedBox(width: 13),
+                  const SizedBox(width: 12),
                   if (existingLog != null) ...[
-                    ATag(on: true, child: Row(mainAxisSize: MainAxisSize.min, children: [const AIcon(AIcons.check, size: 11), const SizedBox(width: 4), Text(tr('flowdailylogger_doldurulub', 'Doldurulub'))])),
+                    Container(
+                      height: 26,
+                      padding: const EdgeInsets.symmetric(horizontal: 10),
+                      decoration: BoxDecoration(color: FlowColors.greenTint, borderRadius: BorderRadius.circular(13)),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        const V4Svg(FlowIcons.check, size: 12, color: V4.greenInk, strokeWidth: 2),
+                        const SizedBox(width: 4),
+                        Text(tr('flowdailylogger_doldurulub', 'Doldurulub'), style: V4.t(11, weight: FontWeight.w600, color: V4.greenInk, height: 1.2)),
+                      ]),
+                    ),
                     const SizedBox(width: 8),
                   ],
-                  AIcon(_expanded ? AIcons.chevronUp : AIcons.chevronDown, size: 17, color: a.inkFaint),
+                  AnimatedRotation(
+                    turns: _expanded ? 0.5 : 0,
+                    duration: const Duration(milliseconds: 200),
+                    child: const V4Svg(FlowIcons.chevronDown, size: 18, color: V4.soft2),
+                  ),
                 ]),
               ),
             ),

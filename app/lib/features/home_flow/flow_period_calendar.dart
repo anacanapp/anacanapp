@@ -11,6 +11,7 @@ import '../../state/user_store.dart';
 import 'data/flow_hooks.dart';
 import 'widgets/flow_common.dart';
 import 'widgets/flow_ui.dart';
+import 'widgets/flow_v4.dart';
 
 class _FlowOption {
   const _FlowOption(this.key, this.label, this.emoji, this.light, this.dark);
@@ -87,8 +88,6 @@ class _FlowPeriodCalendarState extends ConsumerState<FlowPeriodCalendar> {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
-    final s = context.tokens.shadcn;
     final cycleLength = ref.watch(effectiveCycleLengthProvider);
     final user = ref.watch(userStoreProvider);
     final periodLength = user.periodLength;
@@ -111,100 +110,84 @@ class _FlowPeriodCalendarState extends ConsumerState<FlowPeriodCalendar> {
       final record = logs.where((l) => l['log_date'] == key).firstOrNull;
       final predicted = !widget.trackingOnly && record == null && phase.isPeriodDay;
       final future = _isFuture(day);
-      final fertile = !widget.trackingOnly && phase.isFertileDay && !isLogged;
       final ovulation = !widget.trackingOnly && phase.isOvulationDay && !isLogged;
+      final fertile = !widget.trackingOnly && (phase.isFertileDay || phase.isOvulationDay) && !isLogged && !predicted;
       final intensity = record?['flow_intensity'] as String?;
       final spotting = intensity == 'spotting';
       final isToday = key == todayKey;
       final disabled = future || pending || (widget.fromDate != null && key.compareTo(widget.fromDate!) < 0);
 
       Color? bg;
-      Color fg;
-      if (isLogged) {
-        if (intensity == 'heavy') {
-          bg = dk(context, op(TwColors.red500, 0.9), op(TwColors.red600, 0.8));
-          fg = TwColors.white;
-        } else if (intensity == 'light') {
-          bg = dk(context, TwColors.red200, op(TwColors.red900, 0.4));
-          fg = dk(context, TwColors.red800, TwColors.red300);
-        } else {
-          bg = dk(context, op(TwColors.red400, 0.8), op(TwColors.red500, 0.6));
-          fg = TwColors.white;
-        }
-      } else if (predicted) {
-        bg = dk(context, op(TwColors.red100, 0.6), op(TwColors.red900, 0.2));
-        fg = dk(context, TwColors.red600, TwColors.red400);
-      } else if (ovulation) {
-        bg = dk(context, TwColors.pink200, op(TwColors.pink800, 0.4));
-        fg = dk(context, TwColors.pink800, TwColors.pink300);
-      } else if (fertile) {
-        bg = dk(context, TwColors.pink100, op(TwColors.pink900, 0.3));
-        fg = dk(context, TwColors.pink700, TwColors.pink400);
-      } else if (future) {
-        fg = op(s.mutedForeground, 0.4);
-      } else {
-        fg = s.foreground;
+      var fg = V4.ink;
+      var weight = FontWeight.w500;
+      if (fertile) {
+        bg = FlowColors.lavTint;
+        fg = V4.lavInk;
+        weight = FontWeight.w600;
       }
-      final dotColor = switch (intensity) { 'light' => TwColors.red300, 'heavy' => TwColors.red600, _ => TwColors.red400 };
+      if (predicted) {
+        bg = V4.white;
+        fg = V4.primaryText;
+        weight = FontWeight.w600;
+      }
+      if (future && !fertile && !predicted) fg = V4.soft2;
+      if (isToday) weight = FontWeight.w700;
+      if (isLogged) {
+        bg = switch (intensity) { 'light' => FlowColors.coral, 'heavy' => V4.deep, _ => V4.primary };
+        fg = V4.white;
+        weight = FontWeight.w700;
+      }
       Widget cell = Container(
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+        decoration: BoxDecoration(
+          color: bg,
+          borderRadius: BorderRadius.circular(14),
+          border: isToday ? Border.all(color: V4.primary, width: 2) : null,
+        ),
         alignment: Alignment.center,
         child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
-          Center(child: Text('${day.day}', style: TextStyle(fontSize: 12, fontWeight: FontWeight.w500, height: 16 / 12, color: fg))),
-          if (isLogged) Positioned(left: 0, right: 0, bottom: 2, child: Center(child: _dot(6, dotColor))),
-          if (spotting) Positioned(left: 0, right: 0, bottom: 2, child: Center(child: _dot(6, TwColors.blue400))),
-          if (predicted && !isLogged)
-            Positioned(left: 0, right: 0, bottom: 2, child: Center(child: _dot(4, dk(context, TwColors.red300, TwColors.red600)))),
+          Center(child: Text('${day.day}', style: V4.t(14, weight: weight, color: fg, height: 1.2))),
+          if (spotting) Positioned(left: 0, right: 0, bottom: 5, child: Center(child: _dot(4, const Color(0xFF63ACDF)))),
+          if (predicted && !isLogged) Positioned(left: 0, right: 0, bottom: 5, child: Center(child: _dot(4, FlowColors.coral))),
+          if (ovulation) const PositionedDirectional(top: 3, end: 3, child: _Sparkle(size: 11)),
         ]),
       );
-      if (predicted) cell = DashedRRectBorder(color: dk(context, TwColors.red300, TwColors.red700), radius: 12, child: cell);
-      return LayoutBuilder(builder: (context, c) {
-        Widget body = isToday
-            ? Stack(clipBehavior: Clip.none, children: [
-                Positioned(left: -3, top: -3, right: -3, bottom: -3, child: _todayRing(context, s, cell)),
-              ])
-            : cell;
-        if (ovulation) {
-          body = Stack(clipBehavior: Clip.none, children: [
-            Positioned.fill(child: body),
-            const PositionedDirectional(top: -2, end: -2, child: Text('🌸', style: TextStyle(fontSize: 8, height: 1))),
-          ]);
-        }
-        return Semantics(
-          button: true,
-          enabled: !disabled,
-          toggled: isLogged,
-          label: flowFormat(day, 'd MMMM yyyy'),
-          child: KeyedSubtree(
-            key: ValueKey('flow-day-$key'),
-            child: PressScale(
-              scale: 0.85,
-              enabled: !future,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: disabled ? null : () => _tapDay(day, logs),
-                child: SizedBox(width: c.maxWidth, height: c.maxWidth, child: body),
-              ),
+      if (predicted && !isToday) cell = DashedRRectBorder(color: FlowColors.coral, radius: 14, width: 1.5, dash: 4, gap: 3, child: cell);
+      return Semantics(
+        button: true,
+        enabled: !disabled,
+        toggled: isLogged,
+        label: flowFormat(day, 'd MMMM yyyy'),
+        child: KeyedSubtree(
+          key: ValueKey('flow-day-$key'),
+          child: PressScale(
+            scale: 0.9,
+            enabled: !future,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: disabled ? null : () => _tapDay(day, logs),
+              child: SizedBox(height: 44, child: cell),
             ),
           ),
-        );
-      });
+        ),
+      );
     }
 
     final cells = <Widget>[
-      for (var i = 0; i < leading; i++) const SizedBox(),
+      for (var i = 0; i < leading; i++) const SizedBox(height: 44),
       for (var d = 1; d <= daysInMonth; d++) dayCell(DateTime(_month.year, _month.month, d)),
     ];
     Widget grid(List<Widget> items) {
       final rows = <Widget>[];
       for (var i = 0; i < items.length; i += 7) {
-        if (i > 0) rows.add(const SizedBox(height: 4));
-        rows.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          for (var j = 0; j < 7; j++) ...[
-            if (j > 0) const SizedBox(width: 4),
-            Expanded(child: AspectRatio(aspectRatio: 1, child: i + j < items.length ? items[i + j] : const SizedBox())),
-          ],
-        ]));
+        rows.add(Padding(
+          padding: const EdgeInsets.only(top: 4),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            for (var j = 0; j < 7; j++) ...[
+              if (j > 0) const SizedBox(width: 4),
+              Expanded(child: i + j < items.length ? items[i + j] : const SizedBox(height: 44)),
+            ],
+          ]),
+        ));
       }
       return Column(children: rows);
     }
@@ -213,108 +196,123 @@ class _FlowPeriodCalendarState extends ConsumerState<FlowPeriodCalendar> {
       tr('day_sun_short', 'B'), tr('day_mon_short', 'BE'), tr('day_tue_short', 'ÇA'), tr('day_wed_short', 'Ç'),
       tr('day_thu_short', 'CA'), tr('day_fri_short', 'C'), tr('day_sat_short', 'Ş'),
     ];
-    Widget legend(Widget dot, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
-          dot,
+    Widget legend(Widget mark, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
+          mark,
           const SizedBox(width: 6),
-          Text(label, style: TextStyle(fontSize: 10, height: 1.5, color: s.mutedForeground)),
+          Text(label, style: V4.t(11, color: V4.soft2, height: 1.3)),
         ]);
+    Widget square(Color? color, {bool dashed = false}) {
+      final box = Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)));
+      return dashed ? DashedRRectBorder(color: FlowColors.coral, radius: 4, width: 1.5, dash: 3, gap: 2, child: box) : box;
+    }
+
+    Widget monthButton(String label, String icon, int delta) => Semantics(
+          button: true,
+          label: label,
+          excludeSemantics: true,
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: () => setState(() => _month = DateTime(_month.year, _month.month + delta, 1)),
+            child: Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: const BoxDecoration(color: V4.bg, shape: BoxShape.circle),
+              child: V4Svg(icon, size: 18, strokeWidth: 1.7),
+            ),
+          ),
+        );
 
     return AFadeIn(
-      child: ACard(
+      child: V4Card(
+        padding: const EdgeInsets.fromLTRB(14, 16, 14, 14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 2),
             child: Row(children: [
-              Expanded(child: Text(tr('flowperiodcalendar_period_teqvimi_d04269', 'Period Təqvimi'), style: context.aText.heading(context.aText.aCardTitle))),
-              AIconSquareButton(
-                size: 28,
-                onTap: () => setState(() => _month = DateTime(_month.year, _month.month - 1, 1)),
-                icon: const AIcon(AIcons.chevronLeft, size: 14, mirrorInRtl: true),
+              monthButton(trInline('flow_period_calendar.dart', 'Əvvəlki ay'), FlowIcons.chevronLeft, -1),
+              Expanded(
+                child: Semantics(
+                  header: true,
+                  child: Text(flowFormat(_month, 'MMMM yyyy'), textAlign: TextAlign.center, style: V4.t(17, weight: FontWeight.w700, height: 1.25)),
+                ),
               ),
+              monthButton(trInline('flow_period_calendar.dart', 'Növbəti ay'), FlowIcons.chevronRight, 1),
+            ]),
+          ),
+          const SizedBox(height: 12),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 4),
+            child: Row(children: [
+              const V4Svg(FlowIcons.drop, size: 16, color: V4.primaryText),
               const SizedBox(width: 8),
-              ConstrainedBox(
-                constraints: const BoxConstraints(minWidth: 100),
-                child: Text(flowFormat(_month, 'MMMM yyyy'), textAlign: TextAlign.center, style: aSectionLinkStyle(context, color: a.ink)),
-              ),
-              const SizedBox(width: 8),
-              AIconSquareButton(
-                size: 28,
-                onTap: () => setState(() => _month = DateTime(_month.year, _month.month + 1, 1)),
-                icon: const AIcon(AIcons.chevronRight, size: 14, mirrorInRtl: true),
+              Expanded(
+                child: Text(tr('flowperiodcalendar_gune_toxunaraq_period_gunlerin_3b5f8a', 'Günə toxunaraq period günlərini qeyd edin'),
+                    style: V4.t(12, color: V4.soft2, height: 1.35)),
               ),
             ]),
           ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Row(children: [
-              AIcon(AIcons.droplets, size: 13, color: a.inkSoft),
-              const SizedBox(width: 6),
-              Expanded(child: Text(tr('flowperiodcalendar_gune_toxunaraq_period_gunlerin_3b5f8a', 'Günə toxunaraq period günlərini qeyd edin'), style: context.aText.aListSub)),
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: Semantics(
-              button: true,
-              enabled: !pending,
-              child: GestureDetector(
-                behavior: HitTestBehavior.opaque,
-                onTap: pending
-                    ? null
-                    : () {
-                        if (todayHasFlow) {
-                          _tapDay(flowNow(), logs);
-                          return;
-                        }
-                        ref.read(recordPeriodDaysMutation.notifier).mutate(
-                              PeriodWrite(dates: [flowNow()], flow: 'unspecified'),
-                              onSuccess: (_, _, _) => toast?.success(tr('flow_day_saved', 'Günün qeydi saxlanıldı')),
-                              onError: (_, _, _) => toast?.error(tr('flow_save_failed', 'Qeyd saxlanılmadı. Yenidən cəhd edin.')),
-                            );
-                      },
-                child: Opacity(
-                  opacity: pending ? 0.5 : 1,
-                  child: Container(
-                    padding: const EdgeInsets.symmetric(vertical: 12),
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: dk(context, TwColors.red100, op(TwColors.red900, 0.3)), borderRadius: BorderRadius.circular(12)),
-                    child: Text(
+          const SizedBox(height: 12),
+          Semantics(
+            button: true,
+            enabled: !pending,
+            toggled: todayHasFlow,
+            child: GestureDetector(
+              behavior: HitTestBehavior.opaque,
+              onTap: pending
+                  ? null
+                  : () {
+                      if (todayHasFlow) {
+                        _tapDay(flowNow(), logs);
+                        return;
+                      }
+                      ref.read(recordPeriodDaysMutation.notifier).mutate(
+                            PeriodWrite(dates: [flowNow()], flow: 'unspecified'),
+                            onSuccess: (_, _, _) => toast?.success(tr('flow_day_saved', 'Günün qeydi saxlanıldı')),
+                            onError: (_, _, _) => toast?.error(tr('flow_save_failed', 'Qeyd saxlanılmadı. Yenidən cəhd edin.')),
+                          );
+                    },
+              child: Opacity(
+                opacity: pending ? 0.5 : 1,
+                child: Container(
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: todayHasFlow ? V4.primary : V4.pinkTint, borderRadius: BorderRadius.circular(24)),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    V4Svg(FlowIcons.drop, size: 17, color: todayHasFlow ? V4.white : V4.primaryText),
+                    const SizedBox(width: 8),
+                    Text(
                       todayHasFlow ? tr('flow_today_recorded', 'Bu gün qeyd olunub') : tr('flow_had_flow_today', 'Bu gün axın oldu'),
-                      style: TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w600, color: dk(context, TwColors.red800, TwColors.red200)),
+                      style: V4.t(14, weight: FontWeight.w700, color: todayHasFlow ? V4.white : V4.primaryText, height: 1.2),
                     ),
-                  ),
+                  ]),
                 ),
               ),
             ),
           ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(children: [
-              for (var i = 0; i < 7; i++) ...[
-                if (i > 0) const SizedBox(width: 4),
-                Expanded(
-                  child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 4),
-                    child: Text(dayLabels[i], textAlign: TextAlign.center, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: a.inkFaint, height: 1.5)),
-                  ),
+          const SizedBox(height: 12),
+          Row(children: [
+            for (var i = 0; i < 7; i++) ...[
+              if (i > 0) const SizedBox(width: 4),
+              Expanded(
+                child: Padding(
+                  padding: const EdgeInsets.symmetric(vertical: 4),
+                  child: Text(dayLabels[i], textAlign: TextAlign.center, style: V4.t(11, weight: FontWeight.w600, color: V4.soft, height: 1.3)),
                 ),
-              ],
-            ]),
-          ),
+              ),
+            ],
+          ]),
           grid(cells),
           Container(
-            margin: const EdgeInsets.only(top: 16),
-            padding: const EdgeInsets.only(top: 12),
-            decoration: BoxDecoration(border: Border(top: BorderSide(color: s.border))),
-            child: Wrap(alignment: WrapAlignment.center, crossAxisAlignment: WrapCrossAlignment.center, spacing: 12, runSpacing: 12, children: [
-              legend(_dot(12, TwColors.red400), tr('flowperiodcalendar_qeyd_edilen_d67bc1', 'Qeyd edilən')),
+            margin: const EdgeInsets.only(top: 12),
+            padding: const EdgeInsets.only(top: 10),
+            decoration: const BoxDecoration(border: Border(top: BorderSide(color: FlowColors.divider))),
+            child: Wrap(spacing: 14, runSpacing: 8, children: [
+              legend(square(V4.primary), tr('flowperiodcalendar_qeyd_edilen_d67bc1', 'Qeyd edilən')),
               if (!widget.trackingOnly) ...[
-                legend(
-                  DashedRRectBorder(color: TwColors.red300, radius: 6, child: _dot(12, TwColors.red200)),
-                  tr('untranslated_proqnoz_rt0tdx', 'Proqnoz'),
-                ),
-                legend(_dot(12, TwColors.pink300), tr('flowperiodcalendar_mehsuldar_7ab8a5', 'Məhsuldar')),
-                legend(const Text('🌸', style: TextStyle(fontSize: 12, height: 16 / 12)), tr('untranslated_ovulyasiya_h9aw8t', 'Ovulyasiya')),
+                legend(square(null, dashed: true), tr('untranslated_proqnoz_rt0tdx', 'Proqnoz')),
+                legend(square(FlowColors.lavTint), tr('flowperiodcalendar_mehsuldar_7ab8a5', 'Məhsuldar')),
+                legend(const _Sparkle(size: 12), tr('untranslated_ovulyasiya_h9aw8t', 'Ovulyasiya')),
               ],
             ]),
           ),
@@ -323,14 +321,19 @@ class _FlowPeriodCalendarState extends ConsumerState<FlowPeriodCalendar> {
     );
   }
 
-  Widget _todayRing(BuildContext context, ShadcnTokens s, Widget cell) => Container(
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), border: Border.all(color: s.primary, width: 2)),
-        padding: const EdgeInsets.all(1),
-        child: Container(decoration: BoxDecoration(color: s.background, borderRadius: BorderRadius.circular(13)), child: cell),
-      );
-
   static Widget _dot(double size, Color color) =>
       Container(width: size, height: size, decoration: BoxDecoration(color: color, shape: BoxShape.circle));
+}
+
+/// The four-point ovulation sparkle (`#AB84EE`, viewBox 14).
+class _Sparkle extends StatelessWidget {
+  const _Sparkle({required this.size});
+  final double size;
+  @override
+  Widget build(BuildContext context) => V4Svg(
+        '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 14 14"><path fill="#AB84EE" d="M7 0l1.6 5.4L14 7l-5.4 1.6L7 14l-1.6-5.4L0 7l5.4-1.6z"/></svg>',
+        size: size,
+      );
 }
 
 class _FlowPickerSheet extends ConsumerWidget {

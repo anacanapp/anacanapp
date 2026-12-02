@@ -220,7 +220,8 @@ void main() {
     testWidgets('flow / mommy bodies come from the stage registry (nothing until registered)', (tester) async {
       await pumpHome(tester, stage: 'flow');
       expect(find.byKey(const ValueKey('bump-hero')), findsNothing);
-      expect(find.byKey(const ValueKey('dashboard-topbar')), findsOneWidget);
+      // v4: the flow body draws its own headline, so the frame has no greeting top bar.
+      expect(find.byKey(const ValueKey('dashboard-topbar')), findsNothing);
       expect(find.byKey(const ValueKey('medical-disclaimer')), findsOneWidget);
     });
 

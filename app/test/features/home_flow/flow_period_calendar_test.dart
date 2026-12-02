@@ -1,6 +1,7 @@
 // Ported from: src/components/flow/FlowPeriodCalendar.test.tsx (+ day-state widget cases)
 import 'package:anacan/design/design.dart';
 import 'package:anacan/features/home_flow/flow_period_calendar.dart';
+import 'package:anacan/features/home_flow/widgets/flow_v4.dart' show FlowColors;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -83,7 +84,7 @@ void main() {
       final containers = tester.widgetList<Container>(find.descendant(of: day(key), matching: find.byType(Container)));
       for (final c in containers) {
         final d = c.decoration;
-        if (d is BoxDecoration && d.color != null && d.borderRadius == BorderRadius.circular(12)) return d.color;
+        if (d is BoxDecoration && d.color != null && d.borderRadius == BorderRadius.circular(14)) return d.color;
       }
       return null;
     }
@@ -93,14 +94,19 @@ void main() {
       env.repo.periodLogs = [
         {'id': 'a', 'log_date': '2026-09-10', 'flow_intensity': 'heavy'},
         {'id': 'b', 'log_date': '2026-09-11', 'flow_intensity': 'light'},
+        {'id': 'c', 'log_date': '2026-09-09', 'flow_intensity': 'medium'},
       ];
       await pumpCalendar(tester);
-      expect(bgOf(tester, '2026-09-10'), TwColors.red500.withValues(alpha: 0.9)); // logged heavy
-      expect(bgOf(tester, '2026-09-11'), TwColors.red200); // logged light
-      expect(bgOf(tester, '2026-09-12'), TwColors.red100.withValues(alpha: 0.6)); // predicted
-      expect(bgOf(tester, '2026-09-20'), TwColors.pink100); // fertile
-      expect(bgOf(tester, '2026-09-24'), TwColors.pink200); // ovulation
-      expect(find.descendant(of: day('2026-09-24'), matching: find.text('🌸')), findsOneWidget);
+      // v4 (PeriodStat artboard): recorded #D93A40 (light / heavy one step lighter / darker), predicted white with a
+      // dashed coral border, fertile + ovulation #EFE9FD, ovulation sparkle.
+      expect(bgOf(tester, '2026-09-09'), V4.primary); // logged
+      expect(bgOf(tester, '2026-09-10'), V4.deep); // logged heavy
+      expect(bgOf(tester, '2026-09-11'), FlowColors.coral); // logged light
+      expect(bgOf(tester, '2026-09-12'), V4.white); // predicted
+      expect(bgOf(tester, '2026-09-20'), FlowColors.lavTint); // fertile
+      expect(bgOf(tester, '2026-09-24'), FlowColors.lavTint); // ovulation
+      expect(find.descendant(of: day('2026-09-24'), matching: find.byType(V4Svg)), findsOneWidget);
+      expect(find.descendant(of: day('2026-09-20'), matching: find.byType(V4Svg)), findsNothing);
       expect(bgOf(tester, '2026-09-16'), isNull); // plain day
       // today (14th, predicted) carries the 2px primary ring
       final ring = tester.widgetList<Container>(find.descendant(of: day('2026-09-14'), matching: find.byType(Container))).where((c) {

@@ -10,6 +10,7 @@ import '../../state/user_store.dart';
 import 'data/flow_hooks.dart';
 import 'flow_platform.dart';
 import 'widgets/flow_ui.dart';
+import 'widgets/flow_v4.dart';
 
 /// Cycle anchor when it is not the Flow profile's (the Mommy module computes its own).
 class SymptomAnchor {
@@ -86,8 +87,9 @@ class SymptomPatternReport extends ConsumerWidget {
 
     if (!isPremium) {
       return AFadeIn(
-        child: ACard(
-          variant: ACardVariant.cta,
+        child: V4Card(
+          radius: 24,
+          padding: const EdgeInsets.all(16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Container(
@@ -124,60 +126,67 @@ class SymptomPatternReport extends ConsumerWidget {
       return const FlowSkeletonCard(titleWidthFactor: 0.5, bars: [(height: 48, radius: 14), (height: 48, radius: 14)]);
     }
     final patterns = symptomPatterns(q.data ?? const [], symptomsList, lastPeriodDate: lpd, cycleLength: cl, periodLength: pl);
+    Widget head(String sub) => Row(children: [
+          const V4IconTile(size: 42, radius: 14, tint: FlowColors.greenTint, ink: V4.greenInk, svg: FlowIcons.pulse, iconSize: 20),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Semantics(header: true, child: Text(title, style: V4.t(15, weight: FontWeight.w700, height: 1.3))),
+              const SizedBox(height: 2),
+              Text(sub, style: V4.t(12, color: V4.soft2, height: 1.45)),
+            ]),
+          ),
+        ]);
     if (patterns.isEmpty) {
-      return ACard(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(title, style: x.heading(x.aCardTitle))),
-          Text(
-              tr('symptompatternreport_hele_kifayet_qeder_data_yoxdur_8ad930',
-                  'Hələ kifayət qədər data yoxdur. Gündəlik simptomlarınızı qeyd edin və 1-2 tsikldən sonra burada paylanma görəcəksiniz.'),
-              style: x.aListSub),
-        ]),
+      return V4Card(
+        radius: 24,
+        padding: const EdgeInsets.all(16),
+        child: head(tr('symptompatternreport_hele_kifayet_qeder_data_yoxdur_8ad930',
+            'Hələ kifayət qədər data yoxdur. Gündəlik simptomlarınızı qeyd edin və 1-2 tsikldən sonra burada paylanma görəcəksiniz.')),
       );
     }
     final phases = _phaseLabel();
     return AFadeIn(
-      child: ACard(
+      child: V4Card(
+        radius: 24,
+        padding: const EdgeInsets.all(16),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 8),
-            child: Row(children: [
-              Expanded(child: Text(title, style: x.heading(x.aCardTitle))),
-              Text(tr('flowmoodchart_son_90_gun', 'Son 90 gün'), style: aSectionLinkStyle(context, color: a.inkSoft)),
-            ]),
-          ),
-          Padding(
-            padding: const EdgeInsets.only(bottom: 6),
-            child: Text(tr('symptompatternreport_son_90_gun_uzre_top_5_simptom__c1b6a8', 'Son 90 gün üzrə top 5 simptom və dominant faza:'), style: x.aListSub),
-          ),
+          head('${tr('flowmoodchart_son_90_gun', 'Son 90 gün')} · ${tr('symptompatternreport_son_90_gun_uzre_top_5_simptom__c1b6a8', 'Son 90 gün üzrə top 5 simptom və dominant faza:')}'),
+          const SizedBox(height: 6),
           for (var i = 0; i < patterns.length; i++)
             Container(
-              padding: const EdgeInsets.symmetric(vertical: 14),
-              decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: a.line))),
+              padding: const EdgeInsets.symmetric(vertical: 12),
+              decoration: BoxDecoration(border: i == 0 ? null : const Border(top: BorderSide(color: FlowColors.divider))),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
-                  AListIcon(background: a.surfaceSoft, child: Text(patterns[i].emoji, style: const TextStyle(fontSize: 17))),
-                  const SizedBox(width: 13),
+                  Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: V4.bg, borderRadius: BorderRadius.circular(13)),
+                    child: Text(patterns[i].emoji, style: const TextStyle(fontSize: 17)),
+                  ),
+                  const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(patterns[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: x.aListTitle),
+                      Text(patterns[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: V4.t(14, weight: FontWeight.w700, height: 1.3)),
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           '${patterns[i].total} ${tr('symptompatternreport_defe_05c318', 'dəfə •')} ${patterns[i].percentage}% '
                           '${(phases[patterns[i].dominantPhase] ?? (patterns[i].dominantPhase, '•')).$2} '
                           '${(phases[patterns[i].dominantPhase] ?? (patterns[i].dominantPhase, '•')).$1}',
-                          style: x.aListSub,
+                          style: V4.t(12, color: V4.soft2, height: 1.3),
                         ),
                       ),
                     ]),
                   ),
-                  const SizedBox(width: 13),
-                  Text('${patterns[i].percentage}%', style: x.aListValue),
+                  const SizedBox(width: 12),
+                  Text('${patterns[i].percentage}%', style: V4.t(14, weight: FontWeight.w700, color: V4.primaryText)),
                 ]),
                 Padding(
-                  padding: const EdgeInsetsDirectional.only(start: 53),
-                  child: AInlineBar(percent: patterns[i].percentage.toDouble()),
+                  padding: const EdgeInsetsDirectional.only(start: 52, top: 8),
+                  child: V4Progress(value: patterns[i].percentage / 100, height: 6),
                 ),
               ]),
             ),

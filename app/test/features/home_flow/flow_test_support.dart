@@ -1,6 +1,9 @@
 // Ported from: (test support) — vi.mock setups of src/components/flow/*.test.tsx: a fake FlowRepository instead of
 // the supabase client, a frozen DomainClock instead of vi.setSystemTime, in-memory stores.
 import 'dart:async';
+import 'dart:io';
+
+import 'package:flutter/services.dart';
 
 import 'package:anacan/core/cache/cache.dart';
 import 'package:anacan/core/data/data.dart' hide Row;
@@ -162,6 +165,7 @@ class FlowTestEnv {
       flowOutboxProvider.overrideWithValue(outbox),
       flowProfileRowProvider.overrideWithValue(profile),
       flowRefreshProfileProvider.overrideWithValue(() async {}),
+      flowWaterProvider.overrideWith((ref) => FlowWater(glasses: water, target: 8, add: () => water++)),
       ...extra,
     ]);
     final store = container.read(userStoreProvider.notifier);
@@ -173,6 +177,9 @@ class FlowTestEnv {
   }
 
   final FakeFlowRepository repo = FakeFlowRepository();
+
+  /// Glasses behind the home's water tracker ([flowWaterProvider]).
+  int water = 0;
   final DateTime? lastPeriod;
   final String? uid;
   final OfflineOutbox? outbox;
@@ -221,8 +228,24 @@ Future<void> settle(WidgetTester tester) async {
   await tester.pump(const Duration(seconds: 2));
 }
 
+bool _uiFontLoaded = false;
+
+/// The v4 UI font (`AFonts.ui`, Plus Jakarta Sans UI) next to the shared harness fonts.
+Future<void> loadUiFont() async {
+  if (_uiFontLoaded) return;
+  _uiFontLoaded = true;
+  final loader = FontLoader(AFonts.ui);
+  final files = Directory('assets/fonts/plus_jakarta_sans').listSync().whereType<File>().where((f) => f.path.endsWith('.ttf')).toList()
+    ..sort((a, b) => a.path.compareTo(b.path));
+  for (final f in files) {
+    loader.addFont(Future<ByteData>.value(ByteData.view(Uint8List.fromList(f.readAsBytesSync()).buffer)));
+  }
+  await loader.load();
+}
+
 Future<void> goldenSettle(WidgetTester tester) async {
   await loadAnacanFonts();
+  await loadUiFont();
   await settle(tester);
   await settleSvgs(tester);
 }

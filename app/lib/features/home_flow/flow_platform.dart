@@ -14,6 +14,8 @@ import '../../core/auth/auth_providers.dart';
 import '../../domain/cycle/health_cycle.dart' show PeriodDay;
 import '../../domain/cycle/cycle_utils.dart' show CyclePhaseInfo;
 import '../../domain/notifications/local_notification_plan.dart' show StoredNotification;
+import '../home/dashboard/water_widget.dart' show waterFallbackTargets;
+import '../home/data/daily_logs.dart' show dailyLogsProvider;
 
 /// Health export of saved period days (Apple Health / Health Connect). Minimal local interface; the
 /// native layer implements it with `syncPeriodDaysToHealth` from domain/cycle/health_cycle.dart.
@@ -119,3 +121,22 @@ final flowProfileRowProvider = Provider<Map<String, dynamic>?>((ref) => ref.watc
 /// `useAuth().refreshProfile`.
 final flowRefreshProfileProvider =
     Provider<Future<void> Function()>((ref) => () => ref.read(authControllerProvider.notifier).refreshProfile());
+
+/// Today's water glasses and the "+1 glass" action of the cycle home's "Su" tracker (v4 PeriodMain). The default
+/// reads the home feature's daily-logs controller (the same data the WaterWidget slot showed); tests override it.
+class FlowWater {
+  const FlowWater({required this.glasses, required this.target, required this.add});
+  final int glasses;
+  final int target;
+  final void Function() add;
+}
+
+final flowWaterProvider = Provider<FlowWater>((ref) {
+  ref.watch(dailyLogsProvider);
+  final controller = ref.read(dailyLogsProvider.notifier);
+  return FlowWater(
+    glasses: controller.waterToday(),
+    target: waterFallbackTargets['flow'] ?? 8,
+    add: () => controller.updateWaterIntake(1),
+  );
+});

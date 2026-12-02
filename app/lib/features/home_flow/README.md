@@ -59,6 +59,7 @@ Generated data: `node app/tool/ttc/gen_flow_data.mjs` (byte-for-byte reproducibl
 
 ## Visual uncertainties / deviations
 
+* v4 (Yeni Dizayn): the cycle trend chart is now a CustomPainter (`_TrendPainter`, 320x190 viewBox with a 21-35 normal band, average line, `#n` labels) as in artboard PeriodStat; the notes below on fl_chart apply to the mood chart only.
 * Charts (recharts → fl_chart): monotone curves approximated by `isCurved + preventCurveOverShooting`; no axis tick
   marks (recharts draws 6 px ticks); tooltips are fl_chart touch tooltips (position/arrow differ, CycleTrend shows
   `#n` + `Uzunluq : N gün`, Mood shows the date + rows); Y ticks of the trend chart fixed to recharts' nice ticks

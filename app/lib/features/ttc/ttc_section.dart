@@ -16,6 +16,7 @@ import '../home_flow/data/flow_repository.dart';
 import '../home_flow/flow_platform.dart';
 import '../home_flow/widgets/flow_common.dart';
 import '../home_flow/widgets/flow_ui.dart';
+import '../home_flow/widgets/flow_v4.dart' show FlowSegmented;
 import 'ttc.dart';
 
 // TtcSection.tsx literals.
@@ -225,21 +226,17 @@ class _FlowGoalSectionState extends ConsumerState<FlowGoalSection> {
       _state = Map<String, Object?>.from(pState);
     }
     if (uid == null) return const SizedBox.shrink();
-    final a = context.a;
+    // v4 (PeriodMain artboard): `margin-top 18; height 52; padding 4; radius 26; white .7`.
     return Padding(
-      padding: const EdgeInsets.only(top: 22),
+      padding: const EdgeInsets.only(top: 18),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: EdgeInsets.only(bottom: _goal == 'conceive' ? 12 : 0),
-          child: Semantics(
+          child: FlowSegmented<String>(
             label: t('goal_title'),
-            child: _CxSeg<String>(
-              background: a.surface,
-              shadow: a.cardShadow,
-              items: [('track', '🌙 ${t('goal_track')}'), ('conceive', '🌱 ${t('goal_conceive')}')],
-              selected: _goal,
-              onTap: (g) => unawaited(_changeGoal(uid, t, g)),
-            ),
+            items: [('track', t('goal_track')), ('conceive', t('goal_conceive'))],
+            selected: _goal,
+            onTap: (g) => unawaited(_changeGoal(uid, t, g)),
           ),
         ),
         if (_goal == 'conceive')

@@ -57,19 +57,20 @@ List<Widget> _dashboardSlivers(BuildContext context, WidgetRef ref, DateTime Fun
     // v4: the bump home opens with its own headline (week · day, trimester, mode switcher).
     if (lifeStage == 'bump')
       box(const BumpHeader())
-    else if (lifeStage != 'mommy') // v4 mommy: MommyDashboard draws its own header.
+    // v4 mommy / flow: the stage body draws its own header (recovery keeps the calm greeting bar).
+    else if (lifeStage != 'mommy' && (lifeStage != 'flow' || recovering))
       box(_TopBar(lifeStage: lifeStage!, name: name, recovering: recovering, now: now)),
     if (recovering)
       box(homeSlot(context, slots.recoveryHome))
     else ...[
       // Story row (az; app_settings.dashboard_stories off / admin / on). v4 bump: "Kəşf et" below the body.
-      if (lifeStage != 'bump' && lifeStage != 'mommy') box(DashboardStories(stage: lifeStage!)),
+      if (lifeStage != 'bump' && lifeStage != 'mommy' && lifeStage != 'flow') box(DashboardStories(stage: lifeStage!)),
       if (slots.bannerSlot != null) box(Padding(padding: const EdgeInsets.only(bottom: 8), child: slots.bannerSlot!(context, 'home_top'))),
       if (slots.adFreeOffer != null) box(slots.adFreeOffer!(context, 'top')),
       // Anacan Recap 2026: only while anacan_recap_v1 says available.
       box(RecapHomeCard(onOpen: () => nav.navigate('recap'))),
       ...buildHomeStageSlivers(context, lifeStage!),
-      if (lifeStage == 'bump' || lifeStage == 'mommy') box(Padding(padding: const EdgeInsets.only(top: 26), child: DashboardStories(stage: lifeStage))),
+      if (lifeStage == 'bump' || lifeStage == 'mommy' || lifeStage == 'flow') box(Padding(padding: const EdgeInsets.only(top: 26), child: DashboardStories(stage: lifeStage))),
       if (slots.adInlineAnchor != null) box(slots.adInlineAnchor!(context, 'home_banner')),
     ],
     // Daily summary auto-syncs to the partner in the background.
@@ -148,10 +149,8 @@ class DashboardSky extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final lifeStage = ref.watch(userStoreProvider.select((s) => s.lifeStage));
-    // v4 bump: transparent over the shell's V4PageBackground.
-    if (lifeStage != 'flow') return const SizedBox.shrink(); // v4 bump + mommy: transparent
-    return const ASky();
+    // v4: no watercolor sky; every stage is transparent over the shell's V4PageBackground.
+    return const SizedBox.shrink();
   }
 }
 

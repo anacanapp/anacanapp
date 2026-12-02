@@ -23,7 +23,7 @@ void main() {
     await tester.pumpWidget(env.wrap(section()));
     await settle(tester);
     expect(find.byType(FertilityRing), findsNothing);
-    await tester.tap(find.bySemanticsLabel('🌱 Hamilə qalmaq'));
+    await tester.tap(find.bySemanticsLabel('Hamilə qalmaq'));
     await settle(tester);
     final patch = env.repo.calls.firstWhere((c) => c.$1 == 'updateProfile').$2! as Map;
     expect(patch['flow_goal'], 'conceive');

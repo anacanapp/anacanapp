@@ -452,9 +452,10 @@ class PeriodTrackerView extends ConsumerWidget {
             )),
       Text(t('period_tracking_note'), style: x.aListSub),
     ];
+    // Transparent: the shell's sub-screen frame paints the v4 page background.
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: const Color(0x00000000),
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 96), // .a-shell, pb-24
           children: [

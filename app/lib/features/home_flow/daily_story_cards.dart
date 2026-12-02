@@ -11,6 +11,7 @@ import '../../state/user_store.dart';
 import 'data/flow_hooks.dart';
 import 'data/phase_info.dart';
 import 'widgets/flow_ui.dart';
+import 'widgets/flow_v4.dart';
 
 /// `seededShuffle(arr, seed)` with JS number semantics (int32 `&`, double products before `& 0x7fffffff`).
 List<T> seededShuffle<T>(List<T> arr, String seed) {
@@ -50,7 +51,6 @@ class DailyStoryCards extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final a = context.a;
     final cycleLength = ref.watch(effectiveCycleLengthProvider);
     final user = ref.watch(userStoreProvider);
     final today = flowNow();
@@ -61,60 +61,34 @@ class DailyStoryCards extends ConsumerWidget {
     final cards = seededShuffle(insights, '${user.userId ?? 'anon'}-${ymd(today)}').take(5).toList();
     final lang = user.language;
 
-    return Padding(
-      padding: const EdgeInsets.only(top: 22),
-      child: FramerEnter(
-        fadeOnly: true,
-        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          ASectionHead(
-            title: tr('dailystorycards_bu_gun_ucun_def36c', 'Bu Gün Üçün'),
-            // format(today, 'd MMM') without a locale → date-fns English.
-            trailing: Text(formatDatePattern(today, 'd MMM', language: 'en'), style: context.aText.aSectionLink),
-          ),
-          SingleChildScrollView(
+    return FramerEnter(
+      fadeOnly: true,
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        FlowSectionTitle(trInline('daily_story_cards.dart', 'Kəşf et')),
+        Padding(
+          padding: const EdgeInsets.only(top: 10),
+          child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             clipBehavior: Clip.none,
-            padding: const EdgeInsets.fromLTRB(2, 2, 2, 6),
-            child: IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (var i = 0; i < cards.length; i++) ...[
-                  if (i > 0) const SizedBox(width: 12),
-                  FramerEnter(
-                    dy: 10,
-                    delay: Duration(milliseconds: 40 * i),
-                    child: PressScale(
-                      scale: 0.96,
-                      onTap: () => _open(context, cards[i], lang),
-                      child: Container(
-                        width: 196,
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(a.radiusMd)),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Container(
-                            width: 40,
-                            height: 40,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(gradient: a.gradPink, borderRadius: BorderRadius.circular(13)),
-                            child: Text((cards[i]['emoji'] as String?)?.isNotEmpty == true ? cards[i]['emoji'] as String : '✨', style: const TextStyle(fontSize: 18)),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 10, bottom: 4),
-                            child: Text(_cardText(cards[i], 'title', lang), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: a.ink, height: 1.5)),
-                          ),
-                          Text(_cardText(cards[i], 'content', lang),
-                              maxLines: 3, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 11.5, height: 1.5, color: a.inkSoft)),
-                        ]),
-                      ),
-                    ),
-                  ),
-                ],
-              ]),
-            ),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              for (var i = 0; i < cards.length; i++) ...[
+                if (i > 0) const SizedBox(width: 10),
+                _StoryTile(
+                  key: ValueKey('flow-story-${cards[i]['id']}'),
+                  emoji: (cards[i]['emoji'] as String?)?.isNotEmpty == true ? cards[i]['emoji'] as String : '✨',
+                  tint: _tints[i % _tints.length],
+                  label: _cardText(cards[i], 'title', lang),
+                  onTap: () => _open(context, cards[i], lang),
+                ),
+              ],
+            ]),
           ),
-        ]),
-      ),
+        ),
+      ]),
     );
   }
+
+  static const _tints = [Color(0xFFDDF3E3), Color(0xFFECE3FD), Color(0xFFFFE4E6), Color(0xFFD5EDFF), Color(0xFFFFF2C8)];
 
   void _open(BuildContext context, Map<String, dynamic> card, String lang) {
     showGeneralDialog<void>(
@@ -200,4 +174,46 @@ class _StorySheet extends StatelessWidget {
       ),
     );
   }
+}
+
+/// Rounded-rectangle story (`80x100; radius 24; 2.5px gradient ring + 2.5px white gap`), title below (12px w500).
+class _StoryTile extends StatelessWidget {
+  const _StoryTile({super.key, required this.emoji, required this.tint, required this.label, required this.onTap});
+  final String emoji;
+  final Color tint;
+  final String label;
+  final VoidCallback onTap;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: PressScale(
+          scale: 0.96,
+          onTap: onTap,
+          child: SizedBox(
+            width: 80,
+            child: Column(children: [
+              Container(
+                width: 80,
+                height: 100,
+                padding: const EdgeInsets.all(2.5),
+                decoration: BoxDecoration(
+                  borderRadius: BorderRadius.circular(24),
+                  gradient: V4.linear(160, const [Color(0xFFFF8D89), V4.primary]),
+                ),
+                child: Container(
+                  clipBehavior: Clip.antiAlias,
+                  decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(21.5), border: Border.all(color: V4.white, width: 2.5)),
+                  alignment: Alignment.center,
+                  child: Text(emoji, style: const TextStyle(fontSize: 30)),
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: V4.t(12, weight: FontWeight.w500, height: 1.3)),
+            ]),
+          ),
+        ),
+      );
 }
