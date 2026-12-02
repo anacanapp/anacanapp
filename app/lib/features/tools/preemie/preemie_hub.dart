@@ -2,6 +2,7 @@
 //
 // Guide for babies born before 37 weeks: corrected age, NICU, kangaroo care, feeding, infection protection and
 // danger signs (one open accordion item at a time), with a personal status card for a premature selected child.
+// v4 layout (design artboard Preemie.dc.html): the six topics are tabs, one topic shown at a time.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -12,7 +13,8 @@ import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../baby/hooks/baby_services.dart';
 import '../../baby/hooks/use_children.dart';
-import '../kit/kit.dart';
+import '../kit/kit.dart' show SafetyStrip;
+import '../v4_common/v4_tool.dart';
 
 class _Item {
   const _Item(this.id, this.emoji, this.title, this.body);
@@ -105,6 +107,54 @@ List<_Section> _sections() => [
       ]),
     ];
 
+// v4 artboard Preemie.dc.html: line icon + tint per item (the catalogue's emoji is the fallback).
+const _pe = (Color(0xFFFFF1DE), Color(0xFF9A5A00));
+const _sk = (V4.blueTint, V4.blueInk);
+const _pk = (V4.pinkTint, V4.primaryText);
+const _lv = (Color(0xFFEFE9FD), V4.lavInk);
+const _mt = (Color(0xFFE6F5EA), V4.greenInk);
+const Map<String, String> _ic = {
+  'calc': 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01',
+  'trend': 'M22 7l-8.5 8.5-5-5L2 17M16 7h6v6',
+  'syringe': 'M18 2l4 4M17 7l3-3M19 9L8.7 19.3a1 1 0 0 1-1.4 0l-2.6-2.6a1 1 0 0 1 0-1.4L15 5M9 11l4 4M5 19l-3 3M14 4l6 6',
+  'clock': 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 2',
+  'monitor': 'M3 4h18v12H3zM8 20h8M12 16v4M6 10h3l1.5-3 2 6 1.5-3H18',
+  'hand': 'M18 11V6a2 2 0 0 0-4 0v5M14 10V4a2 2 0 0 0-4 0v6M10 10.5V6a2 2 0 0 0-4 0v8M18 8a2 2 0 1 1 4 0v6a8 8 0 0 1-8 8h-2c-2.8 0-4.5-.9-6-2.4l-3.6-3.6a2 2 0 0 1 2.8-2.8L7 15',
+  'milk': 'M8 2h8M9 2v3l-2 3v12a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V8l-2-3V2M7 12h10',
+  'heart': 'M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z',
+  'home': 'M3 10l9-7 9 7v10a2 2 0 0 1-2 2h-4v-7H9v7H5a2 2 0 0 1-2-2z',
+  'shield': 'M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z',
+  'thermo': 'M14 14.8V4a2 2 0 0 0-4 0v10.8a4 4 0 1 0 4 0z',
+  'moon': 'M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z',
+  'help': 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9.1 9a3 3 0 0 1 5.8 1c0 2-3 3-3 3M12 17h.01',
+  'user': 'M12 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM4 21a8 8 0 0 1 16 0',
+  'refresh': 'M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5',
+  'plus': 'M12 5v14M5 12h14',
+  'scale': 'M12 3v18M5 7h14M5 7l-3 7a4 4 0 0 0 6 0zM19 7l-3 7a4 4 0 0 0 6 0z',
+  'drop': 'M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z',
+  'users': 'M9 4a4 4 0 1 1 0 8 4 4 0 0 1 0-8zM2 21a7 7 0 0 1 14 0M16 3.5a4 4 0 0 1 0 7.5M22 21a7 7 0 0 0-4-6.3',
+  'ban': 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM5.6 5.6l12.8 12.8',
+  'wind': 'M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2',
+};
+const Map<String, (String, (Color, Color))> _itemIcons = {
+  'c1': ('calc', _pe), 'c2': ('trend', _sk), 'c3': ('syringe', _pk), 'c4': ('clock', _lv),
+  'n1': ('monitor', _sk), 'n2': ('hand', _pk), 'n3': ('help', _lv), 'n4': ('home', _mt), 'n5': ('heart', _lv),
+  'k1': ('trend', _mt), 'k2': ('hand', _pk), 'k3': ('clock', _pe), 'k4': ('user', _sk),
+  'f1': ('milk', _mt), 'f2': ('refresh', _sk), 'f3': ('plus', _pe), 'f4': ('scale', _lv),
+  'i1': ('drop', _sk), 'i2': ('users', _pk), 'i3': ('ban', _pk), 'i4': ('shield', _mt), 'i5': ('syringe', _lv),
+  'd1': ('wind', _pk), 'd2': ('thermo', _pk), 'd3': ('milk', _pe), 'd4': ('drop', _sk),
+};
+
+/// Short tab labels of the topics.
+String _tabLabel(String id) => switch (id) {
+      'corrected' => trInline('PreemieHubScreen.tsx', 'Korreksiya olunmuş yaş'),
+      'nicu' => trInline('PreemieHubScreen.tsx', 'NICU bələdçisi'),
+      'kangaroo' => trInline('PreemieHubScreen.tsx', 'Kenquru qayğısı'),
+      'feeding' => trInline('PreemieHubScreen.tsx', 'Qidalanma'),
+      'infection' => trInline('PreemieHubScreen.tsx', 'İnfeksiyadan qorunma'),
+      _ => trInline('PreemieHubScreen.tsx', 'Nə vaxt həkimə?'),
+    };
+
 class PreemieHubScreen extends ConsumerStatefulWidget {
   const PreemieHubScreen({super.key, required this.onBack});
   final VoidCallback onBack;
@@ -114,6 +164,7 @@ class PreemieHubScreen extends ConsumerStatefulWidget {
 
 class _PreemieHubScreenState extends ConsumerState<PreemieHubScreen> {
   String? _openId;
+  String _tab = 'corrected';
 
   Future<void> _toggle(String id) async {
     await ref.read(babyCareServicesProvider).hapticLight();
@@ -126,96 +177,163 @@ class _PreemieHubScreenState extends ConsumerState<PreemieHubScreen> {
     final selected = ref.watch(childrenProvider).selectedChild;
     final age = selected == null ? null : getChildAge(selected);
     final isPremature = age?.isPremature ?? false;
-    final a = context.a;
-    final x = context.aText;
     final sections = _sections();
+    final section = sections.firstWhere((s) => s.id == _tab, orElse: () => sections.first);
 
-    return ToolPage(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ToolHeader(title: tr('preemie_hub_title', 'Preemie Bələdçisi'), eyebrow: tr('preemie_hub_eyebrow', 'Vaxtından əvvəl doğulanlar'), onBack: widget.onBack),
-        if (isPremature && age != null)
-          ACard(
-            key: const ValueKey('preemie-status'),
-            padding: const EdgeInsets.all(14),
-            color: a.peach1,
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(
-                '${selected!.name}'
-                '${age.gestationalWeeksAtBirth != null ? ' · ${age.gestationalWeeksAtBirth}${(age.gestationalExtraDays ?? 0) != 0 ? '+${age.gestationalExtraDays}' : ''} ${tr('preemie_weeks_born', 'həftəlik doğulub')}' : ''}',
-                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: a.accentInk, height: 1.5),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Opacity(
-                  opacity: 0.9,
-                  child: Text.rich(
-                    TextSpan(children: [
-                      TextSpan(text: '${tr('preemie_hub_status_corrected', 'Korreksiya olunmuş yaş')}: '),
-                      TextSpan(text: age.correctedDisplayText, style: const TextStyle(fontWeight: FontWeight.w700)),
-                      TextSpan(text: ' · ${tr('preemie_hub_status_chrono', 'Real yaş')}: ${age.displayText}'),
-                    ]),
-                    style: TextStyle(fontSize: 12, color: a.accentInk, height: 1.5),
-                  ),
-                ),
-              ),
-              if (age.correctionApplied)
-                Padding(
-                  padding: const EdgeInsets.only(top: 4),
-                  child: Opacity(
-                    opacity: 0.75,
-                    child: Text(tr('preemie_hub_status_note', 'Böyümə qrafiki, inkişaf məzmunu və oyun tövsiyələri avtomatik korreksiya olunmuş yaşla işləyir.'),
-                        style: TextStyle(fontSize: 11, color: a.accentInk, height: 1.5)),
-                  ),
-                ),
-            ]),
-          )
-        else
-          ACard(
-            padding: const EdgeInsets.all(14),
-            child: Text(
-              tr('preemie_hub_generic_intro', 'Dünyada hər 10 körpədən ~1-i vaxtından əvvəl (37 həftədən tez) doğulur. Bu bələdçi NICU günlərindən evdəki ilk aylara qədər yol göstərir.'),
-              style: TextStyle(fontSize: 12.5, color: a.bodyText, height: 1.55),
+    return V4ToolPage(children: [
+      V4ToolTop(title: tr('preemie_hub_title', 'Preemie Bələdçisi'), eyebrow: tr('preemie_hub_eyebrow', 'Vaxtından əvvəl doğulanlar'), onBack: widget.onBack, gap: 12),
+      // Intro: `radius 26; linear-gradient(150deg, #FFF, #EFE9FD); padding 16px 18px; gap 12`.
+      V4Gap(
+        top: 18,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(26),
+            gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEFE9FD)]),
+            boxShadow: V4.cardShadow,
+          ),
+          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+            const V4IconTile(
+              svg: '<path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9 10h.01M15 10h.01M10 15a3.5 3.5 0 0 0 4 0"/>',
+              size: 40,
+              radius: 14,
+              tint: V4.white,
+              ink: V4.lavInk,
+              iconSize: 20,
             ),
-          ),
-        // `space-y-3.5` (14px) collapses with the header's 18px top margin: 18px between blocks.
-        for (final section in sections) ...[
-          Padding(
-            padding: const EdgeInsets.fromLTRB(2, 18, 2, 10),
-            child: Row(children: [
-              Container(
-                width: 36,
-                height: 36,
-                alignment: Alignment.center,
-                decoration: section.iconBg(a),
-                child: AIcon(section.icon, size: 17, strokeWidth: 2.2, color: a.ink),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Text(
+                tr('preemie_hub_generic_intro', 'Dünyada hər 10 körpədən ~1-i vaxtından əvvəl (37 həftədən tez) doğulur. Bu bələdçi NICU günlərindən evdəki ilk aylara qədər yol göstərir.'),
+                style: V4.t(14, color: V4.body, height: 1.55),
               ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(section.title, style: x.aSectionTitle),
-                  if (section.intro != null)
-                    Padding(padding: const EdgeInsets.only(top: 2), child: Text(section.intro!, style: TextStyle(fontSize: 11.5, color: a.inkSoft, height: 1.45))),
-                ]),
-              ),
-            ]),
-          ),
+            ),
+          ]),
+        ),
+      ),
+      // Topic tabs: 44px chips, horizontal scroll.
+      Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: V4ChipRow(children: [
+          for (final s in sections)
+            V4Chip(
+              key: ValueKey('preemie-tab-${s.id}'),
+              label: _tabLabel(s.id),
+              selected: s.id == _tab,
+              onTap: () => setState(() {
+                _tab = s.id;
+                _openId = null;
+              }),
+            ),
+        ]),
+      ),
+      // Topic lead.
+      V4Gap(
+        top: 18,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Semantics(header: true, child: Text(section.title, style: V4.t(19, weight: FontWeight.w600, ls: -0.01, height: 1.3))),
+          if (section.intro != null) ...[
+            const SizedBox(height: 6),
+            Text(section.intro!, style: V4.t(14, color: V4.soft2, height: 1.55)),
+          ],
+        ]),
+      ),
+      if (_tab == 'corrected' && isPremature && age != null) V4Gap(top: 14, child: _status(selected!.name, age)),
+      V4Gap(
+        top: 14,
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           for (var i = 0; i < section.items.length; i++) ...[
             if (i > 0) const SizedBox(height: 10),
             _Accordion(item: section.items[i], open: _openId == section.items[i].id, onToggle: () => unawaited(_toggle(section.items[i].id))),
           ],
-        ],
-        SafetyStrip(signs: tr('safety_preemie_signs', 'Zəng edin: nəfəs çətinliyi, rəng dəyişməsi (göy/solğun), pis əmmə, hərarət və ya soyuqluq')),
-        Padding(
-          padding: const EdgeInsets.only(top: 16),
-          child: ACard(
-            padding: const EdgeInsets.all(12),
-            color: a.surfaceSoft,
+        ]),
+      ),
+      V4Gap(child: SafetyStrip(signs: tr('safety_preemie_signs', 'Zəng edin: nəfəs çətinliyi, rəng dəyişməsi (göy/solğun), pis əmmə, hərarət və ya soyuqluq'))),
+      V4Gap(
+        top: 16,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Padding(padding: EdgeInsets.only(top: 1), child: V4Svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', size: 16, color: V4.soft2)),
+          const SizedBox(width: 10),
+          Expanded(
             child: Text(
-              '⚕️ ${tr('preemie_hub_disclaimer', 'Bu məlumatlar maarifləndirici xarakter daşıyır və həkim müayinəsini/məsləhətini əvəz etmir. Körpənizlə bağlı bütün qərarları pediatrınızla birlikdə verin.')}',
-              style: TextStyle(fontSize: 10.5, color: a.inkSoft, height: 1.5),
+              tr('preemie_hub_disclaimer', 'Bu məlumatlar maarifləndirici xarakter daşıyır və həkim müayinəsini/məsləhətini əvəz etmir. Körpənizlə bağlı bütün qərarları pediatrınızla birlikdə verin.'),
+              style: V4.t(12, color: V4.soft2, height: 1.5),
             ),
           ),
+        ]),
+      ),
+    ]);
+  }
+
+  /// The selected premature child's corrected age, in the artboard's calculator card (real values, no stepper).
+  Widget _status(String name, ChildAge age) {
+    final weeksAtBirth = age.gestationalWeeksAtBirth;
+    final extra = age.gestationalExtraDays ?? 0;
+    Widget cell(String label, String value) => Expanded(
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+            decoration: BoxDecoration(color: const Color(0xD9FFFFFF), borderRadius: BorderRadius.circular(18)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(label, style: V4.t(11, color: V4.soft, height: 1.3)),
+              const SizedBox(height: 2),
+              Text(value, style: V4.t(17, weight: FontWeight.w700, height: 1.3)),
+            ]),
+          ),
+        );
+    return Container(
+      key: const ValueKey('preemie-status'),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE7E1), Color(0xFFFBC4C9)], const [0, 0.6, 1]),
+        boxShadow: V4.heroShadow,
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(children: [
+          V4IconTile(svg: '<path d="${_ic['calc']}"/>', size: 36, radius: 12, tint: V4.white, ink: V4.primaryText, iconSize: 18),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              '$name${weeksAtBirth != null ? ' · $weeksAtBirth${extra != 0 ? '+$extra' : ''} ${tr('preemie_weeks_born', 'həftəlik doğulub')}' : ''}',
+              style: V4.t(15, weight: FontWeight.w600, height: 1.3),
+            ),
+          ),
+        ]),
+        const SizedBox(height: 14),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          cell(trInline('PreemieHubScreen.tsx', 'Doğulduğu gündən'), age.displayText),
+          if (weeksAtBirth != null && weeksAtBirth < 40) ...[
+            const SizedBox(width: 8),
+            cell(trInline('PreemieHubScreen.tsx', 'Neçə həftə tez'), '${40 - weeksAtBirth} ${trInline('PreemieHubScreen.tsx', 'həftə')}'),
+          ],
+        ]),
+        const SizedBox(height: 14),
+        Semantics(
+          liveRegion: true,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(20)),
+            child: Row(children: [
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Text(tr('preemie_hub_status_corrected', 'Korreksiya olunmuş yaş'), style: V4.t(12, color: V4.soft, height: 1.3)),
+                ]),
+              ),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text('≈ ${age.correctedDisplayText}',
+                    textAlign: TextAlign.end, style: V4.t(22, weight: FontWeight.w700, ls: -0.02, color: V4.primaryText, height: 1.2)),
+              ),
+            ]),
+          ),
         ),
+        if (age.correctionApplied) ...[
+          const SizedBox(height: 10),
+          Text(
+            tr('preemie_hub_status_note', 'Böyümə qrafiki, inkişaf məzmunu və oyun tövsiyələri avtomatik korreksiya olunmuş yaşla işləyir.'),
+            style: V4.t(11.5, color: V4.soft3, height: 1.45),
+          ),
+        ],
       ]),
     );
   }
@@ -229,16 +347,12 @@ class _Accordion extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     final reduce = animationsDisabled(context);
+    final icon = _itemIcons[item.id];
+    final tint = icon?.$2 ?? (V4.coralTint, V4.primaryText);
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(
-        color: a.surface,
-        borderRadius: BorderRadius.circular(18),
-        boxShadow: a.cardShadow,
-        border: Border.all(color: open ? a.peach2 : const Color(0x00000000), width: 1.5),
-      ),
+      decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Semantics(
           button: true,
@@ -247,33 +361,38 @@ class _Accordion extends StatelessWidget {
             key: ValueKey('preemie-item-${item.id}'),
             behavior: HitTestBehavior.opaque,
             onTap: onToggle,
-            child: Padding(
-              padding: const EdgeInsets.all(14),
-              child: Row(children: [
-                Container(
-                  width: 44,
-                  height: 44,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
-                  child: Text(item.emoji, style: const TextStyle(fontSize: 24, height: 1.33)),
-                ),
-                const SizedBox(width: 12),
-                Expanded(child: Text(item.title, style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: a.ink, height: 1.5))),
-                const SizedBox(width: 12),
-                AnimatedRotation(
-                  turns: open ? 0.5 : 0,
-                  duration: reduce ? Duration.zero : const Duration(milliseconds: 300),
-                  child: AIcon(AIcons.chevronDown, size: 16, color: a.inkFaint),
-                ),
-              ]),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 72),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                child: Row(children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: tint.$1, borderRadius: BorderRadius.circular(16)),
+                    child: icon != null
+                        ? V4Svg('<path d="${_ic[icon.$1]}"/>', size: 22, color: tint.$2)
+                        : Text(item.emoji, style: const TextStyle(fontSize: 22, height: 1.2)),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(child: Text(item.title, style: V4.t(15, weight: FontWeight.w600, height: 1.3))),
+                  const SizedBox(width: 12),
+                  AnimatedRotation(
+                    turns: open ? 0.5 : 0,
+                    duration: reduce ? Duration.zero : const Duration(milliseconds: 300),
+                    child: const V4Svg('<path d="M6 9l6 6 6-6"/>', size: 18, color: V4.soft),
+                  ),
+                ]),
+              ),
             ),
           ),
         ),
         () {
           final body = open
               ? Padding(
-                  padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
-                  child: Text(item.body, style: TextStyle(fontSize: 12.5, color: a.bodyText, height: 1.625)),
+                  padding: const EdgeInsetsDirectional.fromSTEB(72, 0, 18, 16),
+                  child: Text(item.body, style: V4.t(14, color: V4.body, height: 1.55)),
                 )
               : const SizedBox(width: double.infinity);
           return reduce ? body : AnimatedSize(duration: const Duration(milliseconds: 220), alignment: Alignment.topCenter, child: body);

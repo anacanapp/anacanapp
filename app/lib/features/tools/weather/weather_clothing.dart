@@ -2,10 +2,11 @@
 //
 // Weather & clothing (`weather-clothing`): the device position (Baku when location is unavailable, labelled as
 // such), the user's context (baby age / pregnancy week / stage) and `weather-clothing` → outdoor and indoor clothing,
-// room temperature, outing advice, warnings, pollen and UV.
+// room temperature, outing advice, warnings, pollen and UV. v4 layout: design artboard HavaGeyim.dc.html.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/auth/auth.dart';
@@ -15,9 +16,9 @@ import '../../../design/design.dart';
 import '../../../domain/pregnancy/pregnancy_utils.dart' show getPregnancyWeek;
 import '../../../state/calendar_utils.dart' show differenceInCalendarDays;
 import '../../../state/user_store.dart';
-import '../../settings/ui/settings_ui.dart' show FadeRise, px;
-import '../health_common/health_ui.dart';
-import '../kit/kit.dart';
+import '../../settings/ui/settings_ui.dart' show FadeRise;
+import '../health_common/health_ui.dart' show vgap;
+import '../v4_common/v4_tool.dart';
 import '../media_common/media_ports.dart';
 
 /// date-fns `differenceInMonths(later, earlier)`.
@@ -109,8 +110,11 @@ class WeatherAdvice {
 String _round(num v) => '${(v + 0.5).floor()}';
 
 class WeatherClothing extends ConsumerStatefulWidget {
-  const WeatherClothing({super.key, required this.onBack});
+  const WeatherClothing({super.key, required this.onBack, this.clock});
   final VoidCallback onBack;
+
+  /// Test hook: the clock of the "last updated" line.
+  final DateTime Function()? clock;
 
   @override
   ConsumerState<WeatherClothing> createState() => _WeatherClothingState();
@@ -122,6 +126,10 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
   bool _usingFallbackLocation = false;
   String _cityName = '';
   WeatherAdvice? _advice;
+  DateTime? _updatedAt;
+
+  /// Outfit items the parent has ticked off (local, per fetch).
+  final Set<int> _ready = {};
 
   @override
   void initState() {
@@ -164,6 +172,8 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
         if (mounted) {
           setState(() {
             _cityName = '${data['cityName'] ?? ''}';
+            _updatedAt = (widget.clock ?? DateTime.now)();
+            _ready.clear();
             _advice = data['advice'] is Map ? WeatherAdvice(Map<String, dynamic>.from(data['advice'] as Map)) : null;
           });
         }
@@ -182,23 +192,15 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
     }
   }
 
-  Color _alertColor(ATokens a, String level) => switch (level) {
-    'danger' => a.pink2,
-    'warning' => a.peach2,
-    'caution' => a.yellow2,
-    _ => a.green2,
+  /// Chip colours of the hero status pill per `alertLevel` (safe green, caution amber, warning/danger red).
+  (Color, Color) _alertColors(String level, bool safe) => switch (level) {
+    'danger' || 'warning' => (V4.pinkTint, V4.primaryText),
+    'caution' => (const Color(0xFFFFF1DE), const Color(0xFF7A4700)),
+    _ => safe ? (const Color(0xFFE6F5EA), const Color(0xFF1F5C32)) : (V4.pinkTint, V4.primaryText),
   };
-
-  String _weatherIcon(num temp) {
-    if (temp < 5) return '❄️';
-    if (temp < 15) return '🌤️';
-    if (temp < 25) return '☀️';
-    return '🔥';
-  }
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     ref.watch(userStoreProvider);
     ref.watch(authProfileProvider);
     final uc = _context();
@@ -208,77 +210,36 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
         : (uc.pregnancyWeek ?? 0) != 0
         ? tr('weatherclothing_pregnancy_week_for', 'Hamiləliyin {week}. həftəsi üçün').replaceAll('{week}', '${uc.pregnancyWeek}')
         : tr('weatherclothing_korpeniz_ucun_geyim_mesleheti_f5cbde', 'Körpəniz üçün geyim məsləhəti');
+    const refresh = '<path d="M21 12a9 9 0 0 1-15.5 6.2L3 16M3 12a9 9 0 0 1 15.5-6.2L21 8M21 3v5h-5M3 21v-5h5"/>';
 
-    return ToolPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ToolHeader(
-            onBack: widget.onBack,
-            eyebrow: eyebrow,
-            title: tr('weatherclothing_title', 'Hava & Geyim'),
-            actions: [
-              ToolIconButton(
-                key: const ValueKey('weather-refresh'),
-                semanticLabel: tr('a11y_refresh', 'Yenilə'),
-                icon: _isLoading ? const _Spin(child: AIcon(AIcons.refreshCw, size: 16)) : const AIcon(AIcons.refreshCw, size: 16),
-                onTap: _isLoading ? null : () => unawaited(_fetchWeather()),
-              ),
-            ],
+    // v4 artboard HavaGeyim.dc.html.
+    return V4ToolPage(
+      children: [
+        V4ToolTop(
+          onBack: widget.onBack,
+          gap: 12,
+          eyebrow: eyebrow,
+          title: tr('weatherclothing_title', 'Hava & Geyim'),
+          trailing: Opacity(
+            opacity: _isLoading ? 0.6 : 1,
+            child: V4RoundButton(
+              key: const ValueKey('weather-refresh'),
+              semanticLabel: tr('a11y_refresh', 'Yenilə'),
+              onTap: _isLoading ? null : () => unawaited(_fetchWeather()),
+              child: _isLoading ? const _Spin(child: V4Svg(refresh, size: 20)) : const V4Svg(refresh, size: 20),
+            ),
           ),
-          vgap(12, [
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+          child: vgap(14, [
             if (_usingFallbackLocation && advice != null && !_isLoading)
               Semantics(
                 liveRegion: true,
-                child: ACard(
+                child: V4Note(
                   key: const ValueKey('weather-fallback'),
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  child: Text(
-                    tr('weather_location_fallback', 'Məkan təyin edilmədi. Bakı üçün hava göstərilir. Məkan xidmətlərini yoxlayıb yenidən cəhd edin.'),
-                    style: px(14, color: a.ink),
-                  ),
-                ),
-              ),
-            if (uc.babyAgeMonths != null || (uc.pregnancyWeek ?? 0) != 0)
-              ACard(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                child: Row(
-                  children: [
-                    if (uc.babyAgeMonths != null) ...[
-                      AListIconBox(
-                        gradient: a.gradBlue,
-                        child: AIcon(AIcons.baby, size: 17, strokeWidth: 2.2, color: a.blueInk),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(tr('weatherclothing_korpenin_yasi_1dfff9', 'Körpənin yaşı'), style: AStyles.listTitle(context)),
-                            Text(
-                              '${uc.babyAgeMonths} ${tr('weatherclothing_ay_suffix_3c7a2d', 'ay')} (${uc.babyAgeDays} ${tr('weatherclothing_gun_4835dd', 'gün)')}',
-                              style: AStyles.listSub(context),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ] else ...[
-                      AListIconBox(
-                        gradient: a.gradPink,
-                        child: AIcon(AIcons.user, size: 17, strokeWidth: 2.2, color: a.alertInk),
-                      ),
-                      const SizedBox(width: 12),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(tr('weatherclothing_hamilelik_heftesi_c9e362', 'Hamiləlik həftəsi'), style: AStyles.listTitle(context)),
-                            Text('${uc.pregnancyWeek}${tr('weatherclothing_hefte_459cfe', '. həftə')}', style: AStyles.listSub(context)),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ],
+                  icon: '<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>',
+                  text: tr('weather_location_fallback', 'Məkan təyin edilmədi. Bakı üçün hava göstərilir. Məkan xidmətlərini yoxlayıb yenidən cəhd edin.'),
                 ),
               ),
             if (_isLoading)
@@ -286,44 +247,39 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
                 padding: const EdgeInsets.symmetric(vertical: 80),
                 child: Column(
                   children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 16),
-                      child: _Spin(seconds: 2, child: AIcon(AIcons.cloudSun, size: 64, color: a.blue2)),
+                    const Padding(
+                      padding: EdgeInsets.only(bottom: 16),
+                      child: _Spin(seconds: 2, child: AIcon(AIcons.cloudSun, size: 64, color: Color(0xFF63ACDF))),
                     ),
-                    Text(tr('weatherclothing_mekan_teyin_edilir_526792', 'Məkan təyin edilir...'), style: px(16, color: a.onBgSoft)),
+                    Text(tr('weatherclothing_mekan_teyin_edilir_526792', 'Məkan təyin edilir...'), style: V4.t(16, color: V4.soft)),
                   ],
                 ),
               ),
             if (_locationError != null && !_isLoading)
               Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(16)),
+                padding: const EdgeInsets.all(18),
+                decoration: BoxDecoration(color: V4.pinkTint, borderRadius: BorderRadius.circular(24)),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AIcon(AIcons.triangleAlert, size: 24, color: a.alertInk),
+                    const AIcon(AIcons.triangleAlert, size: 22, color: V4.primaryText),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Text(
-                            tr('weatherclothing_xeta_3cdbb6', 'Xəta'),
-                            style: px(16, weight: FontWeight.w700, color: a.alertInk),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 4),
-                            child: Text(_locationError!, style: px(14, color: a.alertSoft)),
-                          ),
-                          Padding(
-                            padding: const EdgeInsets.only(top: 12),
-                            child: APillButton(
-                              kind: APillKind.soft,
-                              label: tr('weatherclothing_yeniden_cehd_et_d273ac', 'Yenidən cəhd et'),
-                              height: 38,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              onTap: () => unawaited(_fetchWeather()),
-                            ),
+                          Text(tr('weatherclothing_xeta_3cdbb6', 'Xəta'), style: V4.t(16, weight: FontWeight.w700, color: V4.deep)),
+                          const SizedBox(height: 4),
+                          Text(_locationError!, style: V4.t(14, color: V4.soft3, height: 1.45)),
+                          const SizedBox(height: 12),
+                          V4Button(
+                            label: tr('weatherclothing_yeniden_cehd_et_d273ac', 'Yenidən cəhd et'),
+                            height: 44,
+                            expand: false,
+                            fontSize: 13.5,
+                            bg: V4.white,
+                            fg: V4.primaryText,
+                            onTap: () => unawaited(_fetchWeather()),
                           ),
                         ],
                       ),
@@ -332,8 +288,359 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
                 ),
               ),
             if (advice != null && !_isLoading) FadeRise(child: _weather(context, advice, uc)),
+            if (uc.babyAgeMonths != null || (uc.pregnancyWeek ?? 0) != 0) _ageCard(uc),
           ]),
+        ),
+        if (_updatedAt != null && advice != null && !_isLoading)
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 12, 24, 0),
+            child: Text(
+              '${trInline('WeatherClothing.tsx', 'Son yenilənmə:')} ${_two(_updatedAt!.hour)}:${_two(_updatedAt!.minute)}',
+              style: V4.t(11, color: V4.soft),
+            ),
+          ),
+      ],
+    );
+  }
+
+  static String _two(int v) => v.toString().padLeft(2, '0');
+
+  /// The context the advice is computed for (kept from the old screen; the design shows it only in the eyebrow).
+  Widget _ageCard(WeatherUserContext uc) {
+    final baby = uc.babyAgeMonths != null;
+    return V4Card(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      child: Row(
+        children: [
+          V4IconTile(
+            icon: baby ? AIcons.baby : AIcons.user,
+            size: 44,
+            radius: 14,
+            tint: baby ? V4.blueTint : V4.pinkTint,
+            ink: baby ? V4.blueInk : V4.primaryText,
+            iconSize: 20,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: baby
+                  ? [
+                      Text(tr('weatherclothing_korpenin_yasi_1dfff9', 'Körpənin yaşı'), style: V4.t(14, weight: FontWeight.w600, height: 1.3)),
+                      Text(
+                        '${uc.babyAgeMonths} ${tr('weatherclothing_ay_suffix_3c7a2d', 'ay')} (${uc.babyAgeDays} ${tr('weatherclothing_gun_4835dd', 'gün)')}',
+                        style: V4.t(12, color: V4.soft2, height: 1.4),
+                      ),
+                    ]
+                  : [
+                      Text(tr('weatherclothing_hamilelik_heftesi_c9e362', 'Hamiləlik həftəsi'), style: V4.t(14, weight: FontWeight.w600, height: 1.3)),
+                      Text('${uc.pregnancyWeek}${tr('weatherclothing_hefte_459cfe', '. həftə')}', style: V4.t(12, color: V4.soft2, height: 1.4)),
+                    ],
+            ),
+          ),
         ],
+      ),
+    );
+  }
+
+  /// Hero illustration by temperature: the artboard's cloud + snowflakes below 5°, cloud + sun below 15°, sun above.
+  String _art(num temp) {
+    const sun = '<circle cx="86" cy="34" r="22" fill="#FFE08A"/>';
+    const cloud = '<path d="M36 74a20 20 0 0 1 4-39.6A26 26 0 0 1 89 40a17 17 0 0 1 3 34z" fill="#FFFFFF"/>'
+        '<path d="M36 74a20 20 0 0 1-7-2h70a17 17 0 0 1-7 2z" fill="#E3F2FC"/>';
+    const snow = '<g stroke="#63ACDF" stroke-width="2.4" stroke-linecap="round" fill="none">'
+        '<path d="M44 86v14M37.9 89.5l12.2 7M37.9 96.5l12.2-7"/><path d="M72 84v10M67.7 86.5l8.6 5M67.7 91.5l8.6-5"/>'
+        '<path d="M96 90v12M90.8 93l10.4 6M90.8 99l10.4-6"/></g>';
+    const bigSun = '<circle cx="70" cy="52" r="28" fill="#FFE08A"/><g stroke="#FFC94D" stroke-width="3" stroke-linecap="round">'
+        '<path d="M70 10v8M70 86v8M28 52h8M104 52h8M40.3 22.3l5.7 5.7M94 76l5.7 5.7M40.3 81.7l5.7-5.7M94 28l5.7-5.7"/></g>';
+    final body = temp < 5 ? '$sun$cloud$snow' : (temp < 15 ? '$sun$cloud' : bigSun);
+    return '<svg xmlns="http://www.w3.org/2000/svg" width="132" height="110" viewBox="0 0 132 110">$body</svg>';
+  }
+
+  Widget _weather(BuildContext context, WeatherAdvice advice, WeatherUserContext uc) {
+    final chip = _alertColors(advice.alertLevel, advice.safeToGoOut);
+    Widget stat(Color ink, String icon, String label, String value) => Expanded(
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+        decoration: BoxDecoration(color: const Color(0xE6FFFFFF), borderRadius: BorderRadius.circular(18)),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.start,
+          children: [
+            V4Svg(icon, size: 18, color: ink),
+            const SizedBox(height: 4),
+            Text(label, style: V4.t(11, color: V4.soft2, height: 1.3)),
+            const SizedBox(height: 4),
+            Text(value, style: V4.t(15, weight: FontWeight.w700, height: 1.25)),
+          ],
+        ),
+      ),
+    );
+    final items = advice.clothingItems;
+    final done = _ready.where((i) => i < items.length).length;
+    return vgap(14, [
+      // Weather hero: `radius 30; linear-gradient(150deg, #FFF, #EAF4FC 60%, #D6EAFA); padding 18; gap 14`.
+      Container(
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(30),
+          gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEAF4FC), Color(0xFFD6EAFA)], const [0, 0.6, 1]),
+          boxShadow: [v4Shadow(10, 28, const Color(0x1A1F5E8C))],
+        ),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const V4Svg('<path d="M20 10c0 6-8 12-8 12s-8-6-8-12a8 8 0 0 1 16 0z"/><circle cx="12" cy="10" r="3"/>', size: 17, color: V4.primaryText),
+                const SizedBox(width: 6),
+                Expanded(child: Text(_cityName, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(14, weight: FontWeight.w600, height: 1.3))),
+                Container(
+                  height: 28,
+                  padding: const EdgeInsets.symmetric(horizontal: 12),
+                  decoration: BoxDecoration(color: chip.$1, borderRadius: BorderRadius.circular(14)),
+                  child: Align(
+                    widthFactor: 1,
+                    child: Text(
+                      advice.safeToGoOut
+                          ? tr('weatherclothing_cixmaq_olar_ab7b33', '✓ Çıxmaq olar')
+                          : tr('weatherclothing_diqqetli_olun_c597f9', '⚠ Diqqətli olun'),
+                      style: V4.t(12, weight: FontWeight.w600, color: chip.$2, height: 1.2),
+                    ),
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              children: [
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text('${_round(advice.temperature)}°', style: V4.t(60, weight: FontWeight.w600, height: 1, ls: -0.04)),
+                      const SizedBox(height: 4),
+                      Text(advice.weatherDescription, style: V4.t(14, weight: FontWeight.w600, height: 1.35)),
+                      const SizedBox(height: 4),
+                      Text(
+                        '${tr('weatherclothing_feels_like', 'Hiss:')} ${_round(advice.feelsLike)}°C',
+                        style: V4.t(12, color: const Color(0xFF5A4A50), height: 1.3),
+                      ),
+                    ],
+                  ),
+                ),
+                ExcludeSemantics(child: SvgPicture.string(_art(advice.temperature), width: 132, height: 110)),
+              ],
+            ),
+            const SizedBox(height: 14),
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                stat(
+                  V4.blueInk,
+                  '<path d="M12 22a7 7 0 0 0 7-7c0-2-1-3.9-3-5.5s-3.5-4-4-6.5c-.5 2.5-2 4.9-4 6.5C6 11.1 5 13 5 15a7 7 0 0 0 7 7z"/>',
+                  tr('weatherclothing_rutubet_3d8e74', 'Rütubət'),
+                  '${advice.humidity}%',
+                ),
+                const SizedBox(width: 8),
+                stat(
+                  V4.greenInk,
+                  '<path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/>',
+                  tr('weatherclothing_kulek_cc8bf6', 'Külək'),
+                  '${_round(advice.windSpeed)} km/h',
+                ),
+                const SizedBox(width: 8),
+                stat(
+                  V4.amberInk,
+                  '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
+                  trInline('WeatherClothing.tsx', 'UV'),
+                  '${advice.uvIndex}',
+                ),
+              ],
+            ),
+          ],
+        ),
+      ),
+      // Outfit: white r28 card, icon tile, checklist progress and toggle chips.
+      V4Card(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Row(
+              children: [
+                const V4IconTile(
+                  svg: '<path d="M20.4 3.5L16 2a4 4 0 0 1-8 0L3.6 3.5a2 2 0 0 0-1.3 2.2l.6 3.5a1 1 0 0 0 1 .8H6v10a2 2 0 0 0 2 2h8a2 2 0 0 0 2-2V10h2.1a1 1 0 0 0 1-.8l.6-3.5a2 2 0 0 0-1.3-2.2z"/>',
+                  size: 44,
+                  radius: 14,
+                  tint: V4.coralTint,
+                  ink: V4.primaryText,
+                  iconSize: 21,
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(
+                        uc.babyAgeMonths != null
+                            ? trInline('WeatherClothing.tsx', 'Bayır geyimi')
+                            : tr('weatherclothing_bayirda_geyim_tovsiyesi_650ba0', 'Bayırda Geyim Tövsiyəsi'),
+                        style: V4.t(17, weight: FontWeight.w600, height: 1.3),
+                      ),
+                      if (items.isNotEmpty) ...[
+                        const SizedBox(height: 2),
+                        Text(
+                          '${trInline('WeatherClothing.tsx', 'Hazırladıqca işarələyin')} · $done/${items.length}',
+                          style: V4.t(12, color: V4.soft2, height: 1.3),
+                        ),
+                      ],
+                    ],
+                  ),
+                ),
+              ],
+            ),
+            const SizedBox(height: 12),
+            Text(advice.clothingAdvice, style: V4.t(14, color: V4.body, height: 1.55)),
+            if (items.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              V4Progress(value: done / items.length, height: 6),
+              const SizedBox(height: 12),
+              Wrap(
+                spacing: 8,
+                runSpacing: 8,
+                children: [for (var i = 0; i < items.length; i++) _itemChip(i, items[i])],
+              ),
+            ],
+          ],
+        ),
+      ),
+      if (advice.indoorClothingAdvice != null || advice.idealRoomTemperature != null)
+        V4Card(
+          color: const Color(0xFFEFE9FD),
+          shadow: const [],
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const V4IconTile(icon: AIcons.house, size: 44, radius: 14, tint: V4.white, ink: V4.lavInk, iconSize: 20),
+                  const SizedBox(width: 12),
+                  Text(tr('weatherclothing_ev_daxilinde_d10128', 'Ev daxilində'), style: V4.t(17, weight: FontWeight.w600, color: V4.lavDeep)),
+                ],
+              ),
+              if (advice.idealRoomTemperature != null)
+                Container(
+                  margin: const EdgeInsets.only(top: 12),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(18)),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Text(tr('weatherclothing_ideal_otaq_temperaturu_6bf977', 'İdeal otaq temperaturu'), style: V4.t(12, color: V4.lavInk, height: 1.3)),
+                      const SizedBox(height: 4),
+                      Text(advice.idealRoomTemperature!, style: V4.t(22, weight: FontWeight.w700, color: V4.lavDeep, height: 1.2)),
+                      if (advice.roomTemperatureAdvice != null) ...[
+                        const SizedBox(height: 4),
+                        Text(advice.roomTemperatureAdvice!, style: V4.t(12, color: V4.lavInk, height: 1.45)),
+                      ],
+                    ],
+                  ),
+                ),
+              if (advice.indoorClothingAdvice != null) ...[
+                const SizedBox(height: 12),
+                Text(advice.indoorClothingAdvice!, style: V4.t(14, color: V4.lavDeep, height: 1.55)),
+                if (advice.indoorClothingItems.isNotEmpty) ...[
+                  const SizedBox(height: 12),
+                  _chips(advice.indoorClothingItems, const Color(0xB3FFFFFF), V4.lavDeep),
+                ],
+              ],
+            ],
+          ),
+        ),
+      _notice(
+        advice.safeToGoOut ? const Color(0xFFE6F5EA) : V4.coralTint,
+        advice.safeToGoOut ? const Color(0xFF1F5C32) : V4.primaryText,
+        AIcons.cloudSun,
+        tr('weatherclothing_bayirda_gezme_0ae215', 'Bayırda gəzmə'),
+        advice.outdoorAdvice,
+      ),
+      if (advice.warnings.isNotEmpty)
+        Container(
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: V4.pinkTint, borderRadius: BorderRadius.circular(24)),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  const AIcon(AIcons.triangleAlert, size: 20, color: V4.primaryText),
+                  const SizedBox(width: 8),
+                  Text(tr('weatherclothing_xeberdarliqlar_5542c4', 'Xəbərdarlıqlar'), style: V4.t(16, weight: FontWeight.w700, color: V4.deep)),
+                ],
+              ),
+              const SizedBox(height: 10),
+              vgap(8, [
+                for (final w in advice.warnings)
+                  Row(
+                    crossAxisAlignment: CrossAxisAlignment.start,
+                    children: [
+                      Container(
+                        margin: const EdgeInsets.only(top: 8),
+                        width: 6,
+                        height: 6,
+                        decoration: const BoxDecoration(color: V4.primary, shape: BoxShape.circle),
+                      ),
+                      const SizedBox(width: 8),
+                      Expanded(child: Text(w, style: V4.t(14, color: V4.soft3, height: 1.5))),
+                    ],
+                  ),
+              ]),
+            ],
+          ),
+        ),
+      if (advice.pollenWarning != null)
+        _notice(const Color(0xFFFFF1DE), const Color(0xFF7A4700), AIcons.flower2, tr('weatherclothing_polen_xeberdarligi_1ae540', 'Polen Xəbərdarlığı'), advice.pollenWarning!),
+      if (advice.uvWarning != null)
+        _notice(V4.coralTint, V4.primaryText, AIcons.shield, tr('weatherclothing_uv_xeberdarligi_327432', 'UV Xəbərdarlığı'), advice.uvWarning!),
+    ]);
+  }
+
+  /// Checklist chip of the outfit card (`min-height 44; radius 22; 1.5px border`; a 24px check dot).
+  Widget _itemChip(int i, String label) {
+    final on = _ready.contains(i);
+    return Semantics(
+      button: true,
+      toggled: on,
+      child: GestureDetector(
+        key: ValueKey('weather-item-$i'),
+        behavior: HitTestBehavior.opaque,
+        onTap: () => setState(() => on ? _ready.remove(i) : _ready.add(i)),
+        child: Container(
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 14, 6),
+          decoration: BoxDecoration(
+            color: on ? const Color(0xFFFFF5F5) : V4.white,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: on ? const Color(0xFFF7C9CB) : const Color(0xFFEFE5E6), width: 1.5),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Container(
+                width: 24,
+                height: 24,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(
+                  color: on ? V4.primary : V4.white,
+                  shape: BoxShape.circle,
+                  border: Border.all(color: on ? V4.primary : const Color(0xFFD9C9CC), width: 1.5),
+                ),
+                child: on ? const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 12, color: V4.white, strokeWidth: 3) : null,
+              ),
+              const SizedBox(width: 8),
+              Flexible(child: Text(label, style: V4.t(13, weight: FontWeight.w600, height: 1.3))),
+            ],
+          ),
+        ),
       ),
     );
   }
@@ -344,292 +651,28 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
     children: [
       for (final item in items)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-          child: Text(
-            item,
-            style: px(14, weight: FontWeight.w600, color: ink),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
+          child: Text(item, style: V4.t(13, weight: FontWeight.w600, color: ink, height: 1.3)),
         ),
     ],
   );
 
-  Widget _weather(BuildContext context, WeatherAdvice advice, WeatherUserContext uc) {
-    final a = context.a;
-    Widget stat(Color bg, Color ink, AIconData icon, String label, String value) => Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
-      child: Column(
-        children: [
-          AIcon(icon, size: 20, color: ink),
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Opacity(
-              opacity: 0.8,
-              child: Text(label, style: px(12, color: ink)),
-            ),
-          ),
-          Text(
-            value,
-            style: px(14, weight: FontWeight.w700, color: ink),
-          ),
-        ],
-      ),
-    );
-    return vgap(12, [
-      ACard(
-        padding: EdgeInsets.zero,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Container(height: 6, color: _alertColor(a, advice.alertLevel)),
-            Padding(
-              padding: const EdgeInsets.all(16),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  Padding(
-                    padding: const EdgeInsets.only(bottom: 12),
-                    child: Row(
-                      children: [
-                        AIcon(AIcons.mapPin, size: 16, color: a.peach2),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(_cityName, style: AStyles.listTitle(context))),
-                        Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                          decoration: BoxDecoration(color: advice.safeToGoOut ? a.green1 : a.pink1, borderRadius: BorderRadius.circular(999)),
-                          child: Text(
-                            advice.safeToGoOut
-                                ? tr('weatherclothing_cixmaq_olar_ab7b33', '✓ Çıxmaq olar')
-                                : tr('weatherclothing_diqqetli_olun_c597f9', '⚠ Diqqətli olun'),
-                            style: px(12, weight: FontWeight.w700, color: advice.safeToGoOut ? a.greenInk : a.pinkInk),
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  Row(
-                    children: [
-                      Text(_weatherIcon(advice.temperature), style: const TextStyle(fontSize: 60, height: 1)),
-                      const SizedBox(width: 16),
-                      Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text('${_round(advice.temperature)}°C', style: AStyles.heading(context, 44)),
-                            Padding(
-                              padding: const EdgeInsets.only(top: 4),
-                              child: Text('${tr('weatherclothing_feels_like', 'Hiss:')} ${_round(advice.feelsLike)}°C', style: AStyles.listSub(context)),
-                            ),
-                          ],
-                        ),
-                      ),
-                    ],
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Text(advice.weatherDescription, style: px(14, color: a.bodyText)),
-                  ),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 16),
-                    child: AGridCols(
-                      columns: 3,
-                      gap: 8,
-                      children: [
-                        stat(a.blue1, a.blueInk, AIcons.droplets, tr('weatherclothing_rutubet_3d8e74', 'Rütubət'), '${advice.humidity}%'),
-                        stat(a.green1, a.greenInk, AIcons.wind, tr('weatherclothing_kulek_cc8bf6', 'Külək'), '${_round(advice.windSpeed)} km/h'),
-                        stat(a.yellow1, a.warnInk, AIcons.sun, trInline('WeatherClothing.tsx', 'UV'), '${advice.uvIndex}'),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ],
-        ),
-      ),
-      ACard(
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Row(
-                children: [
-                  AIcon(AIcons.shirt, size: 20, color: a.peach2),
-                  const SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      uc.babyAgeMonths != null
-                          ? tr('weatherclothing_baby_outdoor_clothing', '{months} aylıq körpə üçün bayır geyimi').replaceAll('{months}', '${uc.babyAgeMonths}')
-                          : tr('weatherclothing_bayirda_geyim_tovsiyesi_650ba0', 'Bayırda Geyim Tövsiyəsi'),
-                      style: AStyles.cardTitle(context),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Text(advice.clothingAdvice, style: AStyles.ctaText(context)),
-            ),
-            _chips(advice.clothingItems, a.peach1, a.accentInk),
-          ],
-        ),
-      ),
-      if (advice.indoorClothingAdvice != null || advice.idealRoomTemperature != null)
-        ACard(
-          color: a.lav1,
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  children: [
-                    AIcon(AIcons.house, size: 20, color: a.lavInk),
-                    const SizedBox(width: 8),
-                    Text(tr('weatherclothing_ev_daxilinde_d10128', 'Ev daxilində'), style: AStyles.heading(context, 16, color: a.lavInk)),
-                  ],
-                ),
-              ),
-              if (advice.idealRoomTemperature != null)
-                Container(
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: const Color(0x80FFFFFF), borderRadius: BorderRadius.circular(12)), // rgba(255,255,255,0.5)
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Row(
-                        children: [
-                          AIcon(AIcons.thermometer, size: 16, color: a.lavInk),
-                          const SizedBox(width: 8),
-                          Text(
-                            tr('weatherclothing_ideal_otaq_temperaturu_6bf977', 'İdeal otaq temperaturu'),
-                            style: px(14, weight: FontWeight.w700, color: a.lavInk),
-                          ),
-                        ],
-                      ),
-                      const SizedBox(height: 4),
-                      Text(advice.idealRoomTemperature!, style: AStyles.heading(context, 24, color: a.lavInk)),
-                      if (advice.roomTemperatureAdvice != null)
-                        Padding(
-                          padding: const EdgeInsets.only(top: 4),
-                          child: Opacity(
-                            opacity: 0.8,
-                            child: Text(advice.roomTemperatureAdvice!, style: px(12, color: a.lavInk)),
-                          ),
-                        ),
-                    ],
-                  ),
-                ),
-              if (advice.indoorClothingAdvice != null) ...[
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 12),
-                  child: Opacity(
-                    opacity: 0.85,
-                    child: Text(advice.indoorClothingAdvice!, style: px(14, color: a.lavInk)),
-                  ),
-                ),
-                if (advice.indoorClothingItems.isNotEmpty) _chips(advice.indoorClothingItems, a.chipOverlay, a.lavInk),
-              ],
-            ],
-          ),
-        ),
-      ACard(
-        color: advice.safeToGoOut ? a.green1 : a.peach1,
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 8),
-              child: Row(
-                children: [
-                  AIcon(AIcons.cloudSun, size: 20, color: advice.safeToGoOut ? a.greenInk : a.accentInk),
-                  const SizedBox(width: 8),
-                  Text(
-                    tr('weatherclothing_bayirda_gezme_0ae215', 'Bayırda gəzmə'),
-                    style: AStyles.heading(context, 16, color: advice.safeToGoOut ? a.greenInk : a.accentInk),
-                  ),
-                ],
-              ),
-            ),
-            Opacity(
-              opacity: 0.9,
-              child: Text(advice.outdoorAdvice, style: px(14, color: advice.safeToGoOut ? a.greenInk : a.accentInk)),
-            ),
-          ],
-        ),
-      ),
-      if (advice.warnings.isNotEmpty)
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(16)),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Padding(
-                padding: const EdgeInsets.only(bottom: 12),
-                child: Row(
-                  children: [
-                    AIcon(AIcons.triangleAlert, size: 20, color: a.alertInk),
-                    const SizedBox(width: 8),
-                    Text(tr('weatherclothing_xeberdarliqlar_5542c4', 'Xəbərdarlıqlar'), style: AStyles.heading(context, 16, color: a.alertInk)),
-                  ],
-                ),
-              ),
-              vgap(8, [
-                for (final w in advice.warnings)
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Container(
-                        margin: const EdgeInsets.only(top: 8),
-                        width: 6,
-                        height: 6,
-                        decoration: BoxDecoration(color: a.pink2, shape: BoxShape.circle),
-                      ),
-                      const SizedBox(width: 8),
-                      Expanded(
-                        child: Text(w, style: px(14, color: a.alertSoft)),
-                      ),
-                    ],
-                  ),
-              ]),
-            ],
-          ),
-        ),
-      if (advice.pollenWarning != null)
-        _notice(context, a.yellow1, a.warnInk, AIcons.flower2, tr('weatherclothing_polen_xeberdarligi_1ae540', 'Polen Xəbərdarlığı'), advice.pollenWarning!),
-      if (advice.uvWarning != null)
-        _notice(context, a.peach1, a.accentInk, AIcons.shield, tr('weatherclothing_uv_xeberdarligi_327432', 'UV Xəbərdarlığı'), advice.uvWarning!),
-    ]);
-  }
-
-  Widget _notice(BuildContext context, Color bg, Color ink, AIconData icon, String title, String text) => Container(
-    padding: const EdgeInsets.all(16),
-    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+  Widget _notice(Color bg, Color ink, AIconData icon, String title, String text) => Container(
+    padding: const EdgeInsets.all(18),
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(24)),
     child: Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
-        AIcon(icon, size: 20, color: ink),
+        V4IconTile(icon: icon, size: 40, radius: 14, tint: V4.white, ink: ink, iconSize: 20),
         const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(
-                title,
-                style: px(16, weight: FontWeight.w700, color: ink),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Opacity(
-                  opacity: 0.85,
-                  child: Text(text, style: px(14, color: ink)),
-                ),
-              ),
+              Text(title, style: V4.t(15, weight: FontWeight.w700, color: ink, height: 1.3)),
+              const SizedBox(height: 4),
+              Text(text, style: V4.t(13.5, color: ink, height: 1.5)),
             ],
           ),
         ),

@@ -43,11 +43,14 @@ void main() {
   testWidgets('fills the emergency number in the rules and filters foods by group', (tester) async {
     await h.pump(tester, SolidFoodGuide(onBack: () {}));
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await tester.ensureVisible(find.byKey(const ValueKey('sfg-tab-rules')));
     await tester.tap(find.byKey(const ValueKey('sfg-tab-rules')));
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
     expect(find.textContaining('103'), findsWidgets);
+    await tester.ensureVisible(find.byKey(const ValueKey('sfg-tab-foods')));
     await tester.tap(find.byKey(const ValueKey('sfg-tab-foods')));
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await tester.ensureVisible(find.byKey(const ValueKey('sfg-group-egg')));
     await tester.tap(find.byKey(const ValueKey('sfg-group-egg')));
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
     expect(find.text('Yumurta'), findsWidgets);
@@ -65,6 +68,7 @@ void main() {
     h.registry.registerTool(ToolId.recipes, (context, a) => GestureDetector(onTap: a.onBack, child: Text('recipes-tool ${opened++}')));
     await h.pump(tester, SolidFoodGuide(onBack: () {}));
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
+    await tester.ensureVisible(find.byKey(const ValueKey('sfg-tab-recipes')));
     await tester.tap(find.byKey(const ValueKey('sfg-tab-recipes')));
     await tester.pumpAndSettle(const Duration(milliseconds: 50));
     // The child is ~4.9 months: up to 6 months+ (max(months, 6)).

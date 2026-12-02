@@ -3,9 +3,8 @@
 // AI baby photoshoot (`photoshoot`): photo + gender → image style + background → eye / hair colour, hair style,
 // outfit, then `generate-baby-photo`. Premium-only since 2026-11-09 (free users browse the options; creating opens
 // the paywall). The gallery of earlier photos (signed `baby-photos` URLs) is always shown; the step buttons stay
-// fixed above the bottom navigation.
+// fixed above the bottom navigation. v4 layout: design artboard Fotosessiya.dc.html.
 import 'dart:async';
-import 'dart:ui' show ImageFilter;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -25,7 +24,7 @@ import '../data/data.dart'
         photoshootOutfitsQuery;
 import '../health_common/health_db.dart' show HQuery, eqF;
 import '../health_common/health_ui.dart';
-import '../kit/kit.dart';
+import '../v4_common/v4_tool.dart';
 import '../media_common/media_ports.dart';
 import 'photo_gallery_viewer.dart';
 
@@ -58,7 +57,8 @@ LinearGradient photoshootGradient(String hexValue) {
 String? _str(Map<String, dynamic> r, String k) => r[k] is String && (r[k] as String).isNotEmpty ? r[k] as String : null;
 
 /// `c[`field_${language}`] || c.field_az || c.field`.
-String photoshootName(Map<String, dynamic> r, String field, String language) => _str(r, '${field}_$language') ?? _str(r, '${field}_az') ?? _str(r, field) ?? '';
+String photoshootName(Map<String, dynamic> r, String field, String language) =>
+    _str(r, '${field}_$language') ?? _str(r, '${field}_az') ?? _str(r, field) ?? '';
 
 typedef PhotoshootBackground = ({String id, String name, String category, bool premium, String emoji, String description});
 
@@ -87,14 +87,39 @@ List<Map<String, dynamic>> _fallbackEyeColors() => [
     'hex_value': 'from-gray-300 to-gray-400',
   },
   {'color_id': 'blue', 'color_name': 'Blue', 'color_name_az': 'Mavi', 'hex_value': 'from-blue-400 to-blue-600'},
-  {'color_id': 'green', 'color_name': 'Green', 'color_name_az': tr('babyphotoshoot_yasil_b257f4', 'Yaşıl'), 'hex_value': 'from-green-400 to-emerald-600'},
-  {'color_id': 'brown', 'color_name': 'Brown', 'color_name_az': tr('babyphotoshoot_qehveyi_b14379', 'Qəhvəyi'), 'hex_value': 'from-amber-600 to-amber-800'},
+  {
+    'color_id': 'green',
+    'color_name': 'Green',
+    'color_name_az': tr('babyphotoshoot_yasil_b257f4', 'Yaşıl'),
+    'hex_value': 'from-green-400 to-emerald-600',
+  },
+  {
+    'color_id': 'brown',
+    'color_name': 'Brown',
+    'color_name_az': tr('babyphotoshoot_qehveyi_b14379', 'Qəhvəyi'),
+    'hex_value': 'from-amber-600 to-amber-800',
+  },
 ];
 
 List<Map<String, dynamic>> _fallbackHairColors() => [
-  {'color_id': 'keep', 'color_name': 'Keep', 'color_name_az': tr('babyphotoshoot_oldugu_kimi_39efcb', 'Olduğu kimi'), 'hex_value': 'from-gray-300 to-gray-400'},
-  {'color_id': 'blonde', 'color_name': 'Blonde', 'color_name_az': tr('babyphotoshoot_sarisin_4a1ef8', 'Sarışın'), 'hex_value': 'from-yellow-300 to-amber-400'},
-  {'color_id': 'brown', 'color_name': 'Brown', 'color_name_az': tr('babyphotoshoot_sabalidi_b768cd', 'Şabalıdı'), 'hex_value': 'from-amber-700 to-amber-900'},
+  {
+    'color_id': 'keep',
+    'color_name': 'Keep',
+    'color_name_az': tr('babyphotoshoot_oldugu_kimi_39efcb', 'Olduğu kimi'),
+    'hex_value': 'from-gray-300 to-gray-400',
+  },
+  {
+    'color_id': 'blonde',
+    'color_name': 'Blonde',
+    'color_name_az': tr('babyphotoshoot_sarisin_4a1ef8', 'Sarışın'),
+    'hex_value': 'from-yellow-300 to-amber-400',
+  },
+  {
+    'color_id': 'brown',
+    'color_name': 'Brown',
+    'color_name_az': tr('babyphotoshoot_sabalidi_b768cd', 'Şabalıdı'),
+    'hex_value': 'from-amber-700 to-amber-900',
+  },
   {'color_id': 'black', 'color_name': 'Black', 'color_name_az': 'Qara', 'hex_value': 'from-gray-800 to-black'},
 ];
 
@@ -198,7 +223,9 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
     if (userId == null) return;
     try {
       final db = ref.read(mediaDbProvider);
-      final rows = await db.select(HQuery('baby_photos', filters: [eqF('user_id', userId)], order: const [(column: 'created_at', ascending: false)]));
+      final rows = await db.select(
+        HQuery('baby_photos', filters: [eqF('user_id', userId)], order: const [(column: 'created_at', ascending: false)]),
+      );
       final photos = await Future.wait(
         rows.map(
           (p) async => GalleryPhoto(
@@ -333,7 +360,12 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
       final photo = data?['photo'];
       if (photo is Map) {
         final p = Map<String, dynamic>.from(photo);
-        final created = GalleryPhoto(id: '${p['id']}', url: '${p['url'] ?? ''}', theme: p['theme'] as String?, createdAt: p['createdAt'] as String?);
+        final created = GalleryPhoto(
+          id: '${p['id']}',
+          url: '${p['url'] ?? ''}',
+          theme: p['theme'] as String?,
+          createdAt: p['createdAt'] as String?,
+        );
         if (mounted) setState(() => _photos = [created, ..._photos]);
         if (mounted) unawaited(_openGallery(0));
         try {
@@ -383,7 +415,8 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
     }
   }
 
-  Future<void> _openGallery(int index) => ref.read(photoGalleryViewerProvider)(context, photos: List.of(_photos), initialIndex: index, onDelete: _deletePhoto);
+  Future<void> _openGallery(int index) =>
+      ref.read(photoGalleryViewerProvider)(context, photos: List.of(_photos), initialIndex: index, onDelete: _deletePhoto);
 
   void _goStep(int step) {
     setState(() => _step = step);
@@ -399,65 +432,60 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
     if (route != null && !route.isCurrent) return const SizedBox.shrink();
     return Builder(
       builder: (context) {
-        final a = context.a;
-        final bottom = MediaQuery.paddingOf(context).bottom;
         final canProceed = photoshootCanProceed(_step, _c, _sourceImage != null);
         final generateDisabled = _isGenerating || _c.background.isEmpty || _sourceImage == null;
+        // v4 sticky CTA (Fotosessiya.dc.html): `bottom 104; padding 12px 20px 8px;
+        // linear-gradient(180deg, rgba(251,241,239,0), #FBF1EF 40%)`, 56px pill (#D93A40 / disabled #F3D9DA + #9E7B80).
         return PositionedDirectional(
           start: 0,
           end: 0,
-          bottom: 94 + bottom,
+          bottom: v4AboveNav(context),
           child: AScope(
-            child: ClipRect(
-              child: BackdropFilter(
-                filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
-                child: Container(
-                  key: const ValueKey('photo-bar'),
-                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
-                  decoration: BoxDecoration(
-                    color: a.navBg,
-                    border: Border(top: BorderSide(color: a.line)),
+            child: DefaultTextStyle(
+              style: V4.t(14),
+              child: Container(
+                key: const ValueKey('photo-bar'),
+                padding: const EdgeInsets.fromLTRB(20, 12, 20, 8),
+                decoration: const BoxDecoration(
+                  gradient: LinearGradient(
+                    begin: Alignment.topCenter,
+                    end: Alignment.bottomCenter,
+                    colors: [Color(0x00FBF1EF), V4.bg, V4.bg],
+                    stops: [0, 0.4, 1],
                   ),
-                  child: Row(
-                    children: [
-                      if (_step > 0) ...[
-                        Expanded(
-                          child: APillButton(
-                            kind: APillKind.soft,
-                            label: tr('common_geri', 'Geri'),
-                            height: 52,
-                            expand: true,
-                            onTap: () => _goStep(_step - 1 < 0 ? 0 : _step - 1),
-                          ),
-                        ),
-                        const SizedBox(width: 12),
-                      ],
+                ),
+                child: Row(
+                  children: [
+                    if (_step > 0) ...[
                       Expanded(
-                        child: _step < 2
-                            ? APillButton(
-                                buttonKey: const ValueKey('photo-next'),
-                                label: tr('untranslated_davam_et_rchhd5', 'Davam et'),
-                                height: 52,
-                                expand: true,
-                                onTap: canProceed ? () => _goStep(_step + 1 > 2 ? 2 : _step + 1) : null,
-                              )
-                            : APillButton(
-                                buttonKey: const ValueKey('photo-generate'),
-                                label: _isGenerating
-                                    ? tr('babyphotoshoot_yaradilir_9bb5ed', 'Yaradılır...')
-                                    : tr('babyphotoshoot_sekil_yarat_6d7c0c', 'Şəkil Yarat'),
-                                icon: _isGenerating
-                                    ? const ALoader(size: 20, color: Color(0xFFFFFFFF))
-                                    : const AIcon(AIcons.sparkles, size: 20, color: Color(0xFFFFFFFF)),
-                                height: 52,
-                                fontSize: 14,
-                                expand: true,
-                                disabledOpacity: 0.6,
-                                onTap: generateDisabled ? null : () => unawaited(_generate()),
-                              ),
+                        child: _cta(label: tr('common_geri', 'Geri'), ghost: true, onTap: () => _goStep(_step - 1 < 0 ? 0 : _step - 1)),
                       ),
+                      const SizedBox(width: 10),
                     ],
-                  ),
+                    Expanded(
+                      flex: _step > 0 ? 2 : 1,
+                      child: _step < 2
+                          ? _cta(
+                              key: const ValueKey('photo-next'),
+                              label: canProceed
+                                  ? tr('untranslated_davam_et_rchhd5', 'Davam et')
+                                  : (_step == 0 && _sourceImage == null
+                                        ? trInline('BabyPhotoshoot.tsx', 'Əvvəlcə şəkil seçin')
+                                        : tr('untranslated_davam_et_rchhd5', 'Davam et')),
+                              onTap: canProceed ? () => _goStep(_step + 1 > 2 ? 2 : _step + 1) : null,
+                            )
+                          : _cta(
+                              key: const ValueKey('photo-generate'),
+                              label: _isGenerating
+                                  ? tr('babyphotoshoot_yaradilir_9bb5ed', 'Yaradılır...')
+                                  : tr('babyphotoshoot_sekil_yarat_6d7c0c', 'Şəkil Yarat'),
+                              icon: _isGenerating
+                                  ? const ALoader(size: 20, color: Color(0xFFFFFFFF))
+                                  : const AIcon(AIcons.sparkles, size: 20, color: Color(0xFFFFFFFF)),
+                              onTap: generateDisabled ? null : () => unawaited(_generate()),
+                            ),
+                    ),
+                  ],
                 ),
               ),
             ),
@@ -467,16 +495,58 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
     );
   }
 
+  Widget _cta({Key? key, required String label, VoidCallback? onTap, Widget? icon, bool ghost = false}) {
+    final enabled = onTap != null;
+    final bg = ghost ? V4.white : (enabled ? V4.primary : const Color(0xFFF3D9DA));
+    final fg = ghost ? V4.ink : (enabled ? V4.white : const Color(0xFF9E7B80));
+    return Semantics(
+      button: true,
+      enabled: enabled,
+      child: GestureDetector(
+        key: key,
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          height: 56,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(
+            color: bg,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: ghost ? V4.cardShadow : (enabled ? [v4Shadow(12, 28, const Color(0x59D93A40))] : null),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              if (icon != null) ...[icon, const SizedBox(width: 8)],
+              Flexible(
+                child: Text(
+                  label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: V4.t(16, weight: FontWeight.w600, color: fg, height: 1.2),
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
   // ── build ──
 
   @override
   Widget build(BuildContext context) {
     ModalRoute.of(context); // rebuild (and refresh the bar) when the route stops / starts being current
     _refreshBar();
-    final a = context.a;
     final language = ref.watch(userStoreProvider.select((s) => s.language));
     final isPremium = ref.watch(mediaUsageProvider).isPremium;
-    final titles = [tr('babyphotoshoot_sekil_43e2e3', 'Şəkil'), tr('babyphotoshoot_fon_e484a2', 'Fon'), tr('babyphotoshoot_detallar_8614ad', 'Detallar')];
+    final titles = [
+      tr('babyphotoshoot_sekil_43e2e3', 'Şəkil'),
+      tr('babyphotoshoot_fon_e484a2', 'Fon'),
+      tr('babyphotoshoot_detallar_8614ad', 'Detallar'),
+    ];
 
     final Widget content = switch (_step) {
       0 => _stepPhoto(context, isPremium),
@@ -484,66 +554,67 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
       _ => _stepDetails(context, language, isPremium),
     };
 
-    return ToolPage(
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 64), // pb-40 instead of pb-24
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          children: [
-            ToolHeader(
-              onBack: widget.onBack,
-              eyebrow: tr('babyphotoshoot_ai_ile_sehrli_fotolar_0fce8f', 'AI ilə sehrli fotolar'),
-              title: tr('babyphotoshoot_korpe_fotosessiyasi_546576', 'Körpə Fotosessiyası'),
-            ),
-            Padding(
-              padding: const EdgeInsets.only(bottom: 16),
-              child: Row(
-                mainAxisAlignment: MainAxisAlignment.center,
-                children: [
-                  for (var i = 0; i < titles.length; i++) ...[
-                    if (i > 0) const SizedBox(width: 16),
-                    GestureDetector(
+    // v4 artboard Fotosessiya.dc.html.
+    return V4ToolPage(
+      bottom: 104, // room for the sticky CTA
+      children: [
+        V4ToolTop(
+          onBack: widget.onBack,
+          gap: 12,
+          eyebrow: tr('babyphotoshoot_ai_ile_sehrli_fotolar_0fce8f', 'AI ilə sehrli fotolar'),
+          title: tr('babyphotoshoot_korpe_fotosessiyasi_546576', 'Körpə Fotosessiyası'),
+        ),
+        // Stepper: 3 bars (6px, r3) + 12px labels, gap 10.
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              for (var i = 0; i < titles.length; i++) ...[
+                if (i > 0) const SizedBox(width: 6),
+                Expanded(
+                  child: Semantics(
+                    button: true,
+                    selected: _step == i,
+                    child: GestureDetector(
                       key: ValueKey('photo-step-$i'),
+                      behavior: HitTestBehavior.opaque,
                       onTap: () => _goStep(i),
-                      child: Opacity(
-                        opacity: _step == i ? 1 : 0.6,
-                        child: Column(
-                          children: [
-                            Container(
-                              width: 28,
-                              height: 28,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                shape: BoxShape.circle,
-                                color: _step == i ? a.peach2 : (_step > i ? a.peach1 : a.surface),
-                                border: _step < i ? Border.all(color: a.line) : null,
-                              ),
-                              child: Text(
-                                '${i + 1}',
-                                style: px(12, weight: FontWeight.w700, color: _step == i ? const Color(0xFFFFFFFF) : (_step > i ? a.accentInk : a.inkSoft)),
-                              ),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: [
+                          Container(
+                            height: 6,
+                            decoration: BoxDecoration(color: i <= _step ? V4.primary : V4.white, borderRadius: BorderRadius.circular(3)),
+                          ),
+                          const SizedBox(height: 10),
+                          Text(
+                            '${i + 1} · ${titles[i]}',
+                            style: V4.t(
+                              12,
+                              weight: _step == i ? FontWeight.w700 : FontWeight.w500,
+                              color: _step == i ? V4.primaryText : V4.soft,
+                              height: 1.3,
                             ),
-                            const SizedBox(height: 2),
-                            Text(
-                              titles[i],
-                              style: px(9, weight: FontWeight.w600, color: a.onBg),
-                            ),
-                          ],
-                        ),
+                          ),
+                        ],
                       ),
                     ),
-                  ],
-                ],
-              ),
-            ),
-            KeyedSubtree(
-              key: ValueKey('photo-content-$_step'),
-              child: FadeRise(dx: 20, dy: 0, child: content),
-            ),
-            _gallery(context),
-          ],
+                  ),
+                ),
+              ],
+            ],
+          ),
         ),
-      ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 18, 20, 0),
+          child: KeyedSubtree(
+            key: ValueKey('photo-content-$_step'),
+            child: FadeRise(dx: 20, dy: 0, child: content),
+          ),
+        ),
+        _gallery(context),
+      ],
     );
   }
 
@@ -551,14 +622,14 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
     padding: const EdgeInsets.only(bottom: 12),
     child: Row(
       children: [
-        AListIconBox(size: 34, radius: 11, background: context.a.surfaceSoft, child: icon),
-        const SizedBox(width: 8),
+        AListIconBox(size: 40, radius: 14, background: V4.coralTint, child: icon),
+        const SizedBox(width: 12),
         Expanded(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
-              Text(title, style: AStyles.listTitle(context)),
-              if (sub != null) Text(sub, style: AStyles.listSub(context)),
+              Text(title, style: V4.t(17, weight: FontWeight.w600, height: 1.3)),
+              if (sub != null) Text(sub, style: V4.t(13, color: V4.soft2, height: 1.4)),
             ],
           ),
         ),
@@ -566,28 +637,30 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
     ),
   );
 
-  BoxDecoration _off(BuildContext context) => BoxDecoration(color: context.a.surfaceSoft, borderRadius: BorderRadius.circular(12));
-  BoxDecoration _on(BuildContext context) => BoxDecoration(
-    color: context.a.peach2,
-    borderRadius: BorderRadius.circular(12),
-    // 0 8px 18px -8px rgba(255, 157, 99, 0.8) (BabyPhotoshoot.tsx literal)
-    boxShadow: [BoxShadow(color: const Color(0xCCFF9D63), offset: const Offset(0, 8), blurRadius: cssBlur(18), spreadRadius: -8)],
-  );
+  BoxDecoration _off(BuildContext context) => BoxDecoration(color: const Color(0xFFFBF5F3), borderRadius: BorderRadius.circular(16));
+  BoxDecoration _on(BuildContext context) =>
+      BoxDecoration(color: V4.primary, borderRadius: BorderRadius.circular(16), boxShadow: [v4Shadow(8, 18, const Color(0x4DD93A40))]);
 
   Widget _stepPhoto(BuildContext context, bool isPremium) {
     final a = context.a;
     final preview = _preview;
-    return vgap(12, [
-      ACard(
+    const face = 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM9 10h.01M15 10h.01M10 15a3.5 3.5 0 0 0 4 0';
+    return vgap(14, [
+      // Upload card: `radius 28; padding 18; gap 14`.
+      V4Card(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            _sectionHead(
-              context,
-              AIcon(AIcons.upload, size: 15, strokeWidth: 2.2, color: a.peach2),
+            Text(
               tr('babyphotoshoot_korpenin_seklini_yukleyin_b1c595', 'Körpənin Şəklini Yükləyin'),
-              tr('babyphotoshoot_uzu_aydin_gorunen_foto_secin_9b42f9', 'Üzü aydın görünən foto seçin'),
+              style: V4.t(17, weight: FontWeight.w600, height: 1.3),
             ),
+            const SizedBox(height: 2),
+            Text(
+              tr('babyphotoshoot_uzu_aydin_gorunen_foto_secin_9b42f9', 'Üzü aydın görünən foto seçin'),
+              style: V4.t(13, color: V4.soft2, height: 1.4),
+            ),
+            const SizedBox(height: 14),
             if (preview != null)
               SizedBox(
                 height: 176,
@@ -595,14 +668,14 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                   fit: StackFit.expand,
                   children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(16),
+                      borderRadius: BorderRadius.circular(22),
                       child: Semantics(
                         image: true,
                         label: tr('babyphotoshoot_yuklenmis_sekil_641af4', 'Yüklənmiş şəkil'),
                         child: Image.memory(
                           preview.bytes,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => ColoredBox(color: a.surfaceSoft),
+                          errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFE6F5EA)),
                         ),
                       ),
                     ),
@@ -624,12 +697,8 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                           width: 40,
                           height: 40,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: a.pink2,
-                            shape: BoxShape.circle,
-                            boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3)],
-                          ),
-                          child: const AIcon(AIcons.x, size: 20, color: Color(0xFFFFFFFF)),
+                          decoration: BoxDecoration(color: V4.white, shape: BoxShape.circle, boxShadow: V4.cardShadow),
+                          child: const AIcon(AIcons.x, size: 20, color: V4.ink),
                         ),
                       ),
                     ),
@@ -639,83 +708,120 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
             else
               ATap(
                 onTap: _pickImage,
-                child: Container(
-                  key: const ValueKey('photo-pick'),
-                  height: 176,
-                  decoration: BoxDecoration(
-                    color: a.surfaceSoft,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: a.peach2, width: 2),
-                  ),
-                  child: Column(
-                    mainAxisAlignment: MainAxisAlignment.center,
-                    children: [
-                      Container(
-                        width: 48,
-                        height: 48,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(gradient: a.gradPeach, shape: BoxShape.circle),
-                        child: AIcon(AIcons.camera, size: 24, color: a.accentInk),
-                      ),
-                      const SizedBox(height: 12),
-                      Text(
-                        tr('babyphotoshoot_sekil_secin_e3e1f3', 'Şəkil seçin'),
-                        style: px(16, weight: FontWeight.w700, color: a.ink),
-                      ),
-                      Padding(
-                        padding: const EdgeInsets.only(top: 4),
-                        child: Text(tr('untranslated_maksimum_5mb_86tog9', 'Maksimum 5MB'), style: px(14, color: a.inkSoft)),
-                      ),
-                    ],
+                child: V4DashedBorder(
+                  color: const Color(0xFFF0A6AA),
+                  child: Container(
+                    key: const ValueKey('photo-pick'),
+                    height: 176,
+                    decoration: BoxDecoration(color: const Color(0xFFFFF7F5), borderRadius: BorderRadius.circular(22)),
+                    child: Column(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        const V4IconTile(
+                          svg: '<path d="M14.5 4h-5L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2h-3zM12 10a3 3 0 1 1 0 6 3 3 0 0 1 0-6z"/>',
+                          size: 60,
+                          radius: 20,
+                          tint: V4.coralTint,
+                          ink: V4.primaryText,
+                          iconSize: 28,
+                        ),
+                        const SizedBox(height: 10),
+                        Text(tr('babyphotoshoot_sekil_secin_e3e1f3', 'Şəkil seçin'), style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
+                        const SizedBox(height: 10),
+                        Text(tr('untranslated_maksimum_5mb_86tog9', 'Maksimum 5MB'), style: V4.t(12, color: V4.soft2, height: 1.3)),
+                      ],
+                    ),
                   ),
                 ),
               ),
           ],
         ),
       ),
-      ACard(
+      // Gender card: 2 radio tiles (height 112, radius 22, 2px border).
+      V4Card(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 12),
-              child: Text(tr('babyphotoshoot_cinsiyyet_secin_186992', 'Cinsiyyət Seçin'), style: AStyles.listTitle(context)),
-            ),
-            AGridCols(
-              columns: 2,
-              gap: 12,
+            Text(tr('babyphotoshoot_cinsiyyet_secin_186992', 'Cinsiyyət Seçin'), style: V4.t(17, weight: FontWeight.w600, height: 1.3)),
+            const SizedBox(height: 12),
+            Row(
               children: [
                 for (final o in [
-                  (id: 'boy', name: tr('babyphotoshoot_oglan_e9715e', 'Oğlan'), emoji: '👦', grad: a.gradBlue, ink: a.blueInk),
-                  (id: 'girl', name: tr('babyphotoshoot_qiz_79bf6b', 'Qız'), emoji: '👧', grad: a.gradPink, ink: a.alertInk),
-                ])
-                  ATap(
-                    scale: 0.95,
-                    onTap: () {
-                      setState(() => _c = _c.copyWith(gender: o.id, background: '', outfit: 'keep'));
-                      _refreshBar();
-                    },
-                    child: Transform.scale(
-                      scale: _c.gender == o.id ? 1.03 : 1,
-                      child: Container(
-                        key: ValueKey('photo-gender-${o.id}'),
-                        padding: const EdgeInsets.all(12),
-                        decoration: _c.gender == o.id
-                            ? BoxDecoration(gradient: o.grad, borderRadius: BorderRadius.circular(12), boxShadow: a.cardShadow)
-                            : _off(context),
-                        child: Column(
-                          children: [
-                            Text(o.emoji, style: const TextStyle(fontSize: 30)),
-                            const SizedBox(height: 6),
-                            Text(
-                              o.name,
-                              style: px(14, weight: FontWeight.w700, color: _c.gender == o.id ? o.ink : a.ink),
-                            ),
-                          ],
+                  (
+                    id: 'boy',
+                    name: tr('babyphotoshoot_oglan_e9715e', 'Oğlan'),
+                    d: '${face}M8 4.5c2-1.5 6-1.5 8 0',
+                    bg: V4.blueTint,
+                    fg: V4.blueInk,
+                  ),
+                  (
+                    id: 'girl',
+                    name: tr('babyphotoshoot_qiz_79bf6b', 'Qız'),
+                    d: '${face}M5 8c-2 0-2 3 0 3M19 8c2 0 2 3 0 3',
+                    bg: V4.pinkTint,
+                    fg: V4.primaryText,
+                  ),
+                ]) ...[
+                  if (o.id == 'girl') const SizedBox(width: 10),
+                  Expanded(
+                    child: Semantics(
+                      inMutuallyExclusiveGroup: true,
+                      checked: _c.gender == o.id,
+                      child: ATap(
+                        scale: 0.97,
+                        onTap: () {
+                          setState(() => _c = _c.copyWith(gender: o.id, background: '', outfit: 'keep'));
+                          _refreshBar();
+                        },
+                        child: Container(
+                          key: ValueKey('photo-gender-${o.id}'),
+                          height: 112,
+                          decoration: BoxDecoration(
+                            color: _c.gender == o.id ? o.bg : const Color(0xFFFBF5F3),
+                            borderRadius: BorderRadius.circular(22),
+                            border: Border.all(color: _c.gender == o.id ? o.fg : const Color(0x00FFFFFF), width: 2),
+                          ),
+                          child: Stack(
+                            children: [
+                              Center(
+                                child: Column(
+                                  mainAxisSize: MainAxisSize.min,
+                                  children: [
+                                    V4IconTile(
+                                      svg: '<path d="${o.d}"/>',
+                                      size: 48,
+                                      radius: 16,
+                                      tint: V4.white,
+                                      ink: _c.gender == o.id ? o.fg : V4.ink,
+                                      iconSize: 24,
+                                    ),
+                                    const SizedBox(height: 8),
+                                    Text(
+                                      o.name,
+                                      style: V4.t(15, weight: FontWeight.w600, color: _c.gender == o.id ? o.fg : V4.ink, height: 1.3),
+                                    ),
+                                  ],
+                                ),
+                              ),
+                              if (_c.gender == o.id)
+                                PositionedDirectional(
+                                  top: 8,
+                                  end: 8,
+                                  child: Container(
+                                    width: 22,
+                                    height: 22,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(color: o.fg, shape: BoxShape.circle),
+                                    child: const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 12, color: V4.white, strokeWidth: 3),
+                                  ),
+                                ),
+                            ],
+                          ),
                         ),
                       ),
                     ),
                   ),
+                ],
               ],
             ),
           ],
@@ -723,8 +829,8 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
       ),
       if (!isPremium)
         Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(color: const Color(0xFFFFF1DE), borderRadius: BorderRadius.circular(24)),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -761,7 +867,10 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
     final a = context.a;
     final styleRows = ref.watch(photoshootImageStylesQuery).data ?? const <Map<String, dynamic>>[];
     final styles = styleRows.isNotEmpty
-        ? [for (final s in styleRows) (id: '${s['style_id']}', name: photoshootName(s, 'style_name', language), emoji: _str(s, 'emoji') ?? '🎨')]
+        ? [
+            for (final s in styleRows)
+              (id: '${s['style_id']}', name: photoshootName(s, 'style_name', language), emoji: _str(s, 'emoji') ?? '🎨'),
+          ]
         : [(id: 'realistic', name: 'Realistik', emoji: '📷'), (id: '3d_disney', name: '3D Disney', emoji: '🏰')];
     final backgrounds = photoshootBackgrounds(ref.watch(photoshootBackgroundsQuery(_c.gender)).data ?? const [], language);
     final grouped = <String, List<PhotoshootBackground>>{};
@@ -782,7 +891,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
     }
 
     return vgap(12, [
-      ACard(
+      V4Card(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -828,7 +937,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
         ),
       ),
       for (final entry in grouped.entries)
-        ACard(
+        V4Card(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -864,7 +973,12 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
-                                    style: px(8, weight: FontWeight.w600, color: _c.background == bg.id ? a.accentInk : a.ink, height: 1.25),
+                                    style: px(
+                                      8,
+                                      weight: FontWeight.w600,
+                                      color: _c.background == bg.id ? a.accentInk : a.ink,
+                                      height: 1.25,
+                                    ),
                                   ),
                                 ],
                               ),
@@ -910,7 +1024,8 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
         (id: '${s['style_id']}', name: photoshootName(s, 'style_name', language), emoji: _str(s, 'emoji') ?? '✨'),
     ];
     final outfits = [
-      for (final o in outfitRows) (id: '${o['outfit_id']}', name: photoshootName(o, 'outfit_name', language), emoji: _str(o, 'emoji') ?? '👕', premium: false),
+      for (final o in outfitRows)
+        (id: '${o['outfit_id']}', name: photoshootName(o, 'outfit_name', language), emoji: _str(o, 'emoji') ?? '👕', premium: false),
     ];
 
     Widget head(AIconData icon, Color color, String title) => Padding(
@@ -924,46 +1039,49 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
       ),
     );
 
-    Widget swatches(List<({String id, String name, String hex})> list, String selected, ValueChanged<String> onSelect, String prefix) => SingleChildScrollView(
-      scrollDirection: Axis.horizontal,
-      padding: const EdgeInsets.only(bottom: 4),
-      child: Row(
-        children: [
-          for (var i = 0; i < list.length; i++) ...[
-            if (i > 0) const SizedBox(width: 8),
-            ATap(
-              scale: 0.95,
-              onTap: () => setState(() => onSelect(list[i].id)),
-              child: Padding(
-                key: ValueKey('$prefix-${list[i].id}'),
-                padding: const EdgeInsets.all(8),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 32,
-                      height: 32,
-                      decoration: BoxDecoration(
-                        shape: BoxShape.circle,
-                        gradient: photoshootGradient(list[i].hex),
-                        boxShadow: selected == list[i].id ? [BoxShadow(color: a.surface, spreadRadius: 2), BoxShadow(color: a.peach2, spreadRadius: 4)] : null,
-                      ),
+    Widget swatches(List<({String id, String name, String hex})> list, String selected, ValueChanged<String> onSelect, String prefix) =>
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.only(bottom: 4),
+          child: Row(
+            children: [
+              for (var i = 0; i < list.length; i++) ...[
+                if (i > 0) const SizedBox(width: 8),
+                ATap(
+                  scale: 0.95,
+                  onTap: () => setState(() => onSelect(list[i].id)),
+                  child: Padding(
+                    key: ValueKey('$prefix-${list[i].id}'),
+                    padding: const EdgeInsets.all(8),
+                    child: Column(
+                      children: [
+                        Container(
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            gradient: photoshootGradient(list[i].hex),
+                            boxShadow: selected == list[i].id
+                                ? [BoxShadow(color: a.surface, spreadRadius: 2), BoxShadow(color: a.peach2, spreadRadius: 4)]
+                                : null,
+                          ),
+                        ),
+                        const SizedBox(height: 4),
+                        Text(
+                          list[i].name,
+                          style: px(9, weight: FontWeight.w600, color: a.ink),
+                        ),
+                      ],
                     ),
-                    const SizedBox(height: 4),
-                    Text(
-                      list[i].name,
-                      style: px(9, weight: FontWeight.w600, color: a.ink),
-                    ),
-                  ],
+                  ),
                 ),
-              ),
-            ),
-          ],
-        ],
-      ),
-    );
+              ],
+            ],
+          ),
+        );
 
     return vgap(12, [
-      ACard(
+      V4Card(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -972,7 +1090,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
           ],
         ),
       ),
-      ACard(
+      V4Card(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -981,7 +1099,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
           ],
         ),
       ),
-      ACard(
+      V4Card(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1007,7 +1125,11 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                               hairStyles[i].name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: px(8, weight: FontWeight.w600, color: _c.hairStyle == hairStyles[i].id ? const Color(0xFFFFFFFF) : a.ink),
+                              style: px(
+                                8,
+                                weight: FontWeight.w600,
+                                color: _c.hairStyle == hairStyles[i].id ? const Color(0xFFFFFFFF) : a.ink,
+                              ),
                             ),
                           ],
                         ),
@@ -1020,7 +1142,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
           ],
         ),
       ),
-      ACard(
+      V4Card(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -1059,49 +1181,74 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
   }
 
   Widget _gallery(BuildContext context) {
-    final a = context.a;
     return Padding(
-      padding: const EdgeInsets.only(top: 24),
+      padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
       child: FadeRise(
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-            ASectionHeadRow(
-              title: tr('babyphotoshoot_foto_qalereyasi_0ec00d', 'Foto Qalereyası'),
-              trailing: _photos.isNotEmpty
-                  ? Text('${_photos.length} ${tr('babyphotoshoot_foto_suffix_3c7a2d', 'foto')}', style: context.aText.aSectionLink)
-                  : AIcon(AIcons.image, size: 15, color: a.onBgSoft),
-            ),
-            if (_loadingPhotos)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 32),
-                child: Center(child: ALoader(size: 32, color: a.peach2)),
-              )
-            else if (_photos.isEmpty)
-              ACard(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 26),
-                child: Column(
-                  children: [
-                    Container(
-                      width: 56,
-                      height: 56,
-                      margin: const EdgeInsets.only(bottom: 12),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(gradient: a.gradPeach, shape: BoxShape.circle),
-                      child: AIcon(AIcons.camera, size: 28, color: a.accentInk),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 4),
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 44),
+              child: Row(
+                children: [
+                  Expanded(
+                    child: Semantics(
+                      header: true,
                       child: Text(
-                        tr('babyphotoshoot_hele_foto_yoxdur_3ce618', 'Hələ foto yoxdur'),
-                        textAlign: TextAlign.center,
-                        style: AStyles.listTitle(context),
+                        tr('babyphotoshoot_foto_qalereyasi_0ec00d', 'Foto Qalereyası'),
+                        style: V4.t(18, weight: FontWeight.w600, height: 1.3),
                       ),
                     ),
+                  ),
+                  if (_photos.isNotEmpty)
+                    GestureDetector(
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => _openGallery(0),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Text(
+                            '${_photos.length} ${tr('babyphotoshoot_foto_suffix_3c7a2d', 'foto')}',
+                            style: V4.t(14, weight: FontWeight.w600, color: V4.primaryText),
+                          ),
+                          const SizedBox(width: 2),
+                          const V4Svg('<path d="M9 6l6 6-6 6"/>', size: 16, color: V4.primaryText),
+                        ],
+                      ),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 6),
+            if (_loadingPhotos)
+              const Padding(
+                padding: EdgeInsets.symmetric(vertical: 32),
+                child: Center(child: ALoader(size: 32, color: V4.primary)),
+              )
+            else if (_photos.isEmpty)
+              V4Card(
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
+                child: Column(
+                  children: [
+                    const V4IconTile(
+                      svg: '<path d="M5 3h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2zM9 8.5a.5.5 0 1 1 0 1 .5.5 0 0 1 0-1M21 15l-5-5L5 21"/>',
+                      size: 56,
+                      radius: 18,
+                      tint: V4.coralTint,
+                      ink: V4.primaryText,
+                      iconSize: 26,
+                    ),
+                    const SizedBox(height: 12),
+                    Text(
+                      tr('babyphotoshoot_hele_foto_yoxdur_3ce618', 'Hələ foto yoxdur'),
+                      textAlign: TextAlign.center,
+                      style: V4.t(15, weight: FontWeight.w600, height: 1.3),
+                    ),
+                    const SizedBox(height: 4),
                     Text(
                       tr('babyphotoshoot_sekil_yukleyin_ve_foto_yaradin_7b1eb6', 'Şəkil yükləyin və foto yaradın!'),
                       textAlign: TextAlign.center,
-                      style: AStyles.listSub(context),
+                      style: V4.t(13, color: V4.soft2, height: 1.4),
                     ),
                   ],
                 ),
@@ -1109,19 +1256,22 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
             else
               AGridCols(
                 columns: 3,
-                gap: 12,
+                gap: 8,
                 children: [
                   for (var i = 0; i < _photos.length; i++)
                     GestureDetector(
                       key: ValueKey('photo-thumb-${_photos[i].id}'),
                       onTap: () => _openGallery(i),
-                      child: AspectRatio(
-                        aspectRatio: 1,
-                        child: Container(
-                          clipBehavior: Clip.antiAlias,
-                          decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: a.cardShadow, color: a.surfaceSoft),
-                          child: _photos[i].url.isEmpty ? null : Image.network(_photos[i].url, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()),
+                      child: Container(
+                        height: 128,
+                        clipBehavior: Clip.antiAlias,
+                        decoration: BoxDecoration(
+                          borderRadius: BorderRadius.circular(18),
+                          gradient: V4.linear(160, const [Color(0xFFFFE4E6), Color(0xFFFBC4C9)]),
                         ),
+                        child: _photos[i].url.isEmpty
+                            ? null
+                            : Image.network(_photos[i].url, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()),
                       ),
                     ),
                 ],

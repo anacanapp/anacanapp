@@ -1,6 +1,7 @@
 // Ported from: src/components/tools/weaning/WeaningTool.tsx
 //
 // Süddən ayırma — gradual weaning for children 12+ months (Ana module, tile from 9 months).
+// v4 layout: design artboard SuddenAyirma.dc.html.
 // Free: intro, readiness, check-in + red flags, all guides. Premium: the personal plan calendar and reminders.
 import 'dart:async';
 
@@ -14,9 +15,8 @@ import '../../../domain/weaning/weaning.dart';
 import '../../../shell/nav/shell_controller.dart' show scrollMemoryProvider;
 import '../../../state/persisted_store.dart' show localStoreProvider;
 import '../../legal/medical_disclaimer.dart' show emergencyNumberProvider;
-import '../kit/kit.dart';
+import '../v4_common/v4_tool.dart';
 import '../parenting/programme_ports.dart';
-import '../parenting/programme_ui.dart';
 import 'weaning_copy.dart';
 import 'weaning_reminders.dart';
 import 'weaning_screens.dart';
@@ -205,16 +205,18 @@ class _WeaningToolState extends ConsumerState<WeaningTool> {
       _ => const SizedBox.shrink(),
     };
 
-    return ToolPage(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ToolHeader(title: title, eyebrow: eyebrow, onBack: _back),
-        if (st.pending && !st.online)
-          Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Semantics(liveRegion: true, child: Text(wt('weaning_offline'), style: css(11.5, height: 1.45, color: context.a.inkSoft))),
-          ),
-        KeyedSubtree(key: ValueKey('weaning-screen-$screen'), child: body),
-      ]),
-    );
+    // v4 artboard SuddenAyirma.dc.html: header, then the screen body with 20px side padding, 20px below the header.
+    return V4ToolPage(children: [
+      V4ToolTop(title: title, eyebrow: eyebrow, onBack: _back, eyebrowGap: 3),
+      if (st.pending && !st.online)
+        Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
+          child: Semantics(liveRegion: true, child: Text(wt('weaning_offline'), style: V4.t(11.5, height: 1.45, color: V4.soft))),
+        ),
+      Padding(
+        padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
+        child: KeyedSubtree(key: ValueKey('weaning-screen-$screen'), child: body),
+      ),
+    ]);
   }
 }

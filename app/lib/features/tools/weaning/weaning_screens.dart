@@ -6,8 +6,10 @@ import 'dart:async';
 import 'dart:math' as math;
 
 import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/i18n/tr.dart' show trInline;
 import '../../../design/design.dart';
 import '../../../domain/health/emergency.dart' show fillEmergencyNumber;
 import '../../../domain/js_compat.dart';
@@ -76,13 +78,15 @@ String _partnerHint(FeedType t) => wt(t == 'night' || t == 'bedtime' || t == 'na
 
 // ── Pieces (.a-wean-*) ───────────────────────────────────────────────────────────────────────
 
+// v4 tints (artboard SuddenAyirma.dc.html): mint #E6F5EA/#1F5C32, amber #FFF1DE/#7A4700, red #FFE4E6/#C4262E,
+// sky #E3F2FC/#1F5E8C, premium #EFE9FD/#5B3FA8, coral #FFE7E1/#C4262E.
 ({Color? bg, Gradient? gradient, Color fg}) _tone(ATokens a, Tone tone) => switch (tone) {
-      'mint' => (bg: a.green1, gradient: null, fg: a.greenInk),
-      'amber' => (bg: a.yellow1, gradient: null, fg: a.warnInk),
-      'red' => (bg: null, gradient: a.alertBg, fg: a.alertInk),
-      'sky' => (bg: a.blue1, gradient: null, fg: a.blueInk),
-      'prem' => (bg: a.lav1, gradient: null, fg: a.lavInk),
-      _ => (bg: a.peach1, gradient: null, fg: a.accentInk),
+      'mint' => (bg: const Color(0xFFE6F5EA), gradient: null, fg: const Color(0xFF1F5C32)),
+      'amber' => (bg: const Color(0xFFFFF1DE), gradient: null, fg: const Color(0xFF7A4700)),
+      'red' => (bg: V4.pinkTint, gradient: null, fg: V4.primaryText),
+      'sky' => (bg: V4.blueTint, gradient: null, fg: V4.blueInk),
+      'prem' => (bg: const Color(0xFFEFE9FD), gradient: null, fg: V4.lavInk),
+      _ => (bg: V4.coralTint, gradient: null, fg: V4.primaryText),
     };
 
 /// `.a-wean` column (gap 12).
@@ -99,44 +103,46 @@ class WCard extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(20), boxShadow: a.cardShadow),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
       child: Gap(gap: 8, children: children),
     );
   }
 }
 
-Widget _h3(BuildContext context, String text) => Text(text, style: css(15, weight: FontWeight.w800, em: -0.01, color: context.a.ink));
-Widget _p(BuildContext context, String text) => Text(text, style: css(13, color: context.a.bodyText));
-Widget _lab(BuildContext context, String text) => Text(text, style: css(13, weight: FontWeight.w700, color: context.a.ink));
-Widget _small(BuildContext context, String text) => Text(text, style: css(11.5, height: 1.45, color: context.a.inkSoft));
+Widget _h3(BuildContext context, String text) => Text(text, style: V4.t(16, weight: FontWeight.w600, ls: -0.01, height: 1.3));
+Widget _p(BuildContext context, String text) => Text(text, style: V4.t(13, color: V4.body, height: 1.5));
+Widget _lab(BuildContext context, String text) => Text(text, style: V4.t(13, weight: FontWeight.w600, height: 1.4));
+Widget _small(BuildContext context, String text) => Text(text, style: V4.t(11.5, height: 1.5, color: V4.soft));
 
 /// `.a-wean-btn` (`ghost`, `small`).
 class WBtn extends StatelessWidget {
-  const WBtn({super.key, required this.label, required this.onTap, this.ghost = false, this.small = false, this.disabled = false, this.trailing});
+  const WBtn({super.key, required this.label, required this.onTap, this.ghost = false, this.small = false, this.disabled = false, this.trailing, this.leading});
   final String label;
   final VoidCallback onTap;
   final bool ghost;
   final bool small;
   final bool disabled;
   final Widget? trailing;
+  final Widget? leading;
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
-    final fg = ghost ? a.ink : a.onCoral;
+    // v4: primary `height 56; radius 28; #D93A40; 16px w700; 0 12px 28px rgba(217,58,64,.3)`; ghost = white card.
+    final fg = ghost ? V4.ink : V4.white;
     final body = Container(
-      constraints: BoxConstraints(minHeight: small ? 38 : 46),
-      padding: EdgeInsets.symmetric(horizontal: small ? 14 : 16, vertical: small ? 8 : 12),
+      constraints: BoxConstraints(minHeight: small ? 44 : 56),
+      padding: EdgeInsets.symmetric(horizontal: small ? 16 : 20, vertical: small ? 10 : 14),
       decoration: BoxDecoration(
-        color: ghost ? a.surface : a.coral,
-        borderRadius: BorderRadius.circular(999),
-        border: ghost ? Border.all(color: a.line) : null,
-        boxShadow: ghost ? a.cardShadow : a.coralShadow,
+        color: ghost ? V4.white : V4.primary,
+        borderRadius: BorderRadius.circular(small ? 22 : 28),
+        boxShadow: ghost ? V4.cardShadow : [v4Shadow(12, 28, const Color(0x4DD93A40))],
       ),
       child: Row(mainAxisSize: small ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
-        Flexible(child: Text(label, textAlign: TextAlign.center, style: css(small ? 12.5 : 14, weight: FontWeight.w700, color: fg))),
+        if (leading != null) ...[leading!, const SizedBox(width: 8)],
+        Flexible(
+            child: Text(label,
+                textAlign: TextAlign.center, style: V4.t(small ? 13 : 16, weight: small ? FontWeight.w600 : FontWeight.w700, color: fg, height: 1.3))),
         if (trailing != null) ...[const SizedBox(width: 6), trailing!],
       ]),
     );
@@ -154,21 +160,21 @@ class WChip extends StatelessWidget {
   final String? sub;
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     return Tap(
       label: label,
       pressed: pressed,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+        constraints: const BoxConstraints(minHeight: 44),
         decoration: BoxDecoration(
-          color: pressed ? a.peach1 : a.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: pressed ? a.coral : a.lineStrong, width: 1.5),
+          color: pressed ? V4.primary : V4.white,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: pressed ? null : V4.cardShadow,
         ),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(label, style: css(12.5, weight: pressed ? FontWeight.w700 : FontWeight.w400, height: 1.35, color: pressed ? a.accentInk : a.ink)),
-          if (sub != null) Text(sub!, style: css(11, weight: FontWeight.w500, height: 1.35, color: a.inkSoft)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+          Text(label, style: V4.t(13, weight: FontWeight.w600, height: 1.35, color: pressed ? V4.white : V4.ink)),
+          if (sub != null) Text(sub!, style: V4.t(11, weight: FontWeight.w500, height: 1.35, color: pressed ? const Color(0xE6FFFFFF) : V4.soft)),
         ]),
       ),
     );
@@ -188,11 +194,11 @@ class WPill extends StatelessWidget {
       alignment: AlignmentDirectional.centerStart,
       widthFactor: 1,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-        decoration: BoxDecoration(color: c.bg, gradient: c.gradient, borderRadius: BorderRadius.circular(999)),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+        decoration: BoxDecoration(color: c.bg, gradient: c.gradient, borderRadius: BorderRadius.circular(13)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[icon!, const SizedBox(width: 4)],
-          Flexible(child: Text(text, style: css(11, weight: FontWeight.w700, color: c.fg))),
+          Flexible(child: Text(text, style: V4.t(12, weight: FontWeight.w600, color: c.fg, height: 1.3))),
         ]),
       ),
     );
@@ -215,12 +221,12 @@ class WAlert extends StatelessWidget {
     return Semantics(
       liveRegion: tone == 'red',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-        decoration: BoxDecoration(color: c.bg, gradient: c.gradient, borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: c.bg, gradient: c.gradient, borderRadius: BorderRadius.circular(24)),
         child: DefaultTextStyle.merge(
-          style: css(13, color: c.fg),
+          style: V4.t(12.5, color: c.fg, height: 1.45),
           child: Gap(gap: 6, children: [
-            Text(title, style: css(13.5, weight: FontWeight.w700, color: c.fg)),
+            Text(title, style: V4.t(14, weight: FontWeight.w700, color: c.fg, height: 1.3)),
             ...children,
           ]),
         ),
@@ -297,7 +303,6 @@ class _Call extends StatelessWidget {
   final WeaningCtx ctx;
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     final label = wf('weaning_call_emergency', {'emergency': ctx.emergency});
     return Semantics(
       link: true,
@@ -309,11 +314,11 @@ class _Call extends StatelessWidget {
         onTap: () => ctx.call(ctx.emergency),
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
-          decoration: BoxDecoration(color: a.pinkInk, borderRadius: BorderRadius.circular(999)),
+          decoration: BoxDecoration(color: V4.primary, borderRadius: BorderRadius.circular(22)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const AIcon(AIcons.phone, size: 15, color: Color(0xFFFFFFFF)),
             const SizedBox(width: 6),
-            Text(label, style: css(13, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+            Text(label, style: V4.t(13.5, weight: FontWeight.w700, color: V4.white)),
           ]),
         ),
       ),
@@ -323,14 +328,32 @@ class _Call extends StatelessWidget {
 
 /// `.a-wean-sec`.
 Widget _sec(BuildContext context, String text, Widget? pill) => Padding(
-      padding: const EdgeInsets.only(top: 4),
+      padding: const EdgeInsets.only(top: 14),
       child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Flexible(child: Text(text.toUpperCase(), style: css(12, weight: FontWeight.w800, em: 0.06, color: context.a.onBgSoft))),
+        Flexible(child: Text(text, style: V4.t(18, weight: FontWeight.w600, height: 1.3))),
         ?pill,
       ]),
     );
 
-// ── Intro ────────────────────────────────────────────────────────────────────────────────────
+// ── Intro (v4 artboard SuddenAyirma.dc.html) ──────────────────────────────────────────────────
+const String _heroArt = '<svg xmlns="http://www.w3.org/2000/svg" width="104" height="112" viewBox="0 0 104 112">'
+    '<circle cx="52" cy="58" r="48" fill="#FFFFFF" opacity="0.6"/>'
+    '<path d="M18 104c2-22 16-36 34-36s32 14 34 36z" fill="#FF8D89"/>'
+    '<circle cx="52" cy="44" r="18" fill="#F7CDAE"/>'
+    '<path d="M33 44c0-14 9-22 20-22 12 0 20 9 19 22-4-8-11-11-19-11-8 0-15 4-20 11z" fill="#7A4B3A"/>'
+    '<path d="M46 46q2 2 4 0M56 46q2 2 4 0" fill="none" stroke="#3A1E24" stroke-width="1.8" stroke-linecap="round"/>'
+    '<path d="M49 53q3.5 2.5 7 0" fill="none" stroke="#C4262E" stroke-width="1.8" stroke-linecap="round"/>'
+    '<circle cx="62" cy="82" r="13" fill="#FCDCC2"/>'
+    '<path d="M52 78c2-7 9-10 16-7" fill="none" stroke="#7A4B3A" stroke-width="3" stroke-linecap="round"/>'
+    '<path d="M58 83q1.5 1.5 3 0M65 83q1.5 1.5 3 0" fill="none" stroke="#3A1E24" stroke-width="1.5" stroke-linecap="round"/>'
+    '<path d="M38 92c8 8 26 10 38 2" fill="none" stroke="#F7CDAE" stroke-width="7" stroke-linecap="round"/>'
+    '<path d="M84 18c-1.6-2.8-5.6-2-5.6 1 0 2.4 3.2 4.4 5.6 6.4 2.4-2 5.6-4 5.6-6.4 0-3-4-3.8-5.6-1z" fill="#FF5A5F"/>'
+    '<path d="M16 30l1.4 3.6 3.6 1.4-3.6 1.4L16 40l-1.4-3.6L11 35l3.6-1.4z" fill="#FFC94D"/>'
+    '</svg>';
+
+const String _icHeart =
+    '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>';
+
 class IntroScreen extends StatelessWidget {
   const IntroScreen({super.key, required this.ctx});
   final WeaningCtx ctx;
@@ -342,51 +365,168 @@ class IntroScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     final local = ctx.local;
-    return _Wean(children: [
-      Container(
-        padding: const EdgeInsets.all(18),
-        decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(24)),
-        child: Gap(gap: 8, children: [
-          if (ctx.ageMonths != null) WPill('${ctx.childName} · ${wf('weaning_age_months', {'n': ctx.ageMonths})}'),
-          Text(wt('weaning_intro_title'), style: css(22, weight: FontWeight.w800, height: 1.15, em: -0.02, color: a.ink)),
-          Text(wt('weaning_intro_text'), style: css(13, color: a.bodyText)),
-        ]),
+    // Principles: `grid 3 cols gap 8`, white r22 cards with a 40px r14 tinted icon tile.
+    const principles = [
+      ('weaning_principle_gradual', '<path d="M3 20h5v-5h5v-5h5V5h3"/>', V4.greenTint, V4.greenInk),
+      ('weaning_principle_safe', '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM9 12l2 2 4-4"/>', V4.blueTint, V4.blueInk),
+      (
+        'weaning_principle_choice',
+        '<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16M7 20l1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9M2 15l6 6"/>',
+        Color(0xFFEFE9FD),
+        V4.lavInk
       ),
-      if (local.continueBF)
-        WAlert(tone: 'mint', title: wt('weaning_continue_active_title'), children: [
-          Text(wt('weaning_continue_active_text')),
-          WBtn(label: wt('weaning_continue_undo'), ghost: true, small: true, onTap: () => _setContinue(false)),
-        ]),
-      Grid(columns: 3, gap: 8, children: [
-        for (final p in const [('🐢', 'weaning_principle_gradual'), ('🤍', 'weaning_principle_safe'), ('🫶', 'weaning_principle_choice')])
-          Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(16), boxShadow: a.cardShadow),
-            child: Column(children: [
-              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(p.$1, style: css(20, height: 1.2))),
-              Text(wt(p.$2), textAlign: TextAlign.center, style: css(11.5, weight: FontWeight.w700, height: 1.3, color: a.ink)),
+    ];
+    final guides = [
+      ('weaning_link_nutrition', 'nutrition', trInline('WeaningScreens.tsx', 'Qidalanma və maye'),
+          '<path d="M8 3h8l-1 3H9zM7 6h10v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM17 9h1.5a1.5 1.5 0 0 1 0 5H17"/>', V4.blueTint, V4.blueInk),
+      ('weaning_link_myths', 'myths', trInline('WeaningScreens.tsx', 'Acı, bint, qəfil kəsmə'),
+          '<path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM5.6 5.6l12.8 12.8"/>', V4.pinkTint, V4.primaryText),
+      ('weaning_link_mother', 'mother', trInline('WeaningScreens.tsx', 'Döşdə gərginlik, əhval'), _icHeart, const Color(0xFFEFE9FD), V4.lavInk),
+      ('weaning_link_night', 'night', trInline('WeaningScreens.tsx', 'Gecələri necə azaltmaq olar'),
+          '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>', const Color(0xFFFFF1DE), const Color(0xFF9A5A00)),
+    ];
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Hero: `radius 30; linear-gradient(150deg, #FFF, #FFE6E6 50%, #F8C3C6); padding 18; gap 8`.
+      Container(
+        clipBehavior: Clip.antiAlias,
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(
+          gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE6E6), Color(0xFFF8C3C6)], const [0, 0.5, 1]),
+          borderRadius: BorderRadius.circular(30),
+          boxShadow: V4.heroShadow,
+        ),
+        child: Row(children: [
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              if (ctx.ageMonths != null) ...[
+                Container(
+                  height: 26,
+                  padding: const EdgeInsets.symmetric(horizontal: 10),
+                  decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(13)),
+                  child: Align(
+                    widthFactor: 1,
+                    child: Text('${ctx.childName} · ${wf('weaning_age_months', {'n': ctx.ageMonths})}',
+                        style: V4.t(12, weight: FontWeight.w600, color: V4.primaryText, height: 1.2)),
+                  ),
+                ),
+                const SizedBox(height: 10),
+              ],
+              Text(wt('weaning_intro_title'), style: V4.t(20, weight: FontWeight.w700, height: 1.2, ls: -0.01)),
+              const SizedBox(height: 6),
+              Text(wt('weaning_intro_text'), style: V4.t(13, height: 1.5, color: V4.soft3)),
             ]),
           ),
+          const SizedBox(width: 8),
+          Semantics(
+            image: true,
+            label: trInline('WeaningScreens.tsx', 'Ana və körpə qucaqlaşır'),
+            child: SvgPicture.string(_heroArt, width: 104, height: 112),
+          ),
+        ]),
+      ),
+      if (local.continueBF) ...[
+        const SizedBox(height: 12),
+        Container(
+          padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 14, 14),
+          decoration: BoxDecoration(color: const Color(0xFFE6F5EA), borderRadius: BorderRadius.circular(24)),
+          child: Row(children: [
+            const V4IconTile(svg: _icHeart, size: 40, radius: 14, tint: V4.white, ink: V4.greenInk, iconSize: 20),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(wt('weaning_continue_active_title'), style: V4.t(14, weight: FontWeight.w700, color: const Color(0xFF1F5C32), height: 1.3)),
+                const SizedBox(height: 2),
+                Text(wt('weaning_continue_active_text'), style: V4.t(12, color: const Color(0xFF2F6B40), height: 1.4)),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            V4Button(
+              label: wt('weaning_continue_undo'),
+              height: 44,
+              expand: false,
+              fontSize: 13,
+              bg: V4.white,
+              fg: const Color(0xFF1F5C32),
+              onTap: () => _setContinue(false),
+            ),
+          ]),
+        ),
+      ],
+      const SizedBox(height: 12),
+      Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        for (var i = 0; i < principles.length; i++) ...[
+          if (i > 0) const SizedBox(width: 8),
+          Expanded(
+            child: V4Card(
+              radius: 22,
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+              child: Column(children: [
+                V4IconTile(svg: principles[i].$2, size: 40, radius: 14, tint: principles[i].$3, ink: principles[i].$4, iconSize: 20),
+                const SizedBox(height: 8),
+                Text(wt(principles[i].$1), textAlign: TextAlign.center, style: V4.t(12, weight: FontWeight.w600, height: 1.3)),
+              ]),
+            ),
+          ),
+        ],
       ]),
+      const SizedBox(height: 16),
       ctx.plan != null
           ? WBtn(label: wt('weaning_cta_open_plan'), onTap: () => ctx.go('hub', reset: true))
-          : WBtn(label: wt('weaning_cta_build'), onTap: () => ctx.go('ready')),
-      WCard(children: [
-        _h3(context, wt('weaning_read_first')),
-        _list([
-          for (final l in const [('🥛', 'weaning_link_nutrition', 'nutrition'), ('🚫', 'weaning_link_myths', 'myths'), ('💗', 'weaning_link_mother', 'mother'), ('🌙', 'weaning_link_night', 'night')])
-            _li(context, l.$1, Align(alignment: AlignmentDirectional.centerStart, child: WChip(label: wt(l.$2), pressed: false, onTap: () => ctx.go(l.$3)))),
+          : WBtn(
+              label: wt('weaning_cta_build'),
+              onTap: () => ctx.go('ready'),
+              leading: const V4Svg('<path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18"/>',
+                  size: 18, color: V4.white, strokeWidth: 2),
+            ),
+      const SizedBox(height: 26),
+      Semantics(header: true, child: Text(wt('weaning_read_first'), style: V4.t(18, weight: FontWeight.w600, height: 1.3))),
+      const SizedBox(height: 12),
+      V4Card(
+        radius: 24,
+        padding: EdgeInsets.zero,
+        clip: true,
+        child: Column(children: [
+          for (var i = 0; i < guides.length; i++)
+            Tap(
+              label: wt(guides[i].$1),
+              onTap: () => ctx.go(guides[i].$2),
+              excludeSemantics: true,
+              child: Container(
+                constraints: const BoxConstraints(minHeight: 64),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(
+                  border: i == guides.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFF4ECEC))),
+                ),
+                child: Row(children: [
+                  V4IconTile(svg: guides[i].$4, size: 42, radius: 14, tint: guides[i].$5, ink: guides[i].$6, iconSize: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(wt(guides[i].$1), style: V4.t(14, weight: FontWeight.w600, height: 1.3)),
+                      const SizedBox(height: 2),
+                      Text(guides[i].$3, style: V4.t(12, color: V4.soft2, height: 1.3)),
+                    ]),
+                  ),
+                  const SizedBox(width: 12),
+                  const V4Svg('<path d="M9 6l6 6-6 6"/>', size: 18, color: V4.faint),
+                ]),
+              ),
+            ),
         ]),
-      ]),
-      if (!local.continueBF)
+      ),
+      if (!local.continueBF) ...[
+        const SizedBox(height: 12),
         WCard(children: [
           _h3(context, wt('weaning_continue_title')),
           _p(context, wt('weaning_continue_text')),
           WBtn(label: wt('weaning_continue_btn'), ghost: true, small: true, onTap: () => _setContinue(true)),
         ]),
-      _small(context, wt('weaning_sources')),
+      ],
+      Padding(
+        padding: const EdgeInsets.fromLTRB(4, 16, 4, 0),
+        child: Text(wt('weaning_sources'), style: V4.t(11, height: 1.5, color: V4.soft)),
+      ),
     ]);
   }
 }
@@ -813,18 +953,18 @@ class HubScreen extends StatelessWidget {
           onTap: onTap,
           excludeSemantics: true,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 12),
-            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+            decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
             child: Column(children: [
               Container(
-                width: 38,
-                height: 38,
+                width: 40,
+                height: 40,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(13)),
+                decoration: BoxDecoration(color: V4.coralTint, borderRadius: BorderRadius.circular(14)),
                 child: Text(ic, style: css(19, height: 1.2)),
               ),
-              const SizedBox(height: 6),
-              Text(label, textAlign: TextAlign.center, style: css(11.5, weight: FontWeight.w700, height: 1.25, color: a.ink)),
+              const SizedBox(height: 8),
+              Text(label, textAlign: TextAlign.center, style: V4.t(12, weight: FontWeight.w600, height: 1.3)),
             ]),
           ),
         );

@@ -1,6 +1,7 @@
 // Ported from: (no vitest for Exercises.tsx / useExerciseLogs.ts — behaviour checks of the port)
 import 'package:anacan/features/tools/exercises/exercise_logs.dart';
 import 'package:anacan/features/tools/exercises/exercises.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../health_support/health_harness.dart';
@@ -64,6 +65,6 @@ void main() {
     await settle(tester);
     final row = h.db.rows('exercise_logs').single;
     expect([row['exercise_id'], row['exercise_name'], row['duration_minutes'], row['calories_burned']], ['e1', 'Yoqa', 15, 40]);
-    expect(find.text('✅'), findsOneWidget);
+    expect(find.byKey(const ValueKey('exercise-done-e1')), findsOneWidget); // v4: the green check button
   });
 }

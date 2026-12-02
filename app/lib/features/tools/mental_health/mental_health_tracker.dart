@@ -2,22 +2,25 @@
 //
 // Mental health (`mental-health`, host of the mood diary section): daily mood check-in (mirrored to daily_logs),
 // last-7-days chart, breathing exercise, the EPDS questionnaire with the self-harm safety path, help lines.
+// v4 layout: design artboard MentalSaglamliq.dc.html.
 import 'dart:async';
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/date_utils.dart' show formatDatePattern;
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../domain/dates/local_date.dart';
+import '../../../domain/health/emergency.dart' show fillEmergencyNumber;
 import '../../../native/purchases/purchases_providers.dart' show analyticsSinkProvider;
 import '../../legal/medical_disclaimer.dart';
 import '../../settings/data/health_service.dart' show healthConnectedProvider, healthDailyQuery;
 import '../../settings/ui/settings_ui.dart' show FadeRise, px;
 import '../health_common/health_common.dart';
 import '../health_common/health_ui.dart';
-import '../kit/kit.dart';
+import '../v4_common/v4_tool.dart';
 import 'epds_scoring.dart';
 import 'mental_health_data.dart';
 
@@ -27,6 +30,63 @@ Color? _hex(Object? value, [int alpha = 0xFF]) {
   final m = RegExp(r'^#([0-9a-fA-F]{6})$').firstMatch(value.trim());
   if (m == null) return null;
   return Color((alpha << 24) | int.parse(m[1]!, radix: 16));
+}
+
+// Line icons of the artboard (`.ic` stroke 1.7).
+const _icShield = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="M12 8v4M12 16h.01"/>';
+const _icNote = '<path d="M14 3v4a1 1 0 0 0 1 1h4M17 21H7a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h7l5 5v11a2 2 0 0 1-2 2zM9 13h6M9 17h4"/>';
+const _icActivity = '<path d="M22 12h-4l-3 9L9 3l-3 9H2"/>';
+const _icCalendar = '<path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18"/>';
+const _icWind = '<path d="M17.7 7.7A2.5 2.5 0 1 1 19.5 12H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2"/>';
+const _icCheck = '<path d="M9 11l3 3 8-8M20 12v7a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h9"/>';
+const _icHeart =
+    '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>';
+const _icPhone =
+    '<path d="M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1 1 .4 1.9.7 2.8a2 2 0 0 1-.5 2.1L8 9.9a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.4c.9.3 1.8.6 2.8.7a2 2 0 0 1 1.7 2z"/>';
+
+/// The artboard's mood tiles by level value (1 Çox pis … 5 Əla): tile tint, face colour and mouth path.
+const Map<num, ({Color bg, Color fg, String mouth})> _moodPalette = {
+  1: (bg: Color(0xFFFFE4E6), fg: Color(0xFFC4262E), mouth: 'M10.5 22.5q5.5-5 11 0'),
+  2: (bg: Color(0xFFFFF1DE), fg: Color(0xFF9A5A00), mouth: 'M11.5 21.5q4.5-3 9 0'),
+  3: (bg: Color(0xFFFFF7D6), fg: Color(0xFF8A6A00), mouth: 'M11.5 20.5h9'),
+  4: (bg: Color(0xFFE6F5EA), fg: Color(0xFF2F7A45), mouth: 'M11.5 19.5q4.5 3.5 9 0'),
+  5: (bg: Color(0xFFE3F2FC), fg: Color(0xFF1F5E8C), mouth: 'M10.5 18.5q5.5 6 11 0'),
+};
+
+/// The artboard's note field: `radius 20; border 1px #EFE5E6; #FBF7F6; padding 14 16; 14px`, placeholder #8A7B80.
+class _V4TextArea extends StatelessWidget {
+  const _V4TextArea({required this.controller, this.placeholder, this.fieldKey});
+  final TextEditingController controller;
+  final String? placeholder;
+  final Key? fieldKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final style = V4.t(14, height: 1.4);
+    return Material(
+      type: MaterialType.transparency,
+      child: Container(
+        height: 84,
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: const Color(0xFFFBF7F6),
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: const Color(0xFFEFE5E6)),
+        ),
+        child: TextField(
+          key: fieldKey,
+          controller: controller,
+          maxLines: null,
+          expands: true,
+          textAlignVertical: TextAlignVertical.top,
+          keyboardType: TextInputType.multiline,
+          style: style,
+          cursorColor: V4.primary,
+          decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: V4.faint)),
+        ),
+      ),
+    );
+  }
 }
 
 class _MoodLevel {
@@ -63,6 +123,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
   int _currentQuestion = 0;
   bool _submitting = false;
   String? _selectedExercise;
+  bool _infoOpen = false;
 
   @override
   void dispose() {
@@ -204,215 +265,316 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
     final otherResources = resources.where((r) => r['is_emergency'] != true).toList();
     _MoodLevel? levelOf(num v) => moodLevels.where((m) => m.value == v).firstOrNull;
 
-    Widget stat(Color bg, Color ink, AIconData icon, String value, String label, int delayMs) => FadeRise(
-      delay: Duration(milliseconds: delayMs),
-      child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-        child: Column(
-          children: [
-            Padding(
-              padding: const EdgeInsets.only(bottom: 4),
-              child: AIcon(icon, size: 20, color: ink),
-            ),
-            Text(value, style: AStyles.heading(context, 22, color: ink)),
-            Opacity(
-              opacity: 0.8,
-              child: Text(
-                label,
-                textAlign: TextAlign.center,
-                style: px(12, weight: FontWeight.w600, color: ink, height: 16 / 12),
-              ),
-            ),
-          ],
-        ),
+    Widget stat(Color bg, Color ink, Color deep, String svg, String value, String label) => Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          V4Svg(svg, size: 20, color: ink),
+          const SizedBox(height: 6),
+          Text(value, maxLines: 1, style: V4.t(24, weight: FontWeight.w700, color: deep, height: 1.25)),
+          const SizedBox(height: 6),
+          Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, weight: FontWeight.w600, color: ink, height: 1.3)),
+        ],
       ),
     );
 
-    return ToolPage(
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          ToolHeader(
-            onBack: widget.onBack,
-            eyebrow: tr('mentalhealthtracker_rahatlama_ve_stress_azaltma_1a97bc', 'Rahatlama və stress azaltma'),
-            title: tr('mentalhealthtracker_mental_saglamliq_68e65e', 'Mental Sağlamlıq'),
-          ),
-          const Padding(
-            padding: EdgeInsets.only(bottom: 16),
-            child: MedicalDisclaimer(variant: MedicalDisclaimerVariant.anacan),
-          ),
-          AGridCols(
-            columns: 3,
-            gap: 12,
+    // v4 artboard MentalSaglamliq.dc.html.
+    return V4ToolPage(
+      children: [
+        V4ToolTop(
+          onBack: widget.onBack,
+          eyebrow: tr('mentalhealthtracker_rahatlama_ve_stress_azaltma_1a97bc', 'Rahatlama və stress azaltma'),
+          title: tr('mentalhealthtracker_mental_saglamliq_68e65e', 'Mental Sağlamlıq'),
+        ),
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              stat(a.green1, a.greenInk, AIcons.smile, '${checkins.length}', tr('untranslated_qeyd_z0999u', 'Qeyd'), 100),
-              stat(
-                a.blue1,
-                a.blueInk,
-                AIcons.activity,
-                moodTrend != null ? moodTrend.toStringAsFixed(1) : '—',
-                tr('untranslated_ortalama_qxgps6', 'Ortalama'),
-                150,
-              ),
-              stat(a.lav1, a.lavInk, AIcons.calendar, '${assessments.length}', 'EPDS', 200),
-            ],
-          ),
-          const SizedBox(height: 16),
-          vgap(16, [
-            if (showPrompt && assessments.isEmpty)
-              FadeRise(
-                dy: -10,
-                child: ACard(
-                  color: a.yellow1,
+              // Compact disclaimer: `margin 12; radius 20; rgba(255,255,255,.75); padding 6 6 6 14`, Ətraflı / Bağla.
+              Padding(padding: const EdgeInsets.only(top: 12), child: _disclaimer(emergency)),
+              // Stats: 3 tinted tiles (`radius 22; padding 14 12; gap 6`).
+              Padding(
+                padding: const EdgeInsets.only(top: 14),
+                child: IntrinsicHeight(
                   child: Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
-                      AListIconBox(
-                        gradient: a.gradYellow,
-                        child: AIcon(AIcons.triangleAlert, size: 17, strokeWidth: 2.2, color: a.warnInk),
-                      ),
-                      const SizedBox(width: 12),
                       Expanded(
-                        child: Column(
-                          crossAxisAlignment: CrossAxisAlignment.start,
-                          children: [
-                            Text(tr('mentalhealthtracker_sizinle_danisaq_a4ad3a', 'Sizinlə danışaq?'), style: AStyles.listTitle(context, color: a.warnInk)),
-                            Opacity(
-                              opacity: 0.85,
-                              child: Text(
-                                tr('mentalhealthtracker_qisa_sorgu_ile_veziyyeti_qiyme_97ab4c', 'Qısa sorğu ilə vəziyyəti qiymətləndirək?'),
-                                style: px(14, color: a.warnInk, height: 20 / 14),
-                              ),
-                            ),
-                            const SizedBox(height: 12),
-                            APillButton(
-                              label: tr('mentalhealthtracker_sorguya_basla_0563f3', 'Sorğuya başla'),
-                              height: 38,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
-                              fontSize: 11.5,
-                              onTap: () => _openEpds(questions, emergency, emergencyPhone),
-                            ),
-                          ],
+                        child: stat(const Color(0xFFE6F5EA), V4.greenInk, const Color(0xFF1F5C32), _icNote, '${checkins.length}', tr('untranslated_qeyd_z0999u', 'Qeyd')),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: stat(
+                          V4.blueTint,
+                          V4.blueInk,
+                          const Color(0xFF164A70),
+                          _icActivity,
+                          moodTrend != null ? moodTrend.toStringAsFixed(1) : '—',
+                          tr('untranslated_ortalama_qxgps6', 'Ortalama'),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: stat(
+                          const Color(0xFFEFE9FD),
+                          V4.lavInk,
+                          V4.lavDeep,
+                          _icCalendar,
+                          '${assessments.length}',
+                          trInline('MentalHealthTracker.dart', 'EPDS testi'),
                         ),
                       ),
                     ],
                   ),
                 ),
               ),
-            FadeRise(child: _checkinCard(context, todayCheckin, moodLevels, levelOf)),
-            if (checkins.isNotEmpty) FadeRise(delay: const Duration(milliseconds: 100), child: _weekChart(context, last7, moodTrend, levelOf)),
-            AGridCols(
-              columns: 2,
-              gap: 12,
-              children: [
-                FadeRise(
-                  dx: -20,
-                  dy: 0,
-                  child: _actionCard(
-                    context,
-                    AIcons.wind,
-                    a.gradBlue,
-                    a.blueInk,
-                    tr('mentalhealthtracker_nefes_mesqi_8d98bb', 'Nəfəs Məşqi'),
-                    tr('mentalhealthtracker_rahatlama_ve_stress_azaltma_1a97bc', 'Rahatlama və stress azaltma'),
-                    () => _openBreathing(exercises),
+              if (showPrompt && assessments.isEmpty)
+                Padding(
+                  padding: const EdgeInsets.only(top: 14),
+                  child: V4Card(
+                    color: V4.amberTint,
+                    shadow: const [],
+                    radius: 24,
+                    padding: const EdgeInsets.all(16),
+                    child: Row(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        const V4IconTile(
+                          svg: '<path d="M10.3 3.9 1.8 18a2 2 0 0 0 1.7 3h17a2 2 0 0 0 1.7-3L13.7 3.9a2 2 0 0 0-3.4 0zM12 9v4M12 17h.01"/>',
+                          size: 40,
+                          radius: 14,
+                          tint: V4.white,
+                          ink: V4.amberInk,
+                          iconSize: 19,
+                        ),
+                        const SizedBox(width: 12),
+                        Expanded(
+                          child: Column(
+                            crossAxisAlignment: CrossAxisAlignment.start,
+                            children: [
+                              Text(tr('mentalhealthtracker_sizinle_danisaq_a4ad3a', 'Sizinlə danışaq?'), style: V4.t(15, weight: FontWeight.w600, color: V4.amberDeep, height: 1.35)),
+                              const SizedBox(height: 2),
+                              Text(
+                                tr('mentalhealthtracker_qisa_sorgu_ile_veziyyeti_qiyme_97ab4c', 'Qısa sorğu ilə vəziyyəti qiymətləndirək?'),
+                                style: V4.t(13, color: V4.amberDeep, height: 1.45),
+                              ),
+                              const SizedBox(height: 12),
+                              V4PillButton(
+                                expand: false,
+                                label: tr('mentalhealthtracker_sorguya_basla_0563f3', 'Sorğuya başla'),
+                                height: 44,
+                                fontSize: 13,
+                                onTap: () => _openEpds(questions, emergency, emergencyPhone),
+                              ),
+                            ],
+                          ),
+                        ),
+                      ],
+                    ),
                   ),
                 ),
-                FadeRise(
-                  dx: 20,
-                  dy: 0,
-                  child: _actionCard(
-                    context,
-                    AIcons.brain,
-                    a.gradGreen,
-                    a.greenInk,
-                    tr('mentalhealthtracker_epds_testi_3c7a2d', 'EPDS Testi'),
-                    tr('mentalhealthtracker_depressiya_riski_qiymetlendirme_2729fe', 'Depressiya riski qiymətləndirmə'),
-                    () => _openEpds(questions, emergency, emergencyPhone),
+              Padding(padding: const EdgeInsets.only(top: 14), child: _checkinCard(context, todayCheckin, moodLevels, levelOf)),
+              if (checkins.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 14), child: _weekChart(context, last7, moodTrend, levelOf)),
+              // Tools: `h2 18px w600 margin 24 0 0`, 2 white r24 cards.
+              Padding(
+                padding: const EdgeInsets.only(top: 24),
+                child: Text(trInline('MentalHealthTracker.dart', 'Sənin üçün'), style: V4.t(18, weight: FontWeight.w600, height: 1.3)),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: IntrinsicHeight(
+                  child: Row(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      Expanded(
+                        child: _actionCard(
+                          _icWind,
+                          V4.blueTint,
+                          V4.blueInk,
+                          tr('mentalhealthtracker_nefes_mesqi_8d98bb', 'Nəfəs Məşqi'),
+                          tr('mentalhealthtracker_rahatlama_ve_stress_azaltma_1a97bc', 'Rahatlama və stress azaltma'),
+                          () => _openBreathing(exercises),
+                        ),
+                      ),
+                      const SizedBox(width: 10),
+                      Expanded(
+                        child: _actionCard(
+                          _icCheck,
+                          const Color(0xFFEFE9FD),
+                          V4.lavInk,
+                          tr('mentalhealthtracker_epds_testi_3c7a2d', 'EPDS Testi'),
+                          tr('mentalhealthtracker_depressiya_riski_qiymetlendirme_2729fe', 'Depressiya riski qiymətləndirmə'),
+                          () => _openEpds(questions, emergency, emergencyPhone),
+                        ),
+                      ),
+                    ],
+                  ),
+                ),
+              ),
+              // Support row: `margin 14; radius 24; #FFE7E1; padding 14 16`, heart circle, emergency number pill.
+              Padding(padding: const EdgeInsets.only(top: 14), child: _supportRow(emergency)),
+              if (assessments.isNotEmpty) ...[
+                _sectionTitle(tr('mentalhealthtracker_kecmis_neticeler_072044', 'Keçmiş Nəticələr')),
+                V4Card(
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+                  radius: 24,
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      for (var i = 0; i < assessments.length && i < 3; i++)
+                        Semantics(
+                          button: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: () => _showResult(assessments[i], emergency, emergencyPhone),
+                            child: Container(
+                              padding: const EdgeInsets.symmetric(vertical: 12),
+                              decoration: BoxDecoration(border: i > 0 ? const Border(top: BorderSide(color: V4.line)) : null),
+                              child: Row(
+                                children: [
+                                  const V4IconTile(svg: _icCheck, size: 40, radius: 14, tint: Color(0xFFEFE9FD), ink: V4.lavInk, iconSize: 19),
+                                  const SizedBox(width: 12),
+                                  Expanded(
+                                    child: Column(
+                                      crossAxisAlignment: CrossAxisAlignment.start,
+                                      children: [
+                                        Text(_formatCompleted(assessments[i]['completed_at']), style: V4.t(14, weight: FontWeight.w600, height: 1.35)),
+                                        Padding(
+                                          padding: const EdgeInsets.only(top: 2),
+                                          child: Text(
+                                            '${tr('mentalhealthtracker_bal_label', 'Bal:')} ${_score(assessments[i]['total_score'])}/30',
+                                            style: V4.t(12, color: V4.soft2, height: 1.4),
+                                          ),
+                                        ),
+                                      ],
+                                    ),
+                                  ),
+                                  const SizedBox(width: 8),
+                                  () {
+                                    final (bg, ink) = _riskStyle('${assessments[i]['risk_level']}', a);
+                                    return V4Tag(_assessmentLabel(assessments[i]), bg: bg, fg: ink, height: 24, fontSize: 11);
+                                  }(),
+                                ],
+                              ),
+                            ),
+                          ),
+                        ),
+                    ],
                   ),
                 ),
               ],
-            ),
-            if (assessments.isNotEmpty)
-              FadeRise(
-                delay: const Duration(milliseconds: 200),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ASectionHeadRow(
-                      title: tr('mentalhealthtracker_kecmis_neticeler_072044', 'Keçmiş Nəticələr'),
-                      trailing: AIcon(AIcons.sparkles, size: 15, color: a.green2),
+              if (emergencyResources.isNotEmpty || emergencyPhone.isEmpty) ...[
+                _sectionTitle(tr('mentalhealthtracker_tecili_yardim_283100', 'Təcili Yardım')),
+                vgap(10, [
+                  for (final r in emergencyResources) _emergencyResource(context, r),
+                  if (emergencyPhone.isEmpty) _emergencyCallButton(context, emergency, 52),
+                ]),
+              ],
+              if (otherResources.isNotEmpty) ...[
+                _sectionTitle(tr('mentalhealthtracker_destek_resurslari_345241', 'Dəstək Resursları')),
+                vgap(10, [for (final r in otherResources) _otherResource(context, r)]),
+              ],
+            ],
+          ),
+        ),
+      ],
+    );
+  }
+
+  Widget _sectionTitle(String s) => Padding(
+    padding: const EdgeInsets.only(top: 24, bottom: 12),
+    child: Text(s, style: V4.t(18, weight: FontWeight.w600, height: 1.3)),
+  );
+
+  Widget _disclaimer(String emergency) {
+    final full = fillEmergencyNumber(
+      tr('medical_disclaimer_full', tr('medical_disclaimer_text', 'Bu məlumat yalnız maarifləndirmə məqsədi daşıyır və tibbi məsləhət, diaqnoz və ya müalicə əvəzi DEYİL. Hər hansı tibbi qərar verməzdən əvvəl mütləq həkiminizə və ya ixtisaslı tibb işçisinə müraciət edin. Təcili hallarda {emergency} nömrəsinə zəng edin.')),
+      emergency,
+    );
+    return Container(
+      key: const ValueKey('mh-disclaimer'),
+      padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
+      decoration: BoxDecoration(color: const Color(0xBFFFFFFF), borderRadius: BorderRadius.circular(20)),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const V4Svg(_icShield, size: 17, color: V4.soft2),
+              const SizedBox(width: 10),
+              Expanded(child: Text(trInline('MentalHealthTracker.dart', 'Tibbi məsləhət əvəzi deyil.'), style: V4.t(12, color: V4.soft2, height: 1.4))),
+              Semantics(
+                button: true,
+                expanded: _infoOpen,
+                child: GestureDetector(
+                  key: const ValueKey('mh-disclaimer-toggle'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => setState(() => _infoOpen = !_infoOpen),
+                  child: Container(
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    alignment: Alignment.center,
+                    child: Text(
+                      _infoOpen ? trInline('MentalHealthTracker.dart', 'Bağla') : trInline('MentalHealthTracker.dart', 'Ətraflı'),
+                      style: V4.t(12, weight: FontWeight.w600, color: V4.primaryText, height: 1.2),
                     ),
-                    AListCardBox(
-                      children: [
-                        for (var i = 0; i < assessments.length && i < 3; i++)
-                          AListRowBox(
-                            first: i == 0,
-                            onTap: () => _showResult(assessments[i], emergency, emergencyPhone),
-                            children: [
-                              AListIconBox(
-                                background: a.green1,
-                                child: AIcon(AIcons.brain, size: 17, strokeWidth: 2.2, color: a.greenInk),
-                              ),
-                              Expanded(
-                                child: Column(
-                                  crossAxisAlignment: CrossAxisAlignment.start,
-                                  children: [
-                                    Text(_formatCompleted(assessments[i]['completed_at']), style: AStyles.listTitle(context)),
-                                    Padding(
-                                      padding: const EdgeInsets.only(top: 2),
-                                      child: Text(
-                                        '${tr('mentalhealthtracker_bal_label', 'Bal:')} ${_score(assessments[i]['total_score'])}/30',
-                                        style: AStyles.listSub(context),
-                                      ),
-                                    ),
-                                  ],
-                                ),
-                              ),
-                              () {
-                                final (bg, ink) = _riskStyle('${assessments[i]['risk_level']}', a);
-                                return ARankTagBox(_assessmentLabel(assessments[i]), background: bg, color: ink);
-                              }(),
-                            ],
-                          ),
-                      ],
-                    ),
-                  ],
-                ),
-              ),
-            FadeRise(
-              delay: const Duration(milliseconds: 300),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  ASectionHeadRow(
-                    title: tr('mentalhealthtracker_tecili_yardim_283100', 'Təcili Yardım'),
-                    trailing: AIcon(AIcons.phone, size: 15, color: a.pink2),
                   ),
-                  vgap(8, [
-                    for (final r in emergencyResources) _emergencyResource(context, r),
-                    if (emergencyPhone.isEmpty) _emergencyCallButton(context, emergency, 44),
-                  ]),
-                ],
-              ),
-            ),
-            if (otherResources.isNotEmpty)
-              FadeRise(
-                delay: const Duration(milliseconds: 400),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    ASectionHeadRow(title: tr('mentalhealthtracker_destek_resurslari_345241', 'Dəstək Resursları')),
-                    Padding(padding: const EdgeInsets.only(bottom: 16), child: vgap(8, [for (final r in otherResources) _otherResource(context, r)])),
-                  ],
                 ),
               ),
-          ]),
+            ],
+          ),
+          if (_infoOpen)
+            Padding(
+              padding: const EdgeInsets.fromLTRB(27, 0, 10, 10),
+              child: Text(full, style: V4.t(12, color: V4.soft2, height: 1.5)),
+            ),
         ],
       ),
     );
   }
+
+  Widget _supportRow(String emergency) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    decoration: BoxDecoration(color: V4.coralTint, borderRadius: BorderRadius.circular(24)),
+    child: Row(
+      children: [
+        const V4IconTile(svg: _icHeart, size: 40, radius: 20, tint: V4.white, ink: V4.primaryText, iconSize: 19),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Text.rich(
+            TextSpan(
+              children: [
+                TextSpan(text: trInline('MentalHealthTracker.dart', 'Kömək lazımdır?'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                TextSpan(text: ' ${trInline('MentalHealthTracker.dart', 'Tək deyilsən.')}'),
+              ],
+            ),
+            style: V4.t(13, color: const Color(0xFF5E2328), height: 1.4),
+          ),
+        ),
+        const SizedBox(width: 12),
+        Semantics(
+          button: true,
+          label: formatTr('weaning_call_emergency', 'Təcili yardım: {emergency}', {'emergency': emergency}),
+          excludeSemantics: true,
+          child: GestureDetector(
+            key: const ValueKey('mh-support-call'),
+            behavior: HitTestBehavior.opaque,
+            onTap: () => _call(emergency),
+            child: Container(
+              height: 44,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(22)),
+              child: Text(emergency, style: V4.t(13, weight: FontWeight.w700, color: V4.primaryText, height: 1.2)),
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 
   String _score(Object? v) => v is num ? (v == v.roundToDouble() ? '${v.toInt()}' : '$v') : '${v ?? ''}';
 
@@ -421,117 +583,125 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
     return d == null ? '' : formatDatePattern(d, 'd MMMM yyyy');
   }
 
+  /// The design's mood face (white disc, `currentColor` ring/eyes, a mouth per level), the level's emoji when the
+  /// value is outside 1–5.
+  Widget _face(_MoodLevel m, double size) {
+    final p = _moodPalette[m.value];
+    if (p == null) return Text(m.emoji, style: TextStyle(fontSize: size * 0.85, height: 1));
+    final fg = '#${(p.fg.toARGB32() & 0xFFFFFF).toRadixString(16).padLeft(6, '0')}';
+    return SvgPicture.string(
+      '<svg width="32" height="32" viewBox="0 0 32 32" xmlns="http://www.w3.org/2000/svg">'
+      '<circle cx="16" cy="16" r="13" fill="#FFFFFF" stroke="$fg" stroke-width="1.8"/>'
+      '<circle cx="11.5" cy="13.5" r="1.6" fill="$fg"/><circle cx="20.5" cy="13.5" r="1.6" fill="$fg"/>'
+      '<path d="${p.mouth}" fill="none" stroke="$fg" stroke-width="1.8" stroke-linecap="round"/></svg>',
+      width: size,
+      height: size,
+    );
+  }
+
   Widget _checkinCard(BuildContext context, Map<String, dynamic>? todayCheckin, List<_MoodLevel> moodLevels, _MoodLevel? Function(num) levelOf) {
-    final a = context.a;
     final level = todayCheckin == null ? null : levelOf((todayCheckin['mood_level'] as num?) ?? 0);
-    return ACard(
-      padding: EdgeInsets.zero,
-      variant: ACardVariant.list,
+    // `radius 28; padding 18; gap 14`, h2 18px w600 + 12px sub.
+    return V4Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(gradient: a.gradGreen),
-            child: Row(
-              children: [
-                AIcon(AIcons.smile, size: 20, color: a.greenInk),
-                const SizedBox(width: 8),
-                Flexible(
-                  child: Text(tr('mentalhealthtracker_bu_gun_necesen_26ad26', 'Bu gün necəsən?'), style: AStyles.heading(context, 16, color: a.greenInk)),
-                ),
-              ],
-            ),
-          ),
-          Padding(
-            padding: const EdgeInsets.all(16),
-            child: todayCheckin != null
-                ? Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 24),
-                    child: Column(
+          Text(tr('mentalhealthtracker_bu_gun_necesen_26ad26', 'Bu gün necəsən?'), style: V4.t(18, weight: FontWeight.w600, height: 1.3)),
+          if (todayCheckin == null) ...[
+            const SizedBox(height: 2),
+            Text(trInline('MentalHealthTracker.dart', 'Əhvalını seç, istəsən qısa qeyd yaz.'), style: V4.t(12, color: V4.soft2, height: 1.4)),
+          ],
+          const SizedBox(height: 14),
+          if (todayCheckin != null)
+            Container(
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+              decoration: BoxDecoration(color: (level == null ? null : _moodPalette[level.value]?.bg) ?? const Color(0xFFE6F5EA), borderRadius: BorderRadius.circular(20)),
+              child: Column(
+                children: [
+                  if (level != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: _face(level, 56)),
+                  Text.rich(
+                    TextSpan(
                       children: [
-                        Padding(
-                          padding: const EdgeInsets.only(bottom: 12),
-                          child: Text(level?.emoji ?? '', style: const TextStyle(fontSize: 72, height: 1)),
+                        TextSpan(text: '${tr('mentalhealthtracker_bu_gun_ozunuzu_24fed0', 'Bu gün özünüzü')} '),
+                        TextSpan(
+                          text: (level?.label ?? '').toLowerCase(),
+                          style: TextStyle(fontWeight: FontWeight.w700, color: (level == null ? null : _moodPalette[level.value]?.fg) ?? V4.primaryText),
                         ),
-                        Text.rich(
-                          TextSpan(
-                            children: [
-                              TextSpan(text: '${tr('mentalhealthtracker_bu_gun_ozunuzu_24fed0', 'Bu gün özünüzü')} '),
-                              TextSpan(
-                                text: (level?.label ?? '').toLowerCase(),
-                                style: TextStyle(fontWeight: FontWeight.w700, color: a.accentInk),
-                              ),
-                              TextSpan(text: ' ${trInline('MentalHealthTracker.tsx', 'hiss edirsiniz')}'),
-                            ],
-                          ),
-                          textAlign: TextAlign.center,
-                          style: px(18, weight: FontWeight.w500, color: a.ink, height: 28 / 18),
-                        ),
-                        Padding(
-                          padding: const EdgeInsets.only(top: 8),
-                          child: Text(
-                            tr('mentalhealthtracker_qeyd_etdiyiniz_ucun_tesekkurle_52b458', '✨ Qeyd etdiyiniz üçün təşəkkürlər!'),
-                            style: AStyles.listSub(context),
-                          ),
-                        ),
+                        TextSpan(text: ' ${trInline('MentalHealthTracker.tsx', 'hiss edirsiniz')}'),
                       ],
                     ),
-                  )
-                : vgap(16, [
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 8),
-                      child: Row(
-                        mainAxisAlignment: MainAxisAlignment.spaceBetween,
-                        crossAxisAlignment: CrossAxisAlignment.end,
-                        children: [
-                          for (var i = 0; i < moodLevels.length; i++)
-                            Flexible(
-                              child: FadeRise(
-                                delay: Duration(milliseconds: i * 100),
-                                child: ATap(
-                                  scale: 0.95,
-                                  semanticLabel: moodLevels[i].label,
-                                  onTap: _checkinPending ? null : () => _selectMood(moodLevels[i].value),
-                                  child: Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(color: moodLevels[i].soft, borderRadius: BorderRadius.circular(16)),
-                                    child: Column(
-                                      mainAxisSize: MainAxisSize.min,
-                                      children: [
-                                        Text(moodLevels[i].emoji, style: const TextStyle(fontSize: 30, height: 36 / 30)),
-                                        const SizedBox(height: 8),
-                                        Text(
-                                          moodLevels[i].label,
-                                          maxLines: 1,
-                                          overflow: TextOverflow.ellipsis,
-                                          style: px(10, weight: FontWeight.w700, color: a.ink),
-                                        ),
-                                      ],
-                                    ),
-                                  ),
-                                ),
+                    textAlign: TextAlign.center,
+                    style: V4.t(17, weight: FontWeight.w500, height: 1.45),
+                  ),
+                  Padding(
+                    padding: const EdgeInsets.only(top: 6),
+                    child: Text(
+                      tr('mentalhealthtracker_qeyd_etdiyiniz_ucun_tesekkurle_52b458', '✨ Qeyd etdiyiniz üçün təşəkkürlər!'),
+                      textAlign: TextAlign.center,
+                      style: V4.t(12, color: V4.soft2, height: 1.4),
+                    ),
+                  ),
+                ],
+              ),
+            )
+          else ...[
+            // Radiogroup: 5 equal columns, gap 6, `min-height 84; radius 20; border 2px`, 32px face, 11px w600 label.
+            Row(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                for (var i = 0; i < moodLevels.length; i++) ...[
+                  if (i > 0) const SizedBox(width: 6),
+                  Expanded(
+                    child: Semantics(
+                      button: true,
+                      label: moodLevels[i].label,
+                      excludeSemantics: true,
+                      child: GestureDetector(
+                        behavior: HitTestBehavior.opaque,
+                        onTap: _checkinPending ? null : () => _selectMood(moodLevels[i].value),
+                        child: Container(
+                          constraints: const BoxConstraints(minHeight: 84),
+                          padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
+                          decoration: BoxDecoration(
+                            color: _moodPalette[moodLevels[i].value]?.bg ?? moodLevels[i].soft,
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: const Color(0x00FFFFFF), width: 2),
+                          ),
+                          child: Column(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              _face(moodLevels[i], 32),
+                              const SizedBox(height: 6),
+                              Text(
+                                moodLevels[i].label,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                textAlign: TextAlign.center,
+                                style: V4.t(11, weight: FontWeight.w600, height: 1.3),
                               ),
-                            ),
-                        ],
+                            ],
+                          ),
+                        ),
                       ),
                     ),
-                    ATextArea(
-                      fieldKey: const ValueKey('mh-notes'),
-                      controller: _notes,
-                      height: 64,
-                      placeholder: tr('mentalhealthtracker_i_steyirsinizse_qisa_qeyd_elave_edin_9043bb', 'İstəyirsinizsə, qısa qeyd əlavə edin...'),
-                    ),
-                  ]),
-          ),
+                  ),
+                ],
+              ],
+            ),
+            const SizedBox(height: 14),
+            _V4TextArea(
+              fieldKey: const ValueKey('mh-notes'),
+              controller: _notes,
+              placeholder: tr('mentalhealthtracker_i_steyirsinizse_qisa_qeyd_elave_edin_9043bb', 'İstəyirsinizsə, qısa qeyd əlavə edin...'),
+            ),
+          ],
         ],
       ),
     );
   }
 
   Widget _weekChart(BuildContext context, List<({num mood, String day})> last7, num? moodTrend, _MoodLevel? Function(num) levelOf) {
-    final a = context.a;
-    return ACard(
+    return V4Card(
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -539,9 +709,9 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
             padding: const EdgeInsets.only(bottom: 16),
             child: Row(
               children: [
-                AIcon(AIcons.activity, size: 20, color: a.green2),
+                const V4Svg(_icActivity, size: 20, color: V4.blueInk),
                 const SizedBox(width: 8),
-                Text(tr('mentalhealthtracker_son_7_gun_1d4103', 'Son 7 Gün'), style: AStyles.heading(context, 16)),
+                Text(tr('mentalhealthtracker_son_7_gun_1d4103', 'Son 7 Gün'), style: V4.t(18, weight: FontWeight.w600, height: 1.3)),
               ],
             ),
           ),
@@ -563,18 +733,14 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
                             Container(
                               height: barMax * (mood > 0 ? mood / 5 : 0.15),
                               decoration: BoxDecoration(
-                                color: mood > 0 ? (levelOf(mood)?.color ?? a.peach2) : a.lineStrong,
+                                color: mood > 0 ? (_moodPalette[mood]?.fg ?? levelOf(mood)?.color ?? V4.primary) : V4.track,
                                 borderRadius: BorderRadius.circular(12),
                               ),
                             ),
                             const SizedBox(height: 4),
                             SizedBox(
                               height: 15,
-                              child: Text(
-                                last7[i].day,
-                                maxLines: 1,
-                                style: px(10, weight: FontWeight.w600, color: a.inkSoft),
-                              ),
+                              child: Text(last7[i].day, maxLines: 1, style: V4.t(10, weight: FontWeight.w600, color: V4.soft2)),
                             ),
                           ],
                         );
@@ -589,7 +755,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
             Container(
               margin: const EdgeInsets.only(top: 16),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: const Color(0xFFE6F5EA), borderRadius: BorderRadius.circular(20)),
               child: Column(
                 children: [
                   Padding(
@@ -597,12 +763,8 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
                     child: Row(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
-                        Text(levelOf(moodTrend.round())?.emoji ?? '', style: const TextStyle(fontSize: 30, height: 36 / 30)),
-                        const SizedBox(width: 12),
-                        Text(
-                          'Ortalama: ${moodTrend.toStringAsFixed(1)}/5',
-                          style: px(18, weight: FontWeight.w700, color: a.greenInk, height: 28 / 18),
-                        ),
+                        if (levelOf(moodTrend.round()) != null) ...[_face(levelOf(moodTrend.round())!, 30), const SizedBox(width: 12)],
+                        Text('Ortalama: ${moodTrend.toStringAsFixed(1)}/5', style: V4.t(17, weight: FontWeight.w700, color: V4.greenInk, height: 1.4)),
                       ],
                     ),
                   ),
@@ -616,7 +778,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
                             '💝 Biraz çətin dövr keçirirsiniz. Yardım istəməkdən çəkinməyin.',
                           ),
                     textAlign: TextAlign.center,
-                    style: px(12, color: a.greenInk, height: 16 / 12),
+                    style: V4.t(12, color: V4.greenInk, height: 1.4),
                   ),
                 ],
               ),
@@ -626,63 +788,52 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
     );
   }
 
-  Widget _actionCard(BuildContext context, AIconData icon, Gradient grad, Color ink, String title, String sub, VoidCallback onTap) => ATap(
-    onTap: onTap,
-    semanticLabel: title,
-    child: ACard(
+  /// `radius 24; padding 16; gap 10`, 44px r15 tinted icon, 15px w600 title, 12px sub.
+  Widget _actionCard(String svg, Color tint, Color ink, String title, String sub, VoidCallback onTap) => Semantics(
+    button: true,
+    label: title,
+    excludeSemantics: true,
+    child: V4Card(
+      onTap: onTap,
+      radius: 24,
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Padding(
-            padding: const EdgeInsets.only(bottom: 12),
-            child: AListIconBox(
-              gradient: grad,
-              child: AIcon(icon, size: 17, strokeWidth: 2.2, color: ink),
-            ),
-          ),
-          Text(title, style: AStyles.listTitle(context)),
-          Padding(
-            padding: const EdgeInsets.only(top: 4),
-            child: Text(sub, style: AStyles.listSub(context)),
-          ),
+          V4IconTile(svg: svg, size: 44, radius: 15, tint: tint, ink: ink, iconSize: 22),
+          const SizedBox(height: 10),
+          Text(title, style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
+          const SizedBox(height: 10),
+          Text(sub, style: V4.t(12, color: V4.soft2, height: 1.4)),
         ],
       ),
     ),
   );
 
   Widget _emergencyResource(BuildContext context, Map<String, dynamic> r) {
-    final a = context.a;
     final phone = r['phone'];
     return Container(
       padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: V4.pinkTint, borderRadius: BorderRadius.circular(24)),
       child: Row(
         children: [
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(
-                  '${r['name'] ?? ''}',
-                  style: px(16, weight: FontWeight.w700, color: a.alertInk, height: 24 / 16),
-                ),
-                if (r['description'] is String)
-                  Text(
-                    r['description'] as String,
-                    style: px(12, color: a.alertSoft, height: 16 / 12),
-                  ),
+                Text('${r['name'] ?? ''}', style: V4.t(15, weight: FontWeight.w600, color: const Color(0xFF5E2328), height: 1.4)),
+                if (r['description'] is String) Text(r['description'] as String, style: V4.t(12, color: const Color(0xFF7A3A40), height: 1.4)),
               ],
             ),
           ),
           if (phone is String && phone.isNotEmpty) ...[
             const SizedBox(width: 12),
-            APillButton(
+            V4PillButton(
+              expand: false,
               label: phone,
-              icon: const AIcon(AIcons.phone, size: 13, strokeWidth: 2.2),
-              height: 38,
-              padding: const EdgeInsets.symmetric(horizontal: 14),
-              fontSize: 11.5,
-              background: a.pink2,
+              leading: const V4Svg(_icPhone, size: 14, color: V4.white),
+              height: 44,
+              fontSize: 13,
               onTap: () => _call(phone),
             ),
           ],
@@ -694,33 +845,40 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
   Widget _otherResource(BuildContext context, Map<String, dynamic> r) {
     final phone = r['phone'];
     final website = r['website'];
-    return ACard(
+    return V4Card(
+      radius: 24,
+      padding: const EdgeInsets.all(16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text('${r['name'] ?? ''}', style: AStyles.listTitle(context)),
-          if (r['description'] is String) Text(r['description'] as String, style: AStyles.listSub(context)),
+          Text('${r['name'] ?? ''}', style: V4.t(15, weight: FontWeight.w600, height: 1.35)),
+          if (r['description'] is String)
+            Padding(padding: const EdgeInsets.only(top: 2), child: Text(r['description'] as String, style: V4.t(12, color: V4.soft2, height: 1.4))),
           const SizedBox(height: 12),
           Row(
             children: hgap(8, [
               if (phone is String && phone.isNotEmpty)
-                APillButton(
-                  kind: APillKind.soft,
+                V4PillButton(
+                  expand: false,
                   label: tr('mentalhealthtracker_zeng_et_15094d', 'Zəng et'),
-                  icon: const AIcon(AIcons.phone, size: 13, strokeWidth: 2.2),
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  fontSize: 11.5,
+                  leading: const V4Svg(_icPhone, size: 14, color: V4.primaryText),
+                  height: 40,
+                  fontSize: 13,
+                  bg: V4.coralTint,
+                  fg: V4.primaryText,
+                  shadow: const [],
                   onTap: () => _call(phone),
                 ),
               if (website is String && website.isNotEmpty)
-                APillButton(
-                  kind: APillKind.soft,
+                V4PillButton(
+                  expand: false,
                   label: tr('mentalhealthtracker_sayt_3c7a2d', 'Sayt'),
-                  icon: const AIcon(AIcons.externalLink, size: 13, strokeWidth: 2.2),
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  fontSize: 11.5,
+                  leading: const V4Svg('<path d="M15 3h6v6M10 14 21 3M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>', size: 14, color: V4.primaryText),
+                  height: 40,
+                  fontSize: 13,
+                  bg: V4.coralTint,
+                  fg: V4.primaryText,
+                  shadow: const [],
                   onTap: () {
                     final uri = Uri.tryParse(website);
                     if (uri != null) ref.read(healthLinkLauncherProvider)(uri);

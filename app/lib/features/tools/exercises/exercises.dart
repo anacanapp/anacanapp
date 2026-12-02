@@ -2,6 +2,7 @@
 //
 // Pregnancy / postpartum exercises (`exercise`): today's stats, the day's tip, Health workouts of the week (shown
 // separately from the fixed-value completions), the filtered list and the step-by-step detail with "Done".
+// v4 layout: design artboard Masqlar.dc.html.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -9,10 +10,11 @@ import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../state/user_store.dart';
 import '../../settings/data/health_service.dart' show healthConnectedProvider, healthWorkoutsQuery;
-import '../../settings/ui/settings_ui.dart' show FadeRise, px;
+import '../../settings/ui/settings_ui.dart' show FadeRise;
 import '../data/dynamic_config.dart' show exercisesQuery;
 import '../health_common/health_ui.dart';
 import '../kit/kit.dart';
+import '../v4_common/v4_tool.dart';
 import 'exercise_logs.dart';
 
 class Exercises extends ConsumerStatefulWidget {
@@ -27,11 +29,11 @@ class _ExercisesState extends ConsumerState<Exercises> {
   String? _selectedId;
   int _currentStep = 0;
 
-  (Color, Color) _levelStyle(String level, ATokens a) => switch (level) {
-        'easy' => (a.green1, a.greenInk),
-        'medium' => (a.yellow1, a.warnInk),
-        'hard' => (a.pink1, a.pinkInk),
-        _ => (a.surfaceSoft, a.inkSoft),
+  (Color, Color) _levelStyle(String level) => switch (level) {
+        'easy' => (const Color(0xFFE6F5EA), V4.greenInk),
+        'medium' => (const Color(0xFFFFF1DE), const Color(0xFF9A5A00)),
+        'hard' => (V4.pinkTint, V4.primaryText),
+        _ => (const Color(0xFFF6EFEE), V4.body),
       };
 
   String _levelLabel(String level) => level == 'easy'
@@ -56,7 +58,6 @@ class _ExercisesState extends ConsumerState<Exercises> {
     final exQ = ref.watch(exercisesQuery);
     if (logs.loading || exQ.isLoading) return const ToolLoading();
 
-    final a = context.a;
     final store = ref.watch(userStoreProvider);
     final trimester = store.getPregnancyData()?.trimester ?? 2;
     final isMommy = store.lifeStage == 'mommy';
@@ -72,186 +73,242 @@ class _ExercisesState extends ConsumerState<Exercises> {
     final weekMinutes = (workouts.fold<num>(0, (s, w) => s + w.duration) / 60).round();
     final weekCalories = workouts.fold<num>(0, (s, w) => s + w.calories);
 
-    Widget stat(Color bg, Color ink, AIconData icon, String value, String label, int delay) => FadeRise(
-          delay: Duration(milliseconds: delay),
-          child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-            child: Column(children: [
-              Padding(padding: const EdgeInsets.only(bottom: 4), child: AIcon(icon, size: 20, color: ink)),
-              Text(value, style: AStyles.heading(context, 22, color: ink)),
-              Opacity(opacity: 0.8, child: Text(label, textAlign: TextAlign.center, style: px(12, weight: FontWeight.w600, color: ink, height: 16 / 12))),
-            ]),
+    // Stat tile: `radius 24; padding 14px 12px; gap 6`, tinted, icon 20, value 24px w700, label 12px w600.
+    Widget stat(Color bg, Color ink, String icon, String value, String label, int delay) => Expanded(
+          child: FadeRise(
+            delay: Duration(milliseconds: delay),
+            child: Container(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(24)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                V4Svg(icon, size: 20, color: ink),
+                const SizedBox(height: 6),
+                Text(value, style: V4.t(24, weight: FontWeight.w700, ls: -0.02, height: 1.2)),
+                const SizedBox(height: 6),
+                Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, weight: FontWeight.w600, color: ink, height: 1.3)),
+              ]),
+            ),
           ),
         );
 
-    return ToolPage(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ToolHeader(
-          onBack: selected != null ? _close : widget.onBack,
-          eyebrow: isMommy
-              ? '${tr('exercises_postpartum_week_prefix', 'Doğuşdan')} $postpartumWeek. ${tr('exercises_postpartum_week_suffix', 'həftə')}'
-              : '$trimester${tr('exercises_trimester_ucun_a94dca', '. trimester üçün')}',
-          title: selected != null
-              ? selected.name
-              : isMommy
-                  ? tr('exercises_postpartum_title', 'Doğuşdan Sonra Məşqlər')
-                  : tr('exercises_hamile_mesqleri_139b99', 'Hamilə Məşqləri'),
-        ),
-        AGridCols(columns: 3, gap: 12, children: [
-          stat(a.blue1, a.blueInk, AIcons.check, '${stats.completedCount}', tr('exercises_bu_gun_786fd4', 'Bu gün'), 100),
-          stat(a.peach1, a.accentInk, AIcons.flame, _n(stats.totalCalories), tr('untranslated_kalori_y6oaf2', 'Kalori'), 150),
-          stat(a.yellow1, a.warnInk, AIcons.trophy, '$streak', tr('exercises_gun_ardicil_42e659', 'Gün ardıcıl'), 200),
+    // v4 artboard Masqlar.dc.html.
+    return V4ToolPage(children: [
+      V4ToolTop(
+        onBack: selected != null ? _close : widget.onBack,
+        gap: 12,
+        eyebrow: isMommy
+            ? '${tr('exercises_postpartum_week_prefix', 'Doğuşdan')} $postpartumWeek. ${tr('exercises_postpartum_week_suffix', 'həftə')}'
+            : '$trimester${tr('exercises_trimester_ucun_a94dca', '. trimester üçün')}',
+        title: selected != null
+            ? selected.name
+            : isMommy
+                ? tr('exercises_postpartum_title', 'Doğuşdan Sonra Məşqlər')
+                : tr('exercises_hamile_mesqleri_139b99', 'Hamilə Məşqləri'),
+      ),
+      V4Gap(
+        top: 18,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          stat(V4.blueTint, V4.blueInk, '<path d="M5 12l5 5L20 7"/>', '${stats.completedCount}', tr('exercises_bu_gun_786fd4', 'Bu gün'), 100),
+          const SizedBox(width: 10),
+          stat(V4.pinkTint, V4.primaryText,
+              '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.4 1.6 1.4 2.8 2.5 2.8z"/>',
+              _n(stats.totalCalories), tr('untranslated_kalori_y6oaf2', 'Kalori'), 150),
+          const SizedBox(width: 10),
+          stat(const Color(0xFFFFF1DE), const Color(0xFF9A5A00),
+              '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2-1.2.5-2 2-2 3.8M14 14.7V17c0 .6.5 1 1 1.2 1.2.5 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0z"/>',
+              '$streak', tr('exercises_gun_ardicil_42e659', 'Gün ardıcıl'), 200),
         ]),
-        const SizedBox(height: 16),
-        KeyedSubtree(
+      ),
+      V4Gap(
+        top: 14,
+        child: KeyedSubtree(
           key: ValueKey(selected == null ? 'list' : 'detail'),
           child: selected == null ? _list(context, filtered, logs, connected, workouts.length, weekMinutes, weekCalories) : _detail(context, selected),
         ),
-        SafetyStrip(
+      ),
+      V4Gap(
+        child: SafetyStrip(
           signs: isMommy
               ? tr('safety_exercise_signs_postpartum', 'Dayanın, zəng edin: güclü qanaxma, döş ağrısı, təngnəfəslik, baldır ağrısı, başgicəllənmə')
               : tr('safety_exercise_signs', 'Dayanın, zəng edin: qanaxma, su gəlməsi, başgicəllənmə, döş/baldır ağrısı, ağrılı sancılar'),
         ),
-        if (!isMommy)
-          SafetyMore(
+      ),
+      if (!isMommy)
+        V4Gap(
+          child: SafetyMore(
             summary: tr('safety_exercise_check_title', 'Əvvəlcə həkimlə danışın, əgər:'),
             text: tr('safety_exercise_check_text', 'plasenta previa, serklaj və ya uşaqlıq boynu çatışmazlığı, qanaxma, vaxtından əvvəl doğuş riski, ağır anemiya, preeklampsiya'),
           ),
-      ]),
-    );
+        ),
+    ]);
   }
 
   static String _n(num v) => v == v.roundToDouble() ? '${v.toInt()}' : '$v';
 
   Widget _list(BuildContext context, List<ExerciseItem> filtered, ExerciseLogsState logs, bool connected, int workoutCount, int weekMinutes, num weekCalories) {
-    final a = context.a;
+    final doneCount = filtered.where((e) => logs.isCompletedToday(e.id)).length;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Recommendation: `radius 28; linear-gradient(150deg, #FFF, #FFE7E1 60%, #FBC4C9); padding 16; gap 12`.
       FadeRise(
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: ACard(
-            child: Row(children: [
-              AListIconBox(gradient: a.gradYellow, child: AIcon(AIcons.star, size: 17, strokeWidth: 2.2, color: a.warnInk)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('exercises_gunun_tovsiyesi_f10d9b', 'Günün tövsiyəsi'), style: AStyles.listTitle(context)),
-                  Text(tr('exercises_20_deq_gezinti_kegel_mesqleri_797636', '20 dəq gəzinti + Kegel məşqləri'), style: AStyles.listSub(context)),
-                ]),
-              ),
-              const SizedBox(width: 12),
-              ARankTagBox(tr('exercises_tovsiye_712d0f', 'Tövsiyə'), background: a.yellow1, color: a.warnInk),
-            ]),
+        child: Container(
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(28),
+            gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE7E1), Color(0xFFFBC4C9)], const [0, 0.6, 1]),
+            boxShadow: V4.heroShadow,
           ),
+          child: Row(children: [
+            const V4IconTile(
+              svg: '<path d="M12 2l3.1 6.3 6.9 1-5 4.9 1.2 6.8L12 17.8 5.8 21l1.2-6.8-5-4.9 6.9-1z"/>',
+              size: 48,
+              radius: 16,
+              tint: V4.white,
+              ink: V4.primaryText,
+              iconSize: 22,
+            ),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                Text(tr('exercises_gunun_tovsiyesi_f10d9b', 'Günün tövsiyəsi'), style: V4.t(12, weight: FontWeight.w600, color: V4.deep, height: 1.3)),
+                const SizedBox(height: 2),
+                Text(tr('exercises_20_deq_gezinti_kegel_mesqleri_797636', '20 dəq gəzinti + Kegel məşqləri'), style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
+              ]),
+            ),
+            const SizedBox(width: 12),
+            Container(
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: 12),
+              decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(16)),
+              child: Align(
+                widthFactor: 1,
+                child: Text(tr('exercises_tovsiye_712d0f', 'Tövsiyə'), style: V4.t(12, weight: FontWeight.w600, color: V4.primaryText, height: 1.2)),
+              ),
+            ),
+          ]),
         ),
       ),
       if (connected && workoutCount > 0)
         FadeRise(
           delay: const Duration(milliseconds: 50),
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 16),
-            child: ACard(
-              color: a.lav1,
+            padding: const EdgeInsets.only(top: 14),
+            child: V4Card(
+              color: const Color(0xFFEFE9FD),
+              shadow: const [],
+              padding: const EdgeInsets.all(16),
               child: Row(children: [
-                AListIconBox(gradient: a.gradLav, child: AIcon(AIcons.heartPulse, size: 17, strokeWidth: 2.2, color: a.lavInk)),
+                const V4IconTile(icon: AIcons.heartPulse, size: 48, radius: 16, tint: V4.white, ink: V4.lavInk, iconSize: 22),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('exercises_health_real_activity', 'Bu həftə real fəaliyyətiniz (Health-dən)'), style: AStyles.listTitle(context)),
+                    Text(tr('exercises_health_real_activity', 'Bu həftə real fəaliyyətiniz (Health-dən)'), style: V4.t(14, weight: FontWeight.w600, color: V4.lavDeep, height: 1.3)),
+                    const SizedBox(height: 2),
                     Text('$workoutCount ${tr('health_workouts_week', 'Məşq (7 gün)').toLowerCase()} · $weekMinutes ${tr('health_min', 'dəq')} · ${_n(weekCalories)} kcal',
-                        style: AStyles.listSub(context)),
+                        style: V4.t(12, color: V4.lavInk, height: 1.4)),
                   ]),
                 ),
               ]),
             ),
           ),
         ),
-      ASectionHeadRow(title: tr('exercises_sizin_ucun_mesqler_d614cc', 'Sizin üçün məşqlər'), trailing: AIcon(AIcons.sparkles, size: 15, color: a.peach2)),
-      if (filtered.isEmpty)
-        ACard(
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 34),
-          child: Column(children: [
-            Container(
-              width: 80,
-              height: 80,
-              margin: const EdgeInsets.only(bottom: 16),
-              alignment: Alignment.center,
-              decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(24)),
-              child: AIcon(AIcons.dumbbell, size: 40, color: a.blue2),
+      Padding(
+        padding: const EdgeInsets.only(top: 24),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
+          Expanded(
+            child: Semantics(
+              header: true,
+              child: Text(tr('exercises_sizin_ucun_mesqler_d614cc', 'Sizin üçün məşqlər'), style: V4.t(19, weight: FontWeight.w600, ls: -0.01, height: 1.3)),
             ),
-            Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(tr('exercises_mesq_tapilmadi_088b54', 'Məşq tapılmadı'), style: AStyles.listTitle(context))),
-            Text(tr('exercises_admin_panelden_mesq_elave_edin_acce7f', 'Admin paneldən məşq əlavə edin'), textAlign: TextAlign.center, style: AStyles.listSub(context)),
+          ),
+          if (filtered.isNotEmpty) Text('$doneCount/${filtered.length} ${trInline('Exercises.tsx', 'tamamlandı')}', style: V4.t(13, color: V4.soft2)),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      if (filtered.isEmpty)
+        V4Card(
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 30),
+          child: Column(children: [
+            const V4IconTile(icon: AIcons.dumbbell, size: 64, radius: 22, tint: V4.blueTint, ink: V4.blueInk, iconSize: 30),
+            const SizedBox(height: 14),
+            Text(tr('exercises_mesq_tapilmadi_088b54', 'Məşq tapılmadı'), style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
+            const SizedBox(height: 4),
+            Text(tr('exercises_admin_panelden_mesq_elave_edin_acce7f', 'Admin paneldən məşq əlavə edin'), textAlign: TextAlign.center, style: V4.t(13, color: V4.soft2)),
           ]),
         )
       else
-        Padding(
-          padding: const EdgeInsets.only(bottom: 16),
-          child: vgap(12, [
-            for (var i = 0; i < filtered.length; i++)
-              FadeRise(delay: Duration(milliseconds: (i * 80).clamp(0, 400)), child: _exerciseCard(context, filtered[i], logs.isCompletedToday(filtered[i].id))),
-          ]),
-        ),
+        vgap(10, [
+          for (var i = 0; i < filtered.length; i++)
+            FadeRise(delay: Duration(milliseconds: (i * 80).clamp(0, 400)), child: _exerciseCard(context, i, filtered[i], logs.isCompletedToday(filtered[i].id))),
+        ]),
     ]);
   }
 
-  Widget _exerciseCard(BuildContext context, ExerciseItem e, bool done) {
-    final a = context.a;
-    final (lbg, link) = _levelStyle(e.level, a);
+  /// Icon tile tints of the list, cycled (lavender, mint, sky, pink, amber like the artboard).
+  static const List<(Color, Color)> _tints = [
+    (Color(0xFFEFE9FD), V4.lavInk),
+    (Color(0xFFE6F5EA), V4.greenInk),
+    (V4.blueTint, V4.blueInk),
+    (V4.pinkTint, V4.primaryText),
+    (Color(0xFFFFF1DE), Color(0xFF9A5A00)),
+  ];
+
+  Widget _chip(String text, {Color bg = const Color(0xFFF6EFEE), Color fg = V4.body, bool clock = false}) => Container(
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 8),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+        child: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (clock) ...[V4Svg('<path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 7v5l3 2"/>', size: 12, color: fg), const SizedBox(width: 4)],
+          Text(text, style: V4.t(11, weight: FontWeight.w600, color: fg, height: 1.2)),
+        ]),
+      );
+
+  Widget _exerciseCard(BuildContext context, int index, ExerciseItem e, bool done) {
+    final tint = _tints[index % _tints.length];
+    final (lbg, lfg) = _levelStyle(e.level);
     return ATap(
       semanticLabel: e.name,
       onTap: () => setState(() => _selectedId = e.id),
       child: Container(
-        padding: const EdgeInsets.all(18),
+        padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
-          color: done ? a.green1 : a.surface,
-          borderRadius: BorderRadius.circular(a.radiusLg),
-          border: done ? null : Border.all(color: a.line),
-          boxShadow: a.cardShadow,
+          color: V4.white,
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: done ? const Color(0xFFBFE3C9) : V4.white, width: 1.5),
+          boxShadow: V4.cardShadow,
         ),
         child: Row(children: [
           Container(
-            width: 56,
-            height: 56,
+            width: 52,
+            height: 52,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: done ? null : a.blue1, gradient: done ? a.gradGreen : null, borderRadius: BorderRadius.circular(16)),
-            child: Text(done ? '✅' : e.icon, style: const TextStyle(fontSize: 24, height: 1.2)),
+            decoration: BoxDecoration(color: tint.$1, borderRadius: BorderRadius.circular(18)),
+            child: Text(e.icon, style: const TextStyle(fontSize: 24, height: 1.2)),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(e.name, style: AStyles.listTitle(context, color: done ? a.greenInk : null)),
-              Text(e.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: AStyles.listSub(context, color: done ? a.greenInk.withValues(alpha: 0.7) : null)),
-              Padding(
-                padding: const EdgeInsets.only(top: 4),
-                child: Wrap(spacing: 12, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    AIcon(AIcons.clock, size: 14, color: done ? a.greenInk : a.blueInk),
-                    const SizedBox(width: 4),
-                    Text('${_n(e.duration)} ${tr('exercises_deq_780a5c', 'dəq')}', style: px(12, weight: FontWeight.w600, color: done ? a.greenInk : a.blueInk, height: 16 / 12)),
-                  ]),
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    AIcon(AIcons.flame, size: 14, color: done ? a.greenInk : a.accentInk),
-                    const SizedBox(width: 4),
-                    Text('${_n(e.calories)} kcal', style: px(12, weight: FontWeight.w600, color: done ? a.greenInk : a.accentInk, height: 16 / 12)),
-                  ]),
-                  APill(_levelLabel(e.level),
-                      background: done ? a.chipOverlay : lbg,
-                      color: done ? a.greenInk : link,
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                      fontSize: 12,
-                      weight: FontWeight.w700),
-                ]),
-              ),
+              Text(e.name, style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
+              const SizedBox(height: 5),
+              Text(e.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, color: V4.soft2, height: 1.3)),
+              const SizedBox(height: 5),
+              Wrap(spacing: 6, runSpacing: 6, children: [
+                _chip('${_n(e.duration)} ${tr('exercises_deq_780a5c', 'dəq')}', clock: true),
+                _chip('${_n(e.calories)} kcal'),
+                _chip(_levelLabel(e.level), bg: lbg, fg: lfg),
+              ]),
             ]),
           ),
-          const SizedBox(width: 16),
+          const SizedBox(width: 12),
           Container(
-            width: 40,
-            height: 40,
+            key: done ? ValueKey('exercise-done-${e.id}') : null,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: done ? a.chipOverlay : a.surfaceSoft, shape: BoxShape.circle),
-            child: done ? AIcon(AIcons.check, size: 20, color: a.greenInk) : AIcon(AIcons.chevronRight, size: 20, color: a.inkFaint, mirrorInRtl: true),
+            decoration: BoxDecoration(color: done ? V4.green2 : V4.primary, shape: BoxShape.circle),
+            child: done
+                ? const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 18, color: V4.white, strokeWidth: 2.4)
+                : const V4Svg('<path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/>',
+                    size: 16, color: V4.white, fill: '#FFFFFF', strokeWidth: 0),
           ),
         ]),
       ),
@@ -259,49 +316,49 @@ class _ExercisesState extends ConsumerState<Exercises> {
   }
 
   Widget _detail(BuildContext context, ExerciseItem e) {
-    final a = context.a;
     Widget metric(Color bg, Color ink, AIconData icon, String value, String label) => Column(children: [
           Container(
             width: 40,
             height: 40,
             margin: const EdgeInsets.only(bottom: 4),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
             child: AIcon(icon, size: 20, color: ink),
           ),
-          Text(value, style: px(16, weight: FontWeight.w700, color: a.ink, height: 24 / 16)),
-          Text(label, style: px(10, color: a.inkSoft)),
+          Text(value, style: V4.t(16, weight: FontWeight.w700, height: 1.5)),
+          Text(label, style: V4.t(11, color: V4.soft)),
         ]);
     return FadeRise(
       dx: 50,
       dy: 0,
-      child: ACard(
-        variant: ACardVariant.list,
+      child: V4Card(
+        padding: EdgeInsets.zero,
+        clip: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Container(
             padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(gradient: a.gradBlue),
+            decoration: BoxDecoration(gradient: V4.linear(150, const [Color(0xFFFFFFFF), V4.blueTint, Color(0xFFC2E1F7)])),
             child: Column(children: [
               Container(
                 width: 80,
                 height: 80,
                 margin: const EdgeInsets.only(bottom: 12),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: const Color(0x59FFFFFF), borderRadius: BorderRadius.circular(24)),
+                decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(26)),
                 child: Text(e.icon, style: const TextStyle(fontSize: 36, height: 1.2)),
               ),
               // `color: '#153e57'` (Exercises.tsx literal)
-              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(e.name, textAlign: TextAlign.center, style: AStyles.heading(context, 20, color: const Color(0xFF153E57)))),
-              Opacity(opacity: 0.8, child: Text(e.description, textAlign: TextAlign.center, style: px(14, color: const Color(0xFF153E57), height: 20 / 14))),
+              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(e.name, textAlign: TextAlign.center, style: V4.t(20, weight: FontWeight.w700, color: V4.blueInk, height: 1.3))),
+              Text(e.description, textAlign: TextAlign.center, style: V4.t(14, color: V4.soft3, height: 1.45)),
             ]),
           ),
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(border: Border(bottom: BorderSide(color: a.line))),
+            decoration: const BoxDecoration(border: Border(bottom: BorderSide(color: V4.line))),
             child: AGridCols(columns: 3, gap: 12, children: [
-              metric(a.blue1, a.blueInk, AIcons.clock, _n(e.duration), tr('exercises_deqiqe_94641a', 'dəqiqə')),
-              metric(a.peach1, a.accentInk, AIcons.flame, _n(e.calories), 'kcal'),
-              metric(a.lav1, a.lavInk, AIcons.award, _levelLabel(e.level), tr('exercises_seviyye_f242cf', 'səviyyə')),
+              metric(V4.blueTint, V4.blueInk, AIcons.clock, _n(e.duration), tr('exercises_deqiqe_94641a', 'dəqiqə')),
+              metric(V4.pinkTint, V4.primaryText, AIcons.flame, _n(e.calories), 'kcal'),
+              metric(const Color(0xFFEFE9FD), V4.lavInk, AIcons.award, _levelLabel(e.level), tr('exercises_seviyye_f242cf', 'səviyyə')),
             ]),
           ),
           Padding(
@@ -310,16 +367,16 @@ class _ExercisesState extends ConsumerState<Exercises> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
                 child: Row(children: [
-                  AIcon(AIcons.play, size: 16, color: a.blue2),
+                  const AIcon(AIcons.play, size: 16, color: V4.primary),
                   const SizedBox(width: 8),
-                  Text(tr('exercises_addimlar_7d0a29', 'Addımlar'), style: AStyles.heading(context, 16)),
+                  Text(tr('exercises_addimlar_7d0a29', 'Addımlar'), style: V4.t(17, weight: FontWeight.w600)),
                 ]),
               ),
               vgap(8, [
                 for (var i = 0; i < e.steps.length; i++)
                   Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: i == _currentStep ? a.blue1 : a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                    decoration: BoxDecoration(color: i == _currentStep ? V4.coralTint : const Color(0xFFFBF5F3), borderRadius: BorderRadius.circular(16)),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Container(
                         width: 28,
@@ -327,17 +384,17 @@ class _ExercisesState extends ConsumerState<Exercises> {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: i < _currentStep ? a.green2 : i == _currentStep ? a.blue2 : a.lineStrong,
+                          color: i < _currentStep ? V4.green2 : i == _currentStep ? V4.primary : V4.line2,
                         ),
                         child: Text(i < _currentStep ? '✓' : '${i + 1}',
-                            style: px(12, weight: FontWeight.w700, color: i <= _currentStep ? const Color(0xFFFFFFFF) : a.inkSoft, height: 16 / 12)),
+                            style: V4.t(12, weight: FontWeight.w700, color: i <= _currentStep ? V4.white : V4.soft, height: 1.3)),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Padding(
                           padding: const EdgeInsets.only(top: 2),
                           child: Text(e.steps[i],
-                              style: px(14, weight: i == _currentStep ? FontWeight.w600 : FontWeight.w400, color: i == _currentStep ? a.blueInk : a.inkSoft, height: 20 / 14)),
+                              style: V4.t(14, weight: i == _currentStep ? FontWeight.w600 : FontWeight.w400, color: i == _currentStep ? V4.ink : V4.soft2, height: 1.45)),
                         ),
                       ),
                     ]),
@@ -348,16 +405,14 @@ class _ExercisesState extends ConsumerState<Exercises> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Row(children: [
-              Expanded(child: APillButton(kind: APillKind.soft, label: tr('common_back', 'Geri'), height: 48, expand: true, tapScale: 0.98, onTap: _close)),
-              const SizedBox(width: 12),
+              Expanded(child: V4PillButton(label: tr('common_back', 'Geri'), height: 52, bg: const Color(0xFFFBF5F3), fg: V4.ink, onTap: _close)),
+              const SizedBox(width: 10),
               Expanded(
-                child: APillButton(
+                child: V4PillButton(
                   label: tr('exercises_bitirdim', 'Bitirdim'),
-                  icon: const AIcon(AIcons.check, size: 16, strokeWidth: 2.2),
-                  height: 48,
-                  expand: true,
-                  tapScale: 0.98,
-                  background: a.green2,
+                  leading: const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 16, color: V4.white, strokeWidth: 2.4),
+                  height: 52,
+                  bg: V4.green2,
                   onTap: () => _complete(e),
                 ),
               ),

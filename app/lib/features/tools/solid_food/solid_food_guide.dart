@@ -3,6 +3,7 @@
 // Complementary feeding guide (0–4 years): stage, balance, rules, foods and recipes tabs. Texts per language from
 // the bundled JSON (solid_food_data.dart). "Recipes" opens the Recipes tool inline (in the baby_food category);
 // that tool belongs to another feature and is plugged in through [solidFoodRecipesSlotProvider].
+// v4 layout: design artboard ElaveQida.dc.html.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -14,9 +15,9 @@ import '../../../native/purchases/purchases.dart' show subscriptionProvider;
 import '../../../shell/shell.dart';
 import '../../baby/hooks/use_children.dart';
 import '../../legal/medical_disclaimer.dart' show emergencyNumberProvider;
-import '../baby_tracker/bt_ui.dart' show A3ChipButton;
 import '../data/data.dart' show recipesQuery;
-import '../kit/kit.dart';
+import '../kit/kit.dart' show SafetyStrip, ToolLoading;
+import '../v4_common/v4_tool.dart';
 import 'solid_food_data.dart';
 
 /// `<Recipes onBack initialCategory initialRecipeId />` rendered in place of the guide. Default (null): the
@@ -65,7 +66,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
 
     final t = textAsync.value;
     if (t == null) {
-      return ToolPage(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [ToolHeader(title: '', onBack: widget.onBack), const ToolLoading()]));
+      return V4ToolPage(children: [V4ToolTop(title: '', onBack: widget.onBack), const ToolLoading()]);
     }
 
     // Same order and free tier as the Recipes tool: the first three of the category are free.
@@ -105,21 +106,24 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
     final nutrients = t.nutrients;
 
     final a = context.a;
-    final x = context.aText;
-    final h = TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: a.ink, height: 1.5);
-    final meta = x.a3Meta;
+    final h = V4.t(17, weight: FontWeight.w600, height: 1.35);
+    final meta = V4.t(12, color: V4.soft2, height: 1.45);
     Widget heading(String s, {Color? color}) => Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(s, style: color == null ? h : h.copyWith(color: color)));
     Widget gap(Widget w) => Padding(padding: const EdgeInsets.only(top: 10), child: w);
-    Widget chips(List<Widget> children) => Padding(padding: const EdgeInsets.only(top: 12), child: Wrap(spacing: 5, runSpacing: 5, children: children));
-    Widget small(String label, bool on, VoidCallback onTap, {Key? key}) =>
-        A3ChipButton(key: key, label: label, on: on, onTap: onTap, height: 32, padding: 13, fontSize: 13, semanticsRadio: true);
+    Widget chips(List<Widget> children) => Padding(padding: const EdgeInsets.only(top: 2), child: Wrap(spacing: 8, runSpacing: 8, children: children));
+    Widget small(String label, bool on, VoidCallback onTap, {Key? key}) => Semantics(
+          inMutuallyExclusiveGroup: true,
+          checked: on,
+          child: V4Chip(key: key, label: label, selected: on, onTap: onTap, height: 40, fontSize: 13, padding: 14),
+        );
     Widget stack(List<Widget> children) => Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 12), children[i]],
+            for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 14), children[i]],
           ]),
         );
-    Widget card(List<Widget> children) => ACard(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children));
+    Widget card(List<Widget> children) =>
+        V4Card(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children));
     Widget tags(List<String> list) => list.isEmpty
         ? const SizedBox.shrink()
         : Wrap(spacing: 4, runSpacing: 4, children: [
@@ -146,41 +150,97 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
         ]);
     Widget until(String s) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-          child: Text(s, maxLines: 1, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: a.inkSoft, height: 1.5)),
+          decoration: BoxDecoration(color: const Color(0xFFF6EFEE), borderRadius: BorderRadius.circular(12)),
+          child: Text(s, maxLines: 1, style: V4.t(11, weight: FontWeight.w600, color: V4.body, height: 1.5)),
         );
-    final plateColors = [a.coral, a.yellow2, a.green2];
+    final plateColors = [V4.primary, const Color(0xFFFFC94D), V4.green2];
 
-    final stageTab = stack([
-      chips([
-        for (final s in stageTexts) small('${s['label']}', s['id'] == _stageId, () => setState(() => _stageId = '${s['id']}'), key: ValueKey('sfg-stage-${s['id']}')),
-      ]),
-      card([
-        Text(_upper('${stageText['label']}', language), style: x.a3Eyebrow),
+    final myStageId = months == null ? null : stageFor(months).id;
+    final myStageLabel = myStageId == null ? null : '${stageTexts.firstWhere((x) => x['id'] == myStageId, orElse: () => const {'label': ''})['label']}';
+    // Fact tiles of the stage card: label, icon, tint (artboard ElaveQida.dc.html).
+    const factMeta = [
+      ('fact_milk', 'M8 2h8M9 2v3l-2 4v11a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-2-4V2M7 13h10', V4.blueTint, V4.blueInk),
+      ('fact_meals', 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7', Color(0xFFFFF1DE), Color(0xFF9A5A00)),
+      ('fact_portion', 'M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9zM7 21h10', Color(0xFFE6F5EA), V4.greenInk),
+      ('fact_texture', 'M4 14c2-3 4-3 6 0s4 3 6 0 4-3 4-3M4 8c2-3 4-3 6 0s4 3 6 0 4-3 4-3M4 20c2-3 4-3 6 0s4 3 6 0', Color(0xFFEFE9FD), V4.lavInk),
+    ];
+    const factKeys = ['milk', 'meals', 'portion', 'texture'];
+
+    final stageTab = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      // Age segmented row: `padding 4; radius 26; rgba(255,255,255,.7)`, 44px chips, the child's stage dotted.
+      Padding(
+        padding: const EdgeInsets.only(top: 16),
+        child: Container(
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(26)),
+          child: SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(children: [
+              for (var i = 0; i < stageTexts.length; i++) ...[
+                if (i > 0) const SizedBox(width: 4),
+                Semantics(
+                  inMutuallyExclusiveGroup: true,
+                  checked: stageTexts[i]['id'] == _stageId,
+                  child: V4Chip(
+                    key: ValueKey('sfg-stage-${stageTexts[i]['id']}'),
+                    label: '${stageTexts[i]['label']}',
+                    selected: stageTexts[i]['id'] == _stageId,
+                    bg: stageTexts[i]['id'] == _stageId ? V4.primary : const Color(0x00FFFFFF),
+                    fontSize: 13,
+                    padding: 14,
+                    onTap: () => setState(() => _stageId = '${stageTexts[i]['id']}'),
+                    dot: stageTexts[i]['id'] == myStageId ? (stageTexts[i]['id'] == _stageId ? V4.white : V4.primary) : null,
+                  ),
+                ),
+              ],
+            ]),
+          ),
+        ),
+      ),
+      if (myStageLabel != null && myStageLabel.isNotEmpty)
         Padding(
-          padding: const EdgeInsets.only(top: 6, bottom: 12),
-          child: Text('${stageText['goal']}', style: TextStyle(fontSize: 17, fontWeight: FontWeight.w700, height: 1.35, color: a.ink)),
+          padding: const EdgeInsets.fromLTRB(4, 8, 4, 0),
+          child: Row(children: [
+            Container(width: 7, height: 7, decoration: const BoxDecoration(color: V4.primary, shape: BoxShape.circle)),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text('${trInline('SolidFoodGuide.tsx', 'Körpənizin yaşı')}: $myStageLabel', style: V4.t(12, color: V4.soft2, height: 1.3)),
+            ),
+          ]),
+        ),
+      stack([
+      // Stage card: white r28, eyebrow 11px uppercase #C4262E, goal 19px w600, 2×2 tinted fact tiles, note.
+      card([
+        Text(_upper('${stageText['label']}', language), style: V4.t(11, weight: FontWeight.w600, ls: 0.06, color: V4.primaryText, height: 1.3)),
+        Padding(
+          padding: const EdgeInsets.only(top: 4, bottom: 14),
+          child: Text('${stageText['goal']}', style: V4.t(19, weight: FontWeight.w600, height: 1.3)),
         ),
         Padding(
-          padding: const EdgeInsets.only(bottom: 10),
+          padding: const EdgeInsets.only(bottom: 14),
           child: _grid2([
-            for (final f in [
-              (t.u('fact_milk'), stageText['milk']),
-              (t.u('fact_meals'), stageText['meals']),
-              (t.u('fact_portion'), stageText['portion']),
-              (t.u('fact_texture'), stageText['texture']),
-            ])
+            for (var i = 0; i < factMeta.length; i++)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(color: factMeta[i].$3, borderRadius: BorderRadius.circular(20)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(_upper(f.$1, language), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 0.55, color: a.inkSoft, height: 1.5)),
-                  Padding(padding: const EdgeInsets.only(top: 3), child: Text('${f.$2 ?? ''}', style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.35, color: a.ink))),
+                  V4IconTile(svg: '<path d="${factMeta[i].$2}"/>', size: 32, radius: 10, tint: V4.white, ink: factMeta[i].$4, iconSize: 17),
+                  const SizedBox(height: 8),
+                  Text(_upper(t.u(factMeta[i].$1), language), style: V4.t(11, weight: FontWeight.w700, ls: 0.06, color: factMeta[i].$4, height: 1.3)),
+                  const SizedBox(height: 8),
+                  Text('${stageText[factKeys[i]] ?? ''}', style: V4.t(13, weight: FontWeight.w600, height: 1.35)),
                 ]),
               ),
-          ], gap: 8),
+          ], gap: 10),
         ),
-        Text(t.u('portion_note'), style: meta),
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          const Padding(
+            padding: EdgeInsets.only(top: 1),
+            child: V4Svg('<circle cx="12" cy="12" r="9"/><path d="M12 11v5M12 8h.01"/>', size: 15, color: V4.soft2),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(t.u('portion_note'), style: meta)),
+        ]),
       ]),
       if (stage.id == '0-6')
         card([
@@ -198,13 +258,13 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                     padding: const EdgeInsets.symmetric(vertical: 9),
                     child: Row(children: [
                       Container(
-                        width: 22,
-                        height: 22,
+                        width: 24,
+                        height: 24,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: _ready.contains(i) ? a.greenInk : null,
-                          borderRadius: BorderRadius.circular(7),
-                          border: Border.all(color: _ready.contains(i) ? const Color(0x00000000) : a.line, width: 1.5),
+                          color: _ready.contains(i) ? V4.primary : V4.white,
+                          shape: BoxShape.circle,
+                          border: Border.all(color: _ready.contains(i) ? V4.primary : const Color(0xFFD9C9CC), width: 1.5),
                         ),
                         child: _ready.contains(i) ? const AIcon(AIcons.check, size: 13, color: Color(0xFFFFFFFF)) : null,
                       ),
@@ -218,21 +278,52 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
           gap(Text(_ready.length == t.readiness.length ? t.u('readiness_all') : t.u('readiness_hint'), style: meta)),
         ]),
       if (stage.id == '6-8')
-        card([
-          heading(t.u('sample_day_title')),
-          Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        V4Card(
+          padding: const EdgeInsets.fromLTRB(18, 18, 18, 8),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 6),
+              child: Row(children: [
+                Expanded(child: Text(t.u('sample_day_title'), style: V4.t(17, weight: FontWeight.w600, height: 1.35))),
+                const SizedBox(width: 8),
+                V4Tag('${stageText['label']}', bg: V4.coralTint, fg: V4.primaryText, height: 26, fontSize: 11),
+              ]),
+            ),
             for (var i = 0; i < t.sampleDay.length; i++)
-              Container(
-                padding: const EdgeInsets.symmetric(vertical: 7),
-                decoration: BoxDecoration(border: i > 0 ? Border(top: BorderSide(color: a.line)) : null),
-                child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  SizedBox(width: 96, child: Text('${t.sampleDay[i]['time']}', style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: a.inkSoft, height: 1.5))),
+              IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  SizedBox(
+                    width: 52,
+                    child: Padding(
+                      padding: const EdgeInsets.only(top: 14),
+                      child: Text('${t.sampleDay[i]['time']}', style: V4.t(13, weight: FontWeight.w600, color: V4.soft2, height: 1.3)),
+                    ),
+                  ),
                   const SizedBox(width: 12),
-                  Expanded(child: Text('${t.sampleDay[i]['what']}', style: TextStyle(fontSize: 13.5, color: a.ink, height: 1.5))),
+                  SizedBox(
+                    width: 14,
+                    child: Column(children: [
+                      Container(width: 2, height: 16, color: i == 0 ? const Color(0x00FFFFFF) : V4.line),
+                      Container(width: 10, height: 10, decoration: const BoxDecoration(color: Color(0xFFFF8D89), shape: BoxShape.circle)),
+                      Expanded(child: Container(width: 2, color: i == t.sampleDay.length - 1 ? const Color(0x00FFFFFF) : V4.line)),
+                    ]),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Container(
+                      constraints: const BoxConstraints(minHeight: 52),
+                      padding: const EdgeInsets.symmetric(vertical: 11),
+                      alignment: AlignmentDirectional.centerStart,
+                      decoration: BoxDecoration(
+                        border: i == t.sampleDay.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFF4ECEC))),
+                      ),
+                      child: Text('${t.sampleDay[i]['what']}', style: V4.t(14, weight: FontWeight.w500, height: 1.35)),
+                    ),
+                  ),
                 ]),
               ),
           ]),
-        ]),
+        ),
       if (stage.id != '0-6')
         card([
           heading(t.u('dishes_title')),
@@ -252,10 +343,11 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
             child: GestureDetector(
               key: const ValueKey('sfg-see-recipes'),
               onTap: () => setState(() => _tab = 'recipes'),
-              child: Text(t.u('see_recipes'), style: x.a3Link),
+              child: Text(t.u('see_recipes'), style: V4.t(13, weight: FontWeight.w600, color: V4.primaryText)),
             ),
           )),
         ]),
+      ]),
     ]);
 
     final balanceTab = stack([
@@ -321,7 +413,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
             ),
         ]),
       ]),
-      ACard(
+      V4Card(
         child: _grid2([
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [heading(t.u('iron_helps_title'), color: a.greenInk), dots(t.ironHelps)]),
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [heading(t.u('iron_blocks_title'), color: a.coralStrong), dots(t.ironBlocks)]),
@@ -333,7 +425,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         // .sfg-alert { background: #fde3e1; color: #9b2c31 }
-        decoration: BoxDecoration(color: const Color(0xFFFDE3E1), borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: const Color(0xFFFDE3E1), borderRadius: BorderRadius.circular(20)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           const AIcon(AIcons.triangleAlert, size: 18, color: Color(0xFF9B2C31)),
           const SizedBox(width: 10),
@@ -423,8 +515,9 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
         for (final g in ['all', ...foodGroups])
           small(g == 'all' ? t.u('all') : (t.foodGroups[g] ?? g), _group == g, () => setState(() => _group = g), key: ValueKey('sfg-group-$g')),
       ]),
-      ACard(
-        variant: ACardVariant.list,
+      V4Card(
+        padding: EdgeInsets.zero,
+        clip: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           for (var i = 0; i < foodsShown.length; i++)
             Opacity(
@@ -436,10 +529,10 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Wrap(spacing: 6, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                        Text('${foodsShown[i].text['name']}', style: x.aListTitle),
+                        Text('${foodsShown[i].text['name']}', style: V4.t(14, weight: FontWeight.w600, height: 1.35)),
                         tags(foodsShown[i].meta.tags),
                       ]),
-                      Padding(padding: const EdgeInsets.only(top: 2), child: Text('${foodsShown[i].text['form']} · ${foodsShown[i].text['value']}', style: x.aListSub)),
+                      Padding(padding: const EdgeInsets.only(top: 2), child: Text('${foodsShown[i].text['form']} · ${foodsShown[i].text['value']}', style: V4.t(12, color: V4.soft2, height: 1.4))),
                     ]),
                   ),
                   const SizedBox(width: 13),
@@ -453,8 +546,9 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
 
     final recipesTab = stack([
       Text(t.u('recipes_intro'), style: meta),
-      ACard(
-        variant: ACardVariant.list,
+      V4Card(
+        padding: EdgeInsets.zero,
+        clip: true,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           for (var i = 0; i < topSuggested.length; i++)
             GestureDetector(
@@ -476,15 +570,15 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                       width: 40,
                       height: 40,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(13)),
+                      decoration: BoxDecoration(color: V4.coralTint, borderRadius: BorderRadius.circular(14)),
                       child: const Text('🥣', style: TextStyle(fontSize: 18)),
                     ),
                   const SizedBox(width: 13),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(stripAge('${topSuggested[i].recipe['title'] ?? ''}'), style: x.aListTitle),
+                      Text(stripAge('${topSuggested[i].recipe['title'] ?? ''}'), style: V4.t(14, weight: FontWeight.w600, height: 1.35)),
                       if (topSuggested[i].minMonths != null)
-                        Padding(padding: const EdgeInsets.only(top: 2), child: Text(agePlus(topSuggested[i].minMonths!), style: x.aListSub)),
+                        Padding(padding: const EdgeInsets.only(top: 2), child: Text(agePlus(topSuggested[i].minMonths!), style: V4.t(12, color: V4.soft2, height: 1.4))),
                     ]),
                   ),
                   const SizedBox(width: 13),
@@ -515,7 +609,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
           padding: const EdgeInsets.all(14),
           // .sfg-premium { background: linear-gradient(135deg, #fff3cf, #ffe2d6); color: #7a4b00 }
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(18),
+            borderRadius: BorderRadius.circular(24),
             gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFF3CF), Color(0xFFFFE2D6)]),
           ),
           child: Row(children: [
@@ -523,10 +617,10 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.u('all_recipes'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: a.ink, height: 1.5)),
+                Text(t.u('all_recipes'), style: V4.t(14, weight: FontWeight.w600, height: 1.4)),
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
-                  child: Text(fill(t.u('all_recipes_sub'), babyRecipes.length), style: TextStyle(fontSize: 12.5, color: a.inkSoft, height: 1.5)),
+                  child: Text(fill(t.u('all_recipes_sub'), babyRecipes.length), style: V4.t(12.5, color: V4.soft2, height: 1.45)),
                 ),
               ]),
             ),
@@ -537,24 +631,29 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
       ),
     ]);
 
-    return ToolPage(
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ToolHeader(title: t.u('title'), eyebrow: ageText, onBack: widget.onBack),
-        Padding(
-          padding: const EdgeInsets.only(bottom: 4),
-          child: chips([
-            for (final id in _tabs) A3ChipButton(key: ValueKey('sfg-tab-$id'), label: t.u('tab_$id'), on: _tab == id, onTap: () => setState(() => _tab = id)),
-          ]),
-        ),
-        if (_tab == 'stage') stageTab,
-        if (_tab == 'balance') balanceTab,
-        if (_tab == 'rules') rulesTab,
-        if (_tab == 'foods') foodsTab,
-        if (_tab == 'recipes') recipesTab,
-        SafetyStrip(signs: tr('safety_solids_signs', 'Zəng edin: boğulma, üz/dodaq şişməsi, səpgi, qusma, nəfəs çətinliyi')),
-        Padding(padding: const EdgeInsets.only(top: 18), child: Text(t.disclaimer, textAlign: TextAlign.center, style: meta)),
-      ]),
-    );
+    // v4 artboard ElaveQida.dc.html.
+    return V4ToolPage(children: [
+      V4ToolTop(title: t.u('title'), eyebrow: ageText, onBack: widget.onBack),
+      Padding(
+        padding: const EdgeInsets.only(top: 20),
+        child: V4ChipRow(children: [
+          for (final id in _tabs)
+            V4Chip(key: ValueKey('sfg-tab-$id'), label: t.u('tab_$id'), selected: _tab == id, padding: 18, onTap: () => setState(() => _tab = id)),
+        ]),
+      ),
+      Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          if (_tab == 'stage') stageTab,
+          if (_tab == 'balance') balanceTab,
+          if (_tab == 'rules') rulesTab,
+          if (_tab == 'foods') foodsTab,
+          if (_tab == 'recipes') recipesTab,
+          SafetyStrip(signs: tr('safety_solids_signs', 'Zəng edin: boğulma, üz/dodaq şişməsi, səpgi, qusma, nəfəs çətinliyi')),
+          Padding(padding: const EdgeInsets.only(top: 18), child: Text(t.disclaimer, textAlign: TextAlign.center, style: meta)),
+        ]),
+      ),
+    ]);
   }
 }
 
