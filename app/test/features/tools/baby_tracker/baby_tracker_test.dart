@@ -1,11 +1,11 @@
 // Ported from: (no vitest file for BabyTracker.tsx) — behaviour checks of the port: widget hand-off, diaper /
-// formula writes through the offline outbox, the diaper hero achievement, two-tap delete, period chips, and the
-// useAchievements hook (unlockAchievement / realtime toast).
+// formula writes through the offline outbox (quick buttons and the v4 "Yeni qeyd" form), the diaper hero
+// achievement, two-tap delete, period chips, and the useAchievements hook (unlockAchievement / realtime toast).
 import 'package:anacan/core/cache/cache.dart';
 import 'package:anacan/domain/js_compat.dart';
 import 'package:anacan/features/tools/baby_tracker/achievements.dart';
 import 'package:anacan/features/tools/baby_tracker/baby_tracker.dart';
-import 'package:anacan/features/tools/baby_tracker/bt_ui.dart';
+import 'package:anacan/features/tools/baby_tracker/bt_v4.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -59,8 +59,11 @@ void main() {
     ]);
     await h.pump(tester, BabyTracker(onBack: () {}));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    expect(find.text('120 ml'), findsWidgets);
-    expect(find.text('1:30'), findsOneWidget); // sleep tile h:mm
+    expect(find.text('120 ml'), findsWidgets); // formula entry detail and the summary caption
+    expect(find.text('1s 30d'), findsOneWidget); // summary sleep total
+    expect(find.text('2 dəfə'), findsOneWidget); // summary feeds
+    expect(find.text('Sol · 15 dəq'), findsOneWidget); // breast entry
+    expect(find.text('4 qeyd'), findsOneWidget);
     await h.finish(tester);
   });
 
@@ -80,20 +83,57 @@ void main() {
     await h.finish(tester);
   });
 
-  testWidgets('saves a formula amount and rejects an invalid one', (tester) async {
+  testWidgets('the form saves a formula amount and rejects an invalid one', (tester) async {
     await h.pump(tester, BabyTracker(onBack: () {}));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    await tester.enterText(find.descendant(of: find.byKey(const ValueKey('bt-ml')), matching: find.byType(EditableText)), '0');
+    await tester.tap(find.byKey(const ValueKey('bt-add')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const ValueKey('bt-cat-feeding')));
+    await tester.tap(find.byKey(const ValueKey('bt-type-bottle')));
     await tester.pump();
-    await tester.tap(find.byKey(const ValueKey('bt-formula-save')), warnIfMissed: false);
+    final ml = find.descendant(of: find.byKey(const ValueKey('bt-ml')), matching: find.byType(EditableText));
+    await tester.enterText(ml, '0');
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('bt-log-save')));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(h.repo.logs, isEmpty);
+    expect(find.byKey(const ValueKey('bt-log-save')), findsOneWidget); // still open
 
-    await tester.enterText(find.descendant(of: find.byKey(const ValueKey('bt-ml')), matching: find.byType(EditableText)), '90,5');
+    await tester.enterText(ml, '90,5');
     await tester.testTextInput.receiveAction(TextInputAction.done);
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     expect(h.repo.logs.single['notes'], '91 ml');
     expect(h.repo.logs.single['feed_type'], 'formula');
+    expect(find.byKey(const ValueKey('bt-log-save')), findsNothing); // closed after saving
+    await h.finish(tester);
+  });
+
+  testWidgets('the form writes a breast feed with its duration and a diaper at the chosen time', (tester) async {
+    await h.pump(tester, BabyTracker(onBack: () {}));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const ValueKey('bt-add')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const ValueKey('bt-type-breast')));
+    await tester.tap(find.byKey(const ValueKey('bt-side-right')));
+    await tester.pump();
+    await tester.enterText(find.descendant(of: find.byKey(const ValueKey('bt-amount')), matching: find.byType(EditableText)), '15');
+    await tester.tap(find.byKey(const ValueKey('bt-log-check')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    final feed = h.repo.logs.single;
+    expect(feed['feed_type'], 'breast_right');
+    final start = jsParseDate(feed['start_time'] as String)!, end = jsParseDate(feed['end_time'] as String)!;
+    expect(end.difference(start), const Duration(minutes: 15));
+
+    await tester.pump(const Duration(seconds: 6)); // the saved toast sits over the header
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const ValueKey('bt-add-detailed')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const ValueKey('bt-cat-diaper')));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('bt-form-diaper-mixed')));
+    await tester.tap(find.byKey(const ValueKey('bt-log-save')));
+    await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    expect(h.repo.logs.where((l) => l['diaper_type'] == 'mixed'), hasLength(1));
     await h.finish(tester);
   });
 
@@ -113,13 +153,16 @@ void main() {
     await h.finish(tester);
   });
 
-  testWidgets('the period chips switch the window', (tester) async {
+  testWidgets('the period chips of the week view switch the window', (tester) async {
     await h.pump(tester, BabyTracker(onBack: () {}));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
+    await tester.tap(find.byKey(const ValueKey('bt-view-week')));
+    await tester.pump();
     await tester.tap(find.byKey(const ValueKey('bt-period-30')));
     await tester.pump();
-    expect(tester.widget<A3ChipButton>(find.byKey(const ValueKey('bt-period-30'))).on, isTrue);
-    expect(tester.widget<A3ChipButton>(find.byKey(const ValueKey('bt-period-7'))).on, isFalse);
+    expect(tester.widget<BtFilterChip>(find.byKey(const ValueKey('bt-period-30'))).selected, isTrue);
+    expect(tester.widget<BtFilterChip>(find.byKey(const ValueKey('bt-period-7'))).selected, isFalse);
+    expect(find.text('30 günlük cəm'), findsOneWidget);
     await h.finish(tester);
   });
 

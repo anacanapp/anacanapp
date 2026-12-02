@@ -48,14 +48,16 @@ void main() {
   }
 
   group('bump home', () {
-    testWidgets('orders the blocks like Dashboard.tsx', (tester) async {
+    testWidgets('orders the blocks like the v4 HamileMain artboard', (tester) async {
       await pumpHome(tester);
       final keys = <Key>[
-        const ValueKey('dashboard-topbar'),
+        const ValueKey('bump-header'),
         const ValueKey('bump-hero'),
-        const ValueKey('trimester-tips'),
-        const ValueKey('upcoming-add'),
+        const ValueKey('bump-read-baby'),
         const ValueKey('quick-vitamin'),
+        const ValueKey('trimester-tips'),
+        const ValueKey('dev-0-on'),
+        const ValueKey('upcoming-add'),
         const ValueKey('blog-rail'),
         const ValueKey('medical-disclaimer'),
       ];
@@ -63,15 +65,17 @@ void main() {
       for (var i = 1; i < ys.length; i++) {
         expect(ys[i], greaterThan(ys[i - 1]), reason: '${keys[i]} after ${keys[i - 1]}');
       }
-      expect(find.text('SABAHINIZ XEYİR'), findsOneWidget);
-      expect(find.text('Leyla 👋'), findsOneWidget);
-      expect(find.text('24. HƏFTƏ,'), findsOneWidget);
-      expect(find.text('2. GÜN •'), findsOneWidget);
-      expect(find.text('171. gün'), findsOneWidget);
-      expect(find.text('109 gün qaldı'), findsOneWidget);
-      expect(find.textContaining('Bədəndəki Dəyişikliklər'), findsOneWidget);
-      expect(find.textContaining('Günün Tövsiyəsi'), findsOneWidget);
+      expect(find.byKey(const ValueKey('dashboard-topbar')), findsNothing);
+      expect(find.text('Həftə 24 · Gün 2\n2-ci trimester'), findsOneWidget);
+      expect(find.text('171. gün · 109 gün qaldı'), findsOneWidget);
+      expect(find.text('Hazırda qarğıdalı boydayam'), findsOneWidget);
+      expect(find.text('Boyu təxminən 30 sm, çəkisi 830 qr.'), findsOneWidget);
+      expect(find.text('Bədəndəki dəyişikliklər'), findsOneWidget);
+      expect(find.text('Günün tövsiyəsi'), findsOneWidget);
+      expect(find.text('Həftə 24 Tövsiyəsi'), findsOneWidget);
       expect(find.text('61%'), findsOneWidget);
+      // Organ milestones: eyes (8), ears (16), fingers (10), kicks (18) reached; hair (22) reached at week 24.
+      expect(find.byKey(const ValueKey('dev-4-on')), findsOneWidget);
     });
 
     testWidgets('hides data blocks while empty and on errors (no skeleton except the blog card)', (tester) async {
@@ -85,7 +89,8 @@ void main() {
         },
       );
       expect(find.byKey(const ValueKey('trimester-tips')), findsNothing);
-      expect(find.textContaining('Bədəndəki Dəyişikliklər'), findsNothing);
+      expect(find.text('Bədəndəki dəyişikliklər'), findsNothing);
+      expect(find.byKey(const ValueKey('bump-read-more')), findsNothing);
       expect(find.byKey(const ValueKey('blog-rail')), findsNothing);
       // The hero falls back to FRUIT_SIZES.
       expect(find.byKey(const ValueKey('bump-hero-headline')), findsOneWidget);
@@ -114,18 +119,18 @@ void main() {
 
     testWidgets('water tap shows the new count before the server answers', (tester) async {
       final env = await pumpHome(tester);
-      expect(find.text('0 / 10 stəkan · Bu gün'), findsOneWidget);
+      expect(find.text('0 / 10'), findsOneWidget);
       env.repo.gate = Completer<void>();
       await tester.ensureVisible(find.byKey(const ValueKey('bump-water-add')));
       await tester.tap(find.byKey(const ValueKey('bump-water-add')));
       await tester.pump();
       await tester.pump();
-      expect(find.text('1 / 10 stəkan · Bu gün'), findsOneWidget);
+      expect(find.text('1 / 10'), findsOneWidget);
       expect(env.outbox.readOutbox('u1'), hasLength(1));
       env.repo.gate!.complete();
       env.repo.gate = null;
       await settle(tester);
-      expect(find.text('1 / 10 stəkan · Bu gün'), findsOneWidget);
+      expect(find.text('1 / 10'), findsOneWidget);
       expect(env.repo.dailyRows[fixtureToday]?['water_intake'], 1);
       expect(env.outbox.readOutbox('u1'), isEmpty);
       expect(find.text('Su əlavə edildi! 💧'), findsOneWidget);
@@ -138,8 +143,37 @@ void main() {
       await tester.tap(find.byKey(const ValueKey('quick-vitamin')));
       await tester.tap(find.byKey(const ValueKey('quick-exercise')));
       await tester.tap(find.byKey(const ValueKey('quick-mood')));
-      await tester.tap(find.byKey(const ValueKey('dashboard-chat')));
-      expect(env.nav.map((n) => '$n'), ['tool:vitamin-tracker', 'tool:safety', 'tool:mood-diary', 'chat:null']);
+      await tester.tap(find.byKey(const ValueKey('bump-stats')));
+      // The old top bar's messages button now lives in the mode switcher menu.
+      await tester.ensureVisible(find.byKey(const ValueKey('bump-mode')));
+      await tester.tap(find.byKey(const ValueKey('bump-mode')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('bump-mode-menu')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bump-mode-chat')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('bump-mode-menu')), findsNothing);
+      expect(env.nav.map((n) => '$n'), ['tool:vitamin-tracker', 'tool:safety', 'tool:mood-diary', 'screen:calendar', 'chat:null']);
+    });
+
+    testWidgets('"Bu həftə" tabs switch the reading card; links open the week page', (tester) async {
+      await pumpHome(tester);
+      expect(find.byKey(const ValueKey('bump-read-baby')), findsOneWidget);
+      await tester.ensureVisible(find.byKey(const ValueKey('bump-read-tab-body')));
+      await tester.tap(find.byKey(const ValueKey('bump-read-tab-body')));
+      await tester.pump();
+      expect(find.byKey(const ValueKey('bump-read-body')), findsOneWidget);
+      expect(find.text('Bel ağrısı və ayaqlarda yüngül şişkinlik ola bilər.'), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('bump-read-more')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('pregnancy-week-screen')), findsOneWidget);
+      expect(find.byKey(const ValueKey('week-panel-body')), findsOneWidget);
+      await tester.tap(find.byKey(const ValueKey('pregnancy-week-back')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('pregnancy-week-screen')), findsNothing);
+      await tester.ensureVisible(find.byKey(const ValueKey('bump-week-guide')));
+      await tester.tap(find.byKey(const ValueKey('bump-week-guide')));
+      await settle(tester);
+      expect(find.byKey(const ValueKey('week-panel-baby')), findsOneWidget);
     });
 
     testWidgets('red flag banner for a high reading today opens the BP tool', (tester) async {
@@ -157,7 +191,8 @@ void main() {
     testWidgets('stories row only when the setting allows it', (tester) async {
       await pumpHome(tester, stories: 'on');
       expect(find.byKey(const ValueKey('dashboard-stories')), findsOneWidget);
-      expect(_y(tester, const ValueKey('dashboard-stories')), lessThan(_y(tester, const ValueKey('bump-hero'))));
+      // v4: "Kəşf et" stories sit below the bump body.
+      expect(_y(tester, const ValueKey('dashboard-stories')), greaterThan(_y(tester, const ValueKey('quick-vitamin'))));
     });
 
     testWidgets('recap card, partner card and slots render in their places', (tester) async {
@@ -196,7 +231,8 @@ void main() {
         stage: 'mommy',
         slots: HomeSlots(childSelectorCompact: (c) => const SizedBox(key: ValueKey('child-selector'), width: 40, height: 40)),
       );
-      expect(find.byKey(const ValueKey('child-selector')), findsOneWidget);
+      // v4: MommyDashboard draws its own header (child pill inside the body), so the frame has no top bar.
+      expect(find.byKey(const ValueKey('child-selector')), findsNothing);
       expect(find.byKey(const ValueKey('dashboard-chat')), findsNothing);
       expect(_y(tester, const ValueKey('mommy-body')), lessThan(_y(tester, const ValueKey('medical-disclaimer'))));
     });

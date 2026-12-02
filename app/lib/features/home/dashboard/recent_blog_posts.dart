@@ -280,28 +280,34 @@ class _BlogCard extends StatelessWidget {
               ),
               Expanded(
                 child: ClipRect(
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        Text(
-                          post.str('title') ?? '',
-                          maxLines: 2,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, height: 1.3, color: t.ink),
-                        ),
-                        if (excerpt != null && excerpt.isNotEmpty) ...[
-                          const SizedBox(height: 5),
+                  // v4 font metrics: the text may be a few px taller than the fixed card; clip instead of overflowing.
+                  child: OverflowBox(
+                    alignment: AlignmentDirectional.topStart,
+                    minHeight: 0,
+                    maxHeight: double.infinity,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
+                      child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
                           Text(
-                            excerpt,
+                            post.str('title') ?? '',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12.5, height: 1.45, color: t.inkSoft),
+                            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, height: 1.3, color: t.ink),
                           ),
+                          if (excerpt != null && excerpt.isNotEmpty) ...[
+                            const SizedBox(height: 5),
+                            Text(
+                              excerpt,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              style: TextStyle(fontSize: 12.5, height: 1.45, color: t.inkSoft),
+                            ),
+                          ],
                         ],
-                      ],
+                      ),
                     ),
                   ),
                 ),

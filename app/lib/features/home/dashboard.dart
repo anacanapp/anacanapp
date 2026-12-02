@@ -19,6 +19,7 @@ import '../../design/design.dart';
 import '../../state/user_store.dart';
 import '../stories/dashboard_stories.dart';
 import 'bump/bump_dashboard.dart';
+import 'bump/bump_header.dart';
 import 'dashboard/medical_disclaimer.dart';
 import 'dashboard/recap_home_card.dart';
 import 'dashboard/recent_blog_posts.dart';
@@ -53,23 +54,28 @@ List<Widget> _dashboardSlivers(BuildContext context, WidgetRef ref, DateTime Fun
 
   Widget box(Widget w) => SliverToBoxAdapter(child: w);
   return <Widget>[
-    box(_TopBar(lifeStage: lifeStage!, name: name, recovering: recovering, now: now)),
+    // v4: the bump home opens with its own headline (week · day, trimester, mode switcher).
+    if (lifeStage == 'bump')
+      box(const BumpHeader())
+    else if (lifeStage != 'mommy') // v4 mommy: MommyDashboard draws its own header.
+      box(_TopBar(lifeStage: lifeStage!, name: name, recovering: recovering, now: now)),
     if (recovering)
       box(homeSlot(context, slots.recoveryHome))
     else ...[
-      // Story row (az; app_settings.dashboard_stories off / admin / on).
-      box(DashboardStories(stage: lifeStage)),
+      // Story row (az; app_settings.dashboard_stories off / admin / on). v4 bump: "Kəşf et" below the body.
+      if (lifeStage != 'bump' && lifeStage != 'mommy') box(DashboardStories(stage: lifeStage!)),
       if (slots.bannerSlot != null) box(Padding(padding: const EdgeInsets.only(bottom: 8), child: slots.bannerSlot!(context, 'home_top'))),
       if (slots.adFreeOffer != null) box(slots.adFreeOffer!(context, 'top')),
       // Anacan Recap 2026: only while anacan_recap_v1 says available.
       box(RecapHomeCard(onOpen: () => nav.navigate('recap'))),
-      ...buildHomeStageSlivers(context, lifeStage),
+      ...buildHomeStageSlivers(context, lifeStage!),
+      if (lifeStage == 'bump' || lifeStage == 'mommy') box(Padding(padding: const EdgeInsets.only(top: 26), child: DashboardStories(stage: lifeStage))),
       if (slots.adInlineAnchor != null) box(slots.adInlineAnchor!(context, 'home_banner')),
     ],
     // Daily summary auto-syncs to the partner in the background.
     if (lifeStage == 'bump' && hasPartner && slots.dailySummaryAutoSync != null) box(slots.dailySummaryAutoSync!(context)),
     if (hasPartner && slots.partnerCareCard != null)
-      box(Padding(padding: const EdgeInsets.only(top: 14), child: slots.partnerCareCard!(context, lifeStage))),
+      box(Padding(padding: const EdgeInsets.only(top: 14), child: slots.partnerCareCard!(context, lifeStage!))),
     if (!recovering) ...[
       box(RecentBlogPosts(onNavigate: nav.navigate, lifeStage: lifeStage)),
       if (slots.bannerSlot != null) box(Padding(padding: const EdgeInsets.only(top: 8), child: slots.bannerSlot!(context, 'home_bottom'))),
@@ -96,7 +102,7 @@ class Dashboard extends ConsumerWidget {
         key: const ValueKey('dashboard'),
         children: [
           // Watercolor sky behind top bar + hero.
-          const Positioned(top: 0, left: 0, right: 0, child: ASky()),
+          const Positioned(top: 0, left: 0, right: 0, child: DashboardSky()),
           ClipRect(
             child: Padding(
               // `.a-shell { padding-inline: 20px }`
@@ -143,7 +149,8 @@ class DashboardSky extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final lifeStage = ref.watch(userStoreProvider.select((s) => s.lifeStage));
-    if (lifeStage != 'mommy' && lifeStage != 'bump' && lifeStage != 'flow') return const SizedBox.shrink();
+    // v4 bump: transparent over the shell's V4PageBackground.
+    if (lifeStage != 'flow') return const SizedBox.shrink(); // v4 bump + mommy: transparent
     return const ASky();
   }
 }
