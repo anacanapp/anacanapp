@@ -302,7 +302,7 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
                     Expanded(
                       child: Text(
                         tr('horoscopecompatibility_gozlenilen_dogum_tarixi_a01877', 'Gözlənilən Doğum Tarixi'),
-                        style: px(16, weight: FontWeight.w700, color: a.berryInk),
+                        style: px(16, weight: FontWeight.w600, color: a.berryInk),
                       ),
                     ),
                   ],
@@ -339,45 +339,50 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
             eyebrow: tr('horoscopecompatibility_aile_dinamikasi_ee22f4', 'Ailə Dinamikası'),
             title: tr('horoscopecompatibility_ulduz_fali_344189', 'Ulduz Falı'),
           ),
+          // v4 segmented steps: 52px translucent track, the active step a white pill with coral text.
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
-            child: Row(
-              children: [
-                for (final s in steps) ...[
-                  if (s.id > 1) const SizedBox(width: 8),
-                  Expanded(
-                    child: ATap(
-                      onTap: () {
-                        if (s.id <= _step) setState(() => _step = s.id);
-                      },
-                      child: Container(
-                        key: ValueKey('horo-step-${s.id}'),
-                        padding: const EdgeInsets.symmetric(vertical: 8),
-                        decoration: BoxDecoration(
-                          color: _step == s.id ? a.lav2 : (_step > s.id ? a.lav1 : a.surface),
-                          borderRadius: BorderRadius.circular(999),
-                          border: _step < s.id ? Border.all(color: a.line) : null,
-                        ),
-                        child: Row(
-                          mainAxisAlignment: MainAxisAlignment.center,
-                          children: [
-                            if (_step > s.id) AIcon(AIcons.check, size: 12, color: a.lavInk) else Text(s.emoji, style: const TextStyle(fontSize: 12)),
-                            const SizedBox(width: 8),
-                            Flexible(
-                              child: Text(
-                                s.title,
-                                maxLines: 1,
-                                overflow: TextOverflow.ellipsis,
-                                style: px(12, weight: FontWeight.w700, color: _step == s.id ? const Color(0xFFFFFFFF) : (_step > s.id ? a.lavInk : a.inkSoft)),
+            child: Container(
+              height: 52,
+              padding: const EdgeInsets.all(4),
+              decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(26)),
+              child: Row(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: [
+                  for (final s in steps) ...[
+                    Expanded(
+                      child: ATap(
+                        onTap: () {
+                          if (s.id <= _step) setState(() => _step = s.id);
+                        },
+                        child: Container(
+                          key: ValueKey('horo-step-${s.id}'),
+                          decoration: BoxDecoration(
+                            color: _step == s.id ? a.surface : null,
+                            borderRadius: BorderRadius.circular(22),
+                            boxShadow: _step == s.id ? a.cardShadow : null,
+                          ),
+                          child: Row(
+                            mainAxisAlignment: MainAxisAlignment.center,
+                            children: [
+                              if (_step > s.id) AIcon(AIcons.check, size: 14, strokeWidth: 2.2, color: a.greenInk) else Text(s.emoji, style: const TextStyle(fontSize: 14)),
+                              const SizedBox(width: 6),
+                              Flexible(
+                                child: Text(
+                                  s.title,
+                                  maxLines: 1,
+                                  overflow: TextOverflow.ellipsis,
+                                  style: V4.t(14, weight: FontWeight.w600, color: _step == s.id ? a.coralText : a.inkSoft),
+                                ),
                               ),
-                            ),
-                          ],
+                            ],
+                          ),
                         ),
                       ),
                     ),
-                  ),
+                  ],
                 ],
-              ],
+              ),
             ),
           ),
           vgap(16, [
@@ -396,7 +401,7 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
                         kind: APillKind.soft,
                         label: tr('horoscope_back', 'Geri'),
                         icon: AIcon(AIcons.arrowLeft, size: 15, strokeWidth: 2.2, color: a.accentInk, mirrorInRtl: true),
-                        height: 48,
+                        height: 52,
                         expand: true,
                         onTap: () => setState(() => _step--),
                       ),
@@ -409,9 +414,9 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
                             buttonKey: const ValueKey('horo-next'),
                             label: tr('horoscopecompatibility_novbeti_6e8661', 'Növbəti'),
                             trailingIcon: const AIcon(AIcons.arrowRight, size: 15, strokeWidth: 2.2, color: Color(0xFFFFFFFF), mirrorInRtl: true),
-                            height: 48,
+                            height: 52,
                             expand: true,
-                            background: a.lav2,
+                            background: a.coral,
                             onTap: _step == 1 && momMissing ? null : () => setState(() => _step++),
                           )
                         : APillButton(
@@ -420,10 +425,10 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
                             icon: _isAnalyzing
                                 ? const ALoader(size: 20, color: Color(0xFFFFFFFF))
                                 : const AIcon(AIcons.sparkles, size: 16, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-                            height: 48,
+                            height: 52,
                             expand: true,
-                            background: a.lav2,
-                            disabledOpacity: 0.6,
+                            background: a.coral,
+                            disabledOpacity: 0.45,
                             onTap: momMissing || _isAnalyzing ? null : () => unawaited(_analyze()),
                           ),
                   ),
@@ -438,9 +443,9 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
                       children: [
-                        AIcon(AIcons.star, size: 16, color: a.yellow2),
-                        const SizedBox(width: 8),
-                        Text(tr('horoscopecompatibility_burcler_bb45a3', 'Bürclər'), style: AStyles.cardTitle(context)),
+                        V4IconTile(icon: AIcons.star, size: 36, radius: 12, iconSize: 18, tint: a.yellow1, ink: a.yellowInk),
+                        const SizedBox(width: 10),
+                        Flexible(child: Text(tr('horoscopecompatibility_burcler_bb45a3', 'Bürclər'), style: AStyles.cardTitle(context, size: 17))),
                       ],
                     ),
                   ),
@@ -450,8 +455,8 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
                     children: [
                       for (final sign in signs)
                         Container(
-                          padding: const EdgeInsets.all(8),
-                          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
                           child: Column(
                             children: [
                               Text('${sign['symbol'] ?? ''}', style: const TextStyle(fontSize: 20, height: 28 / 20)),
@@ -480,12 +485,13 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
 
   Widget _disclaimer(BuildContext context) {
     final a = context.a;
+    // v4 info row: translucent white, radius 24, 12px soft text.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(16)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(24)),
       child: Text(
         '✨ ${tr('horoscope_entertainment_disclaimer', 'Ulduz falı yalnız əyləncə məqsədi daşıyır. Tibbi, psixoloji və ya valideynlik qərarları üçün ixtisaslı mütəxəssisə (həkim/psixoloq) müraciət edin.')}',
-        style: px(11, color: a.lavInk, height: 1.625),
+        style: V4.t(12, color: a.inkSoft, height: 1.5),
       ),
     );
   }
@@ -512,13 +518,13 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
     final luckyNumbers = _list(analysis['luckyNumbers']);
 
     Widget lucky(Color bg, Color labelInk, Color valueInk, AIconData icon, String label, List<String> values) => Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
       child: Column(
         children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
-            child: AIcon(icon, size: 24, color: labelInk),
+            child: AIcon(icon, size: 20, color: labelInk),
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
@@ -527,14 +533,14 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
               child: Text(
                 label,
                 textAlign: TextAlign.center,
-                style: px(12, color: labelInk),
+                style: px(12, weight: FontWeight.w600, color: labelInk),
               ),
             ),
           ),
           Text(
             values.join(', '),
             textAlign: TextAlign.center,
-            style: px(12, weight: FontWeight.w700, color: valueInk),
+            style: px(13, weight: FontWeight.w600, color: valueInk),
           ),
         ],
       ),
@@ -556,15 +562,15 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
             child: FadeRise(
               dy: 12,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 26),
-                decoration: BoxDecoration(gradient: style.grad, borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+                padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 26),
+                decoration: BoxDecoration(gradient: style.grad, borderRadius: BorderRadius.circular(28), boxShadow: V4.heroShadow),
                 child: Column(
                   children: [
-                    Text('$score%', style: AStyles.heading(context, 56, color: style.ink)),
+                    Text('$score%', style: AStyles.heading(context, 56, color: style.ink).copyWith(letterSpacing: -1.1)),
                     Text(
                       horoscopeScoreMessage(score),
                       textAlign: TextAlign.center,
-                      style: AStyles.heading(context, 20, color: style.ink),
+                      style: AStyles.heading(context, 20, color: style.ink, weight: FontWeight.w600),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(top: 16),
@@ -575,7 +581,7 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
                         children: [
                           for (final k in _list(analysis['keywords']))
                             Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
+                              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
                               decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(999)),
                               child: Text(
                                 k,
@@ -596,9 +602,9 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
               child: vgap(16, [
                 Row(
                   children: [
-                    AIcon(AIcons.sun, size: 20, color: a.yellow2),
-                    const SizedBox(width: 8),
-                    Text(tr('horoscopecompatibility_dogum_xeriteleri_c9a3ce', 'Doğum Xəritələri'), style: AStyles.cardTitle(context)),
+                    V4IconTile(icon: AIcons.sun, size: 36, radius: 12, iconSize: 18, tint: a.yellow1, ink: a.yellowInk),
+                    const SizedBox(width: 10),
+                    Flexible(child: Text(tr('horoscopecompatibility_dogum_xeriteleri_c9a3ce', 'Doğum Xəritələri'), style: AStyles.cardTitle(context, size: 17))),
                   ],
                 ),
                 _BirthChartCard(chart: _map(charts['mom']), label: tr('common_ana', 'Ana'), emoji: '👩'),
@@ -660,9 +666,9 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Row(
                         children: [
-                          AIcon(AIcons.book, size: 20, color: a.lav2),
-                          const SizedBox(width: 8),
-                          Text(tr('horoscopecompatibility_kosmik_tovsiyeler_d95708', 'Kosmik Tövsiyələr'), style: AStyles.cardTitle(context)),
+                          V4IconTile(icon: AIcons.book, size: 36, radius: 12, iconSize: 18, tint: a.lav1, ink: a.lavInk),
+                          const SizedBox(width: 10),
+                          Flexible(child: Text(tr('horoscopecompatibility_kosmik_tovsiyeler_d95708', 'Kosmik Tövsiyələr'), style: AStyles.cardTitle(context, size: 17))),
                         ],
                       ),
                     ),
@@ -672,8 +678,8 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Container(
-                              width: 24,
-                              height: 24,
+                              width: 28,
+                              height: 28,
                               alignment: Alignment.center,
                               decoration: BoxDecoration(color: a.lav1, shape: BoxShape.circle),
                               child: Text(
@@ -708,7 +714,7 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
               kind: APillKind.soft,
               label: tr('horoscopecompatibility_neticeni_paylas_28650c', 'Nəticəni Paylaş'),
               icon: AIcon(AIcons.share2, size: 15, strokeWidth: 2.2, color: a.accentInk),
-              height: 48,
+              height: 52,
               expand: true,
               onTap: () => unawaited(ref.read(mediaShareProvider)(text: horoscopeShareText(result))),
             ),
@@ -751,7 +757,7 @@ class _PersonInput extends StatelessWidget {
             Text(emoji, style: const TextStyle(fontSize: 24)),
             const SizedBox(width: 8),
             Expanded(
-              child: Text(label, style: AStyles.heading(context, 16, color: a.ink)),
+              child: Text(label, style: AStyles.cardTitle(context, size: 17)),
             ),
             if (isOptional) ARankTagBox(tr('horoscopecompatibility_ixtiyari_4d9763', 'İxtiyari'), background: a.surfaceSoft, color: a.inkSoft),
           ],
@@ -826,11 +832,17 @@ class _PersonInput extends StatelessWidget {
         if (sign != null)
           Container(
             key: const ValueKey('horo-sign'),
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.all(14),
+            decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(22)),
             child: Row(
               children: [
-                Text('${sign['symbol'] ?? ''}', style: const TextStyle(fontSize: 30)),
+                Container(
+                  width: 48,
+                  height: 48,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(15)),
+                  child: Text('${sign['symbol'] ?? ''}', style: const TextStyle(fontSize: 26)),
+                ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(
@@ -857,7 +869,7 @@ class _PersonInput extends StatelessWidget {
                       Text(tr('horoscopecompatibility_yukselen_b35c71', 'Yüksələn'), style: px(12, color: a.inkSoft)),
                       Text(
                         tr('untranslated_hesablanacaq_w6pf63', 'Hesablanacaq ↗'),
-                        style: px(12, weight: FontWeight.w700, color: a.lav2),
+                        style: px(12, weight: FontWeight.w600, color: a.lavInk),
                       ),
                     ],
                   ),
@@ -891,8 +903,8 @@ class _BirthChartCard extends StatelessWidget {
       required String caption,
       required Color captionInk,
     }) => Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12), border: border),
+      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(18), border: border),
       child: Column(
         children: [
           Padding(
@@ -912,8 +924,8 @@ class _BirthChartCard extends StatelessWidget {
       ),
     );
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -943,7 +955,7 @@ class _BirthChartCard extends StatelessWidget {
                     child: Text(
                       '${sun['signAz'] ?? ''}',
                       textAlign: TextAlign.center,
-                      style: px(12, weight: FontWeight.w700, color: a.warnInk),
+                      style: px(12, weight: FontWeight.w600, color: a.warnInk),
                     ),
                   ),
                 ],
@@ -961,7 +973,7 @@ class _BirthChartCard extends StatelessWidget {
                     child: Text(
                       '${moon['signAz'] ?? ''}',
                       textAlign: TextAlign.center,
-                      style: px(12, weight: FontWeight.w700, color: a.blueInk),
+                      style: px(12, weight: FontWeight.w600, color: a.blueInk),
                     ),
                   ),
                 ],
@@ -981,7 +993,7 @@ class _BirthChartCard extends StatelessWidget {
                           child: Text(
                             '${rising['signAz'] ?? ''}',
                             textAlign: TextAlign.center,
-                            style: px(12, weight: FontWeight.w700, color: a.lavInk),
+                            style: px(12, weight: FontWeight.w600, color: a.lavInk),
                           ),
                         ),
                       ]
@@ -1026,7 +1038,7 @@ class _AnalysisCard extends StatelessWidget {
               if (emoji != null) ...[Text(emoji!, style: const TextStyle(fontSize: 20)), const SizedBox(width: 8)],
               if (icon != null) ...[AIcon(icon!, size: 20, color: ink), const SizedBox(width: 8)],
               Expanded(
-                child: Text(title, style: AStyles.heading(context, 16, color: ink)),
+                child: Text(title, style: AStyles.cardTitle(context, size: 17, color: ink)),
               ),
             ],
           ),

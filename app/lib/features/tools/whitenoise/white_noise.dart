@@ -12,12 +12,12 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../state/white_noise_store.dart';
-import '../../settings/ui/settings_ui.dart' show FadeRise, px;
+import '../../settings/ui/settings_ui.dart' show FadeRise;
 import '../data/data.dart' show whiteNoiseSoundsQuery;
 import '../health_common/health_ui.dart';
+import '../baby_tracker/bt_ui.dart' show BtV4EmojiTile;
 import '../kit/kit.dart';
 import '../media_common/media_ports.dart';
-import '../media_common/tw_gradient.dart';
 import 'user_preferences.dart';
 
 /// A DB sound in the component shape.
@@ -319,16 +319,16 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
                       children: [
-                        AIcon(AIcons.timer, size: 16, color: a.onBgSoft),
+                        AIcon(AIcons.timer, size: 18, color: a.onBg),
                         const SizedBox(width: 8),
                         Text(
                           tr('untranslated_taymer_uen6sv', 'Taymer'),
-                          style: px(14, weight: FontWeight.w700, color: a.onBg),
+                          style: V4.t(17, weight: FontWeight.w600, ls: -0.01, color: a.onBg, height: 1.3),
                         ),
                       ],
                     ),
                   ),
-                  AGridCols(columns: 4, gap: 8, children: [for (final o in timerOptions) _timerOption(context, o.$1, o.$2)]),
+                  AGridCols(columns: 4, gap: 10, children: [for (final o in timerOptions) _timerOption(context, o.$1, o.$2)]),
                   if (!isPremium)
                     Padding(
                       padding: const EdgeInsets.only(top: 8),
@@ -338,7 +338,7 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
                           AIcon(AIcons.lock, size: 12, color: a.onBgSoft),
                           const SizedBox(width: 4),
                           Flexible(
-                            child: Text(tr('whitenoise_limitsiz_taymer_premium_info', 'Limitsiz taymer Premium-a aiddir'), style: px(10, color: a.onBgSoft)),
+                            child: Text(tr('whitenoise_limitsiz_taymer_premium_info', 'Limitsiz taymer Premium-a aiddir'), style: V4.t(12, color: a.onBgSoft)),
                           ),
                         ],
                       ),
@@ -403,11 +403,8 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
       color: a.surface,
       child: Row(
         children: [
-          AListIconBox(
-            gradient: remainingSeconds < 300 ? a.gradPink : a.gradPeach,
-            child: AIcon(AIcons.lock, size: 17, strokeWidth: 2.2, color: a.accentInk),
-          ),
-          const SizedBox(width: 12),
+          V4IconTile(icon: AIcons.lock, iconSize: 20, tint: remainingSeconds < 300 ? a.pink1 : a.coralSoft, ink: a.coralText),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -420,9 +417,9 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
           APillButton(
             buttonKey: const ValueKey('wn-upgrade'),
             label: tr('whitenoise_kec_19bd66', 'Keç'),
-            height: 36,
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            fontSize: 11.5,
+            height: 40,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            fontSize: 14,
             tapScale: 0.95,
             onTap: _openPremium,
           ),
@@ -437,26 +434,22 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
       padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 26),
       child: Column(
         children: [
-          Container(
-            width: 64,
-            height: 64,
-            margin: const EdgeInsets.only(bottom: 12),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(20)),
-            child: AIcon(AIcons.music2, size: 32, color: a.onBgSoft),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 14),
+            child: V4IconTile(icon: AIcons.music2, size: 64, radius: 22, iconSize: 28, tint: a.lav1, ink: a.lavInk),
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(
               tr('whitenoise_hansi_ses_korpenize_daha_xos_gelir_488ff5', 'Hansı səs körpənizə daha xoş gəlir?'),
               textAlign: TextAlign.center,
-              style: AStyles.listTitle(context),
+              style: AStyles.cardTitle(context, size: 17),
             ),
           ),
           Text(
             tr('whitenoise_asagidaki_kuy_novlerinden_birini_secerek_ece91d', 'Aşağıdakı küy növlərindən birini seçərək başlayın'),
             textAlign: TextAlign.center,
-            style: AStyles.listSub(context),
+            style: V4.t(13, color: a.inkSoft, height: 1.4),
           ),
         ],
       ),
@@ -466,14 +459,16 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
   Widget _nowPlaying(BuildContext context, WhiteNoiseItem sound, WhiteNoiseState player, List<WhiteNoiseItem> sounds) {
     final a = context.a;
     const white = Color(0xFFFFFFFF);
+    final light = context.tokens.isV4;
     return Container(
       key: const ValueKey('wn-now-playing'),
-      padding: const EdgeInsets.all(24),
+      padding: const EdgeInsets.all(22),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        gradient: twGradientToBr(sound.color) ?? twGradientToBr('from-blue-400 to-cyan-500'),
-        borderRadius: BorderRadius.circular(26),
-        boxShadow: a.cardShadow,
+        gradient: light ? V4.heroGradient : null,
+        color: light ? null : a.surface,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: light ? V4.heroShadow : a.cardShadow,
       ),
       child: Column(
         children: [
@@ -482,7 +477,7 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
           Text(
             sound.name,
             textAlign: TextAlign.center,
-            style: context.aText.heading(px(24, weight: FontWeight.w900, color: white, height: 32 / 24)),
+            style: V4.t(22, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.3),
           ),
           if (sound.description.isNotEmpty)
             Padding(
@@ -490,19 +485,20 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
               child: Text(
                 sound.description,
                 textAlign: TextAlign.center,
-                style: px(12, color: const Color(0xB3FFFFFF)),
+                style: V4.t(13, color: a.inkSoft, height: 1.4),
               ),
             ),
           if (_endAt != null)
             Padding(
-              padding: const EdgeInsets.only(top: 8),
+              padding: const EdgeInsets.only(top: 10),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(999)),
+                height: 34,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(17)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    const AIcon(AIcons.timer, size: 16, color: Color(0xCCFFFFFF)),
+                    AIcon(AIcons.timer, size: 16, color: a.coralText),
                     const SizedBox(width: 8),
                     _CountdownText(endAt: _endAt!, now: _now),
                   ],
@@ -524,8 +520,8 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
                   width: 48,
                   height: 48,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(12)),
-                  child: AIcon(player.isMuted ? AIcons.volumeX : AIcons.volume2, size: 20, color: white),
+                  decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
+                  child: AIcon(player.isMuted ? AIcons.volumeX : AIcons.volume2, size: 20, color: a.ink),
                 ),
               ),
               const SizedBox(width: 16),
@@ -537,12 +533,8 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
                   width: 64,
                   height: 64,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: white,
-                    borderRadius: BorderRadius.circular(16),
-                    boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 20), blurRadius: 25, spreadRadius: -5)],
-                  ),
-                  child: const AIcon(AIcons.pause, size: 32, color: Color(0xFF333333)), // inline #333
+                  decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle, boxShadow: a.coralShadow),
+                  child: const AIcon(AIcons.pause, size: 28, color: white),
                 ),
               ),
               const SizedBox(width: 16),
@@ -565,17 +557,17 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
               children: [
-                AIcon(AIcons.volume2, size: 16, color: a.peach2),
-                const SizedBox(width: 8),
+                V4IconTile(icon: AIcons.volume2, iconSize: 20, tint: a.coralSoft, ink: a.coralText),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Text(
                     tr('whitenoise_ses_seviyyesi_7296d5', 'Səs səviyyəsi'),
-                    style: px(14, weight: FontWeight.w700, color: a.ink),
+                    style: V4.t(16, weight: FontWeight.w600, color: a.ink, height: 1.3),
                   ),
                 ),
                 Text(
                   '$shown%',
-                  style: px(14, weight: FontWeight.w700, color: a.accentInk),
+                  style: V4.t(16, weight: FontWeight.w700, color: a.coralText, height: 1.3),
                 ),
               ],
             ),
@@ -596,24 +588,22 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
         key: ValueKey('wn-timer-${value ?? 'unlimited'}'),
         padding: const EdgeInsets.symmetric(vertical: 12),
         decoration: BoxDecoration(
-          gradient: on ? a.gradCta : null,
-          color: on ? null : a.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: on ? a.btnBorder : a.line),
-          boxShadow: on ? a.cardShadow : null,
+          color: on ? a.coral : a.surface,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: on ? null : a.cardShadow,
         ),
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
             Text(
               icon,
-              style: px(18, weight: FontWeight.w700, color: on ? a.accentInk : a.inkSoft, height: 28 / 18),
+              style: V4.t(20, weight: FontWeight.w700, color: on ? a.onCoral : a.ink, height: 1.3),
             ),
             Opacity(
-              opacity: 0.8,
+              opacity: 0.85,
               child: Text(
                 value == null ? tr('common_limitsiz', 'Limitsiz') : tr('whitenoise_deqiqe_94641a', 'dəqiqə'),
-                style: px(10, weight: FontWeight.w600, color: on ? a.accentInk : a.inkSoft),
+                style: V4.t(11.5, weight: FontWeight.w600, color: on ? a.onCoral : a.inkSoft),
               ),
             ),
           ],
@@ -629,12 +619,12 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
       children: [
         Container(
           margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: nt.bg, borderRadius: BorderRadius.circular(16), boxShadow: a.cardShadow),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
           child: Row(
             children: [
-              Text(nt.emoji, style: const TextStyle(fontSize: 24, height: 32 / 24)),
-              const SizedBox(width: 12),
+              BtV4EmojiTile(nt.emoji, tint: nt.bg == a.surface ? a.surfaceSoft : nt.bg),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
@@ -645,14 +635,14 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
                       children: [
                         Text(
                           nt.label,
-                          style: context.aText.heading(px(14, weight: FontWeight.w700, color: nt.ink)),
+                          style: V4.t(15, weight: FontWeight.w600, color: a.ink, height: 1.3),
                         ),
                         APill(
                           nt.subtitle,
                           background: nt.badgeBg,
                           color: nt.badgeInk,
-                          padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          weight: FontWeight.w700,
+                          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                          weight: FontWeight.w600,
                         ),
                       ],
                     ),
@@ -660,7 +650,7 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
                       padding: const EdgeInsets.only(top: 2),
                       child: Opacity(
                         opacity: 0.8,
-                        child: Text(nt.description, style: px(12, color: nt.sub)),
+                        child: Text(nt.description, style: V4.t(12.5, color: a.inkSoft, height: 1.4)),
                       ),
                     ),
                   ],
@@ -669,7 +659,7 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
             ],
           ),
         ),
-        AGridCols(columns: 3, gap: 12, children: [for (final s in list) _soundTile(context, s, s.id == active, sounds)]),
+        AGridCols(columns: 3, gap: 10, children: [for (final s in list) _soundTile(context, s, s.id == active, sounds)]),
       ],
     );
   }
@@ -686,11 +676,9 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
         padding: const EdgeInsets.all(12),
         clipBehavior: Clip.antiAlias,
         decoration: BoxDecoration(
-          gradient: isActive ? twGradientToBr(sound.color) : null,
-          color: isActive ? null : a.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: isActive ? null : Border.all(color: a.line),
-          boxShadow: a.cardShadow,
+          color: isActive ? a.coral : a.surface,
+          borderRadius: BorderRadius.circular(22),
+          boxShadow: isActive ? a.coralShadow : a.cardShadow,
         ),
         child: Stack(
           clipBehavior: Clip.none,
@@ -705,7 +693,7 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
                 Text(
                   sound.name,
                   textAlign: TextAlign.center,
-                  style: px(11, weight: FontWeight.w700, color: isActive ? const Color(0xFFFFFFFF) : a.ink, height: 1.25),
+                  style: V4.t(12.5, weight: FontWeight.w600, color: isActive ? const Color(0xFFFFFFFF) : a.ink, height: 1.25),
                 ),
                 if (sound.description.isNotEmpty && !isActive)
                   Padding(
@@ -715,7 +703,7 @@ class _WhiteNoiseState extends ConsumerState<WhiteNoise> {
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: px(9, color: a.inkSoft, height: 1.25),
+                      style: V4.t(10.5, color: a.inkSoft, height: 1.25),
                     ),
                   ),
                 if (isActive) const SizedBox(height: 14),
@@ -789,7 +777,7 @@ class _CountdownTextState extends State<_CountdownText> {
   @override
   Widget build(BuildContext context) => Text(
     formatWhiteNoiseTime(_seconds),
-    style: const TextStyle(fontFamily: 'monospace', fontFamilyFallback: ['Courier'], fontWeight: FontWeight.w700, color: Color(0xFFFFFFFF), fontSize: 16),
+    style: V4.t(15, weight: FontWeight.w700, color: context.a.coralText, height: 1.2).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
   );
 }
 
@@ -847,7 +835,7 @@ class _WaveBarsState extends State<_WaveBars> with SingleTickerProviderStateMixi
                 child: Container(
                   width: 6,
                   height: kWaveBars[i].height,
-                  decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: context.a.coral.withValues(alpha: 0.75), borderRadius: BorderRadius.circular(999)),
                 ),
               ),
             ],
@@ -917,7 +905,7 @@ class _VolumeSlider extends StatelessWidget {
                       widthFactor: value / 100,
                       heightFactor: 1,
                       child: DecoratedBox(
-                        decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(999)),
+                        decoration: BoxDecoration(gradient: V4.progressGradient, borderRadius: BorderRadius.circular(999)),
                       ),
                     ),
                   ),

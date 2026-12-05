@@ -56,7 +56,7 @@ class AptekBanner extends StatelessWidget {
                 const SizedBox(height: 4),
                 Text(
                   ap('hero_title'),
-                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: -0.36, color: a.ink),
+                  style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, letterSpacing: -0.36, color: a.ink),
                 ),
                 const SizedBox(height: 4),
                 Text(ap('hero_meta', {'n': count, 'free': freeMin}), style: context.aText.a3Meta),

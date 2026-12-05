@@ -23,7 +23,7 @@ import '../../../state/user_store.dart';
 import '../../baby/hooks/use_children.dart';
 import '../../entry/language/initial_language_screen.dart' show localizedCountryName;
 import '../../settings/ui/settings_ui.dart' show DateFieldBox, ShadButton, ShadButtonVariant, ShadDialogFrame, ShadInput, Tw, shadTitle, showShadDialog;
-import '../baby_tracker/bt_ui.dart' show ACtaButton;
+import '../baby_tracker/bt_ui.dart' show ACtaButton, BtV4EmojiTile, BtV4Seg, BtV4Text;
 import '../kit/kit.dart';
 import 'vaccine_labels.dart';
 import 'vaccine_reminders.dart';
@@ -272,18 +272,17 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
     });
 
     final a = context.a;
-    final x = context.aText;
     final header = ToolHeader(
       eyebrow: tr('vaccine_national_schedule', 'Milli İmmunizasiya Qrafiki'),
       title: tr('vaccinecalendar_peyvend_teqvimi_d84c87', 'Peyvənd Təqvimi'),
       onBack: widget.onBack,
-      actions: [AIcon(AIcons.sparkles, size: 16, color: a.peach2)],
+      actions: [AIcon(AIcons.sparkles, size: 18, color: a.coralText)],
     );
 
     if (selected == null) {
       return AScope(
         child: ColoredBox(
-          color: a.bg,
+          color: a.bg.withValues(alpha: 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: header),
             ConstrainedBox(
@@ -291,12 +290,15 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 24),
                 child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  Padding(padding: const EdgeInsets.only(bottom: 12), child: AIcon(AIcons.syringe, size: 44, color: a.inkFaint)),
-                  Text(tr('vaccinecalendar_usaq_secilmeyib_a26423', 'Uşaq seçilməyib'), textAlign: TextAlign.center, style: x.aListTitle.copyWith(fontSize: 15)),
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 14),
+                    child: V4IconTile(icon: AIcons.syringe, size: 64, radius: 22, iconSize: 28, tint: a.coralSoft, ink: a.coralText),
+                  ),
+                  Text(tr('vaccinecalendar_usaq_secilmeyib_a26423', 'Uşaq seçilməyib'), textAlign: TextAlign.center, style: BtV4Text.cardTitle(context)),
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: Text(tr('vaccinecalendar_peyvend_teqvimini_gormek_ucun__8ce451', 'Peyvənd təqvimini görmək üçün əvvəlcə uşaq profili yaradın.'),
-                        textAlign: TextAlign.center, style: x.aListSub),
+                        textAlign: TextAlign.center, style: BtV4Text.sub(context)),
                   ),
                 ]),
               ),
@@ -328,12 +330,12 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
     Widget statusBadge(String s) {
       final meta = _status[s]!;
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(color: meta.bg(a), borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
-          AIcon(meta.icon, size: 11, strokeWidth: 2.2, color: meta.ink(a)),
+          AIcon(meta.icon, size: 12, strokeWidth: 2, color: meta.ink(a)),
           const SizedBox(width: 4),
-          Text(meta.label(), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: meta.ink(a), height: 1.5)),
+          Text(meta.label(), style: V4.t(11.5, weight: FontWeight.w600, color: meta.ink(a), height: 1.4)),
         ]),
       );
     }
@@ -347,39 +349,34 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
           scale: 0.98,
           onTap: () => unawaited(_openDetail(item.row, selected, effectiveCountry, logs, lang)),
           child: ACard(
+            variant: ACardVariant.list,
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: color.withValues(alpha: 0x1f / 255), borderRadius: BorderRadius.circular(13)),
-                child: AIcon(AIcons.syringe, size: 17, color: color),
-              ),
-              const SizedBox(width: 12),
+              V4IconTile(icon: AIcons.syringe, iconSize: 20, tint: color.withValues(alpha: 0x24 / 255), ink: color),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Row(children: [
-                    Flexible(child: Text(vaccineDisplayName(item.row, lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: x.aListTitle)),
+                    Flexible(child: Text(vaccineDisplayName(item.row, lang), maxLines: 1, overflow: TextOverflow.ellipsis, style: BtV4Text.title(context))),
                     if (item.row.timing == null && !item.row.vaccine.isMandatory) ...[
                       const SizedBox(width: 6),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                         decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-                        child: Text(tr('vaccinecalendar_konullu_6b1c0e', 'könüllü'), style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, color: a.inkSoft, height: 1.5)),
+                        child: Text(tr('vaccinecalendar_konullu_6b1c0e', 'könüllü'), style: V4.t(11, weight: FontWeight.w600, color: a.inkSoft, height: 1.3)),
                       ),
                     ],
                   ]),
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text('${vaccineAgeLabel(item.row, lang)} · ${vaccineDoseLabel(item.row, lang)}', style: x.aListSub),
+                    child: Text('${vaccineAgeLabel(item.row, lang)} · ${vaccineDoseLabel(item.row, lang)}', style: BtV4Text.sub(context)),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: 10),
                     child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                       statusBadge(item.status),
                       if ((item.log?.administeredAt ?? '').isNotEmpty)
-                        Text(formatVaccineDate(item.log!.administeredAt!, lang), style: x.aListTime),
+                        Text(formatVaccineDate(item.log!.administeredAt!, lang), style: BtV4Text.sub(context, size: 12)),
                     ]),
                   ),
                 ]),
@@ -436,14 +433,14 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
       }
     }
 
-    Widget stat(String label, int value, Color color) => Expanded(
+    Widget stat(String label, int value, Color color, Color tint) => Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
+            decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(22)),
             child: Column(children: [
-              Text('$value', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1, color: color)),
-              const SizedBox(height: 2),
-              Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: a.inkSoft, height: 1.5)),
+              Text('$value', style: V4.t(22, weight: FontWeight.w700, ls: -0.02, height: 1.1, color: a.ink)),
+              const SizedBox(height: 4),
+              Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: V4.t(11.5, weight: FontWeight.w600, color: color, height: 1.3)),
             ]),
           ),
         );
@@ -457,14 +454,8 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
         ACard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
-              Container(
-                width: 42,
-                height: 42,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(13)),
-                child: Text(selected.avatarEmoji, style: const TextStyle(fontSize: 19)),
-              ),
-              const SizedBox(width: 10),
+              BtV4EmojiTile(selected.avatarEmoji, tint: a.coralSoft),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   if (children.length > 1)
@@ -473,15 +464,15 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
                         key: const ValueKey('vaccine-child'),
                         onTap: () => unawaited(pickChild(anchor)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          Flexible(child: Text(selected.name, style: x.aListTitle)),
+                          Flexible(child: Text(selected.name, style: BtV4Text.title(context))),
                           const SizedBox(width: 4),
-                          const AIcon(AIcons.chevronDown, size: 12),
+                          AIcon(AIcons.chevronDown, size: 14, color: a.inkSoft),
                         ]),
                       ),
                     )
                   else
-                    Text(selected.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: x.aListTitle),
-                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(age.displayText, style: x.aListSub)),
+                    Text(selected.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: BtV4Text.title(context)),
+                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(age.displayText, style: BtV4Text.sub(context))),
                 ]),
               ),
               const SizedBox(width: 8),
@@ -494,21 +485,23 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
                       key: const ValueKey('vaccine-country'),
                       onTap: _savingCountry ? null : () => unawaited(pickCountry(anchor)),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(18)),
                         child: DefaultTextStyle.merge(
-                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: a.inkSoft, height: 1.5),
+                          style: V4.t(12.5, weight: FontWeight.w600, color: a.coralText, height: 1.3),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             flag(country),
                             const SizedBox(width: 6),
                             Flexible(
                               child: Text(
                                 country?.name ?? localizedCountryName(effectiveCountry, lang),
-                                style: const TextStyle(fontWeight: FontWeight.w700),
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
                               ),
                             ),
                             const SizedBox(width: 6),
-                            const AIcon(AIcons.chevronDown, size: 11),
+                            AIcon(AIcons.chevronDown, size: 13, color: a.coralText),
                           ]),
                         ),
                       ),
@@ -518,29 +511,29 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
               ),
             ]),
             Padding(
-              padding: const EdgeInsets.only(top: 14),
+              padding: const EdgeInsets.only(top: 16),
               child: Row(children: [
-                stat(tr('vaccinecalendar_cemi_84214a', 'Cəmi'), total, a.ink),
-                const SizedBox(width: 6),
-                stat(tr('vaccine_stat_done', 'Tamam'), done, a.greenInk),
-                const SizedBox(width: 6),
-                stat(tr('vaccine_stat_pending', 'Qalan'), upcoming, a.warnInk),
-                const SizedBox(width: 6),
-                stat(tr('vaccinecalendar_geciken_c7adb0', 'Gecikən'), overdue, a.pinkInk),
+                stat(tr('vaccinecalendar_cemi_84214a', 'Cəmi'), total, a.inkSoft, a.surfaceSoft),
+                const SizedBox(width: 8),
+                stat(tr('vaccine_stat_done', 'Tamam'), done, a.greenInk, a.green1),
+                const SizedBox(width: 8),
+                stat(tr('vaccine_stat_pending', 'Qalan'), upcoming, a.yellowInk, a.yellow1),
+                const SizedBox(width: 8),
+                stat(tr('vaccinecalendar_geciken_c7adb0', 'Gecikən'), overdue, a.coralText, a.coralSoft),
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 5),
+                  padding: const EdgeInsets.only(bottom: 8),
                   child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(tr('vaccinecalendar_tereqqi_9cf2fe', 'Tərəqqi'), style: x.aListSub),
-                    Text('$pct%', style: x.aListValue.copyWith(color: a.accentInk)),
+                    Text(tr('vaccinecalendar_tereqqi_9cf2fe', 'Tərəqqi'), style: BtV4Text.sub(context)),
+                    Text('$pct%', style: V4.t(13, weight: FontWeight.w600, color: a.coralText, height: 1.3)),
                   ]),
                 ),
                 Container(
-                  height: 6,
+                  height: 8,
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(color: a.lineStrong, borderRadius: BorderRadius.circular(999)),
                   alignment: AlignmentDirectional.centerStart,
@@ -549,7 +542,7 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
                     duration: const Duration(milliseconds: 600),
                     builder: (context, v, _) => FractionallySizedBox(
                       widthFactor: v,
-                      child: Container(decoration: BoxDecoration(gradient: a.gradGreen, borderRadius: BorderRadius.circular(999))),
+                      child: Container(decoration: BoxDecoration(gradient: V4.progressGradient, borderRadius: BorderRadius.circular(999))),
                     ),
                   ),
                 ),
@@ -557,19 +550,19 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
             ),
             if (age.isPremature)
               Container(
-                margin: const EdgeInsets.only(top: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(10)),
+                margin: const EdgeInsets.only(top: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(18)),
                 child: Text(
                   'ℹ️ ${tr('vaccine_preemie_note', 'Vaxtından əvvəl doğulan körpələrdə peyvəndlər korreksiya olunmuş yaşa görə DEYİL, real doğum tarixinə görə vurulur (beynəlxalq standart). Təqvim dəyişməz qalır.')}',
-                  style: TextStyle(fontSize: 11, color: a.inkSoft, height: 1.5),
+                  style: V4.t(12.5, color: a.blueInk, height: 1.45),
                 ),
               ),
             if (note != null)
               Padding(
                 key: const ValueKey('vaccine-programme-note'),
-                padding: const EdgeInsets.only(top: 10),
-                child: Text(note, style: x.aListSub),
+                padding: const EdgeInsets.only(top: 12),
+                child: Text(note, style: BtV4Text.sub(context, size: 12.5)),
               ),
           ]),
         ),
@@ -584,20 +577,20 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
                 behavior: HitTestBehavior.opaque,
                 onTap: _toggleReminders,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
                   child: Row(children: [
-                    ExcludeSemantics(child: AIcon(AIcons.bell, size: 18, strokeWidth: 2.2, color: a.peach2)),
-                    const SizedBox(width: 12),
+                    ExcludeSemantics(child: V4IconTile(icon: AIcons.bell, iconSize: 20, tint: a.coralSoft, ink: a.coralText)),
+                    const SizedBox(width: 14),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                        Text(tr('sleepvax_vax_reminders_title', 'Peyvənd xatırlatmaları'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink, height: 1.5)),
+                        Text(tr('sleepvax_vax_reminders_title', 'Peyvənd xatırlatmaları'), style: BtV4Text.title(context)),
                         const SizedBox(height: 2),
                         Text(
                           _remindersOn && _reminderResult == 'denied'
                               ? tr('sleepvax_vax_reminders_denied', 'Bildirişlər telefonun ayarlarında bağlıdır.')
                               : tr('sleepvax_vax_reminders_sub', 'Doza tarixindən 3 gün əvvəl və həmin gün, saat 10:00-da'),
-                          style: x.aListSub,
+                          style: BtV4Text.sub(context),
                         ),
                       ]),
                     ),
@@ -609,40 +602,26 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
             ),
           ),
         Padding(
-          padding: const EdgeInsets.only(top: 14),
-          child: Container(
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-            child: Row(children: [
-              for (final t in [
-                (k: 'upcoming', l: tr('vaccinecalendar_yaxinlasan_773e16', 'Yaxınlaşan')),
-                (k: 'all', l: tr('vaccinecalendar_tam_qrafik', 'Tam qrafik')),
-                (k: 'done', l: tr('vaccinecalendar_tamamlanmis_e36252', 'Tamamlanmış')),
-              ])
-                Expanded(
-                  child: GestureDetector(
-                    key: ValueKey('vaccine-tab-${t.k}'),
-                    behavior: HitTestBehavior.opaque,
-                    onTap: () => setState(() => _tab = t.k),
-                    child: AnimatedContainer(
-                      duration: const Duration(milliseconds: 150),
-                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                      alignment: Alignment.center,
-                      decoration: BoxDecoration(color: _tab == t.k ? a.peach1 : null, borderRadius: BorderRadius.circular(999)),
-                      child: Text(t.l, maxLines: 1, overflow: TextOverflow.ellipsis, style: x.aTab.copyWith(color: _tab == t.k ? a.accentInk : a.inkSoft)),
-                    ),
-                  ),
-                ),
-            ]),
+          padding: const EdgeInsets.only(top: 20),
+          child: BtV4Seg(
+            labels: [
+              tr('vaccinecalendar_yaxinlasan_773e16', 'Yaxınlaşan'),
+              tr('vaccinecalendar_tam_qrafik', 'Tam qrafik'),
+              tr('vaccinecalendar_tamamlanmis_e36252', 'Tamamlanmış'),
+            ],
+            keys: const [ValueKey('vaccine-tab-upcoming'), ValueKey('vaccine-tab-all'), ValueKey('vaccine-tab-done')],
+            selected: const ['upcoming', 'all', 'done'].indexOf(_tab),
+            fontSize: 13,
+            onSelect: (i) => setState(() => _tab = const ['upcoming', 'all', 'done'][i]),
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: 14),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             if (scheduleQ.isLoading)
               Padding(
                 padding: const EdgeInsets.symmetric(vertical: 24),
-                child: Text(tr('vaccinecalendar_yuklenir_5557de', 'Yüklənir...'), textAlign: TextAlign.center, style: x.aListSub),
+                child: Text(tr('vaccinecalendar_yuklenir_5557de', 'Yüklənir...'), textAlign: TextAlign.center, style: BtV4Text.sub(context)),
               ),
             if (scheduleQ.isError)
               Padding(
@@ -651,7 +630,7 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
                   liveRegion: true,
                   child: ACard(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Text(regionalText('scheduleError', lang), style: x.aListSub),
+                      Text(regionalText('scheduleError', lang), style: BtV4Text.body(context)),
                       const SizedBox(height: 8),
                       ShadButton(
                         variant: ShadButtonVariant.outline,
@@ -668,12 +647,12 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
                 child: ACard(
                   padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Padding(padding: const EdgeInsets.only(bottom: 8), child: AIcon(AIcons.globe, size: 36, color: a.inkFaint)),
+                    Padding(padding: const EdgeInsets.only(bottom: 12), child: V4IconTile(icon: AIcons.globe, size: 56, radius: 20, iconSize: 26, tint: a.blue1, ink: a.blueInk)),
                     Padding(
                       padding: const EdgeInsets.only(bottom: 3),
-                      child: Text(tr('vaccinecalendar_bu_olke_ucun_qrafik_hele_hazir_726119', 'Bu ölkə üçün qrafik hələ hazırlanmayıb'), textAlign: TextAlign.center, style: x.aListTitle),
+                      child: Text(tr('vaccinecalendar_bu_olke_ucun_qrafik_hele_hazir_726119', 'Bu ölkə üçün qrafik hələ hazırlanmayıb'), textAlign: TextAlign.center, style: BtV4Text.title(context)),
                     ),
-                    Text(tr('vaccinecalendar_tezlikle_elave_olunacaq_da1414', 'Tezliklə əlavə olunacaq.'), textAlign: TextAlign.center, style: x.aListSub),
+                    Text(tr('vaccinecalendar_tezlikle_elave_olunacaq_da1414', 'Tezliklə əlavə olunacaq.'), textAlign: TextAlign.center, style: BtV4Text.sub(context)),
                   ]),
                 ),
               ),
@@ -682,7 +661,7 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
               if (doneRows.isEmpty)
                 Padding(
                   padding: const EdgeInsets.symmetric(vertical: 24),
-                  child: Text(tr('vaccinecalendar_hele_tamamlanmis_peyvend_yoxdu_c76148', 'Hələ tamamlanmış peyvənd yoxdur.'), textAlign: TextAlign.center, style: x.aListSub),
+                  child: Text(tr('vaccinecalendar_hele_tamamlanmis_peyvend_yoxdu_c76148', 'Hələ tamamlanmış peyvənd yoxdur.'), textAlign: TextAlign.center, style: BtV4Text.sub(context)),
                 )
               else
                 ...doneRows.map(card),
@@ -693,12 +672,12 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
                   padding: EdgeInsets.only(top: gi == 0 ? 0 : 16),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
+                      padding: const EdgeInsets.fromLTRB(4, 0, 4, 10),
                       child: Row(children: [
-                        Container(width: 6, height: 6, decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999))),
+                        Container(width: 8, height: 8, decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999))),
                         const SizedBox(width: 8),
-                        Text(cssUpperVaccine(grouped[gi].label), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.05, color: a.inkSoft, height: 1.5)),
-                        const SizedBox(width: 8),
+                        Text(cssUpperVaccine(grouped[gi].label), style: V4.t(11.5, weight: FontWeight.w600, ls: 0.06, color: a.onBgSoft, height: 1.3)),
+                        const SizedBox(width: 10),
                         Expanded(child: Container(height: 1, color: a.lineStrong)),
                       ]),
                     ),
@@ -718,17 +697,17 @@ class _VaccineCalendarState extends ConsumerState<VaccineCalendar> {
                 if (uri != null) unawaited(ref.read(vaccineLinkLauncherProvider)(uri));
               },
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                AIcon(AIcons.info, size: 11, color: a.inkSoft),
+                AIcon(AIcons.info, size: 13, color: a.onBgSoft),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
                     '${tr('vaccinecalendar_menbe_87d8be', 'Mənbə:')} '
                     '${lang == 'en' && (country?.sourceLabel ?? '').contains('Səhiyyə Nazirliyi') ? trInline('VaccineCalendar.tsx', 'Ministry of Health of the Republic of Azerbaijan — National Immunization Schedule') : ((country?.sourceLabel ?? '').isNotEmpty ? country!.sourceLabel! : sourceUrl)}',
-                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: a.inkSoft, height: 1.5),
+                    style: V4.t(12, weight: FontWeight.w600, color: a.coralText, height: 1.4),
                   ),
                 ),
                 const SizedBox(width: 6),
-                AIcon(AIcons.externalLink, size: 9, color: a.inkSoft),
+                AIcon(AIcons.externalLink, size: 12, color: a.coralText),
               ]),
             ),
           ),
@@ -755,7 +734,7 @@ class A3SwitchView extends StatelessWidget {
       width: 46,
       height: 28,
       padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: on ? a.coralStrong : a.lineStrong, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: on ? a.coral : a.lineStrong, borderRadius: BorderRadius.circular(999)),
       child: AnimatedAlign(
         duration: const Duration(milliseconds: 200),
         alignment: on ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
@@ -780,24 +759,23 @@ class _DetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final s = context.tokens.shadcn;
     final color = _hex(row.vaccine.colorHex) ?? const Color(0xFFFF5A5F); // '#FF5A5F' (VaccineCalendar.tsx:448)
     final v = row.vaccine;
     Widget detail(String label, String value) => Container(
-          decoration: BoxDecoration(border: BorderDirectional(start: BorderSide(color: a.peach2, width: 2))),
-          padding: const EdgeInsetsDirectional.only(start: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: a.cardShadow),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(cssUpperVaccine(label), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.05, color: a.inkSoft, height: 1.5)),
-            Padding(padding: const EdgeInsets.only(top: 2), child: Text(value, style: TextStyle(fontSize: 13, height: 1.6, color: a.ink))),
+            Text(cssUpperVaccine(label), style: V4.t(11, weight: FontWeight.w600, ls: 0.06, color: a.inkSoft, height: 1.3)),
+            Padding(padding: const EdgeInsets.only(top: 4), child: Text(value, style: V4.t(14, height: 1.5, color: a.bodyText))),
           ]),
         );
     final children = <Widget>[
-      if ((v.shortDescription ?? '').isNotEmpty) Text(v.shortDescription!, style: TextStyle(fontSize: 13, height: 1.625, color: s.foreground)),
+      if ((v.shortDescription ?? '').isNotEmpty) Text(v.shortDescription!, style: V4.t(14, height: 1.55, color: a.bodyText)),
       if ((v.fullDescription ?? '').isNotEmpty)
         Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
-          child: Text(v.fullDescription!, style: TextStyle(fontSize: 12, height: 1.625, color: a.ink)),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
+          child: Text(v.fullDescription!, style: V4.t(13, height: 1.55, color: a.bodyText)),
         ),
       if ((v.disease ?? '').isNotEmpty) detail(tr('vaccinecalendar_qarsisi_alinan_xestelik_862a71', 'Qarşısı alınan xəstəlik'), v.disease!),
       if ((v.route ?? '').isNotEmpty) detail(tr('vaccinecalendar_vurma_usulu_689cd3', 'Vurma üsulu'), vaccineRouteLabel(row, language)),
@@ -812,9 +790,9 @@ class _DetailSheet extends StatelessWidget {
               if (uri != null) unawaited(ref.read(vaccineLinkLauncherProvider)(uri));
             },
             child: Row(children: [
-              AIcon(AIcons.externalLink, size: 12, color: a.inkSoft),
+              AIcon(AIcons.externalLink, size: 13, color: a.coralText),
               const SizedBox(width: 6),
-              Flexible(child: Text('${regionalText('source', language)}: ${row.timingSourceLabel ?? ''}', style: context.aText.aListSub)),
+              Flexible(child: Text('${regionalText('source', language)}: ${row.timingSourceLabel ?? ''}', style: V4.t(12.5, weight: FontWeight.w600, color: a.coralText, height: 1.4))),
             ]),
           ),
         ),
@@ -824,7 +802,6 @@ class _DetailSheet extends StatelessWidget {
           Expanded(
             child: ACtaButton(
               key: const ValueKey('vaccine-done'),
-              background: a.green2,
               icon: AIcons.circleCheck,
               label: tr('vaccinecalendar_vuruldu', 'Vuruldu'),
               onPressed: () => Navigator.of(context).pop('done'),
@@ -835,6 +812,7 @@ class _DetailSheet extends StatelessWidget {
             child: ACtaButton(
               key: const ValueKey('vaccine-skip'),
               soft: true,
+              height: 52,
               icon: AIcons.ban,
               label: tr('vaccinecalendar_buraxildi_61c6a0', 'Buraxıldı'),
               onPressed: () => Navigator.of(context).pop('skip'),
@@ -847,8 +825,8 @@ class _DetailSheet extends StatelessWidget {
           key: const ValueKey('vaccine-reset'),
           variant: ShadButtonVariant.ghost,
           expand: true,
-          height: 36,
-          foreground: TwColors.red500,
+          height: 44,
+          foreground: a.coralText,
           onPressed: () => Navigator.of(context).pop('reset'),
           child: Text(tr('vaccinecalendar_statusu_sifirla_dce807', 'Statusu sıfırla')),
         ),
@@ -856,38 +834,39 @@ class _DetailSheet extends StatelessWidget {
     return AScope(
       child: Container(
         height: MediaQuery.sizeOf(context).height * 0.85,
-        decoration: BoxDecoration(color: s.background, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+        decoration: BoxDecoration(color: a.bg, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
         child: Stack(children: [
           SingleChildScrollView(
             padding: const EdgeInsets.all(24),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(children: [
-                Container(
-                  width: 48,
-                  height: 48,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: color.withValues(alpha: 0x1a / 255), borderRadius: BorderRadius.circular(16)),
-                  child: AIcon(AIcons.syringe, size: 24, color: color),
-                ),
-                const SizedBox(width: 12),
+                V4IconTile(icon: AIcons.syringe, size: 52, radius: 18, iconSize: 24, tint: color.withValues(alpha: 0x24 / 255), ink: color),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(vaccineDisplayName(row, language), style: Tw.base.copyWith(fontWeight: FontWeight.w600, color: s.foreground)),
-                    Text('${vaccineAgeLabel(row, language)} • ${vaccineDoseLabel(row, language)}', style: TextStyle(fontSize: 11, color: s.mutedForeground, height: 1.5)),
+                    Text(vaccineDisplayName(row, language), style: BtV4Text.cardTitle(context, size: 18)),
+                    const SizedBox(height: 2),
+                    Text('${vaccineAgeLabel(row, language)} • ${vaccineDoseLabel(row, language)}', style: BtV4Text.sub(context)),
                   ]),
                 ),
-                const SizedBox(width: 24),
+                const SizedBox(width: 40),
               ]),
               const SizedBox(height: 16),
               for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 12), children[i]],
             ]),
           ),
           Positioned(
-            top: 16,
-            right: 16,
+            top: 20,
+            right: 20,
             child: GestureDetector(
               onTap: () => Navigator.of(context).pop(),
-              child: Opacity(opacity: 0.7, child: AIcon(AIcons.x, size: 16, color: s.foreground)),
+              child: Container(
+                width: 36,
+                height: 36,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
+                child: AIcon(AIcons.x, size: 16, color: a.ink),
+              ),
             ),
           ),
         ]),
@@ -941,12 +920,12 @@ class _ActionDialogState extends State<_ActionDialog> {
   @override
   Widget build(BuildContext context) {
     final lang = currentLanguage();
-    final s = context.tokens.shadcn;
-    final label = Tw.xs.copyWith(fontWeight: FontWeight.w500, color: s.foreground);
+    final a = context.a;
+    final label = V4.t(14, weight: FontWeight.w500, color: a.ink, height: 1.3);
     Widget field(String l, Widget input) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [Text(l, style: label), const SizedBox(height: 8), input]);
     final done = widget.mode == 'done';
     return ShadDialogFrame(
-      radius: 8,
+      radius: 28,
       maxWidth: 384,
       inset: 16,
       children: [
@@ -954,11 +933,11 @@ class _ActionDialogState extends State<_ActionDialog> {
             style: shadTitle(context)),
         Transform.translate(
           offset: const Offset(0, -8),
-          child: Text('${vaccineDisplayName(widget.row, lang)} • ${vaccineDoseLabel(widget.row, lang)}', style: Tw.xs.copyWith(color: s.mutedForeground)),
+          child: Text('${vaccineDisplayName(widget.row, lang)} • ${vaccineDoseLabel(widget.row, lang)}', style: BtV4Text.sub(context)),
         ),
         if (done) ...[
           field(tr('untranslated_tarix_6hhkyx', 'Tarix'),
-              DateFieldBox(fieldKey: const ValueKey('vaccine-date'), value: _date, max: DomainClock.now(), height: 40, radius: 6, onChanged: (v) => setState(() => _date = v))),
+              DateFieldBox(fieldKey: const ValueKey('vaccine-date'), value: _date, max: DomainClock.now(), height: 52, radius: 26, onChanged: (v) => setState(() => _date = v))),
           field(tr('vaccinecalendar_yer_xestexana_klinika_d8c111', 'Yer (xəstəxana/klinika)'),
               ShadInput(controller: _location, placeholder: tr('vaccinecalendar_yer_ph', 'məs. Bakı Uşaq Klinik Xəstəxanası'))),
           field(tr('vaccinecalendar_partiya_nomresi_isteye_bagli_4b290a', 'Partiya nömrəsi (istəyə bağlı)'), ShadInput(controller: _batch)),
@@ -966,7 +945,7 @@ class _ActionDialogState extends State<_ActionDialog> {
           ShadButton(
             key: const ValueKey('vaccine-save'),
             expand: true,
-            background: TwColors.emerald500,
+            height: 52,
             onPressed: _saving || _date.isEmpty || _date.compareTo(_today) > 0
                 ? null
                 : () => unawaited(_submit({
@@ -983,8 +962,8 @@ class _ActionDialogState extends State<_ActionDialog> {
           field(tr('vaccinecalendar_sebeb_7b51f1', 'Səbəb'), ShadInput(controller: _reason, maxLines: 3, placeholder: tr('vaccinecalendar_sebeb_ph', 'məs. Tibbi əks-göstəriş'))),
           ShadButton(
             key: const ValueKey('vaccine-confirm-skip'),
-            variant: ShadButtonVariant.outline,
             expand: true,
+            height: 52,
             onPressed: _saving ? null : () => unawaited(_submit({'administered_at': null, 'is_skipped': true, 'skip_reason': _reason.text.isEmpty ? null : _reason.text})),
             child: Text(tr('vaccinecalendar_tesdiq_et_87b1a4', 'Təsdiq et')),
           ),

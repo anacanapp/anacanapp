@@ -232,7 +232,6 @@ class _WeekTabState extends ConsumerState<_WeekTab> {
       dy: 10,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         CxCard(
-          gradient: LinearGradient(begin: const Alignment(-0.34, -0.94), end: const Alignment(0.34, 0.94), colors: [a.surface, a.surfaceSoft]),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             ExcludeSemantics(
               child: Row(children: [
@@ -285,7 +284,7 @@ class _WeekTabState extends ConsumerState<_WeekTab> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.s('checkin_title'), style: px(14.5, weight: FontWeight.w700, color: a.ink)),
+                Text(t.s('checkin_title'), style: px(14.5, weight: FontWeight.w600, color: a.ink)),
                 Text(widget.todayCheckin != null ? t.s('checkin_saved') : trInline('RecoveryScreen.tsx', '30 s'), style: cxSub(context)),
               ]),
             ),
@@ -302,7 +301,7 @@ class _WeekTabState extends ConsumerState<_WeekTab> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.s('kegel_title'), style: px(14.5, weight: FontWeight.w700, color: a.ink)),
+                Text(t.s('kegel_title'), style: px(14.5, weight: FontWeight.w600, color: a.ink)),
                 Text(widget.kegelText, style: px(13, color: a.lavInk, height: 1.45)),
               ]),
             ),
@@ -319,7 +318,7 @@ class _WeekTabState extends ConsumerState<_WeekTab> {
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(t.s('checkup_title'), style: px(14.5, weight: FontWeight.w700, color: a.ink)),
+                    Text(t.s('checkup_title'), style: px(14.5, weight: FontWeight.w600, color: a.ink)),
                     Text(fill(t.s('checkup_desc'), {'date': fmtDayMonthLong(checkup, widget.language)}), style: cxSub(context)),
                   ]),
                 ),
@@ -424,7 +423,7 @@ class _CheckinTabState extends State<_CheckinTab> {
           padding: const EdgeInsets.only(bottom: 8),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             CxField('⚡ ${t.s('pain')}', bottom: 0),
-            if (_pain != null) Text('$_pain/10', style: px(18, weight: FontWeight.w700, color: _painColor(_pain!))),
+            if (_pain != null) Text('$_pain/10', style: px(18, weight: FontWeight.w600, color: _painColor(_pain!))),
           ]),
         ),
         Row(children: [
@@ -441,7 +440,7 @@ class _CheckinTabState extends State<_CheckinTab> {
                     height: 38,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: _pain == n ? _painColor(n) : a.surfaceSoft, borderRadius: BorderRadius.circular(10)),
-                    child: Text('$n', style: px(13, weight: FontWeight.w800, color: _pain == n ? const Color(0xFFFFFFFF) : a.ink, height: 1)),
+                    child: Text('$n', style: px(13, weight: FontWeight.w600, color: _pain == n ? const Color(0xFFFFFFFF) : a.ink, height: 1)),
                   ),
                 ),
               ),
@@ -523,7 +522,7 @@ class _CheckinTabState extends State<_CheckinTab> {
                     style: const TextStyle(fontSize: 16, height: 1.2),
                   ),
                 ),
-                Text(last7[i].label, style: px(10, color: a.inkFaint)),
+                Text(last7[i].label, style: px(11, color: a.inkFaint)),
               ]),
             ),
           ],
@@ -559,7 +558,7 @@ class _SeverityAlertState extends ConsumerState<SeverityAlert> {
     if (widget.severity == 'doctor') {
       return CxWarn(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text('🩺 ${t.s('doctor_alert_title')}', style: px(14, weight: FontWeight.w700, color: context.a.warnInk)),
+          Text('🩺 ${t.s('doctor_alert_title')}', style: px(14, weight: FontWeight.w600, color: context.a.warnInk)),
           Text(t.s('doctor_alert_body')),
         ]),
       );
@@ -626,7 +625,7 @@ class _SignsTabState extends ConsumerState<_SignsTab> {
         CxCard(
           padding: const EdgeInsets.fromLTRB(16, 6, 16, 6),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(t.s('signs_question'), style: px(14.5, weight: FontWeight.w700, color: a.ink))),
+            Padding(padding: const EdgeInsets.symmetric(vertical: 8), child: Text(t.s('signs_question'), style: px(14.5, weight: FontWeight.w600, color: a.ink))),
             CxList(children: [
               for (final f in recoveryFlags)
                 Semantics(

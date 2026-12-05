@@ -13,7 +13,6 @@ import '../../../design/design.dart';
 import '../../../domain/js_compat.dart';
 import '../../../domain/pregnancy/pregnancy_utils.dart' show getRealCalendarAge;
 import '../../legal/medical_disclaimer.dart' show MedicalDisclaimer, MedicalDisclaimerVariant;
-import '../../settings/ui/settings_ui.dart' show px;
 import '../data/data.dart' show safetyCategoriesQuery, safetyItemsQuery;
 import '../kit/kit.dart';
 import '../pregnancy_common/pregnancy_ui.dart';
@@ -63,7 +62,7 @@ class _SafetyLookupState extends ConsumerState<SafetyLookup> {
     final a = context.a;
     return switch (level) {
       'safe' => (grad: a.gradGreen, soft: a.green1, ink: a.greenInk, deepInk: a.greenInk, icon: AIcons.shieldCheck, label: tr('safetylookup_tehlukesiz_1f31cb', 'Təhlükəsiz'), emoji: '✅'),
-      'warning' => (grad: a.gradYellow, soft: a.yellow1, ink: a.warnInk, deepInk: a.warnInk, icon: AIcons.shieldAlert, label: tr('safetylookup_ehtiyatli_ba7ebe', 'Ehtiyatlı'), emoji: '⚠️'),
+      'warning' => (grad: a.gradYellow, soft: a.yellow1, ink: a.yellowInk, deepInk: a.yellowInk, icon: AIcons.shieldAlert, label: tr('safetylookup_ehtiyatli_ba7ebe', 'Ehtiyatlı'), emoji: '⚠️'),
       'danger' => (grad: a.gradPink, soft: a.pink1, ink: a.pinkInk, deepInk: a.alertInk, icon: AIcons.shieldX, label: tr('safetylookup_tehlukeli_056934', 'Təhlükəli'), emoji: '🚫'),
       _ => (
           grad: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a.surfaceSoft, a.lineStrong]),
@@ -140,7 +139,6 @@ class _SafetyLookupState extends ConsumerState<SafetyLookup> {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     final itemsQ = ref.watch(safetyItemsQuery);
     final categoriesQ = ref.watch(safetyCategoriesQuery);
     if (itemsQ.isLoading || categoriesQ.isLoading) return const ToolLoading();
@@ -181,17 +179,17 @@ class _SafetyLookupState extends ConsumerState<SafetyLookup> {
           child: Row(children: [
             for (final s in [
               (emoji: '✅', count: count('safe'), bg: a.green1, ink: a.greenInk),
-              (emoji: '⚠️', count: count('warning'), bg: a.yellow1, ink: a.warnInk),
+              (emoji: '⚠️', count: count('warning'), bg: a.yellow1, ink: a.yellowInk),
               (emoji: '🚫', count: count('danger'), bg: a.pink1, ink: a.pinkInk),
             ]) ...[
-              if (s.emoji != '✅') const SizedBox(width: 6),
+              if (s.emoji != '✅') const SizedBox(width: 8),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                 decoration: BoxDecoration(color: s.bg, borderRadius: BorderRadius.circular(999)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(s.emoji, style: const TextStyle(fontSize: 12)),
-                  const SizedBox(width: 4),
-                  Text('${s.count}', style: px(12, weight: FontWeight.w700, color: s.ink)),
+                  Text(s.emoji, style: const TextStyle(fontSize: 14)),
+                  const SizedBox(width: 6),
+                  Text('${s.count}', style: V4.t(14, weight: FontWeight.w700, color: s.ink)),
                 ]),
               ),
             ],
@@ -199,47 +197,48 @@ class _SafetyLookupState extends ConsumerState<SafetyLookup> {
         ),
         SingleChildScrollView(
           scrollDirection: Axis.horizontal,
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 14),
           child: Row(children: [
             for (var i = 0; i < categories.length; i++) ...[
-              if (i > 0) const SizedBox(width: 6),
+              if (i > 0) const SizedBox(width: 8),
               GestureDetector(
                 key: ValueKey('safety-cat-${categories[i].id}'),
                 onTap: () => setState(() => _category = categories[i].id),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
                   decoration: BoxDecoration(
-                    color: _category == categories[i].id ? a.peach1 : a.surface,
+                    color: _category == categories[i].id ? a.coral : a.surface,
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: _category == categories[i].id ? const Color(0x00000000) : a.line),
+                    boxShadow: _category == categories[i].id ? null : V4.cardShadow,
                   ),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(categories[i].emoji, style: const TextStyle(fontSize: 12)),
-                    const SizedBox(width: 4),
-                    Text(categories[i].name, style: px(12, weight: FontWeight.w700, color: _category == categories[i].id ? a.accentInk : a.inkSoft)),
+                    Text(categories[i].emoji, style: const TextStyle(fontSize: 14)),
+                    const SizedBox(width: 6),
+                    Text(categories[i].name, style: V4.t(13.5, weight: FontWeight.w600, color: _category == categories[i].id ? a.onCoral : a.ink)),
                   ]),
                 ),
               ),
             ],
           ]),
         ),
-        for (var i = 0; i < filtered.length; i++) ...[if (i > 0) const SizedBox(height: 6), _itemRow(context, filtered[i])],
+        for (var i = 0; i < filtered.length; i++) ...[if (i > 0) const SizedBox(height: 10), _itemRow(context, filtered[i])],
         if (filtered.isEmpty && _search.text.trim().length >= 2)
           ACard(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 30),
             child: Column(children: [
-              Padding(padding: const EdgeInsets.only(bottom: 12), child: AIcon(AIcons.search, size: 32, color: a.inkFaint)),
-              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(tr('safetylookup_bazada_tapilmadi_1e2889', 'Bazada tapılmadı'), style: x.aListTitle)),
+              Padding(padding: const EdgeInsets.only(bottom: 14), child: V4IconTile(icon: AIcons.search, size: 56, radius: 18, iconSize: 24, tint: a.surfaceSoft, ink: a.inkSoft)),
+              Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(tr('safetylookup_bazada_tapilmadi_1e2889', 'Bazada tapılmadı'), style: V4.t(17, weight: FontWeight.w600, color: a.ink))),
               Padding(
-                padding: const EdgeInsets.only(bottom: 16),
-                child: Text('"${_search.text}${_aiSearchSuffix()}', textAlign: TextAlign.center, style: x.aListSub),
+                padding: const EdgeInsets.only(bottom: 18),
+                child: Text('"${_search.text}${_aiSearchSuffix()}', textAlign: TextAlign.center, style: V4.t(13.5, color: a.bodyText, height: 1.5)),
               ),
               Opacity(
                 opacity: _aiLoading ? 0.6 : 1,
                 child: PCtaButton(
                   key: const ValueKey('safety-ai'),
                   block: false,
-                  height: 44,
+                  height: 52,
                   leading: _aiLoading ? null : AIcons.zap,
                   onTap: _aiLoading ? null : () => unawaited(_aiSearch()),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -257,8 +256,8 @@ class _SafetyLookupState extends ConsumerState<SafetyLookup> {
           ACard(
             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 30),
             child: Column(children: [
-              Padding(padding: const EdgeInsets.only(bottom: 8), child: AIcon(AIcons.shield, size: 32, color: a.inkFaint)),
-              Text(tr('safetylookup_axtaris_etmeye_baslayin_5447ec', 'Axtarış etməyə başlayın'), style: x.aListSub),
+              Padding(padding: const EdgeInsets.only(bottom: 12), child: V4IconTile(icon: AIcons.shield, size: 56, radius: 18, iconSize: 24, tint: a.green1, ink: a.greenInk)),
+              Text(tr('safetylookup_axtaris_etmeye_baslayin_5447ec', 'Axtarış etməyə başlayın'), style: V4.t(14, color: a.bodyText)),
             ]),
           ),
       ]),
@@ -267,34 +266,28 @@ class _SafetyLookupState extends ConsumerState<SafetyLookup> {
 
   Widget _itemRow(BuildContext context, Map<String, dynamic> item) {
     final a = context.a;
-    final x = context.aText;
     final cfg = _status(item['safety_level'] as String?);
     return GestureDetector(
       key: ValueKey('safety-item-${item['id']}'),
       onTap: () => unawaited(_openDetail(item)),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
         child: Row(children: [
-          Container(
-            width: 36,
-            height: 36,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(gradient: cfg.grad, borderRadius: BorderRadius.circular(12)),
-            child: AIcon(cfg.icon, size: 16, color: cfg.deepInk),
-          ),
-          const SizedBox(width: 10),
+          V4IconTile(icon: cfg.icon, tint: cfg.soft, ink: cfg.deepInk, iconSize: 20),
+          const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${item['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: x.aListTitle),
-              Text('${item['description'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: x.aListSub),
+              Text('${item['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(15, weight: FontWeight.w600, color: a.ink)),
+              const SizedBox(height: 2),
+              Text('${item['description'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(13, color: a.inkSoft)),
             ]),
           ),
           const SizedBox(width: 10),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
             decoration: BoxDecoration(color: cfg.soft, borderRadius: BorderRadius.circular(999)),
-            child: Text(cfg.label, style: px(10, weight: FontWeight.w700, color: cfg.ink)),
+            child: Text(cfg.label, style: V4.t(11.5, weight: FontWeight.w600, color: cfg.ink)),
           ),
         ]),
       ),
@@ -314,9 +307,9 @@ class _SafetyDetail extends StatelessWidget {
     Widget tip(AIconData icon, Color color, String text) => Padding(
           padding: const EdgeInsets.only(top: 6),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(icon, size: 12, color: color)),
-            const SizedBox(width: 6),
-            Expanded(child: Text(text, style: px(12, color: a.inkSoft))),
+            Padding(padding: const EdgeInsets.only(top: 3), child: AIcon(icon, size: 14, color: color)),
+            const SizedBox(width: 8),
+            Expanded(child: Text(text, style: V4.t(13.5, color: a.bodyText, height: 1.5))),
           ]),
         );
     return Material(
@@ -326,67 +319,60 @@ class _SafetyDetail extends StatelessWidget {
         constraints: BoxConstraints(maxWidth: 384, maxHeight: MediaQuery.sizeOf(context).height * 0.8),
         margin: const EdgeInsets.all(16),
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(26), boxShadow: a.cardShadow),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.liftShadow),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             Container(
               margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(gradient: status.grad, borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.all(14),
+              decoration: BoxDecoration(color: status.soft, borderRadius: BorderRadius.circular(22)),
               child: Row(children: [
-                Container(
-                  width: 40,
-                  height: 40,
-                  alignment: Alignment.center,
-                  // `rgba(255,255,255,0.35)` (SafetyLookup.tsx literal)
-                  decoration: BoxDecoration(color: const Color(0x59FFFFFF), borderRadius: BorderRadius.circular(12)),
-                  child: AIcon(status.icon, size: 20, color: status.deepInk),
-                ),
+                V4IconTile(icon: status.icon, tint: a.surface, ink: status.deepInk, iconSize: 22),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text('${item['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: context.aText.heading(px(16, weight: FontWeight.w700, color: status.deepInk))),
-                    Opacity(opacity: 0.8, child: Text('${status.emoji} ${status.label}', style: px(12, weight: FontWeight.w600, color: status.deepInk))),
+                    Text('${item['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(18, weight: FontWeight.w700, color: status.deepInk)),
+                    const SizedBox(height: 2),
+                    Text('${status.emoji} ${status.label}', style: V4.t(13, weight: FontWeight.w600, color: status.deepInk)),
                   ]),
                 ),
               ]),
             ),
             Container(
               margin: const EdgeInsets.only(bottom: 10),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: status.soft, borderRadius: BorderRadius.circular(16)),
-              child: Text('${item['description'] ?? ''}', style: px(14, color: status.ink, height: 1.625)),
+              padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 4),
+              child: Text('${item['description'] ?? ''}', style: V4.t(14, color: a.bodyText, height: 1.6)),
             ),
             Container(
               margin: const EdgeInsets.only(bottom: 16),
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.all(16),
+              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Row(children: [
-                  AIcon(AIcons.sparkles, size: 14, color: a.peach2),
-                  const SizedBox(width: 6),
-                  Text(tr('safetylookup_tovsiyeler_17a8f7', 'Tövsiyələr'), style: px(12, weight: FontWeight.w700, color: a.ink)),
+                  AIcon(AIcons.sparkles, size: 16, color: a.coralText),
+                  const SizedBox(width: 8),
+                  Text(tr('safetylookup_tovsiyeler_17a8f7', 'Tövsiyələr'), style: V4.t(15, weight: FontWeight.w600, color: a.ink)),
                 ]),
                 const SizedBox(height: 2),
                 if (level == 'safe') ...[
-                  tip(AIcons.check, a.green2, tr('safetylookup_hamilelik_dovrunde_istifade_ed_b320b9', 'Hamiləlik dövründə istifadə edə bilərsiniz')),
-                  tip(AIcons.check, a.green2, tr('safetylookup_miqdari_normal_saxlayin_f90941', 'Miqdarı normal saxlayın')),
+                  tip(AIcons.check, a.greenInk, tr('safetylookup_hamilelik_dovrunde_istifade_ed_b320b9', 'Hamiləlik dövründə istifadə edə bilərsiniz')),
+                  tip(AIcons.check, a.greenInk, tr('safetylookup_miqdari_normal_saxlayin_f90941', 'Miqdarı normal saxlayın')),
                 ],
                 if (level == 'warning') ...[
-                  tip(AIcons.triangleAlert, a.yellow2, tr('safetylookup_hekiminizle_meslehetlesin_1366f8', 'Həkiminizlə məsləhətləşin')),
-                  tip(AIcons.triangleAlert, a.yellow2, tr('safetylookup_miqdari_mehdudlasdirin_9faa97', 'Miqdarı məhdudlaşdırın')),
+                  tip(AIcons.triangleAlert, a.yellowInk, tr('safetylookup_hekiminizle_meslehetlesin_1366f8', 'Həkiminizlə məsləhətləşin')),
+                  tip(AIcons.triangleAlert, a.yellowInk, tr('safetylookup_miqdari_mehdudlasdirin_9faa97', 'Miqdarı məhdudlaşdırın')),
                 ],
                 if (level == 'danger') ...[
-                  tip(AIcons.x, a.pink2, tr('safetylookup_hamilelik_dovrunde_istifade_et_7bc436', 'Hamiləlik dövründə istifadə etməyin')),
-                  tip(AIcons.x, a.pink2, tr('safetylookup_alternativ_axtarin_7735a0', 'Alternativ axtarın')),
+                  tip(AIcons.x, a.coralText, tr('safetylookup_hamilelik_dovrunde_istifade_et_7bc436', 'Hamiləlik dövründə istifadə etməyin')),
+                  tip(AIcons.x, a.coralText, tr('safetylookup_alternativ_axtarin_7735a0', 'Alternativ axtarın')),
                 ],
               ]),
             ),
             const Padding(padding: EdgeInsets.only(bottom: 12), child: MedicalDisclaimer(variant: MedicalDisclaimerVariant.anacan)),
             PCtaButton(
               key: const ValueKey('safety-detail-close'),
-              height: 44,
+              height: 52,
               onTap: () => Navigator.of(context).pop(),
               child: Text(tr('safetylookup_bagla_84bdc9', 'Bağla')),
             ),

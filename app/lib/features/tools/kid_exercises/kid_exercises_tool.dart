@@ -196,7 +196,7 @@ class _KidExHomeState extends ConsumerState<_KidExHome> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                       KidsEyebrow(t.u('today'), language: t.language),
-                      Text(t.doneOf(done.length), key: const ValueKey('kidex-done-count'), style: px(26, weight: FontWeight.w900, color: a.coralText, height: 1)),
+                      Text(t.doneOf(done.length), key: const ValueKey('kidex-done-count'), style: V4.t(26, weight: FontWeight.w700, ls: -0.02, color: a.coralText, height: 1.1)),
                     ]),
                   ),
                   const SizedBox(width: 12),
@@ -207,12 +207,12 @@ class _KidExHomeState extends ConsumerState<_KidExHome> {
                 ]),
                 Container(
                   margin: const EdgeInsets.only(top: 12),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(a.radiusMd)),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.info, size: 13, color: a.inkSoft)),
                     const SizedBox(width: 6),
-                    Expanded(child: Text(t.u('safetyNote'), style: px(12, color: a.inkSoft, height: 1.45))),
+                    Expanded(child: Text(t.u('safetyNote'), style: px(12.5, color: a.inkSoft, height: 1.45))),
                   ]),
                 ),
               ]),
@@ -227,16 +227,16 @@ class _KidExHomeState extends ConsumerState<_KidExHome> {
                 onTap: () => open(e, 'today'),
                 child: Container(
                   clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line)),
+                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
                   child: Stack(children: [
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 10),
+                      padding: const EdgeInsets.only(bottom: 12),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                         AspectRatio(aspectRatio: 1, child: _Plate(id: e.id)),
-                        const SizedBox(height: 6),
+                        const SizedBox(height: 8),
                         Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 8),
-                          child: Text(e.title, style: px(12.5, weight: FontWeight.w800, color: a.ink, height: 1.25)),
+                          padding: const EdgeInsets.symmetric(horizontal: 12),
+                          child: Text(e.title, style: px(13, weight: FontWeight.w600, color: a.ink, height: 1.25)),
                         ),
                       ]),
                     ),
@@ -274,18 +274,18 @@ class _KidExHomeState extends ConsumerState<_KidExHome> {
               padding: const EdgeInsets.only(top: 6),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                 Row(children: [
-                  Flexible(child: Text(cssUpper(g.label, t.language), style: px(12, weight: FontWeight.w800, color: a.coralText, ls: 0.6))),
+                  Flexible(child: Text(cssUpper(g.label, t.language), style: px(12, weight: FontWeight.w600, color: a.coralText, ls: 0.72))),
                   if (g.key == nowGroup && _filter == 'all') ...[
                     const SizedBox(width: 8),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                       decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
-                      child: Text(cssUpper(t.u('nowBadge'), t.language), style: px(10.5, weight: FontWeight.w800, color: a.onCoral, ls: 0.21)),
+                      child: Text(cssUpper(t.u('nowBadge'), t.language), style: px(10.5, weight: FontWeight.w600, color: a.onCoral, ls: 0.4)),
                     ),
                   ],
                   const Spacer(),
                   const SizedBox(width: 8),
-                  Text(t.countOf(g.items.length), style: px(12, weight: FontWeight.w700, color: a.inkFaint)),
+                  Text(t.countOf(g.items.length), style: px(12, weight: FontWeight.w600, color: a.onBgFaint)),
                 ]),
                 const SizedBox(height: 8),
                 for (var i = 0; i < g.items.length; i++) ...[
@@ -354,12 +354,12 @@ class _SearchBox extends StatelessWidget {
     return Material(
       type: MaterialType.transparency,
       child: Container(
-        height: 40,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.line)),
+        height: 52,
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(26)),
         child: Row(children: [
-          AIcon(AIcons.search, size: 15, color: a.inkSoft),
-          const SizedBox(width: 8),
+          AIcon(AIcons.search, size: 18, color: a.inkSoft),
+          const SizedBox(width: 10),
           Expanded(
             child: TextField(
               key: const ValueKey('kidex-search'),
@@ -403,7 +403,7 @@ class _RulesState extends State<_Rules> {
             child: Row(children: [
               AIcon(AIcons.shieldAlert, size: 14, color: a.ink),
               const SizedBox(width: 6),
-              Expanded(child: Text(widget.title, style: px(13.5, weight: FontWeight.w800, color: a.ink))),
+              Expanded(child: Text(widget.title, style: px(14.5, weight: FontWeight.w600, color: a.ink))),
             ]),
           ),
         ),
@@ -441,22 +441,22 @@ class _Row extends StatelessWidget {
       onTap: onTap,
       scale: 1,
       child: Container(
-        padding: const EdgeInsetsDirectional.fromSTEB(8, 8, 12, 8),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line)),
+        padding: const EdgeInsetsDirectional.fromSTEB(10, 10, 16, 10),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
         child: Row(children: [
           Container(
             width: 58,
             height: 58,
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: a.line)),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), color: a.surfaceSoft),
             child: _Plate(id: e.id),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(e.title, style: px(14, weight: FontWeight.w800, color: a.ink, height: 1.3)),
+              Text(e.title, style: px(14.5, weight: FontWeight.w600, color: a.ink, height: 1.3)),
               const SizedBox(height: 2),
-              Text(e.age, style: px(12, color: a.inkSoft)),
+              Text(e.age, style: px(12.5, color: a.inkSoft)),
             ]),
           ),
           const SizedBox(width: 12),
@@ -506,12 +506,12 @@ class _ExerciseScreen extends StatelessWidget {
     final size = MediaQuery.sizeOf(context);
     final duration = e.duration.isEmpty ? '' : t.cap(e.duration).replaceFirst(RegExp(r'[.。]\s*$'), '');
     Widget pill(AIconData icon, String text) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
           decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            AIcon(icon, size: 12, color: a.coralText),
-            const SizedBox(width: 5),
-            Flexible(child: Text(text, style: px(12.5, weight: FontWeight.w700, color: a.coralText))),
+            AIcon(icon, size: 13, color: a.coralText),
+            const SizedBox(width: 6),
+            Flexible(child: Text(text, style: px(12.5, weight: FontWeight.w600, color: a.coralText))),
           ]),
         );
     Widget section(String label, String body, {Color? background, Color? color, AIconData? icon}) => Semantics(
@@ -549,13 +549,13 @@ class _ExerciseScreen extends StatelessWidget {
             builder: (context, c) => Container(
               height: c.maxWidth < size.height * 0.52 ? c.maxWidth : size.height * 0.52,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(borderRadius: BorderRadius.circular(a.radiusXl), border: Border.all(color: a.line)),
+              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
               child: _Plate(id: e.id, semanticLabel: e.title),
             ),
           ),
           Padding(
             padding: const EdgeInsets.only(top: 6),
-            child: Text(e.title, style: context.aText.heading(px(22, weight: FontWeight.w900, color: a.ink, height: 1.2))),
+            child: Text(e.title, style: V4.t(22, weight: FontWeight.w600, ls: -0.01, color: a.onBg, height: 1.25)),
           ),
           Wrap(spacing: 6, runSpacing: 6, children: [
             pill(AIcons.sparkles, e.age),
@@ -597,12 +597,13 @@ class _NavButton extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     final body = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
+      height: 44,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: a.cardShadow),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (leading != null) ...[AIcon(leading!, size: 15, color: a.accentInk), const SizedBox(width: 4)],
-        Text(label, style: px(12, weight: FontWeight.w700, color: a.accentInk)),
-        if (trailing != null) ...[const SizedBox(width: 4), AIcon(trailing!, size: 15, color: a.accentInk)],
+        if (leading != null) ...[AIcon(leading!, size: 15, color: a.coralText), const SizedBox(width: 4)],
+        Text(label, style: px(13.5, weight: FontWeight.w600, color: a.coralText)),
+        if (trailing != null) ...[const SizedBox(width: 4), AIcon(trailing!, size: 15, color: a.coralText)],
       ]),
     );
     return Semantics(
@@ -678,7 +679,7 @@ class _StopwatchState extends State<_Stopwatch> {
               KidsEyebrow(t.u('timer'), language: t.language, icon: const AIcon(AIcons.clock, size: 12)),
               Text(label,
                   key: const ValueKey('kidex-time'),
-                  style: px(30, weight: FontWeight.w900, color: a.ink, height: 1).copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+                  style: V4.t(30, weight: FontWeight.w700, ls: -0.02, color: a.ink, height: 1.1).copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
             ]),
           ),
           const SizedBox(width: 12),
@@ -698,13 +699,13 @@ class _StopwatchState extends State<_Stopwatch> {
               behavior: HitTestBehavior.opaque,
               onTap: _toggle,
               child: Container(
-                height: 40,
-                padding: const EdgeInsets.symmetric(horizontal: 16),
-                decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(22)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   AIcon(_running ? AIcons.pause : AIcons.play, size: 18, color: a.onCoral),
                   const SizedBox(width: 6),
-                  Text(_running ? t.u('pause') : t.u('start'), style: px(14, weight: FontWeight.w800, color: a.onCoral)),
+                  Text(_running ? t.u('pause') : t.u('start'), style: px(14, weight: FontWeight.w600, color: a.onCoral)),
                 ]),
               ),
             ),

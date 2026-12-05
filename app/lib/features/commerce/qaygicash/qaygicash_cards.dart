@@ -116,7 +116,7 @@ class _QaygiCashHomeCardState extends ConsumerState<QaygiCashHomeCard> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(22),
-                boxShadow: qc.cardShadow,
+                boxShadow: V4.cardShadow,
                 gradient: LinearGradient(colors: [qc.c1, qc.c2]),
               ),
               child: DefaultTextStyle.merge(
@@ -131,11 +131,11 @@ class _QaygiCashHomeCardState extends ConsumerState<QaygiCashHomeCard> {
                         children: [
                           Opacity(
                             opacity: 0.92,
-                            child: Text(qt('qc_home_balance'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                            child: Text(qt('qc_home_balance'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                           ),
                           Text(
                             formatQc(wallet.availableMinor, language),
-                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, fontFeatures: tabularFigures),
+                            style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, fontFeatures: tabularFigures),
                           ),
                         ],
                       ),
@@ -146,11 +146,11 @@ class _QaygiCashHomeCardState extends ConsumerState<QaygiCashHomeCard> {
                         children: [
                           Opacity(
                             opacity: 0.92,
-                            child: Text(qt('qc_home_pending'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700)),
+                            child: Text(qt('qc_home_pending'), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600)),
                           ),
                           Text(
                             '+${formatQc(wallet.pendingMinor, language)}',
-                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, fontFeatures: tabularFigures),
+                            style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w600, fontFeatures: tabularFigures),
                           ),
                         ],
                       ),
@@ -185,7 +185,7 @@ class _QaygiCashHomeCardState extends ConsumerState<QaygiCashHomeCard> {
                       const SizedBox(width: 6),
                       Text(
                         qcBrand,
-                        style: TextStyle(fontWeight: FontWeight.w800, fontSize: 13, color: a.ink),
+                        style: TextStyle(fontWeight: FontWeight.w600, fontSize: 13, color: a.ink),
                       ),
                       const SizedBox(width: 6),
                       Container(
@@ -193,7 +193,7 @@ class _QaygiCashHomeCardState extends ConsumerState<QaygiCashHomeCard> {
                         decoration: BoxDecoration(color: qc.chip, borderRadius: BorderRadius.circular(999)),
                         child: Text(
                           qt('qc_intro_badge'),
-                          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: a.coralText),
+                          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.coralText),
                         ),
                       ),
                     ],
@@ -219,7 +219,7 @@ class _QaygiCashHomeCardState extends ConsumerState<QaygiCashHomeCard> {
             const SizedBox(height: 8),
             Text(
               qt('qc_intro_title'),
-              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, height: 1.3, color: a.ink),
+              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.3, color: a.ink),
             ),
             const SizedBox(height: 8),
             Text(qt('qc_intro_text'), style: context.aText.a3Meta.copyWith(fontSize: 13, height: 1.45)),

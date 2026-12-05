@@ -160,9 +160,8 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
           padding: cardPad,
           decoration: BoxDecoration(
             color: color ?? a.surface,
-            borderRadius: BorderRadius.circular(narrow ? 20 : a.radiusLg),
-            border: border ? Border.all(color: a.line) : null,
-            boxShadow: a.cardShadow,
+            borderRadius: BorderRadius.circular(narrow ? 24 : 28),
+            boxShadow: V4.cardShadow,
           ),
           child: child,
         );
@@ -186,7 +185,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
           ]),
         )
       else
-        Container(height: 160, decoration: BoxDecoration(gradient: a.gradPeach)),
+        Container(height: 160, decoration: BoxDecoration(color: a.coralSoft)),
       PositionedDirectional(start: 16, top: 12, child: _HeroButton(icon: AIcons.arrowLeft, mirror: true, label: tr('common_geri', 'Geri'), onTap: _leave)),
       PositionedDirectional(
         end: 16,
@@ -210,8 +209,8 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
         Container(
           margin: const EdgeInsets.only(bottom: 12),
           padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-          decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
-          child: Text(_categoryLabel(post, widget.categories), style: px(10.5, weight: FontWeight.w800, color: a.accentInk)),
+          decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
+          child: Text(_categoryLabel(post, widget.categories), style: px(11, weight: FontWeight.w600, color: a.coralText)),
         ),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
@@ -267,7 +266,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   AIcon(AIcons.messageCircle, size: 20, color: a.inkSoft),
                   const SizedBox(width: 8),
-                  Text('${_i.commentsCount}', style: px(narrow ? 13 : 14, weight: FontWeight.w700, color: a.inkSoft)),
+                  Text('${_i.commentsCount}', style: px(narrow ? 13 : 14, weight: FontWeight.w600, color: a.inkSoft)),
                 ]),
               ),
             ]),
@@ -297,21 +296,21 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
         child: FadeRise(
           delay: const Duration(milliseconds: 200),
           child: card(
-            color: a.peach1,
+            color: a.coralSoft,
             border: false,
             Row(children: [
               Container(
                 width: 56,
                 height: 56,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(16)),
-                child: AIcon(AIcons.user, size: 28, color: a.accentInk),
+                decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(16)),
+                child: AIcon(AIcons.user, size: 28, color: a.coralText),
               ),
               const SizedBox(width: 16),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${post['author_name'] ?? ''}', style: px(16, weight: FontWeight.w700, color: a.accentInk)),
-                  Opacity(opacity: 0.75, child: Text(tr('blogpostdetail_meqale_muellifi_1bf996', 'Məqalə müəllifi'), style: Tw.sm.copyWith(color: a.accentInk))),
+                  Text('${post['author_name'] ?? ''}', style: px(16, weight: FontWeight.w600, color: a.coralText)),
+                  Opacity(opacity: 0.75, child: Text(tr('blogpostdetail_meqale_muellifi_1bf996', 'Məqalə müəllifi'), style: Tw.sm.copyWith(color: a.coralText))),
                 ]),
               ),
             ]),
@@ -331,8 +330,8 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
                   width: 32,
                   height: 32,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(8)),
-                  child: AIcon(AIcons.messageCircle, size: 16, color: a.accentInk),
+                  decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(8)),
+                  child: AIcon(AIcons.messageCircle, size: 16, color: a.coralText),
                 ),
                 const SizedBox(width: 8),
                 Expanded(
@@ -343,7 +342,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
             Padding(
               padding: const EdgeInsets.only(bottom: 24),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                _Avatar(size: 40, child: AIcon(AIcons.user, size: 16, color: a.accentInk)),
+                _Avatar(size: 40, child: AIcon(AIcons.user, size: 16, color: a.coralText)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: BlogTextArea(
@@ -376,8 +375,8 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
                     height: 56,
                     margin: const EdgeInsets.only(bottom: 12),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(16)),
-                    child: AIcon(AIcons.messageCircle, size: 28, color: a.accentInk),
+                    decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(16)),
+                    child: AIcon(AIcons.messageCircle, size: 28, color: a.coralText),
                   ),
                   Text(tr('blogpostdetail_hele_serh_yoxdur_1dfc90', 'Hələ şərh yoxdur'), style: x.aListTitle, textAlign: TextAlign.center),
                   Text(tr('blogpostdetail_ilk_serhi_siz_yazin_00a364', 'İlk şərhi siz yazın!'), style: x.aListSub, textAlign: TextAlign.center),
@@ -394,7 +393,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
     ];
 
     return ColoredBox(
-      color: a.bg,
+      color: AV4.dark(context) ? a.bg : const Color(0x00000000),
       child: BlogPageScroll(
         scrollKey: ValueKey('blog-post-${post['id']}'),
         padding: const EdgeInsets.only(bottom: 96),
@@ -442,7 +441,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
           _Avatar(
             size: 40,
             image: comment.userAvatar,
-            child: Text(initial, style: px(14, color: a.accentInk, height: 20 / 14)),
+            child: Text(initial, style: px(14, color: a.coralText, height: 20 / 14)),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -458,14 +457,14 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                      Text(comment.userName, style: px(14, weight: FontWeight.w700, color: a.ink, height: 20 / 14)),
+                      Text(comment.userName, style: px(14, weight: FontWeight.w600, color: a.ink, height: 20 / 14)),
                       if (badge != null)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 6),
                           decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(999)),
                           child: Text(
                               trInline('BlogPostDetail.tsx', badge == 'admin' ? '👑 Admin' : badge == 'premium' ? '⭐ Premium' : '🛡️ Mod'),
-                              style: px(10, weight: FontWeight.w700, color: a.lavInk)),
+                              style: px(11, weight: FontWeight.w600, color: a.lavInk)),
                         ),
                     ]),
                   ),
@@ -491,7 +490,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
                       key: ValueKey('comment-reply-${comment.id}'),
                       behavior: HitTestBehavior.opaque,
                       onTap: () => setState(() => _replyingTo = _replyingTo == comment.id ? null : comment.id),
-                      child: Text(tr('blogpostdetail_cavab_yaz_2cd434', 'Cavab yaz'), style: px(12, weight: FontWeight.w600, color: a.accentInk, height: 16 / 12)),
+                      child: Text(tr('blogpostdetail_cavab_yaz_2cd434', 'Cavab yaz'), style: px(12, weight: FontWeight.w600, color: a.coralText, height: 16 / 12)),
                     ),
                   ],
                   const SizedBox(width: 8),
@@ -535,11 +534,11 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
                     behavior: HitTestBehavior.opaque,
                     onTap: () => setState(() => expanded ? _expanded.remove(comment.id) : _expanded.add(comment.id)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      AIcon(expanded ? AIcons.chevronUp : AIcons.chevronDown, size: 14, color: a.accentInk),
+                      AIcon(expanded ? AIcons.chevronUp : AIcons.chevronDown, size: 14, color: a.coralText),
                       const SizedBox(width: 4),
                       Text(
                         expanded ? tr('blogpostdetail_cavablari_gizle_bc19d3', 'Cavabları gizlə') : '${comment.replies.length} ${tr('blogpostdetail_cavab_goster_faef92', 'cavab göstər')}',
-                        style: px(12, weight: FontWeight.w700, color: a.accentInk, height: 16 / 12),
+                        style: px(12, weight: FontWeight.w600, color: a.coralText, height: 16 / 12),
                       ),
                     ]),
                   ),
@@ -614,7 +613,7 @@ class _ActionPill extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             active ? LucideFilled(icon, size: 20, color: ink) : AIcon(icon, size: 20, color: ink),
             const SizedBox(width: 8),
-            Flexible(child: Text(label, textAlign: TextAlign.center, style: px(narrow ? 13 : 16, weight: FontWeight.w700, color: ink, height: 1.25))),
+            Flexible(child: Text(label, textAlign: TextAlign.center, style: px(narrow ? 13 : 16, weight: FontWeight.w600, color: ink, height: 1.25))),
           ]),
         ),
       ),
@@ -632,7 +631,7 @@ class _Avatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final fallback = Container(alignment: Alignment.center, decoration: BoxDecoration(gradient: a.gradPeach), child: child);
+    final fallback = Container(alignment: Alignment.center, decoration: BoxDecoration(color: a.coralSoft), child: child);
     return Container(
       width: size,
       height: size,

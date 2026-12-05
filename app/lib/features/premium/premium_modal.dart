@@ -14,7 +14,6 @@ import '../../core/i18n/i18n.dart';
 import '../../design/design.dart';
 import '../../native/purchases/purchases.dart';
 import '../onboarding/onboarding_i18n.dart';
-import 'a_sky.dart';
 import 'paywall_core.dart';
 
 /// Machine feature ids → localized names for the lock chip (never a raw id).
@@ -197,12 +196,12 @@ class _PremiumModalViewState extends ConsumerState<PremiumModalView> with Ticker
                     child: Stack(clipBehavior: Clip.none, children: [
                       Container(
                         decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(21),
-                          gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.peach2, const Color(0xFFE86A4C)]),
-                          boxShadow: const [BoxShadow(color: Color.fromRGBO(217, 108, 74, 0.6), offset: Offset(0, 16), blurRadius: 32, spreadRadius: -12)],
+                          borderRadius: BorderRadius.circular(20),
+                          color: t.coral,
+                          boxShadow: V4.fabShadow,
                         ),
                         alignment: Alignment.center,
-                        child: const AIcon(AIcons.crown, size: 28, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
+                        child: AIcon(AIcons.crown, size: 28, strokeWidth: 2, color: t.onCoral),
                       ),
                       PositionedDirectional(
                         top: -4,
@@ -221,35 +220,35 @@ class _PremiumModalViewState extends ConsumerState<PremiumModalView> with Ticker
         ),
         Text(cfg.title,
             textAlign: TextAlign.center,
-            style: TextStyle(fontSize: 24, fontWeight: FontWeight.w900, letterSpacing: em(-0.02, 24), color: t.ink, height: 1.15)),
+            style: AV4.text(24, weight: FontWeight.w700, ls: -0.02, color: t.ink, height: 1.2)),
         Padding(
-          padding: const EdgeInsets.only(top: 3),
-          child: Text(cfg.subtitle, textAlign: TextAlign.center, style: TextStyle(fontSize: 12.5, color: t.inkSoft)),
+          padding: const EdgeInsets.only(top: 6),
+          child: Text(cfg.subtitle, textAlign: TextAlign.center, style: AV4.text(13.5, color: AV4.soft2(context), height: 1.4)),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: Wrap(alignment: WrapAlignment.center, spacing: 6, runSpacing: 6, children: [
+          padding: const EdgeInsets.only(top: 12),
+          child: Wrap(alignment: WrapAlignment.center, spacing: 8, runSpacing: 8, children: [
             for (final pill in cfg.pills)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                decoration: BoxDecoration(color: t.chipOverlay, border: Border.all(color: t.line), borderRadius: BorderRadius.circular(999)),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+                decoration: BoxDecoration(color: t.surface, boxShadow: V4.cardShadow, borderRadius: BorderRadius.circular(999)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  AIcon(premiumPillIcon(pill.icon), size: 12, color: t.accentInk),
-                  const SizedBox(width: 4),
-                  Text(pill.text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: t.accentInk)),
+                  AIcon(premiumPillIcon(pill.icon), size: 13, color: t.coralText),
+                  const SizedBox(width: 5),
+                  Text(pill.text, style: AV4.text(12, weight: FontWeight.w600, color: t.coralText)),
                 ]),
               ),
           ]),
         ),
         if (feature != null)
           Container(
-            margin: const EdgeInsets.only(top: 8),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(color: t.chipOverlay, border: Border.all(color: t.line), borderRadius: BorderRadius.circular(999)),
+            margin: const EdgeInsets.only(top: 10),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+            decoration: BoxDecoration(color: t.coralSoft, borderRadius: BorderRadius.circular(999)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              AIcon(AIcons.lock, size: 12, color: t.accentInk),
+              AIcon(AIcons.lock, size: 13, color: t.coralText),
               const SizedBox(width: 6),
-              Flexible(child: Text(lockText, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: t.accentInk))),
+              Flexible(child: Text(lockText, style: AV4.text(12, weight: FontWeight.w600, color: t.coralText))),
             ]),
           ),
       ]),
@@ -275,16 +274,11 @@ class _PremiumModalViewState extends ConsumerState<PremiumModalView> with Ticker
       child: GestureDetector(
         onTap: widget.onClose,
         child: Container(
-          width: 38,
-          height: 38,
-          decoration: BoxDecoration(
-            color: t.surface,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: t.btnBorder),
-            boxShadow: const [BoxShadow(color: Color.fromRGBO(217, 108, 74, 0.35), offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8)],
-          ),
+          width: 44,
+          height: 44,
+          decoration: BoxDecoration(color: t.surface, shape: BoxShape.circle, boxShadow: V4.cardShadow),
           alignment: Alignment.center,
-          child: AIcon(AIcons.x, size: 16, strokeWidth: 2, color: t.ink),
+          child: AIcon(AIcons.x, size: 18, strokeWidth: 1.8, color: t.ink),
         ),
       ),
     );
@@ -294,7 +288,6 @@ class _PremiumModalViewState extends ConsumerState<PremiumModalView> with Ticker
         type: MaterialType.canvas,
         color: t.bg,
         child: Stack(children: [
-          const Positioned(top: 0, left: 0, right: 0, child: ASky()),
           AnimatedBuilder(
             animation: _enter,
             builder: (context, child) => Opacity(

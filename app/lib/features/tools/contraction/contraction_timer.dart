@@ -113,7 +113,6 @@ class _ContractionTimerState extends ConsumerState<ContractionTimer> {
     final ok = await showShadDialog<bool>(
       context,
       builder: (ctx) {
-        final s = ctx.tokens.shadcn;
         return ShadDialogFrame(maxWidth: 384, inset: 16, children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(tr('contraction_clear_title', 'Bütün sancılar silinsin?'), style: shadTitle(ctx)),
@@ -124,22 +123,22 @@ class _ContractionTimerState extends ConsumerState<ContractionTimer> {
             GestureDetector(
               key: const ValueKey('contraction-clear-confirm'),
               onTap: () => Navigator.of(ctx).pop(true),
+              // v4 primary pill (destructive action keeps the solid coral).
               child: Container(
-                height: 40,
+                height: 48,
                 alignment: Alignment.center,
-                // `className="bg-red-500"` (Tailwind red-500)
-                decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(12)),
-                child: Text(tr('common_sil', 'Sil'), style: px(14, weight: FontWeight.w500, color: const Color(0xFFFFFFFF))),
+                decoration: BoxDecoration(color: ctx.a.coral, borderRadius: BorderRadius.circular(24)),
+                child: Text(tr('common_sil', 'Sil'), style: px(15, weight: FontWeight.w600, color: ctx.a.onCoral, height: 1.2)),
               ),
             ),
             const SizedBox(height: 8),
             GestureDetector(
               onTap: () => Navigator.of(ctx).pop(false),
               child: Container(
-                height: 40,
+                height: 48,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: s.background, borderRadius: BorderRadius.circular(12), border: Border.all(color: s.input)),
-                child: Text(tr('common_legv_et', 'Ləğv et'), style: px(14, weight: FontWeight.w500, color: s.foreground)),
+                decoration: BoxDecoration(color: ctx.a.surfaceSoft, borderRadius: BorderRadius.circular(24)),
+                child: Text(tr('common_legv_et', 'Ləğv et'), style: px(15, weight: FontWeight.w600, color: ctx.a.coralText, height: 1.2)),
               ),
             ),
           ]),
@@ -186,11 +185,12 @@ class _ContractionTimerState extends ConsumerState<ContractionTimer> {
                 onTap: _confirmClear,
                 child: Container(
                   key: const ValueKey('contraction-clear'),
-                  width: 38,
-                  height: 38,
+                  width: 46,
+                  height: 46,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(12)),
-                  child: AIcon(AIcons.trash2, size: 15, strokeWidth: 2, color: a.pinkInk),
+                  // v4 round header button: white circle with the card shadow.
+                  decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
+                  child: AIcon(AIcons.trash2, size: 19, strokeWidth: 1.8, color: a.coralText),
                 ),
               ),
           ],
@@ -218,7 +218,7 @@ class _ContractionTimerState extends ConsumerState<ContractionTimer> {
                   _formatTime(currentDuration),
                   key: const ValueKey('contraction-duration'),
                   style: x
-                      .heading(px(44, weight: FontWeight.w800, color: _isActive ? a.peach2 : a.ink, height: 1.3))
+                      .heading(px(44, weight: FontWeight.w700, color: _isActive ? a.coral : a.ink, height: 1.3, ls: -0.02))
                       .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
                 ),
               ]),
@@ -282,14 +282,15 @@ class _ContractionTimerState extends ConsumerState<ContractionTimer> {
         ),
         Container(
           margin: const EdgeInsets.only(top: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+          padding: const EdgeInsets.fromLTRB(16, 14, 14, 14),
+          // v4 tinted info row: radius 24, pink tint, no shadow.
+          decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(24)),
           child: Row(children: [
             Expanded(
               child: Text(
                 tr('contraction_call_now_guidance',
                     'Suyunuz gəlsə, qanaxma olsa, sancılar 37 həftədən əvvəl başlasa, körpə az hərəkət etsə və ya daimi şiddətli ağrı olsa, dərhal doğum evinizə zəng edin.'),
-                style: x.aListSub.copyWith(color: a.pinkInk),
+                style: px(13, color: a.accentInk, height: 1.5),
               ),
             ),
             const SizedBox(width: 10),
@@ -297,11 +298,10 @@ class _ContractionTimerState extends ConsumerState<ContractionTimer> {
               label: formatTr('weaning_call_emergency', 'Təcili yardım: {emergency}', {'emergency': emergency}),
               child: PCtaButton(
                 block: false,
-                height: 34,
-                background: a.pink2,
+                height: 40,
                 leading: AIcons.phone,
                 onTap: () => ref.read(safetyCallLauncherProvider)(Uri(scheme: 'tel', path: emergency)),
-                child: Text(emergency, style: const TextStyle(fontSize: 12)),
+                child: Text(emergency, style: const TextStyle(fontSize: 13)),
               ),
             ),
           ]),
@@ -312,7 +312,7 @@ class _ContractionTimerState extends ConsumerState<ContractionTimer> {
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Text('${tr('contractiontimer_sancilar_6f1b69', 'Sancılar (')}${contractions.length})', style: x.aSectionTitle.copyWith(fontSize: 15)),
+                child: Text('${tr('contractiontimer_sancilar_6f1b69', 'Sancılar (')}${contractions.length})', style: x.aSectionTitle),
               ),
               ACard(
                 variant: ACardVariant.list,
@@ -335,7 +335,7 @@ class _ContractionTimerState extends ConsumerState<ContractionTimer> {
       first: index == 0,
       leading: PListIcon(
         background: a.surfaceSoft,
-        child: Text('#${list.length - index}', style: px(12, weight: FontWeight.w800, color: a.inkSoft)),
+        child: Text('#${list.length - index}', style: px(12, weight: FontWeight.w700, color: a.inkSoft)),
       ),
       body: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
@@ -377,14 +377,15 @@ class _StatTile extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final labelStyle = px(10, weight: FontWeight.w700, color: a.inkSoft);
+    // v4 stat tile: radius 22, tint background, 24px w700 number and 12px w600 label in the tint ink.
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(16)),
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 14),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(22)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(label, style: labelStyle.copyWith(color: labelColor)),
-        Padding(padding: const EdgeInsets.only(top: 1), child: Text(value, style: px(14, weight: FontWeight.w800, color: a.ink))),
-        Text(hint, style: labelStyle),
+        Text(value, style: px(24, weight: FontWeight.w700, color: labelColor, height: 1.2, ls: -0.02)),
+        const SizedBox(height: 4),
+        Text(label, style: px(12, weight: FontWeight.w600, color: labelColor, height: 1.3)),
+        Text(hint, style: px(12, color: a.inkSoft, height: 1.4)),
       ]),
     );
   }

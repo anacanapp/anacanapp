@@ -30,7 +30,7 @@ String _categoryLabel(String cat) => switch (cat) {
 /// `grid grid-cols-2 gap-3` of four pulsing card skeletons.
 Widget _skeletons(BuildContext context) {
   final a = context.a;
-  return AGridCols(columns: 2, gap: 12, children: [
+  return AGridCols(columns: 2, gap: 10, children: [
     for (var i = 0; i < 4; i++)
       APulse(
         child: ACard(
@@ -135,13 +135,13 @@ class _AffiliateProductsState extends ConsumerState<AffiliateProducts> {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _showSaved = true),
                   child: Container(
-                    height: 38,
-                    padding: const EdgeInsets.symmetric(horizontal: 14),
-                    decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
+                    height: 44,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
+                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: a.cardShadow),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      AIcon(AIcons.heart, size: 13, strokeWidth: 2.2, color: a.accentInk),
+                      AIcon(AIcons.heart, size: 15, strokeWidth: 2, color: a.coralText),
                       const SizedBox(width: 6),
-                      Text(tr('affiliateproducts_saxlanilmis_a1090d', 'Saxlanılmış'), style: px(11.5, weight: FontWeight.w700, color: a.accentInk)),
+                      Text(tr('affiliateproducts_saxlanilmis_a1090d', 'Saxlanılmış'), style: px(13, weight: FontWeight.w600, color: a.coralText)),
                     ]),
                   ),
                 ),
@@ -155,7 +155,7 @@ class _AffiliateProductsState extends ConsumerState<AffiliateProducts> {
                     width: 20,
                     height: 20,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: a.pink2, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle, border: Border.all(color: a.surface, width: 2)),
                     child: Text('${saved.length}', style: px(10, weight: FontWeight.w700, color: const Color(0xFFFFFFFF), height: 1)),
                   ),
                 ),
@@ -180,15 +180,17 @@ class _AffiliateProductsState extends ConsumerState<AffiliateProducts> {
                     behavior: HitTestBehavior.opaque,
                     onTap: () => setState(() => _activeCategory = categories[i]),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                      // v4 chip: 44 high, coral when selected, white with coral text otherwise.
+                      height: 44,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
                       decoration: BoxDecoration(
-                        color: _activeCategory == categories[i] ? a.peach1 : a.surface,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: _activeCategory == categories[i] ? const Color(0x00000000) : a.line),
+                        color: _activeCategory == categories[i] ? a.coral : a.surface,
+                        borderRadius: BorderRadius.circular(22),
                       ),
                       child: Text(
                         categories[i] == 'all' ? tr('affiliateproducts_hamisi_c73c4d', 'Hamısı') : _categoryLabel(categories[i]),
-                        style: px(12, weight: FontWeight.w700, color: _activeCategory == categories[i] ? a.accentInk : a.inkSoft, height: 16 / 12),
+                        style: px(13, weight: FontWeight.w600, color: _activeCategory == categories[i] ? a.onCoral : a.coralText, height: 16 / 13),
                       ),
                     ),
                   ),
@@ -233,7 +235,7 @@ class _AffiliateProductsState extends ConsumerState<AffiliateProducts> {
                     style: AStyles.sectionTitle(context),
                   ),
                 ),
-                Text('(${filtered.length})', key: const ValueKey('affiliate-count'), style: px(12, weight: FontWeight.w700, color: a.onBgSoft)),
+                Text('(${filtered.length})', key: const ValueKey('affiliate-count'), style: px(13, weight: FontWeight.w600, color: a.onBgSoft)),
               ]),
             ),
             if (productsQ.isLoading)
@@ -247,7 +249,7 @@ class _AffiliateProductsState extends ConsumerState<AffiliateProducts> {
                 ]),
               )
             else
-              AGridCols(columns: 2, gap: 12, children: [
+              AGridCols(columns: 2, gap: 10, children: [
                 for (var i = 0; i < filtered.length; i++) AffiliateProductCard(product: filtered[i], onSelect: (p) => setState(() => _selected = p), index: i),
               ]),
           ]),
@@ -255,12 +257,12 @@ class _AffiliateProductsState extends ConsumerState<AffiliateProducts> {
         Padding(
           padding: const EdgeInsets.only(top: 8, bottom: 16),
           child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: a.disclaimerBg, borderRadius: BorderRadius.circular(16), border: Border.all(color: a.disclaimerBorder)),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(24)),
             child: Text(
               tr('affiliateproducts_bu_sehifedeki_linkler_affiliat_76280f', 'Bu səhifədəki linklər affiliate linklərdir. Alış-veriş etdikdə biz kiçik komissiya qazana bilərik.'),
               textAlign: TextAlign.center,
-              style: px(10, color: a.disclaimerInk, height: 15 / 10),
+              style: px(12, color: a.inkSoft, height: 1.45),
             ),
           ),
         ),
@@ -299,8 +301,8 @@ class SavedProductsList extends ConsumerWidget {
                   height: 80,
                   margin: const EdgeInsets.only(bottom: 16),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.pink1, shape: BoxShape.circle),
-                  child: AIcon(AIcons.heart, size: 40, color: a.pink2),
+                  decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
+                  child: AIcon(AIcons.heart, size: 36, color: a.coralText),
                 ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
@@ -318,7 +320,7 @@ class SavedProductsList extends ConsumerWidget {
             ),
           )
         else
-          AGridCols(columns: 2, gap: 12, children: [
+          AGridCols(columns: 2, gap: 10, children: [
             for (var i = 0; i < saved.length; i++) AffiliateProductCard(product: saved[i], onSelect: onSelectProduct, index: i),
           ]),
       ]),

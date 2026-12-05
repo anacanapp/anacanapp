@@ -103,7 +103,7 @@ class _BabyMonthlyAlbumState extends ConsumerState<BabyMonthlyAlbum> {
     final ok = await showShadDialog<bool>(
       context,
       builder: (ctx) => ShadDialogFrame(
-        radius: 8,
+        radius: 28,
         maxWidth: 384,
         inset: 16,
         children: [
@@ -163,7 +163,6 @@ class _BabyMonthlyAlbumState extends ConsumerState<BabyMonthlyAlbum> {
     final canOrderPhysical = babyMonths >= 12;
     final photos = ref.watch(babyAlbumPhotosQuery).data ?? const <AlbumPhoto>[];
     final a = context.a;
-    final x = context.aText;
 
     if (_showOrder) {
       void back() => setState(() => _showOrder = false);
@@ -194,7 +193,7 @@ class _BabyMonthlyAlbumState extends ConsumerState<BabyMonthlyAlbum> {
           child: photo != null
               ? Container(
                   clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(16), boxShadow: a.cardShadow),
+                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
                   child: Stack(fit: StackFit.expand, children: [
                     Semantics(
                       label: m.label,
@@ -207,22 +206,22 @@ class _BabyMonthlyAlbumState extends ConsumerState<BabyMonthlyAlbum> {
                       bottom: 0,
                       child: Container(
                         color: const Color(0x80000000),
-                        padding: const EdgeInsets.symmetric(vertical: 4),
-                        child: Text(m.label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFFFFFFFF), height: 1.5)),
+                        padding: const EdgeInsets.symmetric(vertical: 5),
+                        child: Text(m.label, textAlign: TextAlign.center, style: V4.t(11.5, weight: FontWeight.w600, color: const Color(0xFFFFFFFF), height: 1.4)),
                       ),
                     ),
                   ]),
                 )
               : CustomPaint(
-                  foregroundPainter: _DashedBorder(color: a.lineStrong, radius: 16),
+                  foregroundPainter: _DashedBorder(color: a.lineStrong, radius: 22),
                   child: Container(
-                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22)),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(m.emoji, style: const TextStyle(fontSize: 24, height: 1.33)),
                       const SizedBox(height: 4),
-                      Text(m.label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: a.inkSoft, height: 1.5)),
+                      Text(m.label, style: V4.t(12, weight: FontWeight.w600, color: a.inkSoft, height: 1.4)),
                       const SizedBox(height: 4),
-                      AIcon(AIcons.camera, size: 14, color: a.inkFaint),
+                      AIcon(AIcons.camera, size: 15, color: a.coralText),
                     ]),
                   ),
                 ),
@@ -232,11 +231,12 @@ class _BabyMonthlyAlbumState extends ConsumerState<BabyMonthlyAlbum> {
 
     Widget fact(String label, String value) => Expanded(
           child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(18)),
             child: Column(children: [
-              Text(label, style: TextStyle(fontSize: 10, color: a.inkSoft, height: 1.5)),
-              Text(value, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: a.ink, height: 1.5)),
+              Text(label, style: V4.t(11.5, weight: FontWeight.w500, color: a.inkSoft, height: 1.4)),
+              const SizedBox(height: 2),
+              Text(value, style: V4.t(15, weight: FontWeight.w700, color: a.accentInk, height: 1.3)),
             ]),
           ),
         );
@@ -264,31 +264,24 @@ class _BabyMonthlyAlbumState extends ConsumerState<BabyMonthlyAlbum> {
             child: canOrderPhysical
                 ? ACard(
                     key: const ValueKey('album-order-card'),
-                    variant: ACardVariant.cta,
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Container(
-                        width: 40,
-                        height: 40,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(gradient: a.gradCta, border: Border.all(color: a.btnBorder), borderRadius: BorderRadius.circular(13)),
-                        child: AIcon(AIcons.sparkles, size: 17, strokeWidth: 2.2, color: a.accentInk),
-                      ),
+                      V4IconTile(icon: AIcons.sparkles, tint: a.coralSoft, ink: a.coralText, iconSize: 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                           Padding(
                             padding: const EdgeInsets.only(bottom: 2),
-                            child: Text('$name ${tr('babymonthlyalbum_artiq_1_yasindadir_c1c0c4', 'artıq 1 yaşındadır! 🎉')}', style: x.heading(x.aCardTitle)),
+                            child: Text('$name ${tr('babymonthlyalbum_artiq_1_yasindadir_c1c0c4', 'artıq 1 yaşındadır! 🎉')}', style: V4.t(17, weight: FontWeight.w600, color: a.ink, height: 1.3)),
                           ),
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.only(top: 4, bottom: 14),
                             child: Text(
                               tr('babymonthlyalbum_i_lk_ilin_xatirelerini_fiziki__f12a94', 'İlk ilin xatirələrini fiziki albom kimi əlinizdə tutun. Hər ay üçün ayrıca səhifə, premium kağız, ömürlük xatirə.'),
-                              style: x.aCtaText,
+                              style: V4.t(13.5, color: a.bodyText, height: 1.55),
                             ),
                           ),
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 12),
+                            padding: const EdgeInsets.only(bottom: 14),
                             child: Row(children: [
                               fact(tr('babymonthlyalbum_sehife_fd1fa9', 'Səhifə'), '12+'),
                               const SizedBox(width: 8),
@@ -298,12 +291,12 @@ class _BabyMonthlyAlbumState extends ConsumerState<BabyMonthlyAlbum> {
                             ]),
                           ),
                           SizedBox(
-                            height: 44,
+                            height: 52,
                             child: AButton(
                               key: const ValueKey('album-order'),
-                              variant: AButtonVariant.cta,
+                              variant: AButtonVariant.pillSolid,
                               block: true,
-                              leading: const AIcon(AIcons.shoppingBag, size: 15, strokeWidth: 2.2),
+                              leading: const AIcon(AIcons.shoppingBag, size: 17, strokeWidth: 2),
                               onPressed: () => setState(() => _showOrder = true),
                               child: Text(tr('babymonthlyalbum_fiziki_albom_sifaris_et_26f86e', 'Fiziki Albom Sifariş Et')),
                             ),
@@ -314,31 +307,20 @@ class _BabyMonthlyAlbumState extends ConsumerState<BabyMonthlyAlbum> {
                   )
                 : ACard(
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      AListIcon(background: a.surfaceSoft, child: AIcon(AIcons.shoppingBag, size: 17, strokeWidth: 2.2, color: a.inkSoft)),
+                      V4IconTile(icon: AIcons.shoppingBag, tint: a.peach1, ink: a.accentInk, iconSize: 20),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(tr('babymonthlyalbum_fiziki_albom_title', 'Fiziki Albom'), style: x.aListTitle)),
+                          Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(tr('babymonthlyalbum_fiziki_albom_title', 'Fiziki Albom'), style: V4.t(17, weight: FontWeight.w600, color: a.ink))),
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 8),
+                            padding: const EdgeInsets.only(top: 2, bottom: 12),
                             child: Text('$name ${tr('babymonthlyalbum_1_yasina_catdiqda_ilk_ilin_but_b845cd', '1 yaşına çatdıqda ilk ilin bütün xatirələrini fiziki albom kimi sifariş edə bilərsiniz.')}',
-                                style: x.aListSub),
+                                style: V4.t(13.5, color: a.bodyText, height: 1.5)),
                           ),
                           Row(children: [
-                            Expanded(
-                              child: Container(
-                                height: 6,
-                                clipBehavior: Clip.antiAlias,
-                                alignment: AlignmentDirectional.centerStart,
-                                decoration: BoxDecoration(color: a.lineStrong, borderRadius: BorderRadius.circular(999)),
-                                child: FractionallySizedBox(
-                                  widthFactor: (babyMonths / 12).clamp(0, 1).toDouble(),
-                                  child: Container(decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(999))),
-                                ),
-                              ),
-                            ),
-                            const SizedBox(width: 8),
-                            Text('$babyMonths/12 ${tr('common_ay', 'ay')}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: a.inkSoft, height: 1.5)),
+                            Expanded(child: V4Progress(value: (babyMonths / 12).clamp(0, 1).toDouble(), track: a.surfaceSoft)),
+                            const SizedBox(width: 10),
+                            Text('$babyMonths/12 ${tr('common_ay', 'ay')}', style: V4.t(12.5, weight: FontWeight.w600, color: a.coralText, height: 1.4)),
                           ]),
                         ]),
                       ),
@@ -367,10 +349,10 @@ class _UploadingRoute extends RawDialogRoute<void> {
                 child: Container(
                   key: const ValueKey('album-uploading'),
                   padding: const EdgeInsets.all(24),
-                  decoration: BoxDecoration(color: context.a.surface, borderRadius: BorderRadius.circular(26)),
+                  decoration: BoxDecoration(color: context.a.surface, borderRadius: BorderRadius.circular(28), boxShadow: context.a.liftShadow),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    Padding(padding: const EdgeInsets.only(bottom: 8), child: _Spinner(color: context.a.peach2)),
-                    Text(tr('babymonthlyalbum_yuklenir_5557de', 'Yüklənir...'), style: context.aText.aListTitle),
+                    Padding(padding: const EdgeInsets.only(bottom: 10), child: _Spinner(color: context.a.coral)),
+                    Text(tr('babymonthlyalbum_yuklenir_5557de', 'Yüklənir...'), style: V4.t(15, weight: FontWeight.w600, color: context.a.ink)),
                   ]),
                 ),
               ),
@@ -433,19 +415,18 @@ class _ActionSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     Widget action(String id, AIconData icon, String text, Color bg, Color ink) => Expanded(
           child: GestureDetector(
             key: ValueKey('album-action-$id'),
             behavior: HitTestBehavior.opaque,
             onTap: () => Navigator.of(context).pop(id),
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
               child: Column(children: [
-                AIcon(icon, size: 20, color: ink),
+                AIcon(icon, size: 22, color: ink),
                 const SizedBox(height: 6),
-                Text(text, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: ink, height: 1.33)),
+                Text(text, style: V4.t(13, weight: FontWeight.w600, color: ink, height: 1.3)),
               ]),
             ),
           ),
@@ -456,7 +437,7 @@ class _ActionSheet extends StatelessWidget {
         child: ConstrainedBox(
           constraints: BoxConstraints(maxWidth: 448, maxHeight: MediaQuery.sizeOf(context).height * 0.9),
           child: Container(
-            decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(26))),
+            decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
             child: SingleChildScrollView(
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Container(
@@ -464,17 +445,17 @@ class _ActionSheet extends StatelessWidget {
                   decoration: BoxDecoration(border: Border(bottom: BorderSide(color: a.line))),
                   child: Row(children: [
                     ClipRRect(
-                      borderRadius: BorderRadius.circular(12),
+                      borderRadius: BorderRadius.circular(18),
                       child: Image.network(photo.url, width: 64, height: 64, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox(width: 64, height: 64)),
                     ),
                     const SizedBox(width: 12),
-                    Expanded(child: Text(label, style: x.aListTitle)),
+                    Expanded(child: Text(label, style: V4.t(17, weight: FontWeight.w600, color: a.ink))),
                   ]),
                 ),
                 Padding(
                   padding: const EdgeInsets.all(16),
                   child: Row(children: [
-                    action('view', AIcons.camera, tr('babymonthlyalbum_bax', 'Bax'), a.peach1, a.accentInk),
+                    action('view', AIcons.camera, tr('babymonthlyalbum_bax', 'Bax'), a.coralSoft, a.coralText),
                     const SizedBox(width: 8),
                     action('replace', AIcons.refreshCw, tr('babymonthlyalbum_deyisdir_aca175', 'Dəyişdir'), a.blue1, a.blueInk),
                     const SizedBox(width: 8),
@@ -484,7 +465,7 @@ class _ActionSheet extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: SizedBox(
-                    height: 44,
+                    height: 52,
                     child: AButton(
                       variant: AButtonVariant.pillSoft,
                       block: true,
@@ -516,8 +497,8 @@ class _Viewer extends StatelessWidget {
           key: key,
           onTap: onTap,
           child: Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
             decoration: const BoxDecoration(color: Color(0x26FFFFFF), shape: BoxShape.circle),
             child: icon,
@@ -532,10 +513,10 @@ class _Viewer extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
             child: Row(children: [
               round(const AIcon(AIcons.x, size: 24, color: Color(0xFFFFFFFF)), () => Navigator.of(context).pop()),
-              Expanded(child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFFFFFFFF)))),
+              Expanded(child: Text(label, textAlign: TextAlign.center, style: V4.t(16, weight: FontWeight.w600, color: const Color(0xFFFFFFFF)))),
               round(const AIcon(AIcons.refreshCw, size: 20, color: Color(0xFFFFFFFF)), () => Navigator.of(context).pop('replace')),
               const SizedBox(width: 8),
-              round(AIcon(AIcons.trash2, size: 20, color: a.pink2), () => Navigator.of(context).pop('delete'), key: const ValueKey('album-viewer-delete')),
+              round(AIcon(AIcons.trash2, size: 20, color: a.coral), () => Navigator.of(context).pop('delete'), key: const ValueKey('album-viewer-delete')),
             ]),
           ),
           Expanded(
@@ -543,7 +524,7 @@ class _Viewer extends StatelessWidget {
               padding: const EdgeInsets.all(16),
               child: Center(
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(8),
+                  borderRadius: BorderRadius.circular(22),
                   child: Image.network(photo.url, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox.shrink()),
                 ),
               ),

@@ -132,9 +132,9 @@ class PartnerBabyDayScreen extends ConsumerWidget {
                       Text(s.emoji, style: const TextStyle(fontSize: 22, height: 1.5)),
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text(s.value, textAlign: TextAlign.center, style: pText(16, weight: FontWeight.w900, color: s.ink)),
+                        child: Text(s.value, textAlign: TextAlign.center, style: pText(16, weight: FontWeight.w600, color: s.ink)),
                       ),
-                      Opacity(opacity: 0.75, child: Text(s.sub, textAlign: TextAlign.center, style: pText(10, weight: FontWeight.w700, color: s.ink))),
+                      Opacity(opacity: 0.75, child: Text(s.sub, textAlign: TextAlign.center, style: pText(10, weight: FontWeight.w600, color: s.ink))),
                     ]),
                   ),
                 ),
@@ -173,7 +173,7 @@ class PartnerBabyDayScreen extends ConsumerWidget {
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(color: a.disclaimerBg, border: Border.all(color: a.disclaimerBorder), borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.sparkles, size: 15, color: a.disclaimerStrong)),
               const SizedBox(width: 10),

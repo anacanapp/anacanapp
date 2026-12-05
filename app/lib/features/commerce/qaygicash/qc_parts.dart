@@ -126,7 +126,7 @@ class QcCoin extends StatelessWidget {
         ),
         child: Text(
           text,
-          style: TextStyle(fontSize: f, fontWeight: FontWeight.w900, height: 1, color: qc.coinInk),
+          style: TextStyle(fontSize: f, fontWeight: FontWeight.w600, height: 1, color: qc.coinInk),
         ),
       ),
     );
@@ -159,7 +159,7 @@ class QcProductBadge extends ConsumerWidget {
         qf('qc_badge', {'amount': formatQc(amount, language), 'pct': formatRate(rate, language)}),
         maxLines: 1,
         overflow: TextOverflow.ellipsis,
-        style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w800, color: a.coralText, fontFeatures: tabularFigures, height: 1.4),
+        style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600, color: a.coralText, fontFeatures: tabularFigures, height: 1.4),
       ),
     );
   }
@@ -183,7 +183,7 @@ class QcLineBonus extends ConsumerWidget {
     if (amount > 0) {
       return Text(
         qf('qc_line_bonus', {'amount': formatQc(amount, language)}),
-        style: TextStyle(color: a.coralText, fontWeight: FontWeight.w700, fontSize: 13, fontFeatures: tabularFigures),
+        style: TextStyle(color: a.coralText, fontWeight: FontWeight.w600, fontSize: 13, fontFeatures: tabularFigures),
       );
     }
     return Align(
@@ -193,7 +193,7 @@ class QcLineBonus extends ConsumerWidget {
         decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
         child: Text(
           qt('qc_no_bonus'),
-          style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: a.inkSoft),
+          style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.inkSoft),
         ),
       ),
     );
@@ -286,14 +286,14 @@ class QcRedeemRow extends ConsumerWidget {
     final amount = state.amount;
     final index = on ? (((amount - limits.min) / qcStepMinor).round()).clamp(-1 << 30, steps) : 0;
     int fromIndex(int i) => i >= steps ? limits.max : limits.min + i * qcStepMinor;
-    final labels = TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: a.inkSoft, fontFeatures: tabularFigures);
+    final labels = TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: a.inkSoft, fontFeatures: tabularFigures);
     return Container(
       key: const ValueKey('qc-redeem'),
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
         color: a.surface,
         borderRadius: BorderRadius.circular(22),
-        boxShadow: bordered ? null : a.cardShadow,
+        boxShadow: bordered ? null : V4.cardShadow,
         border: bordered ? Border.all(color: a.line) : null,
       ),
       child: Column(
@@ -318,13 +318,13 @@ class QcRedeemRow extends ConsumerWidget {
                       children: [
                         Text(
                           qt('qc_use'),
-                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: a.ink),
+                          style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink),
                         ),
                         Text(
                           blocked
                               ? qf('qc_order_too_small', {'min': formatQc(limits.min, language)})
                               : qf('qc_use_sub', {'balance': formatQc(wallet.availableMinor, language), 'max': formatQc(limits.max, language)}),
-                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: a.inkSoft, fontFeatures: tabularFigures),
+                          style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: a.inkSoft, fontFeatures: tabularFigures),
                         ),
                       ],
                     ),
@@ -428,7 +428,7 @@ class QcSummaryLine extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     if (amount <= 0) return const SizedBox.shrink();
-    final style = TextStyle(fontSize: fontSize, color: context.a.coralText, fontWeight: FontWeight.w700, fontFeatures: tabularFigures);
+    final style = TextStyle(fontSize: fontSize, color: context.a.coralText, fontWeight: FontWeight.w600, fontFeatures: tabularFigures);
     return Row(
       key: const ValueKey('qc-summary'),
       mainAxisAlignment: MainAxisAlignment.spaceBetween,
@@ -464,7 +464,7 @@ class QcEarnBox extends ConsumerWidget {
           Expanded(
             child: Text(
               '${qf('qc_earn_box', {'amount': formatQc(amount, language)})} $when',
-              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, height: 1.4, color: qc.mintInk),
+              style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.4, color: qc.mintInk),
             ),
           ),
         ],
@@ -494,7 +494,7 @@ class QcSuccessNote extends ConsumerWidget {
     final language = qcLanguage(ref);
     final qc = QcColors.of(context);
     final date = formatQcDate(availableFrom(n.digital ? wallet.holdDaysDigital : wallet.holdDaysPhysical), language);
-    final small = TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.4, color: qc.mintInk);
+    final small = TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.4, color: qc.mintInk);
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 360),
       child: Container(
@@ -511,7 +511,7 @@ class QcSuccessNote extends ConsumerWidget {
               Text(
                 qf('qc_success_earn', {'amount': '+${formatQc(n.earnMinor, language)}'}),
                 textAlign: TextAlign.center,
-                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: qc.mintInk, fontFeatures: tabularFigures),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: qc.mintInk, fontFeatures: tabularFigures),
               ),
               const SizedBox(height: 4),
               Text(qf('qc_success_date', {'date': date}), textAlign: TextAlign.center, style: small),
@@ -527,7 +527,7 @@ class QcSuccessNote extends ConsumerWidget {
                 qt('qc_view_balance'),
                 style: TextStyle(
                   fontSize: 13,
-                  fontWeight: FontWeight.w800,
+                  fontWeight: FontWeight.w600,
                   color: qc.mintInk,
                   decoration: TextDecoration.underline,
                   decorationColor: qc.mintInk,

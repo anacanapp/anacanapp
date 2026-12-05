@@ -96,7 +96,7 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
         ),
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Row(children: hgap(8, [
+          child: Row(children: hgap(10, [
             Expanded(child: _stat(context, a.peach1, a.accentInk, '${state.uncheckedCount}', tr('shoppinglist_alinacaq_c49c64', 'alınacaq'))),
             Expanded(child: _stat(context, a.green1, a.greenInk, '${state.checkedCount}', tr('shoppinglist_alindi_63cabc', 'alındı'))),
           ])),
@@ -104,10 +104,10 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: ACard(
-            padding: const EdgeInsets.all(14),
+            padding: const EdgeInsets.all(16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Row(children: [
                   Expanded(
                     child: AField(
@@ -128,11 +128,11 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
                       child: Opacity(
                         opacity: canAdd ? 1 : 0.5,
                         child: Container(
-                          width: 42,
-                          height: 42,
+                          width: 48,
+                          height: 48,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
-                          child: const AIcon(AIcons.plus, size: 16, strokeWidth: 2.4, color: Color(0xFFFFFFFF)),
+                          decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
+                          child: const AIcon(AIcons.plus, size: 20, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
                         ),
                       ),
                     ),
@@ -146,10 +146,14 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => setState(() => _priority = p),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(vertical: 6),
+                        height: 40,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: _priority == p ? _priorityStyle(p, a).$1 : a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-                        child: Text(_priorityLabel(p), style: px(10, weight: FontWeight.w700, color: _priority == p ? _priorityStyle(p, a).$2 : a.inkSoft)),
+                        decoration: BoxDecoration(
+                          color: _priority == p ? _priorityStyle(p, a).$1 : a.surfaceSoft,
+                          borderRadius: BorderRadius.circular(20),
+                          border: Border.all(color: _priority == p ? _priorityStyle(p, a).$2.withValues(alpha: 0.35) : a.surfaceSoft, width: 1.5),
+                        ),
+                        child: Text(_priorityLabel(p), style: px(13, weight: FontWeight.w600, color: _priority == p ? _priorityStyle(p, a).$2 : a.inkSoft)),
                       ),
                     ),
                   ),
@@ -167,11 +171,11 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
                 child: Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(children: [
-                    AIcon(AIcons.sparkles, size: 16, color: a.peach2),
+                    AIcon(AIcons.sparkles, size: 16, color: a.coralText),
                     const SizedBox(width: 8),
-                    Text('${tr('shoppinglist_platformanin_tovsiyeleri_2e687e', 'Platformanın tövsiyələri (')}${recommendations.length})', style: px(14, weight: FontWeight.w700, color: a.accentInk, height: 20 / 14)),
+                    Text('${tr('shoppinglist_platformanin_tovsiyeleri_2e687e', 'Platformanın tövsiyələri (')}${recommendations.length})', style: px(15, weight: FontWeight.w600, color: a.onBg, height: 20 / 15)),
                     const Spacer(),
-                    AIcon(_showRecommendations ? AIcons.chevronUp : AIcons.chevronDown, size: 16, color: a.accentInk),
+                    AIcon(_showRecommendations ? AIcons.chevronUp : AIcons.chevronDown, size: 16, color: a.onBgSoft),
                   ]),
                 ),
               ),
@@ -231,9 +235,9 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('shoppinglist_ortaq_siyahi_e10fff', 'Ortaq siyahı'), style: px(14, weight: FontWeight.w700, color: a.blueInk, height: 20 / 14)),
+                  Text(tr('shoppinglist_ortaq_siyahi_e10fff', 'Ortaq siyahı'), style: px(14.5, weight: FontWeight.w600, color: a.blueInk, height: 20 / 14.5)),
                   Text(tr('shoppinglist_bu_siyahiya_elave_etdiyiniz_me_0ba1c1', 'Bu siyahıya əlavə etdiyiniz məhsullar partnyorunuz tərəfindən də görünür və real vaxtda sinxronlaşır.'),
-                      style: px(12, color: a.blueInk, height: 16 / 12)),
+                      style: px(12.5, color: a.blueInk, height: 1.45)),
                 ]),
               ),
             ]),
@@ -243,12 +247,12 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
   }
 
   Widget _stat(BuildContext context, Color bg, Color ink, String value, String label) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
-        child: Row(children: [
-          Text(value, style: AStyles.heading(context, 22, color: ink)),
-          const SizedBox(width: 8),
-          Flexible(child: Opacity(opacity: 0.8, child: Text(label, style: px(12, weight: FontWeight.w600, color: ink, height: 16 / 12)))),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Text(value, style: V4.t(24, weight: FontWeight.w700, ls: -0.02, color: ink, height: 1.2)),
+          const SizedBox(height: 2),
+          Text(label, style: px(12, weight: FontWeight.w600, color: ink, height: 16 / 12)),
         ]),
       );
 
@@ -265,7 +269,7 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: a.pink1, shape: BoxShape.circle),
+          decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
           child: AIcon(AIcons.trash2, size: icon, color: a.pinkInk),
         ),
       ),
@@ -281,7 +285,7 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
       key: ValueKey('item-${item['id']}'),
       dy: -10,
       child: ACard(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         child: Row(children: [
           Semantics(
             button: true,
@@ -291,7 +295,7 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
             child: GestureDetector(
               behavior: HitTestBehavior.opaque,
               onTap: () => controller.toggleItem('${item['id']}'),
-              child: Container(width: 20, height: 20, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: a.peach2, width: 2))),
+              child: Container(width: 24, height: 24, decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: a.coral, width: 2))),
             ),
           ),
           const SizedBox(width: 12),
@@ -301,18 +305,18 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Wrap(spacing: 6, runSpacing: 2, crossAxisAlignment: WrapCrossAlignment.center, children: [
-                  APill(_priorityLabel(p), background: pbg, color: pink, padding: const EdgeInsets.symmetric(horizontal: 6), fontSize: 9, weight: FontWeight.w700),
+                  APill(_priorityLabel(p), background: pbg, color: pink, padding: const EdgeInsets.symmetric(horizontal: 8), fontSize: 11, weight: FontWeight.w600),
                   Row(mainAxisSize: MainAxisSize.min, children: [
-                    AIcon(AIcons.clock, size: 10, color: a.inkFaint),
+                    AIcon(AIcons.clock, size: 11, color: a.onBgFaint),
                     const SizedBox(width: 2),
-                    Text(item['created_at'] is String ? formatRelativeDateAz(item['created_at'] as String) : '', style: px(9, color: a.inkFaint)),
+                    Text(item['created_at'] is String ? formatRelativeDateAz(item['created_at'] as String) : '', style: px(11, color: a.onBgFaint)),
                   ]),
                 ]),
               ),
             ]),
           ),
           const SizedBox(width: 12),
-          _deleteButton(context, '${item['id']}', controller, 28, 14),
+          _deleteButton(context, '${item['id']}', controller, 36, 16),
         ]),
       ),
     );
@@ -324,8 +328,8 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
     return Opacity(
       opacity: 0.7,
       child: Container(
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(24)),
         child: Row(children: [
           Semantics(
             button: true,
@@ -339,7 +343,7 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
                 width: 24,
                 height: 24,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.green2, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: a.greenInk, shape: BoxShape.circle),
                 child: const AIcon(AIcons.check, size: 16, color: Color(0xFFFFFFFF)),
               ),
             ),
@@ -347,10 +351,10 @@ class _ShoppingListState extends ConsumerState<ShoppingList> {
           const SizedBox(width: 12),
           Expanded(
             child: Text(name,
-                style: px(16, weight: FontWeight.w600, color: a.inkSoft, height: 24 / 16).copyWith(decoration: TextDecoration.lineThrough, decorationColor: a.inkSoft)),
+                style: px(14.5, weight: FontWeight.w500, color: a.inkSoft, height: 24 / 14.5).copyWith(decoration: TextDecoration.lineThrough, decorationColor: a.inkSoft)),
           ),
           const SizedBox(width: 12),
-          _deleteButton(context, '${item['id']}', controller, 32, 16),
+          _deleteButton(context, '${item['id']}', controller, 36, 16),
         ]),
       ),
     );

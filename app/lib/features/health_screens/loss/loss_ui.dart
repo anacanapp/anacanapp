@@ -71,7 +71,7 @@ class LossCard extends StatelessWidget {
       padding: padding,
       decoration: BoxDecoration(
         color: a.surface,
-        borderRadius: BorderRadius.circular(a.radiusMd),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: const [BoxShadow(color: Color(0x59785AAA), offset: Offset(0, 14), blurRadius: 30, spreadRadius: -18)],
       ),
       child: child,
@@ -84,13 +84,13 @@ class LossCard extends StatelessWidget {
 }
 
 /// `.loss-tag`.
-TextStyle lossTag(BuildContext context, [Color? color]) => px(11, weight: FontWeight.w800, color: color ?? LossTokens.of(context).accentInk, ls: 0.05);
+TextStyle lossTag(BuildContext context, [Color? color]) => px(11, weight: FontWeight.w600, color: color ?? LossTokens.of(context).accentInk, ls: 0.05);
 
 /// `.loss-body`.
 TextStyle lossBody(BuildContext context, [double size = 13.5]) => px(size, color: context.a.bodyText, height: 1.55);
 
 /// `.loss-row-title` / `.loss-row-sub`.
-TextStyle lossRowTitle(BuildContext context) => px(14, weight: FontWeight.w700, color: context.a.ink, height: 1.4);
+TextStyle lossRowTitle(BuildContext context) => px(14, weight: FontWeight.w600, color: context.a.ink, height: 1.4);
 TextStyle lossRowSub(BuildContext context, [double size = 12]) => px(size, color: context.a.inkSoft, height: 1.4);
 
 /// `.loss-row-icon` (36, radius 12, `--loss-soft`).
@@ -192,7 +192,7 @@ class LossButton extends StatelessWidget {
           child: Text(
             label,
             textAlign: TextAlign.center,
-            style: px(fontSize ?? (ghost ? 14 : 14.5), weight: ghost ? FontWeight.w700 : FontWeight.w800, color: ghost ? a.inkSoft : l.ctaInk, height: 1.3),
+            style: px(fontSize ?? (ghost ? 14 : 14.5), weight: ghost ? FontWeight.w600 : FontWeight.w600, color: ghost ? a.inkSoft : l.ctaInk, height: 1.3),
           ),
         ),
       ]),
@@ -215,7 +215,7 @@ class LossAlert extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
       decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(18)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(title, style: px(13.5, weight: FontWeight.w700, color: a.alertInk))),
+        Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(title, style: px(13.5, weight: FontWeight.w600, color: a.alertInk))),
         Text(body, style: px(12.5, color: a.alertInk, height: 1.5)),
       ]),
     );
@@ -263,7 +263,7 @@ class LossChip extends StatelessWidget {
         child: Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
           decoration: BoxDecoration(color: selected ? l.accent : a.surface, borderRadius: BorderRadius.circular(999)),
-          child: Text(label, style: px(12.5, weight: FontWeight.w800, color: selected ? const Color(0xFFFFFFFF) : a.ink, height: 1.2)),
+          child: Text(label, style: px(12.5, weight: FontWeight.w600, color: selected ? const Color(0xFFFFFFFF) : a.ink, height: 1.2)),
         ),
       ),
     );

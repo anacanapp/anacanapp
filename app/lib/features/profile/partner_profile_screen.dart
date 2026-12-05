@@ -123,13 +123,12 @@ class PartnerProfileScreen extends ConsumerWidget {
       (icon: AIcons.gift, value: d.completedSurprises, label: feature37Text('pp_surprises'), bg: a.pink1, ink: a.pinkInk),
       (icon: AIcons.messageCircle, value: d.messagesSent, label: feature37Text('pp_messages'), bg: a.green1, ink: a.greenInk),
     ];
-    BoxDecoration card() => BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow);
+    BoxDecoration card({double radius = 24}) => BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(radius), boxShadow: V4.cardShadow);
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Stack(children: <Widget>[
-          const Positioned(top: 0, left: 0, right: 0, child: ASky()),
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
@@ -138,38 +137,38 @@ class PartnerProfileScreen extends ConsumerWidget {
                 title: name,
                 titleSize: 19,
                 actions: <Widget>[
-                  AIconBtn(size: 44, semanticLabel: tr('usepartnerconfig_gizlilik', 'Gizlilik'), onTap: () => nav('partner-privacy'), icon: const AIcon(AIcons.shield, size: 16)),
+                  AIconBtn(size: 46, semanticLabel: tr('usepartnerconfig_gizlilik', 'Gizlilik'), onTap: () => nav('partner-privacy'), icon: const AIcon(AIcons.shield, size: 20)),
                 ],
               ),
               VGap(gap: 14, children: <Widget>[
                 FadeRise(
                   dy: 12,
                   child: ACard(
-                    padding: const EdgeInsets.all(16),
+                    padding: const EdgeInsets.all(18),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                       Row(children: <Widget>[
                         Container(
                           width: 56,
                           height: 56,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(gradient: a.gradBlue, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: a.blue1, shape: BoxShape.circle),
                           child: const Text('👨', style: TextStyle(fontSize: 30, height: 36 / 30)),
                         ),
-                        const SizedBox(width: 12),
+                        const SizedBox(width: 14),
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(17, weight: FontWeight.w900, color: a.ink)),
-                            if (store.email?.isNotEmpty ?? false) Text(store.email!, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(12, color: a.inkSoft)),
+                            Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(18, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
+                            if (store.email?.isNotEmpty ?? false) Text(store.email!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context))),
                           ]),
                         ),
                         const SizedBox(width: 12),
                         Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
                           decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(999)),
                           child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
                             AIcon(AIcons.zap, size: 12, color: a.blueInk),
                             const SizedBox(width: 4),
-                            Text(feature37Text('pp_level').replaceAll('{n}', '${d.level}'), style: px(11.5, weight: FontWeight.w800, color: a.blueInk)),
+                            Text(feature37Text('pp_level').replaceAll('{n}', '${d.level}'), style: AV4.text(12, weight: FontWeight.w600, color: a.blueInk)),
                           ]),
                         ),
                       ]),
@@ -178,7 +177,7 @@ class PartnerProfileScreen extends ConsumerWidget {
                         borderRadius: BorderRadius.circular(999),
                         child: Container(
                           height: 8,
-                          color: a.surfaceSoft,
+                          color: AV4.dark(context) ? a.surfaceSoft : V4.track,
                           alignment: AlignmentDirectional.centerStart,
                           child: TweenAnimationBuilder<double>(
                             tween: Tween<double>(begin: 0, end: d.levelProgress.clamp(0, 100) / 100),
@@ -193,14 +192,14 @@ class PartnerProfileScreen extends ConsumerWidget {
                       ),
                       Padding(
                         padding: const EdgeInsets.only(top: 4),
-                        child: Text(feature37Text('pp_to_next').replaceAll('{n}', '${d.pointsToNextLevel}'), textAlign: TextAlign.end, style: px(10.5, color: a.inkFaint)),
+                        child: Text(feature37Text('pp_to_next').replaceAll('{n}', '${d.pointsToNextLevel}'), textAlign: TextAlign.end, style: AV4.text(11.5, weight: FontWeight.w500, color: AV4.placeholder(context))),
                       ),
                     ]),
                   ),
                 ),
                 if (isLinked && d.partnerName != null)
                   Container(
-                    padding: const EdgeInsets.all(14),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     decoration: card(),
                     child: Row(children: <Widget>[
                       Container(
@@ -216,16 +215,16 @@ class PartnerProfileScreen extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                          Text(cssUpper(feature37Text('pp_connected_with')), style: px(10.5, weight: FontWeight.w800, color: a.inkFaint, ls: 0.06)),
-                          Text(d.partnerName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(15, weight: FontWeight.w900, color: a.ink)),
-                          Text(stageLine, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(11.5, color: a.inkSoft)),
+                          Text(cssUpper(feature37Text('pp_connected_with')), style: AV4.text(11, weight: FontWeight.w600, color: a.inkSoft, ls: 0.06)),
+                          Text(d.partnerName!, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                          Text(stageLine, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context))),
                         ]),
                       ),
                       const SizedBox(width: 12),
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(999)),
-                        child: Text('● ${feature37Text('ph_linked')}', style: px(10.5, weight: FontWeight.w800, color: a.greenInk)),
+                        child: Text('● ${feature37Text('ph_linked')}', style: AV4.text(11.5, weight: FontWeight.w600, color: a.greenInk)),
                       ),
                     ]),
                   )
@@ -234,34 +233,30 @@ class PartnerProfileScreen extends ConsumerWidget {
                 Row(children: <Widget>[
                   for (var i = 0; i < tiles.length; i++) ...<Widget>[
                     if (i > 0) const SizedBox(width: 8),
+                    // v4 stat tile: radius 22, tint background, icon + number + label in the tint ink.
                     Expanded(
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-                        decoration: card(),
-                        child: Column(children: <Widget>[
-                          Container(
-                            width: 32,
-                            height: 32,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(color: tiles[i].bg, borderRadius: BorderRadius.circular(10)),
-                            child: AIcon(tiles[i].icon, size: 15, color: tiles[i].ink),
-                          ),
-                          const SizedBox(height: 6),
-                          Text(d.statsLoading ? '·' : '${tiles[i].value}', style: px(17, weight: FontWeight.w900, color: a.ink)),
-                          Text(tiles[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: px(10, color: a.inkSoft)),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+                        decoration: BoxDecoration(color: tiles[i].bg, borderRadius: BorderRadius.circular(22)),
+                        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+                          AIcon(tiles[i].icon, size: 18, color: tiles[i].ink),
+                          const SizedBox(height: 8),
+                          Text(d.statsLoading ? '·' : '${tiles[i].value}', style: AV4.text(22, weight: FontWeight.w700, color: tiles[i].ink, ls: -0.02, height: 1.1)),
+                          const SizedBox(height: 2),
+                          Text(tiles[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(11.5, weight: FontWeight.w600, color: tiles[i].ink)),
                         ]),
                       ),
                     ),
                   ],
                 ]),
                 Container(
-                  padding: const EdgeInsets.fromLTRB(0, 14, 0, 12),
-                  decoration: card(),
+                  padding: const EdgeInsets.fromLTRB(0, 18, 0, 16),
+                  decoration: card(radius: 28),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-                    Padding(padding: const EdgeInsets.fromLTRB(16, 0, 16, 10), child: Text(feature37Text('pp_achievements'), style: px(14, weight: FontWeight.w900, color: a.ink))),
+                    Padding(padding: const EdgeInsets.fromLTRB(18, 0, 18, 12), child: Text(feature37Text('pp_achievements'), style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01))),
                     SingleChildScrollView(
                       scrollDirection: Axis.horizontal,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                         for (var i = 0; i < achievements.length; i++) ...<Widget>[
                           if (i > 0) const SizedBox(width: 12),
@@ -274,11 +269,11 @@ class PartnerProfileScreen extends ConsumerWidget {
                                   width: 56,
                                   height: 56,
                                   alignment: Alignment.center,
-                                  decoration: BoxDecoration(color: achievements[i].unlocked ? a.blue1 : a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
+                                  decoration: BoxDecoration(color: achievements[i].unlocked ? a.blue1 : a.surfaceSoft, borderRadius: BorderRadius.circular(20)),
                                   child: Text(achievements[i].emoji, style: const TextStyle(fontSize: 24)),
                                 ),
                                 const SizedBox(height: 5),
-                                Text(achievements[i].name, textAlign: TextAlign.center, style: px(10, weight: FontWeight.w600, color: a.inkSoft, height: 1.25)),
+                                Text(achievements[i].name, textAlign: TextAlign.center, style: AV4.text(11, weight: FontWeight.w600, color: AV4.soft2(context), height: 1.25)),
                               ]),
                             ),
                           ),
@@ -301,15 +296,15 @@ class PartnerProfileScreen extends ConsumerWidget {
                           decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: a.line))),
                           child: Row(children: <Widget>[
                             Container(
-                              width: 36,
-                              height: 36,
+                              width: 44,
+                              height: 44,
                               alignment: Alignment.center,
-                              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
-                              child: AIcon(menu[i].icon, size: 16, color: a.inkSoft),
+                              decoration: BoxDecoration(color: AV4.dark(context) ? a.surfaceSoft : const Color(0xFFF8F2F2), borderRadius: BorderRadius.circular(14)),
+                              child: AIcon(menu[i].icon, size: 20, color: a.inkSoft),
                             ),
-                            const SizedBox(width: 12),
-                            Expanded(child: Text(menu[i].label, style: px(13.5, weight: FontWeight.w700, color: a.ink))),
-                            AIcon(AIcons.chevronRight, size: 16, color: a.inkFaint, mirrorInRtl: true),
+                            const SizedBox(width: 14),
+                            Expanded(child: Text(menu[i].label, style: AV4.text(15, weight: FontWeight.w600, color: a.ink))),
+                            AIcon(AIcons.chevronRight, size: 18, color: a.inkSoft, mirrorInRtl: true),
                           ]),
                         ),
                       ),
@@ -323,12 +318,12 @@ class PartnerProfileScreen extends ConsumerWidget {
                     ref.read(userStoreProvider.notifier).logout();
                   },
                   child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(16)),
+                    height: 52,
+                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(26), boxShadow: V4.cardShadow),
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-                      AIcon(AIcons.logOut, size: 17, color: a.alertInk),
+                      AIcon(AIcons.logOut, size: 18, color: a.bad),
                       const SizedBox(width: 8),
-                      Text(feature37Text('pp_logout'), style: px(14, weight: FontWeight.w800, color: a.alertInk)),
+                      Text(feature37Text('pp_logout'), style: AV4.text(15, weight: FontWeight.w600, color: a.bad)),
                     ]),
                   ),
                 ),

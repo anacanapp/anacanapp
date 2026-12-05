@@ -28,7 +28,7 @@ class SupportLowMoodNote extends StatelessWidget {
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: pText(13, weight: FontWeight.w800, color: a.pinkInk)),
+            Text(title, style: pText(13, weight: FontWeight.w600, color: a.pinkInk)),
             Text(body, style: pText(12, color: a.pinkInk)),
           ]),
         ),
@@ -81,7 +81,7 @@ class SupportTabs extends StatelessWidget {
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
                   decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-                  child: Text(tab.$2, style: pText(12.5, weight: FontWeight.w800, color: fg)),
+                  child: Text(tab.$2, style: pText(12.5, weight: FontWeight.w600, color: fg)),
                 ),
               ),
             );
@@ -142,16 +142,10 @@ class SupportPhraseRow extends StatelessWidget {
             child: Opacity(
               opacity: disabled ? 0.5 : 1,
               child: Container(
-                width: 34,
-                height: 34,
+                width: 36,
+                height: 36,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: a.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: a.btnBorder),
-                  // 0 6px 14px -8px rgba(217, 108, 74, .35) (.a-icon-btn)
-                  boxShadow: const [BoxShadow(color: Color(0x59D96C4A), offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8)],
-                ),
+                decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: V4.cardShadow),
                 child: AIcon(sent ? AIcons.check : AIcons.send, size: sent ? 15 : 14, color: a.ink),
               ),
             ),
@@ -181,7 +175,7 @@ class SupportCallButton extends ConsumerWidget {
       child: Row(mainAxisSize: inline ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
         AIcon(AIcons.phone, size: inline ? 15 : 16, color: white),
         SizedBox(width: inline ? 8 : 6),
-        Text(label, style: pText(inline ? 13.5 : 12, weight: inline ? FontWeight.w800 : FontWeight.w700, color: white)),
+        Text(label, style: pText(inline ? 13.5 : 12, weight: inline ? FontWeight.w600 : FontWeight.w600, color: white)),
       ]),
     );
     return Semantics(

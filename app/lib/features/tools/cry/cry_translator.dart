@@ -16,7 +16,7 @@ import '../../../core/auth/auth.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../legal/medical_disclaimer.dart';
-import '../../settings/ui/settings_ui.dart' show ALoader, FadeRise, px;
+import '../../settings/ui/settings_ui.dart' show ALoader, FadeRise;
 import '../health_common/health_db.dart' show HQuery, eqF;
 import '../health_common/health_ui.dart';
 import '../kit/kit.dart';
@@ -57,26 +57,30 @@ class CryAnalysis {
 
 /// `cryTypeLabels` entry.
 class CryTypeInfo {
-  const CryTypeInfo(this.label, this.emoji, this.grad, this.ink);
+  const CryTypeInfo(this.label, this.emoji, this.grad, this.ink, [this.tint]);
   final String label;
   final String emoji;
   final Gradient grad;
   final Color ink;
+
+  /// v4 flat tint behind the emoji (the gradient's light end when not given).
+  final Color? tint;
+  Color get bg => tint ?? grad.colors.first;
 }
 
 Map<String, CryTypeInfo> cryTypeLabels(ATokens a) {
   final soft = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a.surfaceSoft, a.lineStrong]);
   return {
-    'hungry': CryTypeInfo(tr('crytranslator_ac_baba8d', 'Ac'), '🍼', a.gradPeach, a.accentInk),
-    'tired': CryTypeInfo(tr('crytranslator_yuxulu_90ba1f', 'Yuxulu'), '😴', a.gradLav, a.lavInk),
-    'pain': CryTypeInfo(tr('crytranslator_agri_76d612', 'Ağrı'), '😢', a.gradPink, a.alertInk),
-    'discomfort': CryTypeInfo(tr('crytranslator_narahatliq_33f05c', 'Narahatlıq'), '😣', a.gradYellow, a.warnInk),
-    'colic': CryTypeInfo(tr('crytranslator_kolik_29d81f', 'Kolik'), '😫', a.gradLav, a.lavInk),
-    'attention': CryTypeInfo(tr('crytranslator_diqqet_isteyir_d50473', 'Diqqət istəyir'), '🤗', a.gradBlue, a.blueInk),
-    'overstimulated': CryTypeInfo(tr('crytranslator_hedden_artiq_yorulub_7849bb', 'Həddən artıq yorulub'), '🥱', soft, a.inkSoft),
-    'sick': CryTypeInfo(tr('crytranslator_xestelik_7c06be', 'Xəstəlik'), '🤒', a.gradPink, a.alertInk),
-    'no_cry_detected': CryTypeInfo(tr('crytranslator_aglama_askarlanmadi_15a23e', 'Ağlama aşkarlanmadı'), '🔇', soft, a.inkSoft),
-    'false_positive': CryTypeInfo(tr('crytranslator_saxta_ses_3db067', 'Saxta səs'), '📺', a.gradYellow, a.warnInk),
+    'hungry': CryTypeInfo(tr('crytranslator_ac_baba8d', 'Ac'), '🍼', a.gradPeach, a.accentInk, a.peach1),
+    'tired': CryTypeInfo(tr('crytranslator_yuxulu_90ba1f', 'Yuxulu'), '😴', a.gradLav, a.lavInk, a.lav1),
+    'pain': CryTypeInfo(tr('crytranslator_agri_76d612', 'Ağrı'), '😢', a.gradPink, a.alertInk, a.pink1),
+    'discomfort': CryTypeInfo(tr('crytranslator_narahatliq_33f05c', 'Narahatlıq'), '😣', a.gradYellow, a.warnInk, a.yellow1),
+    'colic': CryTypeInfo(tr('crytranslator_kolik_29d81f', 'Kolik'), '😫', a.gradLav, a.lavInk, a.lav1),
+    'attention': CryTypeInfo(tr('crytranslator_diqqet_isteyir_d50473', 'Diqqət istəyir'), '🤗', a.gradBlue, a.blueInk, a.blue1),
+    'overstimulated': CryTypeInfo(tr('crytranslator_hedden_artiq_yorulub_7849bb', 'Həddən artıq yorulub'), '🥱', soft, a.inkSoft, a.surfaceSoft),
+    'sick': CryTypeInfo(tr('crytranslator_xestelik_7c06be', 'Xəstəlik'), '🤒', a.gradPink, a.alertInk, a.pink1),
+    'no_cry_detected': CryTypeInfo(tr('crytranslator_aglama_askarlanmadi_15a23e', 'Ağlama aşkarlanmadı'), '🔇', soft, a.inkSoft, a.surfaceSoft),
+    'false_positive': CryTypeInfo(tr('crytranslator_saxta_ses_3db067', 'Saxta səs'), '📺', a.gradYellow, a.warnInk, a.yellow1),
   };
 }
 
@@ -434,19 +438,20 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
             Semantics(
               container: true,
               child: ACard(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                variant: ACardVariant.list,
+                padding: const EdgeInsets.fromLTRB(16, 14, 12, 14),
                 color: a.pink1,
                 child: Row(
                   children: [
-                    AIcon(AIcons.circleAlert, size: 16, color: a.alertInk),
-                    const SizedBox(width: 8),
+                    AIcon(AIcons.circleAlert, size: 18, color: a.alertInk),
+                    const SizedBox(width: 10),
                     Expanded(
                       child: Text(
                         tr(
                           'clinical_cry_red_flags',
                           '3 aydan kiçik körpədə hərarət (38 °C və yuxarı), cingiltili və ya saatlarla dayanmayan ağlama, nəfəs çətinliyi, əmməmə: dərhal həkimə müraciət edin.',
                         ),
-                        style: px(12, color: a.alertInk, height: 1.35),
+                        style: V4.t(12.5, color: a.alertInk, height: 1.4),
                       ),
                     ),
                     const SizedBox(width: 8),
@@ -457,16 +462,17 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
                         key: const ValueKey('cry-call'),
                         onTap: () => ref.read(safetyCallLauncherProvider)(Uri(scheme: 'tel', path: emergency)),
                         child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 6),
-                          decoration: BoxDecoration(color: a.alertInk, borderRadius: BorderRadius.circular(999)),
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 14),
+                          decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(20)),
                           child: Row(
                             mainAxisSize: MainAxisSize.min,
                             children: [
-                              const AIcon(AIcons.phone, size: 12, strokeWidth: 2.4, color: Color(0xFFFFFFFF)),
-                              const SizedBox(width: 4),
+                              const AIcon(AIcons.phone, size: 15, strokeWidth: 2, color: Color(0xFFFFFFFF)),
+                              const SizedBox(width: 6),
                               Text(
                                 emergency,
-                                style: px(12.5, weight: FontWeight.w800, color: const Color(0xFFFFFFFF)),
+                                style: V4.t(14, weight: FontWeight.w600, color: const Color(0xFFFFFFFF), height: 1.2),
                               ),
                             ],
                           ),
@@ -478,22 +484,19 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
               ),
             ),
             ACard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: AIcon(AIcons.info, size: 16, color: a.peach2),
-                  ),
-                  const SizedBox(width: 8),
+                  V4IconTile(icon: AIcons.info, iconSize: 20, tint: a.coralSoft, ink: a.coralText),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Text(
                       tr(
                         'crytranslator_korpeniz_aglayanda_3_10_saniye_1b26e1',
                         'Körpəniz ağlayanda 3-10 saniyə səs yazın. AI ağlamanın səbəbini analiz edəcək.',
                       ),
-                      style: AStyles.ctaText(context),
+                      style: V4.t(13.5, color: a.bodyText, height: 1.5),
                     ),
                   ),
                 ],
@@ -544,25 +547,16 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
     final BoxDecoration decoration;
     if (_isRecording) {
       // 0 14px 30px -12px rgba(255, 138, 164, 0.7) (CryTranslator.tsx literal)
-      decoration = BoxDecoration(
-        shape: BoxShape.circle,
-        color: a.pink2,
-        boxShadow: [BoxShadow(color: const Color(0xB3FF8AA4), offset: const Offset(0, 14), blurRadius: cssBlur(30), spreadRadius: -12)],
-      );
+      decoration = BoxDecoration(shape: BoxShape.circle, color: a.coral, boxShadow: a.coralShadow);
     } else if (_isProcessing) {
-      decoration = BoxDecoration(shape: BoxShape.circle, color: a.peach2);
+      decoration = BoxDecoration(shape: BoxShape.circle, color: a.coral);
     } else {
-      decoration = BoxDecoration(
-        shape: BoxShape.circle,
-        gradient: a.gradCta,
-        border: Border.all(color: a.btnBorder),
-        boxShadow: a.cardShadow,
-      );
+      decoration = BoxDecoration(shape: BoxShape.circle, color: a.coralSoft, border: Border.all(color: a.surface, width: 6), boxShadow: a.liftShadow);
     }
     final Widget content = switch (_stage) {
       CryStage.processing || CryStage.analyzing => const ALoader(size: 48, color: Color(0xFFFFFFFF)),
       CryStage.recording => const AIcon(AIcons.square, size: 40, color: Color(0xFFFFFFFF)),
-      _ => AIcon(AIcons.mic, size: 48, color: a.accentInk),
+      _ => AIcon(AIcons.mic, size: 46, color: a.coralText),
     };
     Widget button = Container(
       key: const ValueKey('cry-mic'),
@@ -617,28 +611,21 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
               const SizedBox(width: 8),
               Text(
                 '$minutes:$seconds',
-                style: TextStyle(
-                  fontFamily: 'monospace',
-                  fontFamilyFallback: const ['Courier'],
-                  fontSize: 24,
-                  fontWeight: FontWeight.w700,
-                  color: a.ink,
-                  height: 32 / 24,
-                ),
+                style: V4.t(26, weight: FontWeight.w700, ls: -0.02, color: a.ink, height: 1.2).copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
               ),
               const SizedBox(width: 8),
-              Text(trInline('CryTranslator.tsx', '/10s'), style: px(12, color: a.inkSoft)),
+              Text(trInline('CryTranslator.tsx', '/10s'), style: V4.t(13, color: a.inkSoft)),
             ],
           ),
           const SizedBox(height: 8),
           Row(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              if (_isProcessing) ...[ALoader(size: 16, color: a.peach2), const SizedBox(width: 8)],
+              if (_isProcessing) ...[ALoader(size: 16, color: a.coral), const SizedBox(width: 8)],
               Flexible(
                 child: Text(
                   cryStageMessage(_stage),
-                  style: px(14, weight: FontWeight.w600, color: a.inkSoft),
+                  style: V4.t(14, weight: FontWeight.w600, color: a.bodyText),
                 ),
               ),
             ],
@@ -659,7 +646,7 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
                       widthFactor: v,
                       heightFactor: 1,
                       child: DecoratedBox(
-                        decoration: BoxDecoration(color: a.pink2, borderRadius: BorderRadius.circular(999)),
+                        decoration: BoxDecoration(gradient: V4.progressGradient, borderRadius: BorderRadius.circular(999)),
                       ),
                     ),
                   ),
@@ -672,9 +659,9 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
               child: Row(
                 mainAxisAlignment: MainAxisAlignment.center,
                 children: [
-                  _dot(a.peach2, pulse: _stage == CryStage.processing),
+                  _dot(a.coral, pulse: _stage == CryStage.processing),
                   const SizedBox(width: 8),
-                  _dot(_stage == CryStage.analyzing ? a.peach2 : a.lineStrong, pulse: _stage == CryStage.analyzing),
+                  _dot(_stage == CryStage.analyzing ? a.coral : a.lineStrong, pulse: _stage == CryStage.analyzing),
                   const SizedBox(width: 8),
                   _dot(a.lineStrong),
                 ],
@@ -701,17 +688,16 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(height: 8, decoration: BoxDecoration(gradient: info.grad)),
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: vgap(16, [
+            padding: const EdgeInsets.all(18),
+            child: vgap(14, [
               Row(
                 children: [
                   Container(
                     width: 64,
                     height: 64,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(gradient: info.grad, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(color: info.bg, borderRadius: BorderRadius.circular(22)),
                     child: Text(info.emoji, style: const TextStyle(fontSize: 30)),
                   ),
                   const SizedBox(width: 16),
@@ -719,35 +705,35 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(title, style: AStyles.heading(context, 19)),
+                        Text(title, style: V4.t(19, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.25)),
                         Padding(
                           padding: const EdgeInsets.only(top: 4),
-                          child: Text(sub, style: AStyles.listSub(context)),
+                          child: Text(sub, style: V4.t(13, color: a.inkSoft, height: 1.4)),
                         ),
                       ],
                     ),
                   ),
                 ],
               ),
-              _softBox(context, Text(explanation, style: AStyles.ctaText(context))),
+              _softBox(context, Text(explanation, style: V4.t(14, color: a.bodyText, height: 1.55))),
               Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(22)),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    AIcon(warnIcon, size: 20, color: a.warnInk),
-                    const SizedBox(width: 8),
+                    AIcon(warnIcon, size: 20, color: a.yellowInk),
+                    const SizedBox(width: 10),
                     Expanded(
-                      child: Text(warning, style: px(14, color: a.warnInk)),
+                      child: Text(warning, style: V4.t(13.5, color: a.yellowInk, height: 1.45)),
                     ),
                   ],
                 ),
               ),
               APillButton(
                 label: tr('crytranslator_yeniden_cehd_et_d273ac', 'Yenidən cəhd et'),
-                icon: const AIcon(AIcons.mic, size: 15, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-                height: 44,
+                icon: const AIcon(AIcons.mic, size: 17, strokeWidth: 2, color: Color(0xFFFFFFFF)),
+                height: 52,
                 expand: true,
                 onTap: _resetAnalysis,
               ),
@@ -759,8 +745,8 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
   }
 
   Widget _softBox(BuildContext context, Widget child) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: context.a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    decoration: BoxDecoration(color: context.a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
     child: child,
   );
 
@@ -771,17 +757,16 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(height: 8, decoration: BoxDecoration(gradient: info.grad)),
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: vgap(16, [
+            padding: const EdgeInsets.all(18),
+            child: vgap(14, [
               Row(
                 children: [
                   Container(
                     width: 64,
                     height: 64,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(gradient: info.grad, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(color: info.bg, borderRadius: BorderRadius.circular(22)),
                     child: Text(info.emoji, style: const TextStyle(fontSize: 30)),
                   ),
                   const SizedBox(width: 16),
@@ -789,7 +774,7 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        Text(info.label, style: AStyles.heading(context, 19, color: info.ink)),
+                        Text(info.label, style: V4.t(19, weight: FontWeight.w600, ls: -0.01, color: info.ink, height: 1.25)),
                         const SizedBox(height: 4),
                         // The model's confidence is not calibrated, so no percentage is shown.
                         Row(
@@ -800,7 +785,7 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
                               decoration: BoxDecoration(color: _urgencyColor(a, analysis.urgency), shape: BoxShape.circle),
                             ),
                             const SizedBox(width: 8),
-                            Flexible(child: Text(tr('clinical_cry_possible_reason', 'Ehtimal olunan səbəb'), style: AStyles.listSub(context))),
+                            Flexible(child: Text(tr('clinical_cry_possible_reason', 'Ehtimal olunan səbəb'), style: V4.t(13, color: a.inkSoft, height: 1.4))),
                           ],
                         ),
                       ],
@@ -808,15 +793,15 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
                   ),
                 ],
               ),
-              _softBox(context, Text(analysis.explanation, style: AStyles.ctaText(context))),
+              _softBox(context, Text(analysis.explanation, style: V4.t(14, color: a.bodyText, height: 1.55))),
               vgap(8, [
                 Row(
                   children: [
-                    AIcon(AIcons.circleCheck, size: 16, color: a.green2),
+                    AIcon(AIcons.circleCheck, size: 18, color: a.greenInk),
                     const SizedBox(width: 8),
                     Text(
                       tr('crytranslator_tovsiyeler_17a8f7', 'Tövsiyələr'),
-                      style: px(14, weight: FontWeight.w700, color: a.ink),
+                      style: V4.t(16, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.3),
                     ),
                   ],
                 ),
@@ -831,7 +816,7 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
                       Expanded(
                         child: Text(
                           tr('crytranslator_diqqet_bu_simptomlar_ciddi_ola_805dc6', 'Diqqət! Bu simptomlar ciddi ola bilər. Həkimə müraciət etməyi düşünün.'),
-                          style: px(14, color: a.alertInk),
+                          style: V4.t(13.5, color: a.alertInk, height: 1.45),
                         ),
                       ),
                     ],
@@ -840,8 +825,8 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
               APillButton(
                 kind: APillKind.soft,
                 label: tr('crytranslator_yeni_analiz_3c7a2d', 'Yeni analiz'),
-                icon: AIcon(AIcons.mic, size: 15, strokeWidth: 2.2, color: a.accentInk),
-                height: 44,
+                icon: AIcon(AIcons.mic, size: 17, strokeWidth: 2, color: a.coralText),
+                height: 52,
                 expand: true,
                 onTap: _resetAnalysis,
               ),
@@ -855,23 +840,23 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
   Widget _numbered(BuildContext context, int n, String text) {
     final a = context.a;
     return Container(
-      padding: const EdgeInsets.all(10),
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Container(
-            width: 20,
-            height: 20,
+            width: 24,
+            height: 24,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
             child: Text(
               '$n',
-              style: px(12, weight: FontWeight.w700, color: a.accentInk, height: 1),
+              style: V4.t(12, weight: FontWeight.w700, color: a.coralText, height: 1),
             ),
           ),
-          const SizedBox(width: 8),
-          Expanded(child: Text(text, style: AStyles.ctaText(context))),
+          const SizedBox(width: 10),
+          Expanded(child: Text(text, style: V4.t(13.5, color: a.bodyText, height: 1.5))),
         ],
       ),
     );
@@ -887,9 +872,9 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
               children: [
-                AIcon(AIcons.history, size: 16, color: a.peach2),
+                AIcon(AIcons.history, size: 18, color: a.coralText),
                 const SizedBox(width: 8),
-                Text(tr('crytranslator_son_analizler_76b144', 'Son analizlər'), style: AStyles.cardTitle(context)),
+                Text(tr('crytranslator_son_analizler_76b144', 'Son analizlər'), style: AStyles.cardTitle(context, size: 17)),
               ],
             ),
           ),
@@ -899,16 +884,11 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
                 final info = labels['${item['cry_type']}'] ?? labels['attention']!;
                 final created = DateTime.tryParse('${item['created_at']}')?.toLocal();
                 return Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
                   child: Row(
                     children: [
-                      AListIconBox(
-                        size: 36,
-                        radius: 12,
-                        gradient: info.grad,
-                        child: Text(info.emoji, style: const TextStyle(fontSize: 16)),
-                      ),
+                      V4IconTile(tint: info.bg, ink: info.ink, child: Text(info.emoji, style: const TextStyle(fontSize: 20))),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

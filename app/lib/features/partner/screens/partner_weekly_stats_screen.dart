@@ -92,24 +92,23 @@ class WeeklyStatsTab extends ConsumerWidget {
     }
 
     final dark = t.isDark;
-    const white = Color(0xFFFFFFFF);
-    const white70 = Color(0xB3FFFFFF);
 
-    Widget summary(int i, Gradient gradient, Widget icon, String value, String label) => FadeRise(
+    // v4 stat tile: tinted radius-22 tile, tint-ink icon, 24 w700 number and a 13px label.
+    final a = context.a;
+    Widget summary(int i, (Color, Color) tone, Widget Function(Color ink) icon, String value, String label) => FadeRise(
           delay: Duration(milliseconds: i * 50),
           child: Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(gradient: gradient, borderRadius: BorderRadius.circular(TwRadius.r2xl)),
+            decoration: BoxDecoration(color: tone.$1, borderRadius: BorderRadius.circular(22)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Padding(padding: const EdgeInsets.only(bottom: 8), child: icon),
-              Text(value, style: const TextStyle(fontSize: 24, height: 32 / 24, fontWeight: FontWeight.w900, color: white)),
-              Text(label, style: Tw.sm.copyWith(color: white70)),
+              Padding(padding: const EdgeInsets.only(bottom: 8), child: icon(tone.$2)),
+              Text(value, style: AV4.text(24, height: 32 / 24, weight: FontWeight.w700, color: a.ink)),
+              Text(label, style: AV4.text(13, color: AV4.soft2(context))),
             ]),
           ),
         );
 
-    LinearGradient br(Color a, Color b) => LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a, b]);
-    Widget opaqueIcon(AIconData icon) => Opacity(opacity: 0.8, child: AIcon(icon, size: 24, color: white));
+    Widget Function(Color) opaqueIcon(AIconData icon) => (ink) => AIcon(icon, size: 22, color: ink);
 
     Widget chartCard(int delayMs, String title, double height, List<Widget> columns, {Widget? footer}) => FadeRise(
           delay: Duration(milliseconds: delayMs),
@@ -117,14 +116,13 @@ class WeeklyStatsTab extends ConsumerWidget {
             padding: const EdgeInsets.all(16),
             decoration: BoxDecoration(
               color: s.card,
-              borderRadius: BorderRadius.circular(TwRadius.r2xl),
-              border: Border.all(color: s.border.withValues(alpha: 0.5)),
-              boxShadow: s.shadowCard,
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: V4.cardShadow,
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
-                child: Text(title, style: Tw.base.copyWith(fontWeight: FontWeight.w700, color: s.foreground)),
+                child: Text(title, style: AV4.text(17, weight: FontWeight.w600, color: s.foreground)),
               ),
               SizedBox(
                 height: height,
@@ -158,7 +156,7 @@ class WeeklyStatsTab extends ConsumerWidget {
           ),
         );
 
-    final small = TextStyle(fontSize: 10, height: 15 / 10, color: s.mutedForeground);
+    final small = TextStyle(fontSize: 11, height: 15 / 10, color: s.mutedForeground);
     const moodColors = [TwColors.red400, TwColors.orange400, TwColors.yellow400, TwColors.lime400, TwColors.green400];
     bool validMood(int? m) => m != null && m >= 1 && m <= 5;
 
@@ -166,39 +164,37 @@ class WeeklyStatsTab extends ConsumerWidget {
       dy: 0,
       dx: -20,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(tr('weeklystatstab_heftelik_statistika_292953', 'Həftəlik Statistika'), style: Tw.lg.copyWith(fontWeight: FontWeight.w700)),
+        Text(tr('weeklystatstab_heftelik_statistika_292953', 'Həftəlik Statistika'), style: Tw.lg.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 16),
         LayoutBuilder(builder: (context, c) {
           final w = (c.maxWidth - 12) / 2;
           return Wrap(spacing: 12, runSpacing: 12, children: [
             SizedBox(
               width: w,
-              child: summary(0, br(TwColors.cyan500, TwColors.blue600), opaqueIcon(AIcons.droplets), '${_liters(stats.totalWater)}L',
+              child: summary(0, (a.blue1, a.blueInk), opaqueIcon(AIcons.droplets), '${_liters(stats.totalWater)}L',
                   tr('weeklystatstab_umumi_su_88c3c9', 'Ümumi su')),
             ),
             SizedBox(
               width: w,
-              child: summary(1, br(TwColors.violet500, TwColors.purple600), opaqueIcon(AIcons.dumbbell), '${stats.exerciseCount}',
+              child: summary(1, (a.lav1, a.lavInk), opaqueIcon(AIcons.dumbbell), '${stats.exerciseCount}',
                   tr('weeklystatstab_mesq_sayi_fabe6b', 'Məşq sayı')),
             ),
             SizedBox(
               width: w,
-              // from-[#FF8D89] to-[#FF5A5F] (WeeklyStatsTab.tsx:119)
-              child: summary(2, br(const Color(0xFFFF8D89), const Color(0xFFFF5A5F)), opaqueIcon(AIcons.flame), '${stats.totalCalories}',
+              child: summary(2, (a.coralSoft, a.coralText), opaqueIcon(AIcons.flame), '${stats.totalCalories}',
                   tr('untranslated_kalori_y6oaf2', 'Kalori')),
             ),
             SizedBox(
               width: w,
-              // from-[#FF8AA4] to-[#E2464B] (WeeklyStatsTab.tsx:130)
               child: summary(
                 3,
-                br(const Color(0xFFFF8AA4), const Color(0xFFE2464B)),
-                Row(children: [
-                  opaqueIcon(AIcons.smile),
+                (a.pink1, a.pinkInk),
+                (ink) => Row(children: [
+                  AIcon(AIcons.smile, size: 22, color: ink),
                   const SizedBox(width: 8),
-                  if (trend == 'up') const AIcon(AIcons.trendingUp, size: 16, color: white),
-                  if (trend == 'down') const AIcon(AIcons.trendingDown, size: 16, color: white),
-                  if (trend == 'stable') const AIcon(AIcons.minus, size: 16, color: white),
+                  if (trend == 'up') AIcon(AIcons.trendingUp, size: 16, color: ink),
+                  if (trend == 'down') AIcon(AIcons.trendingDown, size: 16, color: ink),
+                  if (trend == 'stable') AIcon(AIcons.minus, size: 16, color: ink),
                 ]),
                 stats.avgMood.toStringAsFixed(1),
                 tr('weeklystatstab_orta_ehval_1f8ef9', 'Orta əhval'),

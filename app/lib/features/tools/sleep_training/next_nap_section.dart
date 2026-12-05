@@ -253,7 +253,7 @@ class CxIcon extends StatelessWidget {
         width: size,
         height: size,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(14), border: border),
+        decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(18), border: border),
         child: DefaultTextStyle.merge(style: TextStyle(fontSize: fontSize, height: 1.2), child: child),
       );
 }
@@ -431,7 +431,7 @@ class _NextNapCard extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.s('unknown_title'), style: css(15, weight: FontWeight.w700, color: a.ink)),
+              Text(t.s('unknown_title'), style: css(15, weight: FontWeight.w600, color: a.ink)),
               Text(t.s('unknown_desc'), style: sub),
             ]),
           ),
@@ -458,7 +458,7 @@ class _NextNapCard extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Flexible(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.s('next_title'), style: css(16, weight: FontWeight.w700, color: a.ink)),
+                Text(t.s('next_title'), style: css(16, weight: FontWeight.w600, color: a.ink)),
                 Text(t.s('next_sub'), style: css(12, height: 1.45, color: a.inkSoft)),
               ]),
             ),
@@ -466,7 +466,7 @@ class _NextNapCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                 decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(999)),
-                child: Text('✨ ${fill(t.s('personal'), {'n': ww.samples})}', style: css(12, weight: FontWeight.w800, color: a.lavInk)),
+                child: Text('✨ ${fill(t.s('personal'), {'n': ww.samples})}', style: css(12, weight: FontWeight.w600, color: a.lavInk)),
               ),
           ]),
         ),
@@ -481,8 +481,8 @@ class _NextNapCard extends StatelessWidget {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text((next.isBedtime ? t.s('bedtime_best') : t.s('best_time')).toUpperCase(), style: css(11, weight: FontWeight.w800, em: 0.07, color: ink)),
-                  Text('${clock(next.windowStart!)} – ${clock(next.windowEnd!)}', style: css(22, weight: FontWeight.w800, em: -0.02, color: ink)),
+                  Text((next.isBedtime ? t.s('bedtime_best') : t.s('best_time')).toUpperCase(), style: css(11, weight: FontWeight.w600, em: 0.07, color: ink)),
+                  Text('${clock(next.windowStart!)} – ${clock(next.windowEnd!)}', style: css(22, weight: FontWeight.w700, em: -0.02, color: ink)),
                   Text('$headline · ${fill(t.s('range_age'), {'range': range})}', style: sub),
                 ]),
               ),
@@ -490,7 +490,7 @@ class _NextNapCard extends StatelessWidget {
           ),
         Padding(
           padding: const EdgeInsets.only(top: 14, bottom: 6),
-          child: Text(t.s('cues_title'), style: css(12.5, weight: FontWeight.w700, color: a.inkSoft)),
+          child: Text(t.s('cues_title'), style: css(12.5, weight: FontWeight.w600, color: a.inkSoft)),
         ),
         WrapRow(gap: 8, children: [
           for (final c in sleepyCues)
@@ -507,7 +507,7 @@ class _NextNapCard extends StatelessWidget {
                   border: Border.all(color: cues.contains(c) ? a.lav2 : a.lineStrong, width: 1.5),
                 ),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(t.cue(c), style: css(13.5, weight: FontWeight.w700, color: cues.contains(c) ? a.lavInk : a.ink)),
+                  Text(t.cue(c), style: css(13.5, weight: FontWeight.w600, color: cues.contains(c) ? a.lavInk : a.ink)),
                 ]),
               ),
             ),
@@ -516,7 +516,7 @@ class _NextNapCard extends StatelessWidget {
           Padding(
             padding: const EdgeInsets.only(top: 8),
             child: Text('✨ ${fill(t.s('cues_applied'), {'n': cues.length, 'min': math.min(15, cues.length * 5)})}',
-                style: css(13, weight: FontWeight.w700, height: 1.45, color: a.lavInk)),
+                style: css(13, weight: FontWeight.w600, height: 1.45, color: a.lavInk)),
           ),
         Padding(
           padding: const EdgeInsets.only(top: 14),
@@ -622,7 +622,7 @@ class _DayPlanCard extends StatelessWidget {
       gap: true,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Text(t.s('plan_title'), style: css(15, weight: FontWeight.w700, color: a.ink)),
+          Text(t.s('plan_title'), style: css(15, weight: FontWeight.w600, color: a.ink)),
           if (bed != null) Flexible(child: Text(fill(t.s('plan_sub'), {'naps': naps.length, 'time': clock(bed.start)}), style: css(13, height: 1.45, color: a.inkSoft))),
         ]),
         const SizedBox(height: 10),
@@ -647,7 +647,7 @@ class _DayPlanCard extends StatelessWidget {
               Positioned(
                 top: 42,
                 left: nowLeft,
-                child: FractionalTranslation(translation: const Offset(-0.5, 0), child: Text(t.s('now'), style: css(10.5, weight: FontWeight.w800, color: a.ink))),
+                child: FractionalTranslation(translation: const Offset(-0.5, 0), child: Text(t.s('now'), style: css(10.5, weight: FontWeight.w600, color: a.ink))),
               ),
               Positioned(top: 42, left: 0, child: Text('06', style: css(10, color: a.inkFaint))),
               Positioned(top: 42, right: 0, child: Text('21', style: css(10, color: a.inkFaint))),
@@ -688,7 +688,7 @@ class _DayPlanCard extends StatelessWidget {
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: css(14, weight: FontWeight.w700, color: a.ink)),
+            Text(title, style: css(14, weight: FontWeight.w600, color: a.ink)),
             Padding(padding: const EdgeInsets.only(top: 1), child: Text(sub, style: css(12, color: a.inkSoft))),
           ]),
         ),
@@ -740,8 +740,8 @@ class _RegressionCardState extends State<_RegressionCard> {
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text('${t.s('regress_title')} · ${reg.active ? t.s('regress_active') : fill(t.s('regress_in'), {'days': reg.daysUntil})}'.toUpperCase(),
-                    style: css(11, weight: FontWeight.w800, em: 0.07, color: a.lavInk)),
-                Text('${t.regression(reg.key)['name']}', style: css(16, weight: FontWeight.w700, color: a.ink)),
+                    style: css(11, weight: FontWeight.w600, em: 0.07, color: a.lavInk)),
+                Text('${t.regression(reg.key)['name']}', style: css(16, weight: FontWeight.w600, color: a.ink)),
                 Text(fill(t.s('regress_range'), {'from': day(reg.start), 'to': day(reg.end)}), style: css(13, height: 1.45, color: a.inkSoft)),
               ]),
             ),
@@ -749,16 +749,16 @@ class _RegressionCardState extends State<_RegressionCard> {
         ),
         if (_open) ...[
           const SizedBox(height: 10),
-          Text(t.s('expect_title'), style: css(12.5, weight: FontWeight.w700, color: a.inkSoft)),
+          Text(t.s('expect_title'), style: css(12.5, weight: FontWeight.w600, color: a.inkSoft)),
           const SizedBox(height: 6),
           bullets(t.regressionList(reg.key, 'expect'), a.ink),
           const SizedBox(height: 10),
-          Text(t.s('prep_title'), style: css(12.5, weight: FontWeight.w700, color: a.inkSoft)),
+          Text(t.s('prep_title'), style: css(12.5, weight: FontWeight.w600, color: a.inkSoft)),
           const SizedBox(height: 6),
           bullets(t.regressionList(reg.key, 'prep'), a.greenInk),
           if (widget.later.isNotEmpty) ...[
             const SizedBox(height: 10),
-            Text(t.s('later_title'), style: css(12.5, weight: FontWeight.w700, color: a.inkSoft)),
+            Text(t.s('later_title'), style: css(12.5, weight: FontWeight.w600, color: a.inkSoft)),
             const SizedBox(height: 6),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               for (var i = 0; i < widget.later.length; i++) ...[
@@ -766,9 +766,9 @@ class _RegressionCardState extends State<_RegressionCard> {
                 Expanded(
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(14)),
+                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text('${t.regression(widget.later[i].key)['name']}', style: css(12.5, weight: FontWeight.w700, color: a.ink)),
+                      Text('${t.regression(widget.later[i].key)['name']}', style: css(12.5, weight: FontWeight.w600, color: a.ink)),
                       Text(day(widget.later[i].start), style: css(11, height: 1.45, color: a.inkSoft)),
                     ]),
                   ),
@@ -806,7 +806,7 @@ class _AlertsCard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: css(14, weight: FontWeight.w700, color: a.ink)),
+                Text(title, style: css(14, weight: FontWeight.w600, color: a.ink)),
                 Padding(padding: const EdgeInsets.only(top: 1), child: Text(sub, style: css(12, color: a.inkSoft))),
               ]),
             ),
@@ -823,11 +823,11 @@ class _AlertsCard extends StatelessWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 6),
-              child: Text('⏰ ${t.s('alert_lead')}', style: css(12.5, weight: FontWeight.w700, color: a.inkSoft)),
+              child: Text('⏰ ${t.s('alert_lead')}', style: css(12.5, weight: FontWeight.w600, color: a.inkSoft)),
             ),
             Container(
               padding: const EdgeInsets.all(4),
-              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
               child: Row(children: [
                 for (final n in const [5, 10, 15, 20]) ...[
                   if (n != 5) const SizedBox(width: 4),
@@ -841,11 +841,11 @@ class _AlertsCard extends StatelessWidget {
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
                           color: settings.lead == n ? a.surface : null,
-                          borderRadius: BorderRadius.circular(12),
+                          borderRadius: BorderRadius.circular(18),
                           boxShadow: settings.lead == n ? const [BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8)] : null,
                         ),
                         child: Text(fill(t.s('alert_lead_min'), {'n': n}),
-                            style: css(13, weight: FontWeight.w700, color: settings.lead == n ? a.ink : a.inkSoft)),
+                            style: css(13, weight: FontWeight.w600, color: settings.lead == n ? a.ink : a.inkSoft)),
                       ),
                     ),
                   ),

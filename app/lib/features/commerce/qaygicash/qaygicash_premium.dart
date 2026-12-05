@@ -62,7 +62,7 @@ class QcPremiumEarnLine extends ConsumerWidget {
           Flexible(
             child: Text(
               text,
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: qc.mintInk, fontFeatures: tabularFigures),
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: qc.mintInk, fontFeatures: tabularFigures),
             ),
           ),
         ],
@@ -203,7 +203,7 @@ class _QaygiCashPremiumOptionState extends ConsumerState<QaygiCashPremiumOption>
                         children: [
                           Text(
                             qf('qc_prem_pay', {'amount': price}),
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: a.ink),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink),
                           ),
                           Text(
                             option.affordable
@@ -270,7 +270,7 @@ class _QcConfirmSheet extends StatelessWidget {
                         const SizedBox(height: 12),
                         Text(
                           qt('qc_prem_confirm_title'),
-                          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: a.ink),
+                          style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600, color: a.ink),
                         ),
                         const SizedBox(height: 12),
                         Text(

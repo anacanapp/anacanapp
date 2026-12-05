@@ -137,7 +137,7 @@ class _AppointmentRow extends StatelessWidget {
         decoration: BoxDecoration(
           color: a.surface,
           borderRadius: BorderRadius.circular(16),
-          boxShadow: a.cardShadow,
+          boxShadow: V4.cardShadow,
           border: Border.all(color: isToday ? a.blue2 : const Color(0x00000000), width: 1.5),
         ),
         child: Row(children: [
@@ -152,13 +152,13 @@ class _AppointmentRow extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Flexible(child: Text('${row['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(13.5, weight: FontWeight.w700, color: a.ink))),
+                Flexible(child: Text('${row['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(13.5, weight: FontWeight.w600, color: a.ink))),
                 if (isToday) ...[
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(color: a.blue2, borderRadius: BorderRadius.circular(999)),
-                    child: Text(tr('partnerv2_bu_gun', 'Bu gün'), style: pText(9.5, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+                    child: Text(tr('partnerv2_bu_gun', 'Bu gün'), style: pText(9.5, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
                   ),
                 ],
               ]),

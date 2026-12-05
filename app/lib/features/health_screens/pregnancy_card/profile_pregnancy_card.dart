@@ -42,7 +42,7 @@ class ProfilePregnancyCard extends ConsumerWidget {
               padding: const EdgeInsets.fromLTRB(0, 6, 0, 2),
               child: Semantics(
                 header: true,
-                child: Text(recovering ? t.s('guide_title') : t.s('section_title'), style: px(14.5, weight: FontWeight.w700, color: a.ink, ls: -0.02)),
+                child: Text(recovering ? t.s('guide_title') : t.s('section_title'), style: px(14.5, weight: FontWeight.w600, color: a.ink, ls: -0.02)),
               ),
             ),
             if (recovering) ...[

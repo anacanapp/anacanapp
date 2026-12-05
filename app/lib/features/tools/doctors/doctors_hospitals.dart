@@ -120,7 +120,7 @@ class _DoctorsHospitalsState extends ConsumerState<DoctorsHospitals> {
               APulse(
                 child: ACard(
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Container(width: 64, height: 64, decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(15))),
+                    Container(width: 64, height: 64, decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(20))),
                     const SizedBox(width: 12),
                     const Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -177,10 +177,10 @@ class _DoctorsHospitalsState extends ConsumerState<DoctorsHospitals> {
             height: 64,
             clipBehavior: Clip.antiAlias,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(15)),
+            decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(20)),
             child: image is String && image.isNotEmpty
-                ? Image.network(image, width: 64, height: 64, fit: BoxFit.cover, errorBuilder: (_, _, _) => AIcon(AIcons.building2, size: 24, color: a.accentInk))
-                : AIcon(AIcons.building2, size: 24, color: a.accentInk),
+                ? Image.network(image, width: 64, height: 64, fit: BoxFit.cover, errorBuilder: (_, _, _) => AIcon(AIcons.building2, size: 26, strokeWidth: 1.7, color: a.coralText))
+                : AIcon(AIcons.building2, size: 26, strokeWidth: 1.7, color: a.coralText),
           ),
           const SizedBox(width: 12),
           Expanded(
@@ -191,19 +191,19 @@ class _DoctorsHospitalsState extends ConsumerState<DoctorsHospitals> {
                     if (p['is_featured'] == true)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 2),
-                        child: Text('⭐ ${tr('doctorshospitals_tovsiyye_olunan_626cbb', '⭐ Tövsiyyə olunan').replaceAll('⭐ ', '')}', style: px(10, weight: FontWeight.w800, color: a.yellowInk)),
+                        child: Text('⭐ ${tr('doctorshospitals_tovsiyye_olunan_626cbb', '⭐ Tövsiyyə olunan').replaceAll('⭐ ', '')}', style: px(11, weight: FontWeight.w600, color: a.yellowInk)),
                       ),
                     Text('${p['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AStyles.listTitle(context)),
                   ]),
                 ),
                 const SizedBox(width: 8),
-                Padding(padding: const EdgeInsets.only(top: 3), child: AIcon(AIcons.chevronRight, size: 15, color: a.inkFaint, mirrorInRtl: true)),
+                Padding(padding: const EdgeInsets.only(top: 3), child: AIcon(AIcons.chevronRight, size: 16, color: a.inkSoft, mirrorInRtl: true)),
               ]),
               Padding(
                 padding: const EdgeInsets.only(top: 2),
                 child: Row(children: [
-                  AIcon(type?.icon ?? AIcons.building2, size: 11, color: a.peach2),
-                  const SizedBox(width: 4),
+                  AIcon(type?.icon ?? AIcons.building2, size: 13, color: a.coralText),
+                  const SizedBox(width: 5),
                   Flexible(
                     child: Text.rich(
                       TextSpan(children: [
@@ -212,7 +212,7 @@ class _DoctorsHospitalsState extends ConsumerState<DoctorsHospitals> {
                       ]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: px(11.5, weight: FontWeight.w600, color: a.peach2),
+                      style: px(12, weight: FontWeight.w600, color: a.coralText),
                     ),
                   ),
                 ]),
@@ -221,7 +221,7 @@ class _DoctorsHospitalsState extends ConsumerState<DoctorsHospitals> {
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.mapPin, size: 11, color: a.inkSoft)),
+                    Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.mapPin, size: 13, color: a.inkSoft)),
                     const SizedBox(width: 4),
                     Expanded(child: Text(address, maxLines: 1, overflow: TextOverflow.ellipsis, style: AStyles.listSub(context))),
                   ]),
@@ -230,10 +230,10 @@ class _DoctorsHospitalsState extends ConsumerState<DoctorsHospitals> {
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
                   child: Row(children: [
-                    LucideFilled(AIcons.star, size: 12, color: a.yellow2),
+                    LucideFilled(AIcons.star, size: 13, color: a.yellow2),
                     const SizedBox(width: 4),
-                    Text(_n1(rating), style: px(12, weight: FontWeight.w800, color: a.ink)),
-                    if (reviews > 0) ...[const SizedBox(width: 4), Text('(${reviews.toInt()})', style: px(10.5, weight: FontWeight.w600, color: a.inkFaint))],
+                    Text(_n1(rating), style: px(13, weight: FontWeight.w700, color: a.ink)),
+                    if (reviews > 0) ...[const SizedBox(width: 4), Text('(${reviews.toInt()})', style: px(12, weight: FontWeight.w500, color: a.inkSoft))],
                   ]),
                 ),
             ]),
@@ -276,11 +276,11 @@ class _ProviderDetail extends ConsumerWidget {
     final specialty = provider['specialty'];
     void open(Uri uri) => ref.read(healthLinkLauncherProvider)(uri);
 
-    Widget contactRow(Gradient grad, Color ink, AIconData icon, String label, String value, {VoidCallback? onTap, bool link = false, bool ellipsis = false}) => AListRowBox(
+    Widget contactRow(Color tint, Color ink, AIconData icon, String label, String value, {VoidCallback? onTap, bool link = false, bool ellipsis = false}) => AListRowBox(
           onTap: onTap,
           semanticLabel: label,
           children: [
-            AListIconBox(gradient: grad, color: ink, child: AIcon(icon, size: 17, color: ink)),
+            AListIconBox(background: tint, color: ink, child: AIcon(icon, size: 20, strokeWidth: 1.7, color: ink)),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(label, style: AStyles.listSub(context)),
@@ -290,9 +290,10 @@ class _ProviderDetail extends ConsumerWidget {
           ],
         );
 
+    // Transparent page: the shell's v4 gradient shows through (no solid page colour).
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: const Color(0x00000000),
         child: Padding(
           padding: const EdgeInsets.only(bottom: 96),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -300,7 +301,7 @@ class _ProviderDetail extends ConsumerWidget {
               height: hasImage ? 192 : 64,
               child: Stack(fit: StackFit.expand, children: [
                 if (hasImage) ...[
-                  DecoratedBox(decoration: BoxDecoration(gradient: a.gradPeach)),
+                  DecoratedBox(decoration: BoxDecoration(color: a.peach1)),
                   Image.network(image, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox()),
                 ],
                 DecoratedBox(
@@ -327,21 +328,21 @@ class _ProviderDetail extends ConsumerWidget {
                         if (provider['is_featured'] == true)
                           Padding(
                             padding: const EdgeInsets.only(bottom: 6),
-                            child: Text(tr('doctorshospitals_tovsiyye_olunan_626cbb', '⭐ Tövsiyyə olunan'), style: px(10, weight: FontWeight.w800, color: a.yellowInk)),
+                            child: Text(tr('doctorshospitals_tovsiyye_olunan_626cbb', '⭐ Tövsiyyə olunan'), style: px(12, weight: FontWeight.w600, color: a.yellowInk)),
                           ),
                         Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('${provider['name'] ?? ''}', style: AStyles.heading(context, 19))),
                         Padding(
                           padding: const EdgeInsets.only(bottom: 10),
                           child: Row(children: [
-                            AIcon(type?.icon ?? AIcons.building2, size: 13, color: a.peach2),
-                            const SizedBox(width: 5),
+                            AIcon(type?.icon ?? AIcons.building2, size: 14, color: a.coralText),
+                            const SizedBox(width: 6),
                             Flexible(
                               child: Text.rich(
                                 TextSpan(children: [
                                   TextSpan(text: type?.label ?? ''),
                                   if (specialty is String && specialty.isNotEmpty) TextSpan(text: ' · $specialty', style: TextStyle(color: a.inkSoft)),
                                 ]),
-                                style: px(11.5, weight: FontWeight.w600, color: a.peach2),
+                                style: px(13, weight: FontWeight.w600, color: a.coralText),
                               ),
                             ),
                           ]),
@@ -356,7 +357,7 @@ class _ProviderDetail extends ConsumerWidget {
                                   child: s <= rating.round() ? LucideFilled(AIcons.star, size: 15, color: a.yellow2) : AIcon(AIcons.star, size: 15, color: a.lineStrong),
                                 ),
                               const SizedBox(width: 6),
-                              Text(rating > 0 ? _n1(rating) : '0.0', style: px(13, weight: FontWeight.w800, color: a.ink)),
+                              Text(rating > 0 ? _n1(rating) : '0.0', style: px(14, weight: FontWeight.w700, color: a.ink)),
                               const SizedBox(width: 8),
                               Text('(${reviewCount.toInt()} ${tr('doctorshospitals_rey_f2285f', 'rəy)')}', style: AStyles.listSub(context)),
                             ]),
@@ -408,7 +409,7 @@ class _ProviderDetail extends ConsumerWidget {
                           vgap(8, [
                             for (final s in splitProfileList(fields['services']!))
                               Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Container(width: 6, height: 6, margin: const EdgeInsets.only(top: 6), decoration: BoxDecoration(color: a.peach2, shape: BoxShape.circle)),
+                                Container(width: 6, height: 6, margin: const EdgeInsets.only(top: 6), decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle)),
                                 const SizedBox(width: 8),
                                 Expanded(child: Text(s, style: AStyles.listSub(context))),
                               ]),
@@ -424,13 +425,13 @@ class _ProviderDetail extends ConsumerWidget {
                         child: Text(tr('doctorshospitals_elaqe_melumatlari_ddd442', 'Əlaqə məlumatları'), style: AStyles.cardTitle(context)),
                       ),
                       if (address != null && address.isNotEmpty)
-                        contactRow(a.gradPeach, a.accentInk, AIcons.mapPin, tr('doctorshospitals_unvan_b8651a', 'Ünvan'), '$address${city != null && city.isNotEmpty ? ', $city' : ''}'),
+                        contactRow(a.peach1, a.coralText, AIcons.mapPin, tr('doctorshospitals_unvan_b8651a', 'Ünvan'), '$address${city != null && city.isNotEmpty ? ', $city' : ''}'),
                       if (phone != null && phone.isNotEmpty)
-                        contactRow(a.gradGreen, a.greenInk, AIcons.phone, tr('untranslated_telefon_vwjgg5', 'Telefon'), phone, link: true, onTap: () => open(Uri(scheme: 'tel', path: phone))),
+                        contactRow(a.green1, a.greenInk, AIcons.phone, tr('untranslated_telefon_vwjgg5', 'Telefon'), phone, link: true, onTap: () => open(Uri(scheme: 'tel', path: phone))),
                       if (email != null && email.isNotEmpty)
-                        contactRow(a.gradBlue, a.blueInk, AIcons.mail, tr('doctorshospitals_e_poct_f5c193', 'E-poçt'), email, link: true, onTap: () => open(Uri(scheme: 'mailto', path: email))),
+                        contactRow(a.blue1, a.blueInk, AIcons.mail, tr('doctorshospitals_e_poct_f5c193', 'E-poçt'), email, link: true, onTap: () => open(Uri(scheme: 'mailto', path: email))),
                       if (website != null && website.isNotEmpty)
-                        contactRow(a.gradLav, a.lavInk, AIcons.globe, tr('untranslated_vebsayt_7bupzh', 'Vebsayt'), website, link: true, ellipsis: true, onTap: () {
+                        contactRow(a.lav1, a.lavInk, AIcons.globe, tr('untranslated_vebsayt_7bupzh', 'Vebsayt'), website, link: true, ellipsis: true, onTap: () {
                           final uri = Uri.tryParse(website);
                           if (uri != null) open(uri);
                         }),

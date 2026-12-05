@@ -79,7 +79,6 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     final codeQ = ref.watch(referralCodeQuery);
     final details = ref.watch(referralDetailsQuery).data;
     final redeeming = ref.watch(redeemReferralMutation).isPending;
@@ -92,21 +91,17 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
       ('📲', tr('ref_step2_v3', 'Dostun tətbiqi yükləyib kodunu daxil edir')),
       ('👑', tr('ref_step3_v3', 'Dostun ödənişli Premium alanda sən +7 gün Premium qazanırsan')),
     ];
-    Widget trio(AIconData icon, Gradient bg, Color ink, Object value, String label) => Expanded(
+    // v4 stat tile: radius 22, tint background, 18px icon, 24px w700 number, 12px w600 label in the tint ink.
+    Widget trio(AIconData icon, Color bg, Color ink, Object value, String label) => Expanded(
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-            decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow),
-            child: Column(children: <Widget>[
-              Container(
-                width: 38,
-                height: 38,
-                margin: const EdgeInsets.only(bottom: 9),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: bg, borderRadius: BorderRadius.circular(12)),
-                child: AIcon(icon, size: 17, color: ink),
-              ),
-              Padding(padding: const EdgeInsets.only(top: 3), child: Text('$value', style: px(17, weight: FontWeight.w800, color: a.ink))),
-              Text(label, textAlign: TextAlign.center, style: px(11, weight: FontWeight.w700, color: a.inkSoft)),
+            padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+              AIcon(icon, size: 19, color: ink),
+              const SizedBox(height: 10),
+              Text('$value', style: AV4.text(24, weight: FontWeight.w700, color: ink, ls: -0.02, height: 1.1)),
+              const SizedBox(height: 4),
+              Text(label, maxLines: 2, overflow: TextOverflow.ellipsis, style: AV4.text(12, weight: FontWeight.w600, color: ink, height: 1.25)),
             ]),
           ),
         );
@@ -114,9 +109,8 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Stack(children: <Widget>[
-          const Positioned(top: 0, left: 0, right: 0, child: ASky()),
           SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 96),
             child: Center(
@@ -135,26 +129,27 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                       dy: 16,
                       child: Container(
                         clipBehavior: Clip.antiAlias,
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 24),
-                        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.peach2, width: 2), boxShadow: a.cardShadow),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 24),
+                        // v4 hero card: 150deg white to pink gradient, radius 28, hero shadow.
+                        decoration: BoxDecoration(
+                          color: AV4.dark(context) ? a.surface : null,
+                          gradient: AV4.dark(context) ? null : V4.heroGradient,
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: V4.heroShadow,
+                        ),
                         child: Stack(clipBehavior: Clip.none, children: <Widget>[
-                          PositionedDirectional(
-                            top: -24 - 110 * 0.35,
-                            start: -18 - 110 * 0.35,
-                            child: Opacity(opacity: 0.5, child: Container(width: 110, height: 110, decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle))),
-                          ),
                           Column(children: <Widget>[
                             Container(
                               width: 56,
                               height: 56,
                               margin: const EdgeInsets.only(bottom: 12),
                               alignment: Alignment.center,
-                              decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(18)),
-                              child: AIcon(AIcons.gift, size: 24, color: a.accentInk),
+                              decoration: BoxDecoration(color: AV4.dark(context) ? a.coralSoft : a.surface, borderRadius: BorderRadius.circular(18), boxShadow: V4.cardShadow),
+                              child: AIcon(AIcons.gift, size: 24, color: a.coralText),
                             ),
                             Padding(
                               padding: const EdgeInsets.only(bottom: 10),
-                              child: Text(tr('ref_code_sub_v2', 'Sənin dəvət kodun. Paylaş, Premium günləri qazan'), textAlign: TextAlign.center, style: x.aListSub),
+                              child: Text(tr('ref_code_sub_v2', 'Sənin dəvət kodun. Paylaş, Premium günləri qazan'), textAlign: TextAlign.center, style: AV4.text(13, color: AV4.soft2(context), height: 1.45)),
                             ),
                             if (codeQ.isLoading)
                               ALoader(size: 22, color: a.peach2)
@@ -163,12 +158,12 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                                 key: const ValueKey<String>('referral-copy'),
                                 onTap: () => _copy(code),
                                 child: CustomPaint(
-                                  painter: DashedTopBorder(a.peach2, width: 2, all: true, radius: 16),
+                                  painter: DashedTopBorder(a.coral, width: 1.5, all: true, radius: 22),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+                                    decoration: BoxDecoration(color: AV4.dark(context) ? a.surfaceSoft : const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(22)),
                                     child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                                      Text(code, style: px(26, weight: FontWeight.w900, color: a.ink, ls: 0.22)),
+                                      Text(code, style: AV4.text(26, weight: FontWeight.w700, color: a.ink, ls: 0.2)),
                                       const SizedBox(width: 10),
                                       _copied
                                           ? AIcon(AIcons.check, size: 18, strokeWidth: 2.6, color: a.greenInk)
@@ -178,20 +173,20 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                                 ),
                               )
                             else
-                              Text(tr('ref_code_unavailable', 'Kod hazırlanır — bir azdan yenidən baxın'), textAlign: TextAlign.center, style: x.aListSub),
+                              Text(tr('ref_code_unavailable', 'Kod hazırlanır — bir azdan yenidən baxın'), textAlign: TextAlign.center, style: AV4.text(13, color: AV4.soft2(context), height: 1.45)),
                             const SizedBox(height: 16),
                             Opacity(
-                              opacity: code == null ? 0.6 : 1,
+                              opacity: code == null ? 0.45 : 1,
                               child: GestureDetector(
                                 key: const ValueKey<String>('referral-share'),
                                 onTap: code == null ? null : () => _share(code),
                                 child: Container(
-                                  height: 50,
-                                  decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+                                  height: 52,
+                                  decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
                                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-                                    const AIcon(AIcons.share2, size: 16, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-                                    const SizedBox(width: 6),
-                                    Text(tr('ref_share_btn', 'Kodu paylaş'), style: x.aCtaBtn),
+                                    AIcon(AIcons.share2, size: 17, strokeWidth: 2, color: a.onCoral),
+                                    const SizedBox(width: 8),
+                                    Text(tr('ref_share_btn', 'Kodu paylaş'), style: AV4.text(15, weight: FontWeight.w600, color: a.onCoral, height: 1)),
                                   ]),
                                 ),
                               ),
@@ -202,19 +197,19 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                     ),
                     const SizedBox(height: 12),
                     Row(children: <Widget>[
-                      trio(AIcons.users, a.gradBlue, a.blueInk, stats.invitedCount, tr('ref_invited', 'Dəvət edilən')),
+                      trio(AIcons.users, a.blue1, a.blueInk, stats.invitedCount, tr('ref_invited', 'Dəvət edilən')),
                       const SizedBox(width: 10),
-                      trio(AIcons.crown, a.gradYellow, a.warnInk, stats.premiumCount, tr('ref_premium_count', 'Premium olan')),
+                      trio(AIcons.crown, a.yellow1, a.yellowInk, stats.premiumCount, tr('ref_premium_count', 'Premium olan')),
                       const SizedBox(width: 10),
-                      trio(AIcons.calendarPlus, a.gradGreen, a.greenInk, stats.earnedDays, tr('ref_earned_days', 'Qazanılan gün')),
+                      trio(AIcons.calendarPlus, a.green1, a.greenInk, stats.earnedDays, tr('ref_earned_days', 'Qazanılan gün')),
                     ]),
                     if (referred.isNotEmpty) ...<Widget>[
-                      const SizedBox(height: 12),
+                      const SizedBox(height: 14),
                       Padding(
-                        padding: const EdgeInsets.only(bottom: 12),
+                        padding: const EdgeInsets.fromLTRB(2, 8, 2, 12),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: <Widget>[
-                          Expanded(child: Text(tr('ref_list_title', 'Dəvətlərin'), style: x.aSectionTitle)),
-                          Text('${referred.length}', style: x.aSectionLink.copyWith(color: a.accentInk)),
+                          Expanded(child: Text(tr('ref_list_title', 'Dəvətlərin'), style: AV4.text(18, weight: FontWeight.w600, color: a.onBg, ls: -0.01))),
+                          Text('${referred.length}', style: AV4.text(13, weight: FontWeight.w600, color: a.coralText)),
                         ]),
                       ),
                       ACard(
@@ -226,24 +221,24 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                               decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: a.line))),
                               child: Row(children: <Widget>[
                                 Container(
-                                  width: 36,
-                                  height: 36,
+                                  width: 44,
+                                  height: 44,
                                   clipBehavior: Clip.antiAlias,
                                   alignment: Alignment.center,
-                                  decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle),
+                                  decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
                                   child: referred[i].avatarUrl != null
                                       ? SizedBox.expand(child: avatar(referred[i].avatarUrl!))
-                                      : Text(cssUpper(referred[i].name.isEmpty ? '' : referred[i].name.characters.first), style: px(12, weight: FontWeight.w800, color: a.accentInk)),
+                                      : Text(cssUpper(referred[i].name.isEmpty ? '' : referred[i].name.characters.first), style: AV4.text(16, weight: FontWeight.w600, color: a.coralText)),
                                 ),
-                                const SizedBox(width: 13),
+                                const SizedBox(width: 14),
                                 Expanded(
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                                    Text(referred[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: x.aListTitle),
+                                    Text(referred[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
                                     Padding(
                                       padding: const EdgeInsets.only(top: 2),
                                       child: Text(
                                         '${formatDateAz(referred[i].createdAt ?? '')}${referred[i].status == 'converted' && referred[i].convertedAt != null ? ' · ${tr('ref_converted_on', 'Premium:')} ${formatDateAz(referred[i].convertedAt!)}' : ''}',
-                                        style: x.aListSub,
+                                        style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context), height: 1.35),
                                       ),
                                     ),
                                   ]),
@@ -253,8 +248,8 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                                   _StatusChip(referred[i]),
                                   const SizedBox(height: 3),
                                   referred[i].rewarded
-                                      ? Text('+${referred[i].rewardDays} ${tr('ref_days_short', 'gün')} ✓', style: px(9.5, weight: FontWeight.w800, color: a.greenInk))
-                                      : Text(tr('ref_pending', 'gözlənilir'), style: px(9.5, weight: FontWeight.w600, color: a.inkFaint)),
+                                      ? Text('+${referred[i].rewardDays} ${tr('ref_days_short', 'gün')} ✓', style: AV4.text(11, weight: FontWeight.w600, color: a.greenInk))
+                                      : Text(tr('ref_pending', 'gözlənilir'), style: AV4.text(11, weight: FontWeight.w500, color: AV4.placeholder(context))),
                                 ]),
                               ]),
                             ),
@@ -269,7 +264,7 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                           AListRow(
                             first: i == 0,
                             title: steps[i].$2,
-                            leading: AListIcon(background: a.surfaceSoft, child: Text(steps[i].$1, style: const TextStyle(fontSize: 17))),
+                            leading: AListIcon(background: [a.coralSoft, a.blue1, a.yellow1][i % 3], child: Text(steps[i].$1, style: const TextStyle(fontSize: 19))),
                           ),
                       ]),
                     ),
@@ -279,14 +274,14 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                         dy: 16,
                         delay: const Duration(milliseconds: 100),
                         child: ACard(
-                          padding: const EdgeInsets.all(16),
+                          padding: const EdgeInsets.all(18),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                             Padding(
-                              padding: const EdgeInsets.only(bottom: 8),
+                              padding: const EdgeInsets.only(bottom: 12),
                               child: Row(children: <Widget>[
-                                AIcon(AIcons.ticket, size: 12, color: a.inkSoft),
-                                const SizedBox(width: 6),
-                                Text(cssUpper(tr('ref_have_code', 'Dəvət kodun var?')), style: todayInfoEyebrow(context)),
+                                AIcon(AIcons.ticket, size: 18, color: a.coralText),
+                                const SizedBox(width: 8),
+                                Expanded(child: Text(tr('ref_have_code', 'Dəvət kodun var?'), style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01))),
                               ]),
                             ),
                             Row(children: <Widget>[
@@ -295,8 +290,8 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                                   fieldKey: const ValueKey<String>('referral-input'),
                                   controller: _redeem,
                                   placeholder: trInline('ReferralScreen.tsx', 'ABC123'),
-                                  height: 48,
-                                  style: px(16, weight: FontWeight.w800, ls: 0.15),
+                                  height: 52,
+                                  style: AV4.text(16, weight: FontWeight.w600, ls: 0.15),
                                   inputFormatters: <TextInputFormatter>[
                                     LengthLimitingTextInputFormatter(8),
                                     TextInputFormatter.withFunction((o, n) => n.copyWith(text: n.text.toUpperCase())),
@@ -306,17 +301,17 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                               ),
                               const SizedBox(width: 8),
                               Opacity(
-                                opacity: canRedeem ? 1 : 0.6,
+                                opacity: canRedeem ? 1 : 0.45,
                                 child: GestureDetector(
                                   key: const ValueKey<String>('referral-redeem'),
                                   onTap: canRedeem ? _handleRedeem : null,
                                   child: Container(
-                                    height: 48,
+                                    height: 52,
                                     constraints: const BoxConstraints(minWidth: 104),
-                                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                                    padding: const EdgeInsets.symmetric(horizontal: 20),
                                     alignment: Alignment.center,
-                                    decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
-                                    child: redeeming ? const ALoader(size: 15, color: Color(0xFFFFFFFF)) : Text(tr('ref_redeem_btn', 'Tətbiq et'), style: x.aCtaBtn),
+                                    decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
+                                    child: redeeming ? ALoader(size: 15, color: a.onCoral) : Text(tr('ref_redeem_btn', 'Tətbiq et'), style: AV4.text(15, weight: FontWeight.w600, color: a.onCoral)),
                                   ),
                                 ),
                               ),
@@ -333,7 +328,7 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                         child: Text(
                           tr('ref_terms_v3', 'Hər hesab yalnız 1 dəvət kodu istifadə edə bilər. +7 gün dostunun ilk ödənişi təsdiqlənəndə avtomatik verilir və mövcud müddətinin üstünə əlavə olunur.'),
                           textAlign: TextAlign.center,
-                          style: px(12, color: a.inkSoft, height: 1.55),
+                          style: AV4.text(12.5, color: AV4.soft2(context), height: 1.55),
                         ),
                       ),
                     ),
@@ -360,11 +355,12 @@ class _StatusChip extends StatelessWidget {
       _ => (a.surfaceSoft, a.inkSoft, null, tr('ref_st_registered', 'Qeydiyyat')),
     };
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+      height: 24,
+      padding: const EdgeInsets.symmetric(horizontal: 10),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-        if (icon != null) ...<Widget>[AIcon(icon, size: 10, strokeWidth: 2.4, color: ink), const SizedBox(width: 4)],
-        Text(text, style: px(10.5, weight: FontWeight.w800, color: ink)),
+        if (icon != null) ...<Widget>[AIcon(icon, size: 11, strokeWidth: 2.2, color: ink), const SizedBox(width: 4)],
+        Text(text, style: AV4.text(11, weight: FontWeight.w600, color: ink)),
       ]),
     );
   }

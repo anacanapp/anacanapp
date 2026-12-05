@@ -40,9 +40,8 @@ class RecoveryHomeCard extends ConsumerWidget {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.surface, t.lav1]),
-            borderRadius: BorderRadius.circular(t.radiusLg),
-            border: Border.all(color: t.line),
-            boxShadow: t.cardShadow,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: V4.cardShadow,
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
@@ -57,8 +56,8 @@ class RecoveryHomeCard extends ConsumerWidget {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(upper(text['title'] as String, language),
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: em(0.07, 11), color: t.inkSoft, height: 1.5)),
-                  Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: t.ink, height: 1.5)),
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: em(0.07, 11), color: t.inkSoft, height: 1.5)),
+                  Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: t.ink, height: 1.5)),
                   Text(desc, style: TextStyle(fontSize: 13, height: 1.45, color: t.inkSoft)),
                 ]),
               ),

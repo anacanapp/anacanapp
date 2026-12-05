@@ -57,7 +57,7 @@ class _ReadyChoicesState extends ConsumerState<ReadyChoices> {
     ];
     return LossCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Semantics(header: true, child: Text(t.s('ready_title'), style: px(15, weight: FontWeight.w900, color: a.ink))),
+        Semantics(header: true, child: Text(t.s('ready_title'), style: px(15, weight: FontWeight.w600, color: a.ink))),
         Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(t.s('ready_sub'), style: lossRowSub(context))),
         for (var i = 0; i < rows.length; i++)
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

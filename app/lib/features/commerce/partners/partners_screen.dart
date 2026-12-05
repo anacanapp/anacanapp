@@ -87,15 +87,18 @@ class _PartnersScreenState extends ConsumerState<PartnersScreen> {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
+          // v4 chip: selected solid coral, unselected white pill.
+          height: 40,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
-            color: active ? a.peach1 : a.surface,
+            color: active ? a.coral : a.surface,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: active ? a.peach2 : a.line, width: 1.5),
+            boxShadow: active ? null : V4.cardShadow,
           ),
           child: Text(
             label,
-            style: TextStyle(fontSize: 12, fontWeight: active ? FontWeight.w700 : FontWeight.w600, color: active ? a.accentInk : a.inkSoft),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: active ? a.onCoral : a.coralText),
           ),
         ),
       ),
@@ -111,7 +114,7 @@ class _PartnersScreenState extends ConsumerState<PartnersScreen> {
             title: tr('partnersscreen_partnyor_endirimleri_e44036', 'Partnyor Endirimləri'),
             eyebrowChild: Row(
               children: [
-                AIcon(AIcons.sparkles, size: 13, color: a.accentInk),
+                AIcon(AIcons.sparkles, size: 13, color: a.coralText),
                 const SizedBox(width: 6),
                 Flexible(
                   child: Text(
@@ -136,7 +139,7 @@ class _PartnersScreenState extends ConsumerState<PartnersScreen> {
                       const SizedBox(width: 4),
                       Text(
                         'Premium',
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: a.yellowInk),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.yellowInk),
                       ),
                     ],
                   ),
@@ -147,16 +150,16 @@ class _PartnersScreenState extends ConsumerState<PartnersScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
           child: Container(
-            height: 40,
-            padding: const EdgeInsetsDirectional.only(start: 14, end: 16),
+            height: 52,
+            padding: const EdgeInsetsDirectional.only(start: 18, end: 18),
             decoration: BoxDecoration(
               color: a.surface,
-              borderRadius: BorderRadius.circular(999),
-              border: Border.all(color: a.line),
+              borderRadius: BorderRadius.circular(26),
+              boxShadow: V4.cardShadow,
             ),
             child: Row(
               children: [
-                AIcon(AIcons.search, size: 16, color: a.inkFaint),
+                AIcon(AIcons.search, size: 18, color: AV4.placeholder(context)),
                 const SizedBox(width: 10),
                 Expanded(
                   child: EditableTextField(
@@ -186,7 +189,7 @@ class _PartnersScreenState extends ConsumerState<PartnersScreen> {
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         // The sticky header stays on top; the list scrolls under it.
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -209,7 +212,7 @@ class _PartnersScreenState extends ConsumerState<PartnersScreen> {
                         if (!venuesQ.isLoading && filtered.isEmpty)
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 38),
-                            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+                            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
                             child: Column(
                               children: [
                                 AIcon(AIcons.mapPin, size: 40, color: a.inkFaint),
@@ -260,7 +263,7 @@ class _VenueCard extends StatelessWidget {
         onTap: onTap,
         child: Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -275,10 +278,7 @@ class _VenueCard extends StatelessWidget {
                         width: 48,
                         height: 48,
                         clipBehavior: Clip.antiAlias,
-                        decoration: BoxDecoration(
-                          borderRadius: BorderRadius.circular(14),
-                          border: Border.all(color: a.line),
-                        ),
+                        decoration: BoxDecoration(borderRadius: BorderRadius.circular(14)),
                         child: CommerceImage(v.logoUrl!),
                       )
                     else
@@ -286,8 +286,8 @@ class _VenueCard extends StatelessWidget {
                         width: 48,
                         height: 48,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(14)),
-                        child: AIcon(AIcons.sparkles, size: 19, color: a.accentInk),
+                        decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(14)),
+                        child: AIcon(AIcons.sparkles, size: 20, color: a.coralText),
                       ),
                     const SizedBox(width: 12),
                     Expanded(
@@ -301,7 +301,7 @@ class _VenueCard extends StatelessWidget {
                                   v.name,
                                   maxLines: 1,
                                   overflow: TextOverflow.ellipsis,
-                                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: a.ink),
+                                  style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: a.ink),
                                 ),
                               ),
                               if (v.isFeatured) ...[
@@ -311,7 +311,7 @@ class _VenueCard extends StatelessWidget {
                                   decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(999)),
                                   child: Text(
                                     '★',
-                                    style: TextStyle(fontSize: 9, fontWeight: FontWeight.w800, color: a.yellowInk),
+                                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: a.yellowInk),
                                   ),
                                 ),
                               ],
@@ -338,16 +338,16 @@ class _VenueCard extends StatelessWidget {
                           const SizedBox(height: 6),
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                            decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
+                            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                AIcon(AIcons.sparkles, size: 12, color: a.accentInk),
+                                AIcon(AIcons.sparkles, size: 12, color: a.coralText),
                                 const SizedBox(width: 4),
                                 Flexible(
                                   child: Text(
                                     v.discountLabel,
-                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: a.accentInk),
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.coralText),
                                   ),
                                 ),
                               ],
@@ -387,15 +387,15 @@ class _VenueDetail extends ConsumerWidget {
       child: GestureDetector(
         onTap: () => open(url),
         child: Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
           child: Column(
             children: [
-              AIcon(icon, size: 16, color: a.accentInk),
+              AIcon(icon, size: 18, color: a.coralText),
               const SizedBox(height: 4),
               Text(
                 label,
-                style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, color: a.inkSoft),
+                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.inkSoft),
               ),
             ],
           ),
@@ -417,7 +417,7 @@ class _VenueDetail extends ConsumerWidget {
     final bottom = MediaQuery.paddingOf(context).bottom;
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Stack(
           children: [
             SingleChildScrollView(
@@ -431,9 +431,9 @@ class _VenueDetail extends ConsumerWidget {
                           ? SizedBox(height: 224, child: CommerceImage(v.coverUrl!))
                           : Container(
                               height: 224,
-                              decoration: BoxDecoration(gradient: a.gradPeach),
+                              decoration: BoxDecoration(color: a.coralSoft),
                               child: Center(
-                                child: Opacity(opacity: 0.5, child: AIcon(AIcons.sparkles, size: 60, color: a.accentInk)),
+                                child: Opacity(opacity: 0.5, child: AIcon(AIcons.sparkles, size: 60, color: a.coralText)),
                               ),
                             ),
                       PositionedDirectional(
@@ -456,7 +456,7 @@ class _VenueDetail extends ConsumerWidget {
                           constraints: const BoxConstraints(maxWidth: 448),
                           child: Container(
                             padding: const EdgeInsets.all(16),
-                            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+                            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               children: [
@@ -485,7 +485,7 @@ class _VenueDetail extends ConsumerWidget {
                                         children: [
                                           Text(
                                             v.name,
-                                            style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w800, letterSpacing: -0.175, color: a.ink),
+                                            style: TextStyle(fontSize: 17.5, fontWeight: FontWeight.w600, letterSpacing: -0.175, color: a.ink),
                                           ),
                                           if (v.address != null)
                                             Padding(
@@ -507,23 +507,19 @@ class _VenueDetail extends ConsumerWidget {
                                 ),
                                 const SizedBox(height: 12),
                                 Container(
-                                  padding: const EdgeInsets.all(14),
-                                  decoration: BoxDecoration(
-                                    color: a.peach1,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: const Color.fromRGBO(255, 157, 99, 0.4)), // PartnersScreen literal
-                                  ),
+                                  padding: const EdgeInsets.all(16),
+                                  decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
                                   child: Column(
                                     crossAxisAlignment: CrossAxisAlignment.start,
                                     children: [
                                       Text(
                                         cssUpperText(tr('partnersscreen_senin_endirimin_535d41', 'Sənin endirimin')),
-                                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: 0.8, color: a.accentInk),
+                                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.8, color: a.coralText),
                                       ),
                                       const SizedBox(height: 4),
                                       Text(
                                         v.discountLabel,
-                                        style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, letterSpacing: -0.42, color: a.accentInk),
+                                        style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.42, color: a.coralText),
                                       ),
                                       if (v.discountTerms != null)
                                         Padding(
@@ -594,12 +590,12 @@ class _VenueDetail extends ConsumerWidget {
                       key: const ValueKey('venue-redeem'),
                       onTap: onRedeem,
                       child: Container(
-                        height: 48,
+                        height: 56,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: a.peach2,
+                          color: a.coral,
                           borderRadius: BorderRadius.circular(999),
-                          boxShadow: const [BoxShadow(offset: Offset(0, 14), blurRadius: 28, spreadRadius: -12, color: Color.fromRGBO(217, 108, 74, 0.55))],
+                          boxShadow: V4.fabShadow,
                         ),
                         child: Row(
                           mainAxisSize: MainAxisSize.min,
@@ -613,7 +609,7 @@ class _VenueDetail extends ConsumerWidget {
                                     : tr('partnersscreen_premium_ile_endirim_al_634879', 'Premium ilə endirim al'),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: Color(0xFFFFFFFF)),
+                                style: const TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: Color(0xFFFFFFFF)),
                               ),
                             ),
                           ],
@@ -749,7 +745,7 @@ class _RedemptionQrSheetState extends ConsumerState<RedemptionQrSheet> {
                       const SizedBox(width: 8),
                       Text(
                         cssUpperText(tr('untranslated_anacan_endirimi_eg7euj', 'Anacan Endirimi')),
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, letterSpacing: 0.6, color: s.primary),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, letterSpacing: 0.6, color: s.primary),
                       ),
                     ],
                   ),
@@ -782,8 +778,7 @@ class _RedemptionQrSheetState extends ConsumerState<RedemptionQrSheet> {
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         color: s.destructive.withValues(alpha: 0.1),
-                        borderRadius: BorderRadius.circular(16),
-                        border: Border.all(color: s.destructive.withValues(alpha: 0.3)),
+                        borderRadius: BorderRadius.circular(22),
                       ),
                       child: Column(
                         children: [
@@ -810,9 +805,8 @@ class _RedemptionQrSheetState extends ConsumerState<RedemptionQrSheet> {
                       padding: const EdgeInsets.all(20),
                       decoration: BoxDecoration(
                         color: const Color(0xFFFFFFFF),
-                        borderRadius: BorderRadius.circular(24),
-                        border: Border.all(color: s.primary.withValues(alpha: 0.2), width: 4),
-                        boxShadow: const [BoxShadow(offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3, color: Color(0x1A000000))],
+                        borderRadius: BorderRadius.circular(28),
+                        boxShadow: V4.cardShadow,
                       ),
                       child: ref.watch(qrCodeBuilderProvider)(context, data.verifyUrl, 240),
                     ),
@@ -829,7 +823,7 @@ class _RedemptionQrSheetState extends ConsumerState<RedemptionQrSheet> {
                             expired
                                 ? tr('redemptionqrsheet_muddeti_bitdi_463a85', 'Müddəti bitdi')
                                 : 'Qalan vaxt: ${remaining ~/ 60}:${(remaining % 60).toString().padLeft(2, '0')}',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: pillFg),
+                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: pillFg),
                           ),
                         ],
                       ),

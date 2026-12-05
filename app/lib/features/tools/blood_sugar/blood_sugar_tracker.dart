@@ -134,12 +134,13 @@ class _BloodSugarTrackerState extends ConsumerState<BloodSugarTracker> {
           title: tr('bloodsugartracker_qan_sekeri_b9a2cc', 'Qan Şəkəri'),
           actions: [
             AIconBtn(
+              size: 46,
               semanticLabel: tr('a11y_add', 'Əlavə et'),
-              background: a.peach2,
-              foreground: const Color(0xFFFFFFFF),
+              background: a.coral,
+              foreground: a.onCoral,
               border: false,
               onTap: () => _openAdd(types, meals),
-              icon: const AIcon(AIcons.plus, size: 17, strokeWidth: 2.4, color: Color(0xFFFFFFFF)),
+              icon: AIcon(AIcons.plus, size: 20, strokeWidth: 2, color: a.onCoral),
             ),
           ],
         ),
@@ -147,12 +148,12 @@ class _BloodSugarTrackerState extends ConsumerState<BloodSugarTracker> {
         const SizedBox(height: 12),
         AGridCols(columns: 2, children: [
           AStatTileBox(
-            icon: AStatIcon(icon: AIcons.droplet, gradient: a.gradPink, color: a.berryInk),
+            icon: AStatIcon(icon: AIcons.droplet, background: a.pink1, color: a.berryInk),
             label: tr('bloodsugartracker_bu_gun_orta_96f2fa', 'Bu gün orta'),
             value: withUnit(avgToday),
           ),
           AStatTileBox(
-            icon: AStatIcon(icon: AIcons.trendingUp, gradient: a.gradPeach, color: a.accentInk),
+            icon: AStatIcon(icon: AIcons.trendingUp, background: a.peach1, color: a.coralText),
             label: tr('bloodsugartracker_heftelik_orta_f3a738', 'Həftəlik orta'),
             value: withUnit(avgWeek),
             extra: '${weekLogs.length} ${tr('bloodsugartracker_olcme_6aff0d', 'ölçmə')}',
@@ -172,16 +173,18 @@ class _BloodSugarTrackerState extends ConsumerState<BloodSugarTracker> {
                   child: GestureDetector(
                     behavior: HitTestBehavior.opaque,
                     onTap: () => _setUnit(u),
+                    // v4 choice pill: height 44, selected #D93A40 / white, else white / #C4262E.
                     child: Container(
                       key: ValueKey('bs-unit-$u'),
-                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: _unit == u ? a.tagOnBg : a.surfaceSoft,
-                        borderRadius: BorderRadius.circular(999),
-                        border: Border.all(color: _unit == u ? a.peach2 : a.line, width: 1.5),
+                        color: _unit == u ? a.coral : a.surface,
+                        borderRadius: BorderRadius.circular(22),
+                        boxShadow: _unit == u ? null : a.cardShadow,
                       ),
-                      child: Text(unitLabel(u), style: px(12.5, weight: FontWeight.w700, color: a.ink)),
+                      child: Text(unitLabel(u), style: px(14, weight: FontWeight.w600, color: _unit == u ? a.onCoral : a.coralText, height: 1.2)),
                     ),
                   ),
                 ),
@@ -293,10 +296,10 @@ class _BloodSugarTrackerState extends ConsumerState<BloodSugarTracker> {
           ]),
           const SizedBox(width: 6),
           AIconBtn(
-            size: 30,
+            size: 36,
             semanticLabel: tr('common_sil', 'Sil'),
             onTap: () => _delete('${log['id']}'),
-            icon: const AIcon(AIcons.trash2, size: 13),
+            icon: AIcon(AIcons.trash2, size: 16, strokeWidth: 1.8, color: a.inkSoft),
           ),
         ]),
         if (notes is String && notes.isNotEmpty) Padding(padding: const EdgeInsets.only(top: 6), child: Text('📝 $notes', style: AStyles.listTime(context))),
@@ -330,27 +333,28 @@ class _BloodSugarTrackerState extends ConsumerState<BloodSugarTracker> {
   Widget _addContent(BuildContext context, List<_Type> types, List<_Type> meals, void Function(VoidCallback) update) {
     final a = context.a;
     final parsed = parseGlucoseInput(_reading.text, _unit);
-    final style = px(22, weight: FontWeight.w800, color: a.ink, height: 1.2);
+    final style = px(22, weight: FontWeight.w700, color: a.ink, height: 1.2, ls: -0.02);
     Widget label(String text) => Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(text, style: AStyles.statLabel(context)));
     Widget option(_Type t, bool on, VoidCallback onTap, {bool column = false}) => GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Container(
-            padding: EdgeInsets.all(column ? 7 : 9),
+            padding: EdgeInsets.all(column ? 8 : 10),
+            // v4 choice tile: radius 18, selected = 1.5px coral border + coral tint.
             decoration: BoxDecoration(
-              color: on ? a.tagOnBg : a.surfaceSoft,
-              borderRadius: BorderRadius.circular(14),
-              border: Border.all(color: on ? a.peach2 : a.line, width: 1.5),
+              color: on ? a.peach1 : a.surfaceSoft,
+              borderRadius: BorderRadius.circular(18),
+              border: Border.all(color: on ? a.coral : const Color(0x00000000), width: 1.5),
             ),
             child: column
                 ? Column(children: [
                     Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(t.emoji, style: const TextStyle(fontSize: 18, height: 28 / 18))),
-                    Text(t.label, textAlign: TextAlign.center, style: px(9, weight: FontWeight.w600, color: a.ink, height: 1.2)),
+                    Text(t.label, textAlign: TextAlign.center, style: px(11, weight: FontWeight.w600, color: on ? a.coralText : a.ink, height: 1.2)),
                   ])
                 : Row(children: [
                     Text(t.emoji, style: const TextStyle(fontSize: 16, height: 24 / 16)),
                     const SizedBox(width: 8),
-                    Expanded(child: Text(t.label, style: px(11.5, weight: FontWeight.w600, color: a.ink))),
+                    Expanded(child: Text(t.label, style: px(13, weight: FontWeight.w600, color: on ? a.coralText : a.ink, height: 1.3))),
                   ]),
           ),
         );
@@ -372,10 +376,11 @@ class _BloodSugarTrackerState extends ConsumerState<BloodSugarTracker> {
             Material(
               type: MaterialType.transparency,
               child: Container(
-                height: 52,
+                height: 56,
                 alignment: Alignment.center,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.lineStrong)),
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                // v4 input inside a card: soft bg, 1px line border, radius 24.
+                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(24), border: Border.all(color: a.line)),
                 child: TextField(
                   key: const ValueKey('bs-reading'),
                   controller: _reading,
@@ -384,7 +389,7 @@ class _BloodSugarTrackerState extends ConsumerState<BloodSugarTracker> {
                   inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))],
                   textAlign: TextAlign.center,
                   style: style,
-                  cursorColor: a.peach2,
+                  cursorColor: a.coral,
                   decoration: InputDecoration(
                     isCollapsed: true,
                     border: InputBorder.none,

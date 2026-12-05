@@ -280,7 +280,7 @@ class _TempSheetState extends ConsumerState<TempSheet> {
                 child: FittedBox(
                   fit: BoxFit.scaleDown,
                   child: Text('${formatOneDecimal(_value, widget.locale)}°',
-                      textAlign: TextAlign.center, style: px(54, weight: FontWeight.w800, color: color, ls: -0.03, height: 1.2)),
+                      textAlign: TextAlign.center, style: px(54, weight: FontWeight.w700, color: color, ls: -0.03, height: 1.2)),
                 ),
               ),
             ),
@@ -473,7 +473,7 @@ class _MedSheetState extends ConsumerState<MedSheet> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(t.s('remind_title'), style: px(14, weight: FontWeight.w700, color: a.ink)),
+              Text(t.s('remind_title'), style: px(14, weight: FontWeight.w600, color: a.ink)),
               Text(
                 '${_remind ? '${fmtTime(_when.add(Duration(milliseconds: (_hours * 3600000).round())), widget.language)} · ' : ''}${t.s('remind_desc')}',
                 style: cxSub(context),
@@ -594,7 +594,7 @@ class FlagsSheet extends ConsumerWidget {
         ]),
         CxCard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('🩺 ${t.s('doctor_title')}', style: px(14.5, weight: FontWeight.w700, color: a.ink)),
+            Text('🩺 ${t.s('doctor_title')}', style: px(14.5, weight: FontWeight.w600, color: a.ink)),
             const SizedBox(height: 4),
             for (final line in t.list('doctor')) bullet(temp(line), cxSub(context, 13.5)),
           ]),

@@ -81,7 +81,7 @@ class _LossSignsCheckerState extends ConsumerState<LossSignsChecker> {
       Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t.s('signs_title'), style: px(18, weight: FontWeight.w900, color: a.ink)),
+          Text(t.s('signs_title'), style: px(18, weight: FontWeight.w600, color: a.ink)),
           Text(widget.forPartner ? t.s('p_signs_sub') : t.s('signs_sub'), style: lossRowSub(context, 12.5)),
         ]),
       ),
@@ -119,7 +119,7 @@ class _LossSignsCheckerState extends ConsumerState<LossSignsChecker> {
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             const AIcon(AIcons.phone, size: 15, color: white),
                             const SizedBox(width: 8),
-                            Text('${t.s('call')} $emergency', style: px(13.5, weight: FontWeight.w800, color: white, height: 1.2)),
+                            Text('${t.s('call')} $emergency', style: px(13.5, weight: FontWeight.w600, color: white, height: 1.2)),
                           ]),
                         ),
                       ),

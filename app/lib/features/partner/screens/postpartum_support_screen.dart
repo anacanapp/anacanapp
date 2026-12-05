@@ -86,7 +86,7 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
     final emergency = postpartumEmergencyNumber(t('signs_urgent'));
 
     BoxDecoration card([Gradient? gradient, Color? color]) =>
-        BoxDecoration(color: gradient == null ? (color ?? a.surface) : null, gradient: gradient, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow);
+        BoxDecoration(color: gradient == null ? (color ?? a.surface) : null, gradient: gradient, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow);
     final body = pText(13.5, color: a.bodyText, height: 1.55);
 
     Widget sectionCard(AIconData icon, Color tintBg, Color tintInk, String title, List<Widget> children) => Container(
@@ -104,7 +104,7 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
                   child: AIcon(icon, size: 15, color: tintInk),
                 ),
                 const SizedBox(width: 8),
-                Expanded(child: Text(title, style: pText(14, weight: FontWeight.w900, color: a.ink))),
+                Expanded(child: Text(title, style: pText(14, weight: FontWeight.w600, color: a.ink))),
               ]),
             ),
             ...children,
@@ -138,7 +138,7 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
                       height: 36,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: week == n ? a.peach2 : (n == current ? a.peach1 : a.surface), borderRadius: BorderRadius.circular(12)),
-                      child: Text('$n', style: pText(13, weight: FontWeight.w900, color: week == n ? const Color(0xFFFFFFFF) : a.ink)),
+                      child: Text('$n', style: pText(13, weight: FontWeight.w600, color: week == n ? const Color(0xFFFFFFFF) : a.ink)),
                     ),
                   ),
                 ),
@@ -148,8 +148,8 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(cssUpper(t('week').replaceFirst('{n}', '$week')), style: pText(11, weight: FontWeight.w800, color: a.inkFaint, ls: 0.06)),
-              Text(w.title, style: pText(19, weight: FontWeight.w900, color: a.ink, ls: -0.01)),
+              Text(cssUpper(t('week').replaceFirst('{n}', '$week')), style: pText(11, weight: FontWeight.w600, color: a.inkFaint, ls: 0.06)),
+              Text(w.title, style: pText(19, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
             ]),
           ),
           sectionCard(AIcons.heart, a.pink1, a.pinkInk, t('her_body'), [Text(w.body, style: body)]),
@@ -176,7 +176,7 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
           sectionCard(AIcons.brain, a.lav1, a.lavInk, b('ppd_title'), [
             Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(b('ppd_intro'), style: body)),
             bullets(ppdSigns),
-            Padding(padding: const EdgeInsets.only(top: 8), child: Text(b('ppd_action'), style: body.copyWith(fontWeight: FontWeight.w700, color: a.ink))),
+            Padding(padding: const EdgeInsets.only(top: 8), child: Text(b('ppd_action'), style: body.copyWith(fontWeight: FontWeight.w600, color: a.ink))),
           ]),
           Container(
             padding: const EdgeInsets.all(16),
@@ -187,11 +187,11 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
                 child: Row(children: [
                   AIcon(AIcons.triangleAlert, size: 17, color: a.alertInk),
                   const SizedBox(width: 8),
-                  Expanded(child: Text(b('urgent_title'), style: pText(14, weight: FontWeight.w900, color: a.alertInk))),
+                  Expanded(child: Text(b('urgent_title'), style: pText(14, weight: FontWeight.w600, color: a.alertInk))),
                 ]),
               ),
               bullets(urgentSigns),
-              Padding(padding: const EdgeInsets.only(top: 8), child: Text(b('urgent_action'), style: pText(13, weight: FontWeight.w800, color: a.alertInk))),
+              Padding(padding: const EdgeInsets.only(top: 8), child: Text(b('urgent_action'), style: pText(13, weight: FontWeight.w600, color: a.alertInk))),
             ]),
           ),
           sectionCard(AIcons.heartHandshake, a.blue1, a.blueInk, b('self_title'), [bullets(list('self'))]),
@@ -201,7 +201,7 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
             padding: const EdgeInsets.all(16),
             decoration: card(),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(t('signs_title'), style: pText(14, weight: FontWeight.w900, color: a.ink)),
+              Text(t('signs_title'), style: pText(14, weight: FontWeight.w600, color: a.ink)),
               Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text(t('signs_sub'), style: pText(12, color: a.inkSoft))),
               for (final (i, sign) in [...ppdSigns, ...urgentSigns].indexed) ...[
                 if (i > 0) const SizedBox(height: 6),
@@ -253,7 +253,7 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 Text(
                   urgentPicked ? t('signs_urgent') : (_signs.isNotEmpty ? t('signs_some') : t('signs_none')),
-                  style: pText(13.5, weight: FontWeight.w800, color: urgentPicked ? a.alertInk : (_signs.isNotEmpty ? a.warnInk : a.greenInk)),
+                  style: pText(13.5, weight: FontWeight.w600, color: urgentPicked ? a.alertInk : (_signs.isNotEmpty ? a.warnInk : a.greenInk)),
                 ),
                 if (urgentPicked) ...[
                   const SizedBox(height: 10),
@@ -268,7 +268,7 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
             padding: const EdgeInsets.all(16),
             decoration: card(),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(t('tasks_title'), style: pText(14, weight: FontWeight.w900, color: a.ink)),
+              Text(t('tasks_title'), style: pText(14, weight: FontWeight.w600, color: a.ink)),
               Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text(t('tasks_sub'), style: pText(12, color: a.inkSoft))),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 for (final (i, task) in text.tasks.indexed)
@@ -285,7 +285,7 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
                           decoration: BoxDecoration(color: on ? a.greenInk : a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             if (on) ...[AIcon(AIcons.check, size: 13, color: a.surface), const SizedBox(width: 4)],
-                            Flexible(child: Text(task, style: pText(12.5, weight: FontWeight.w700, color: on ? a.surface : a.ink))),
+                            Flexible(child: Text(task, style: pText(12.5, weight: FontWeight.w600, color: on ? a.surface : a.ink))),
                           ]),
                         ),
                       ),
@@ -315,7 +315,7 @@ class _PostpartumSupportScreenState extends ConsumerState<PostpartumSupportScree
             padding: const EdgeInsets.all(16),
             decoration: card(),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(t('phrases_title'), style: pText(14, weight: FontWeight.w900, color: a.ink)),
+              Text(t('phrases_title'), style: pText(14, weight: FontWeight.w600, color: a.ink)),
               Padding(padding: const EdgeInsets.only(top: 2, bottom: 10), child: Text(t('phrases_sub'), style: pText(12, color: a.inkSoft))),
               for (final (i, line) in text.phrases.indexed) ...[
                 if (i > 0) const SizedBox(height: 8),

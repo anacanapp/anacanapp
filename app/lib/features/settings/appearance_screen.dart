@@ -56,16 +56,16 @@ class AppearanceScreen extends ConsumerWidget {
             .replaceAll('{theme}', theme == 'dark' ? tr('appearancescreen_qaranliq_34c5e3', 'Qaranlıq') : tr('appearancescreen_aciq_306cc4', 'Açıq'));
     Widget sample(String text, {Color? bg, Gradient? grad, Border? border, required Color ink, FontWeight w = FontWeight.w600}) => Expanded(
           child: Container(
-            height: 48,
+            height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: bg, gradient: grad, borderRadius: BorderRadius.circular(14), border: border),
-            child: Text(text, style: px(11, weight: w, color: ink)),
+            decoration: BoxDecoration(color: bg, gradient: grad, borderRadius: BorderRadius.circular(22), border: border),
+            child: Text(text, style: AV4.text(13, weight: FontWeight.w600, color: ink)),
           ),
         );
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
@@ -77,9 +77,9 @@ class AppearanceScreen extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 14),
                       child: Row(children: <Widget>[
-                        AIcon(AIcons.palette, size: 16, color: a.accentInk),
+                        AIcon(AIcons.palette, size: 18, color: a.coralText),
                         const SizedBox(width: 8),
-                        Text(tr('appearancescreen_tema_secimi_73a672', 'Tema Seçimi'), style: context.aText.aCardTitle),
+                        Text(tr('appearancescreen_tema_secimi_73a672', 'Tema Seçimi'), style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
                       ]),
                     ),
                     VGap(gap: 10, children: <Widget>[
@@ -90,16 +90,16 @@ class AppearanceScreen extends ConsumerWidget {
                           onTap: () => ref.read(themeModeSettingProvider.notifier).set(o.id),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.all(14),
+                            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                             decoration: BoxDecoration(
-                              color: theme == o.id ? a.peach1 : a.surfaceSoft,
-                              borderRadius: BorderRadius.circular(18),
-                              border: Border.all(color: theme == o.id ? a.peach2 : const Color(0x00000000), width: 2),
+                              color: theme == o.id ? a.coralSoft : AV4.fieldFill(context, inCard: true),
+                              borderRadius: BorderRadius.circular(22),
+                              border: Border.all(color: theme == o.id ? a.coral : a.line, width: 1.5),
                             ),
                             child: Row(children: <Widget>[
                               Container(
-                                width: 56,
-                                height: 56,
+                                width: 44,
+                                height: 44,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(gradient: o.preview, borderRadius: BorderRadius.circular(14)),
                                 foregroundDecoration: BoxDecoration(
@@ -107,13 +107,13 @@ class AppearanceScreen extends ConsumerWidget {
                                   // inset 0 2px 6px rgba(0,0,0,0.08)
                                   gradient: const LinearGradient(begin: Alignment.topCenter, end: Alignment(0, -0.6), colors: <Color>[Color(0x14000000), Color(0x00000000)]),
                                 ),
-                                child: AIcon(o.icon, size: 22, color: o.ink),
+                                child: AIcon(o.icon, size: 20, color: o.ink),
                               ),
-                              const SizedBox(width: 16),
+                              const SizedBox(width: 14),
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                                  Text(o.label, style: px(14, weight: FontWeight.w700, color: theme == o.id ? a.accentInk : a.ink)),
-                                  Padding(padding: const EdgeInsets.only(top: 1), child: Text(o.desc, style: px(11.5, color: a.inkSoft))),
+                                  Text(o.label, style: AV4.text(15, weight: FontWeight.w600, color: theme == o.id ? a.coralText : a.ink)),
+                                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(o.desc, style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context)))),
                                 ]),
                               ),
                               if (theme == o.id)
@@ -123,11 +123,11 @@ class AppearanceScreen extends ConsumerWidget {
                                   curve: Curves.easeOutBack,
                                   builder: (context, v, child) => Transform.scale(scale: v, child: child),
                                   child: Container(
-                                    width: 32,
-                                    height: 32,
+                                    width: 28,
+                                    height: 28,
                                     alignment: Alignment.center,
-                                    decoration: BoxDecoration(color: a.peach2, shape: BoxShape.circle),
-                                    child: const AIcon(AIcons.check, size: 16, strokeWidth: 3, color: Color(0xFFFFFFFF)),
+                                    decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
+                                    child: AIcon(AIcons.check, size: 15, strokeWidth: 2.5, color: a.onCoral),
                                   ),
                                 ),
                             ]),
@@ -141,33 +141,33 @@ class AppearanceScreen extends ConsumerWidget {
                 delay: const Duration(milliseconds: 100),
                 child: ACard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-                    Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(tr('appearancescreen_cari_gorunus_aeba05', 'Cari Görünüş'), style: context.aText.aCardTitle)),
+                    Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(tr('appearancescreen_cari_gorunus_aeba05', 'Cari Görünüş'), style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01))),
                     VGap(gap: 12, children: <Widget>[
                       Row(children: <Widget>[
-                        sample(tr('appearancescreen_fon', 'Fon'), bg: a.bg, border: Border.all(color: a.lineStrong), ink: a.onBgSoft),
+                        sample(tr('appearancescreen_fon', 'Fon'), bg: a.bg, border: Border.all(color: a.line, width: 1.5), ink: a.onBgSoft),
                         const SizedBox(width: 8),
                         sample(tr('appearancescreen_seth', 'Səth'), bg: a.surfaceSoft, ink: a.inkSoft),
                         const SizedBox(width: 8),
                         // React bug: src/locales/az.json holds a double-encoded (mojibake) value for this key.
                         sample(currentLanguage() == 'az' ? 'Vurğu' : tr('appearancescreen_vurgu', 'Vurğu'),
-                            bg: a.peach2, ink: const Color(0xFFFFFFFF), w: FontWeight.w700),
+                            bg: a.coral, ink: a.onCoral),
                       ]),
                       Container(
-                        padding: const EdgeInsets.all(14),
-                        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: a.line)),
                         child: Row(children: <Widget>[
                           Container(
-                            width: 40,
-                            height: 40,
+                            width: 44,
+                            height: 44,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle),
-                            child: AIcon(AIcons.sun, size: 18, color: a.accentInk),
+                            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(14)),
+                            child: AIcon(AIcons.sun, size: 20, color: a.coralText),
                           ),
                           const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                              Text(tr('appearancescreen_numune_kart_1dac7f', 'Nümunə kart'), style: px(13.5, weight: FontWeight.w700, color: a.ink)),
-                              Text(tr('appearancescreen_bu_cari_temanizin_gorunusudur_2e30a3', 'Bu cari temanızın görünüşüdür'), style: px(11, color: a.inkSoft)),
+                              Text(tr('appearancescreen_numune_kart_1dac7f', 'Nümunə kart'), style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                              Text(tr('appearancescreen_bu_cari_temanizin_gorunusudur_2e30a3', 'Bu cari temanızın görünüşüdür'), style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context))),
                             ]),
                           ),
                         ]),

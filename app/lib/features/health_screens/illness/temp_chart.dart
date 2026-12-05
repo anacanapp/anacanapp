@@ -115,7 +115,7 @@ class _TempChartState extends State<TempChart> {
                     decoration: BoxDecoration(color: a.ink, borderRadius: BorderRadius.circular(10)),
                     child: Text(
                       '${formatTemp(sel.e.tempC!, widget.unit, widget.locale)} · ${fmtTime(DateTime.fromMillisecondsSinceEpoch(_ms(sel.e.at)), widget.language)}',
-                      style: px(11.5, weight: FontWeight.w700, color: a.surface, height: 1.2),
+                      style: px(11.5, weight: FontWeight.w600, color: a.surface, height: 1.2),
                     ),
                   ),
                 ),

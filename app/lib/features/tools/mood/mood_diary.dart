@@ -186,7 +186,7 @@ class _MoodDiaryState extends ConsumerState<MoodDiary> {
           ),
           AStatTileBox(
             valueSize: 17,
-            icon: AStatIcon(icon: AIcons.calendar, gradient: a.gradPeach, color: a.accentInk),
+            icon: AStatIcon(icon: AIcons.calendar, background: a.peach1, color: a.coralText),
             label: tr('mooddiary_bu_hefte_a5f60b', 'Bu həftə'),
             value: countText,
           ),
@@ -225,23 +225,28 @@ class _MoodDiaryState extends ConsumerState<MoodDiary> {
             child: Text(tr('mooddiary_bu_gun_ozunuzu_nece_hiss_edirsiniz_b2d818', 'Bu gün özünüzü necə hiss edirsiniz?'),
                 textAlign: TextAlign.center, style: AStyles.cardTitle(context)),
           ),
-          Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-            for (final m in moods)
-              ATap(
-                scale: 0.95,
-                semanticLabel: m.label,
-                selected: _mood == m.value,
-                onTap: () {
-                  _edit();
-                  setState(() => _mood = m.value);
-                },
-                child: _moodButton(context, m, _mood == m.value),
+          // v4 (MentalSaglamliq): equal tinted mood tiles, gap 8.
+          Row(children: [
+            for (var i = 0; i < moods.length; i++) ...[
+              if (i > 0) const SizedBox(width: 8),
+              Expanded(
+                child: ATap(
+                  scale: 0.95,
+                  semanticLabel: moods[i].label,
+                  selected: _mood == moods[i].value,
+                  onTap: () {
+                    _edit();
+                    setState(() => _mood = moods[i].value);
+                  },
+                  child: _moodButton(context, moods[i], _mood == moods[i].value),
+                ),
               ),
+            ],
           ]),
           if (selected != null)
             Padding(
               padding: const EdgeInsets.only(top: 10),
-              child: Text(selected.label, textAlign: TextAlign.center, style: px(12.5, weight: FontWeight.w700, color: a.accentInk)),
+              child: Text(selected.label, textAlign: TextAlign.center, style: px(14, weight: FontWeight.w600, color: a.coralText)),
             ),
         ]),
       ),
@@ -275,12 +280,12 @@ class _MoodDiaryState extends ConsumerState<MoodDiary> {
             ]),
             if (_bleeding == 'heavy')
               Container(
-                margin: const EdgeInsets.only(top: 10),
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(12)),
+                margin: const EdgeInsets.only(top: 12),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(20)),
                 child: Text(
                   '🆘 ${lifeStage == 'mommy' ? tr('mooddiary_bleeding_heavy_warning_mommy', 'Ağır qanaxma (1 saatda bir bezi doldurur və ya iri laxtalar) təhlükəli ola bilər — dərhal həkiminizlə əlaqə saxlayın.') : tr('mooddiary_bleeding_heavy_warning_bump', 'Hamiləlikdə ağır qanaxma təcili tibbi vəziyyət ola bilər — dərhal həkiminizlə və ya təcili yardımla əlaqə saxlayın.')}',
-                  style: px(12, weight: FontWeight.w600, color: a.alertInk, height: 16 / 12),
+                  style: px(13, weight: FontWeight.w500, color: a.alertInk, height: 1.5),
                 ),
               ),
           ]),
@@ -311,27 +316,18 @@ class _MoodDiaryState extends ConsumerState<MoodDiary> {
 
   Widget _moodButton(BuildContext context, _Mood m, bool on) {
     final a = context.a;
-    final (bg, border) = on ? moodToneColors(a, m.tone) : (a.surfaceSoft, const Color(0x00000000));
-    return Transform.scale(
-      scale: on ? 1.1 : 1,
-      child: Container(
-        width: 44,
-        height: 44,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(
-          color: bg,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: border, width: 2),
-          // shadow-lg
-          boxShadow: on
-              ? const [
-                  BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3),
-                  BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -4),
-                ]
-              : null,
-        ),
-        child: Text(m.emoji, style: const TextStyle(fontSize: 18, height: 1.2)),
+    // Every tile carries its tone tint; the selected one adds a 2px border in the tone colour.
+    final (bg, border) = moodToneColors(a, m.tone);
+    return AnimatedContainer(
+      duration: const Duration(milliseconds: 150),
+      height: 64,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: on ? border : const Color(0x00000000), width: 2),
       ),
+      child: Text(m.emoji, style: const TextStyle(fontSize: 24, height: 1.2)),
     );
   }
 
@@ -362,18 +358,18 @@ class _MoodDiaryState extends ConsumerState<MoodDiary> {
       for (final s in entrySymptoms)
         if (symptoms.where((o) => o.id == s).firstOrNull case final o?)
           ATagChip(
-            padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-            fontSize: 10,
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+            fontSize: 11,
             background: a.pink1,
             color: a.berryInk,
             children: [Text('${o.emoji} ${o.label}')],
           ),
       if (bleeding is String && bleeding.isNotEmpty)
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(999)),
           child: Text('🩸 ${_bleedingOptions.where((o) => o.id == bleeding).firstOrNull?.label ?? bleeding}',
-              style: px(10, weight: FontWeight.w600, color: a.alertInk)),
+              style: px(11, weight: FontWeight.w600, color: a.alertInk)),
         ),
     ];
     return AListRowBox(
@@ -386,7 +382,7 @@ class _MoodDiaryState extends ConsumerState<MoodDiary> {
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(children: [
-                Expanded(child: Text(day == null ? '${entry['log_date'] ?? ''}' : formatDatePattern(day, 'EEEE, d MMM'), style: AStyles.listTitle(context, size: 12.5))),
+                Expanded(child: Text(day == null ? '${entry['log_date'] ?? ''}' : formatDatePattern(day, 'EEEE, d MMM'), style: AStyles.listTitle(context, size: 14))),
                 for (var i = 0; i < 5; i++)
                   i < mood ? LucideFilled(AIcons.heart, size: 13, color: a.pink2) : AIcon(AIcons.heart, size: 13, color: a.lineStrong),
               ]),
@@ -417,20 +413,20 @@ class _MoodDiaryState extends ConsumerState<MoodDiary> {
                 style: AStyles.ctaText(context)),
           ),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(a.radiusSm)),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(20)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('💡', style: TextStyle(fontSize: 15, height: 1)),
               const SizedBox(width: 9),
               Expanded(
                 child: Text.rich(
                   TextSpan(children: [
-                    TextSpan(text: tr('mooddiary_meslehet_6a93f2', 'Məsləhət:'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(text: tr('mooddiary_meslehet_6a93f2', 'Məsləhət:'), style: const TextStyle(fontWeight: FontWeight.w600)),
                     TextSpan(
                         text:
                             ' ${tr('mooddiary_yorgunluq_hiss_etdiyiniz_gunle_478815', 'Yorğunluq hiss etdiyiniz günlərdə istirahət etməyi unutmayın. Hamiləlik zamanı bədəninizin ehtiyaclarına qulaq asmaq vacibdir.')}'),
                   ]),
-                  style: px(12, color: a.bodyText, height: 1.6),
+                  style: px(13, color: a.bodyText, height: 1.55),
                 ),
               ),
             ]),
@@ -474,14 +470,13 @@ class _MoodDiaryState extends ConsumerState<MoodDiary> {
             constraints: const BoxConstraints(maxWidth: 26),
             height: barMax * v,
             decoration: BoxDecoration(
-              color: mood != 0 ? null : a.surfaceSoft,
-              gradient: mood != 0 ? a.gradPink : null,
-              borderRadius: const BorderRadius.vertical(top: Radius.circular(6), bottom: Radius.circular(3)),
+              color: mood != 0 ? a.coral : a.surfaceSoft,
+              borderRadius: const BorderRadius.vertical(top: Radius.circular(10), bottom: Radius.circular(4)),
             ),
           ),
         ),
         const SizedBox(height: gap),
-        SizedBox(height: labelHeight, child: Text(day, maxLines: 1, style: px(9.5, weight: FontWeight.w700, color: a.inkFaint))),
+        SizedBox(height: labelHeight, child: Text(day, maxLines: 1, style: px(11, weight: FontWeight.w600, color: a.inkSoft))),
       ]);
     });
   }

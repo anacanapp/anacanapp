@@ -245,13 +245,15 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
         child: GestureDetector(
           key: const ValueKey('maternity-calculate'),
           onTap: canCalculate ? () => _calculate(rule, isAz, benefits.config) : null,
+          // v4 main action: solid #D93A40 pill, height 60, coral shadow, white 16px w600.
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-            decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+            height: 60,
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(30), boxShadow: canCalculate ? a.coralShadow : null),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-              const AIcon(AIcons.calculator, size: 17, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-              const SizedBox(width: 6),
-              Text(tr('maternitycalculator_calculate_3c7a2d', 'Hesabla'), style: px(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+              AIcon(AIcons.calculator, size: 18, strokeWidth: 1.8, color: a.onCoral),
+              const SizedBox(width: 8),
+              Text(tr('maternitycalculator_calculate_3c7a2d', 'Hesabla'), style: px(16, weight: FontWeight.w600, color: a.onCoral, height: 1.2)),
             ]),
           ),
         ),
@@ -282,8 +284,8 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
                 Padding(
                   padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
                   child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(20)),
                     child: MarkdownContent(content: guidelines[i].content),
                   ),
                 ),
@@ -295,9 +297,9 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
             marginTop: 12,
             leading: const AIcon(AIcons.circleHelp, size: 15),
             child: Text.rich(TextSpan(children: [
-              TextSpan(text: tr('maternitycalculator_elave_melumat_ucun_9e3dfc', 'Əlavə məlumat üçün'), style: const TextStyle(fontWeight: FontWeight.w800)),
+              TextSpan(text: tr('maternitycalculator_elave_melumat_ucun_9e3dfc', 'Əlavə məlumat üçün'), style: const TextStyle(fontWeight: FontWeight.w600)),
               TextSpan(text: ' — ${tr('maternitycalculator_dsmf_qaynar_xetti_d8e628', 'DSMF qaynar xətti:')} '),
-              const TextSpan(text: '142', style: TextStyle(fontWeight: FontWeight.w800)),
+              const TextSpan(text: '142', style: TextStyle(fontWeight: FontWeight.w600)),
             ])),
           ),
       ]),
@@ -310,9 +312,11 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
           eyebrow: '${localizedCountryName(country, language)} ${rule.flag}',
           title: tr('maternitycalculator_title_3c7a2d', 'Dekret Kalkulyatoru'),
         ),
+        // v4 segmented tabs: height 52, padding 4, translucent white track.
         Container(
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+          height: 52,
+          padding: const EdgeInsets.all(4),
+          decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(26)),
           child: Row(children: [
             Expanded(child: _tabButton(context, 'calculator', AIcons.calculator, tr('maternitycalculator_calculate_3c7a2d', 'Hesabla'))),
             Expanded(child: _tabButton(context, 'guide', AIcons.fileText, tr('maternitycalculator_beledci_013a52', 'Bələdçi'))),
@@ -327,17 +331,17 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
   Widget _tabButton(BuildContext context, String id, AIconData icon, String label) {
     final a = context.a;
     final on = _tab == id;
-    final color = on ? a.accentInk : a.inkSoft;
+    final color = on ? a.coralText : a.inkSoft;
     return GestureDetector(
       key: ValueKey('maternity-tab-$id'),
       onTap: () => setState(() => _tab = id),
       child: Container(
-        padding: const EdgeInsets.symmetric(vertical: 6),
-        decoration: BoxDecoration(color: on ? a.peach1 : null, borderRadius: BorderRadius.circular(999)),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: on ? a.surface : null, borderRadius: BorderRadius.circular(22)),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          AIcon(icon, size: 14, color: color),
-          const SizedBox(width: 6),
-          Text(label, style: px(11.5, weight: FontWeight.w700, color: color)),
+          AIcon(icon, size: 16, strokeWidth: 1.8, color: color),
+          const SizedBox(width: 8),
+          Text(label, style: px(14, weight: FontWeight.w600, color: color, height: 1.2)),
         ]),
       ),
     );
@@ -350,16 +354,17 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
       key: ValueKey('maternity-role-$role'),
       onTap: () => setState(() => _role = role),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
+        // v4 choice tile: radius 22, selected = 1.5px coral border + coral tint.
         decoration: BoxDecoration(
-          color: on ? a.tagOnBg : a.surfaceSoft,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: on ? a.peach2 : a.line, width: 1.5),
+          color: on ? a.peach1 : a.surfaceSoft,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: on ? a.coral : const Color(0x00000000), width: 1.5),
         ),
         child: Column(children: [
-          Text(emoji, style: const TextStyle(fontSize: 20)),
-          const SizedBox(height: 4),
-          Text(label, style: px(12, weight: on ? FontWeight.w700 : FontWeight.w600, color: on ? a.accentInk : a.ink)),
+          Text(emoji, style: const TextStyle(fontSize: 22)),
+          const SizedBox(height: 6),
+          Text(label, style: px(14, weight: FontWeight.w600, color: on ? a.coralText : a.ink, height: 1.2)),
         ]),
       ),
     );
@@ -373,19 +378,19 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
       key: ValueKey('maternity-type-$value'),
       onTap: () => setState(() => _pregnancyType = value),
       child: Container(
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         decoration: BoxDecoration(
-          color: on ? a.tagOnBg : a.surfaceSoft,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: on ? a.peach2 : a.line, width: 1.5),
+          color: on ? a.peach1 : a.surfaceSoft,
+          borderRadius: BorderRadius.circular(22),
+          border: Border.all(color: on ? a.coral : const Color(0x00000000), width: 1.5),
         ),
         child: Row(children: [
           Container(
-            width: 16,
-            height: 16,
+            width: 20,
+            height: 20,
             alignment: Alignment.center,
-            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: context.tokens.shadcn.primary)),
-            child: on ? Container(width: 8, height: 8, decoration: BoxDecoration(shape: BoxShape.circle, color: context.tokens.shadcn.primary)) : null,
+            decoration: BoxDecoration(shape: BoxShape.circle, border: Border.all(color: on ? a.coral : a.lineStrong, width: 1.5)),
+            child: on ? Container(width: 10, height: 10, decoration: BoxDecoration(shape: BoxShape.circle, color: a.coral)) : null,
           ),
           const SizedBox(width: 12),
           Text(icon, style: const TextStyle(fontSize: 24)),
@@ -405,10 +410,12 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
     final a = context.a;
     final x = context.aText;
     final example = const {'AZN': '800', 'TRY': '20000', 'RUB': '50000', 'USD': '2000', 'EUR': '2000', 'GBP': '1800', 'AED': '8000'}[currency] ?? '1000';
-    final style = px(15, weight: FontWeight.w700, color: a.ink);
+    final style = px(15, weight: FontWeight.w600, color: a.ink);
+    // v4 input inside a card: soft bg, 1px line border, pill.
     return Container(
-      padding: const EdgeInsetsDirectional.fromSTEB(14, 13, 14, 13),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.lineStrong)),
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsetsDirectional.fromSTEB(20, 14, 20, 14),
+      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(26), border: Border.all(color: a.line)),
       child: Row(children: [
         Expanded(
           child: Material(
@@ -420,7 +427,7 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
               inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.eE+-]'))],
               onChanged: (_) => setState(() {}),
               style: style,
-              cursorColor: a.peach2,
+              cursorColor: a.coral,
               decoration: InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
@@ -453,7 +460,7 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
     Widget infoCard(Gradient grad, Color ink, AIconData icon, Widget title, String text) => ACard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [PListIcon(gradient: grad, child: AIcon(icon, size: 17, strokeWidth: 2, color: ink)), const SizedBox(width: 13), Expanded(child: title)]),
-            Padding(padding: const EdgeInsets.only(top: 10), child: Text(text, style: px(12.5, color: a.inkSoft, height: 1.65))),
+            Padding(padding: const EdgeInsets.only(top: 10), child: Text(text, style: px(13, color: a.bodyText, height: 1.55))),
           ]),
         );
     final paternity = rule.paternity;
@@ -462,7 +469,8 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
     final eddDate = jsParseDate(_edd);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       PCta(
-        gradient: a.gradGreen,
+        // v4: flat green tint card.
+        gradient: _tint(a.green1),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           PCtaBadge(
             background: a.chipOverlay,
@@ -510,7 +518,7 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
         _money(context, benefit)
       else
         infoCard(
-          a.gradYellow,
+          _tint(a.yellow1),
           a.warnInk,
           AIcons.banknote,
           Text(tr('payment_rules', 'Ödəniş Qaydaları'), style: x.aListTitle),
@@ -519,7 +527,7 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
       if (rule.tenureRequirementMonths != null && rule.tenureRequirementMonths! > 0) ...[
         const SizedBox(height: 12),
         infoCard(
-          a.gradBlue,
+          _tint(a.blue1),
           a.blueInk,
           AIcons.circleCheck,
           Text(tr('maternity_is_staji_telebi', 'İş Stajı Tələbi'), style: x.aListTitle),
@@ -530,7 +538,7 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
       if (parental != null && (parental['months'] as num? ?? 0) > 0) ...[
         const SizedBox(height: 12),
         infoCard(
-          a.gradLav,
+          _tint(a.lav1),
           a.lavInk,
           AIcons.baby,
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -570,7 +578,7 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
           child: Row(children: [
             Expanded(child: Text(tr('total_payment', 'Yekun Ödəniş'), style: x.aListTitle.copyWith(color: a.greenInk))),
             Text('${localeNumber((b['totalBenefit'] as num?) ?? 0)} $currency',
-                key: const ValueKey('maternity-total-payment'), style: x.heading(px(19, weight: FontWeight.w800, color: a.greenInk))),
+                key: const ValueKey('maternity-total-payment'), style: x.heading(px(20, weight: FontWeight.w700, color: a.greenInk, ls: -0.02))),
           ]),
         ),
         Container(
@@ -581,7 +589,7 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Text.rich(TextSpan(style: x.aListSub, children: [
-                  TextSpan(text: trInline('MaternityCalculator.tsx', 'Formula:'), style: TextStyle(color: a.ink, fontWeight: FontWeight.w700)),
+                  TextSpan(text: trInline('MaternityCalculator.tsx', 'Formula:'), style: TextStyle(color: a.ink, fontWeight: FontWeight.w600)),
                   TextSpan(text: ' $formula'),
                 ])),
               ),
@@ -602,3 +610,6 @@ class _MaternityCalculatorState extends ConsumerState<MaternityCalculator> {
     );
   }
 }
+
+/// Single-colour gradient (v4 tints in slots that take a [Gradient]).
+Gradient _tint(Color c) => LinearGradient(colors: [c, c]);

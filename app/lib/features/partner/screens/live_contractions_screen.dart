@@ -63,7 +63,7 @@ class LiveContractionsScreen extends ConsumerWidget {
     Widget statCard(String value, String label) => PartnerCard(
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 8),
           child: Column(children: [
-            Text(value, textAlign: TextAlign.center, style: pText(20, weight: FontWeight.w900, color: a.ink)),
+            Text(value, textAlign: TextAlign.center, style: pText(20, weight: FontWeight.w600, color: a.ink)),
             Text(label, textAlign: TextAlign.center, style: pText(9.5, weight: FontWeight.w600, color: a.inkSoft)),
           ]),
         );
@@ -91,7 +91,7 @@ class LiveContractionsScreen extends ConsumerWidget {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   gradient: a.alertBg,
-                  borderRadius: BorderRadius.circular(a.radiusMd),
+                  borderRadius: BorderRadius.circular(24),
                   // 1.5px solid rgba(177,39,91,0.4) (LiveContractionsScreen.tsx:131)
                   border: Border.all(color: const Color(0x66B1275B), width: 1.5),
                 ),
@@ -108,7 +108,7 @@ class LiveContractionsScreen extends ConsumerWidget {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('usepartnernotifications_5_1_1_qaydasi_976061', '⚠️ 5-1-1 Qaydası!'), style: pText(14.5, weight: FontWeight.w800, color: a.alertInk)),
+                      Text(tr('usepartnernotifications_5_1_1_qaydasi_976061', '⚠️ 5-1-1 Qaydası!'), style: pText(14.5, weight: FontWeight.w600, color: a.alertInk)),
                       Text(tr('partnerv2_511_izah', 'Sancılar sıxlaşıb — xəstəxanaya hazırlaş!'), style: pText(11.5, color: a.alertSoft)),
                     ]),
                   ),
@@ -134,7 +134,7 @@ class LiveContractionsScreen extends ConsumerWidget {
               child: Text(
                 '${tr('partnerv2_son_sanci', 'Son sancı')}: ${minutesSinceLast < 1 ? tr('partnerv2_indice', 'İndicə') : '$minutesSinceLast ${tr('partnerv2_deq_evvel', 'dəq əvvəl')}'}',
                 textAlign: TextAlign.center,
-                style: pText(12, weight: FontWeight.w700, color: a.alertInk),
+                style: pText(12, weight: FontWeight.w600, color: a.alertInk),
               ),
             ),
           ],
@@ -170,7 +170,7 @@ class LiveContractionsScreen extends ConsumerWidget {
                         Expanded(child: Text(fmtTime(c['start_time']), style: pText(12.5, weight: FontWeight.w600, color: a.ink))),
                         if (c['duration_seconds'] is num && (c['duration_seconds'] as num) > 0) ...[
                           const SizedBox(width: 10),
-                          Text(fmtContractionDuration(c['duration_seconds'] as num), style: pText(11, weight: FontWeight.w700, color: a.inkSoft)),
+                          Text(fmtContractionDuration(c['duration_seconds'] as num), style: pText(11, weight: FontWeight.w600, color: a.inkSoft)),
                         ],
                         if (c['interval_seconds'] is num && (c['interval_seconds'] as num) > 0) ...[
                           const SizedBox(width: 10),

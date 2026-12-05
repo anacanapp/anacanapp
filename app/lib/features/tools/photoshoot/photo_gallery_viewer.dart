@@ -13,7 +13,7 @@ import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../services/native/media_natives.dart' show saveImageToPhotoLibrary;
 import '../../../services/native/mobile_host.dart' show isMobileHost;
-import '../../settings/ui/settings_ui.dart' show ALoader, px;
+import '../../settings/ui/settings_ui.dart' show ALoader;
 import '../media_common/media_ports.dart';
 
 /// `{ id, url, theme?, createdAt? }`.
@@ -129,19 +129,19 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
               constraints: const BoxConstraints(maxWidth: 384),
               margin: const EdgeInsets.symmetric(horizontal: 16),
               padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(color: ctx.tokens.shadcn.background, borderRadius: BorderRadius.circular(24)),
+              decoration: BoxDecoration(color: ctx.a.surface, borderRadius: BorderRadius.circular(28), boxShadow: ctx.a.liftShadow),
               child: Column(
                 mainAxisSize: MainAxisSize.min,
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
                   Text(
                     tr('photogalleryviewer_sekli_silmek_isteyirsiniz_87c14d', 'Şəkli silmək istəyirsiniz?'),
-                    style: px(18, weight: FontWeight.w600, color: ctx.tokens.shadcn.foreground),
+                    style: V4.t(18, weight: FontWeight.w600, color: ctx.a.ink, height: 1.3),
                   ),
                   const SizedBox(height: 8),
                   Text(
                     tr('photogalleryviewer_bu_emeliyyat_geri_alina_bilmez_cdab6e', 'Bu əməliyyat geri alına bilməz. Şəkil həmişəlik silinəcək.'),
-                    style: px(14, color: ctx.tokens.shadcn.mutedForeground),
+                    style: V4.t(14, color: ctx.a.bodyText, height: 1.5),
                   ),
                   const SizedBox(height: 16),
                   Row(
@@ -150,15 +150,12 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
                         child: GestureDetector(
                           onTap: () => Navigator.of(ctx).pop(false),
                           child: Container(
-                            height: 48,
+                            height: 52,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(16),
-                              border: Border.all(color: ctx.tokens.shadcn.input),
-                            ),
+                            decoration: BoxDecoration(color: ctx.a.coralSoft, borderRadius: BorderRadius.circular(999)),
                             child: Text(
                               tr('photogalleryviewer_legv_et_b5e49c', 'Ləğv et'),
-                              style: px(14, weight: FontWeight.w500, color: ctx.tokens.shadcn.foreground),
+                              style: V4.t(15, weight: FontWeight.w600, color: ctx.a.coralText),
                             ),
                           ),
                         ),
@@ -169,12 +166,12 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
                           key: const ValueKey('gallery-confirm-delete'),
                           onTap: () => Navigator.of(ctx).pop(true),
                           child: Container(
-                            height: 48,
+                            height: 52,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: const Color(0xFFEF4444), borderRadius: BorderRadius.circular(16)), // bg-red-500
+                            decoration: BoxDecoration(color: ctx.a.coral, borderRadius: BorderRadius.circular(999)),
                             child: Text(
                               tr('common_sil', 'Sil'),
-                              style: px(14, weight: FontWeight.w500, color: const Color(0xFFFFFFFF)),
+                              style: V4.t(15, weight: FontWeight.w600, color: ctx.a.onCoral),
                             ),
                           ),
                         ),
@@ -252,7 +249,7 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
         alignment: Alignment.center,
         decoration: BoxDecoration(
           color: const Color(0x80000000),
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(28),
           border: Border.all(color: border),
         ),
         child: Row(
@@ -263,7 +260,7 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
               const SizedBox(width: 8),
               Text(
                 label,
-                style: px(14, weight: FontWeight.w500, color: color),
+                style: V4.t(15, weight: FontWeight.w600, color: color),
               ),
             ],
           ],
@@ -300,7 +297,7 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
                         scale: i == _index && _zoomed ? 1.5 : 1,
                         duration: const Duration(milliseconds: 300),
                         child: ClipRRect(
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(22),
                           child: Image.network(_photos[i].url, fit: BoxFit.contain, errorBuilder: (_, _, _) => const SizedBox()),
                         ),
                       ),
@@ -322,7 +319,7 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
                     decoration: BoxDecoration(color: const Color(0x80000000), borderRadius: BorderRadius.circular(999)),
                     child: Text(
                       '${_index + 1} / ${_photos.length}',
-                      style: px(14, weight: FontWeight.w500, color: const Color(0xFFFFFFFF)),
+                      style: V4.t(14, weight: FontWeight.w600, color: const Color(0xFFFFFFFF)),
                     ),
                   ),
                   const Spacer(),

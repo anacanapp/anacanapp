@@ -40,7 +40,7 @@ class ProfileRows extends StatelessWidget {
         if (title != null)
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 4, 4, 8),
-            child: Text(cssUpper(title!), style: px(12, weight: FontWeight.w800, color: a.inkSoft, ls: 0.06)),
+            child: Text(cssUpper(title!), style: px(12, weight: FontWeight.w600, color: a.inkSoft, ls: 0.06)),
           ),
         ACard(
           variant: ACardVariant.list,
@@ -144,12 +144,12 @@ class ProfileTabs extends StatelessWidget {
                 : Text(emoji, style: const TextStyle(fontSize: 34, height: 1.2)),
           ),
           const SizedBox(height: 6 + 4),
-          Text(name, textAlign: TextAlign.center, style: px(19, weight: FontWeight.w700, color: a.ink, ls: -0.02)),
+          Text(name, textAlign: TextAlign.center, style: px(19, weight: FontWeight.w600, color: a.ink, ls: -0.02)),
           const SizedBox(height: 6),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
             decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
-            child: Text(badge, style: px(12, weight: FontWeight.w800, color: a.peachInk)),
+            child: Text(badge, style: px(12, weight: FontWeight.w600, color: a.peachInk)),
           ),
           const SizedBox(height: 6 + 4),
           Semantics(
@@ -161,7 +161,7 @@ class ProfileTabs extends StatelessWidget {
               child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
                 AIcon(AIcons.squarePen, size: 14, strokeWidth: 2.2, color: a.coralText),
                 const SizedBox(width: 6),
-                Text(tr('profiletabs_edit', 'Profili redaktə et'), style: px(13, weight: FontWeight.w800, color: a.coralText)),
+                Text(tr('profiletabs_edit', 'Profili redaktə et'), style: px(13, weight: FontWeight.w600, color: a.coralText)),
               ]),
             ),
           ),
@@ -257,7 +257,7 @@ class _TabStripState extends State<_TabStrip> with SingleTickerProviderStateMixi
                     child: Text(
                       widget.tabs[i].$2,
                       textAlign: TextAlign.center,
-                      style: px(13.5, weight: i == widget.activeIndex ? FontWeight.w900 : FontWeight.w800, color: i == widget.activeIndex ? a.onDeep : a.ink),
+                      style: px(13.5, weight: i == widget.activeIndex ? FontWeight.w600 : FontWeight.w600, color: i == widget.activeIndex ? a.onDeep : a.ink),
                     ),
                   ),
                 ),

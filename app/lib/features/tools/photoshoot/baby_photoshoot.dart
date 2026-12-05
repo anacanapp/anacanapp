@@ -637,9 +637,16 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
     ),
   );
 
-  BoxDecoration _off(BuildContext context) => BoxDecoration(color: const Color(0xFFFBF5F3), borderRadius: BorderRadius.circular(16));
+  BoxDecoration _off(BuildContext context) =>
+      BoxDecoration(color: context.a.surfaceSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: context.a.surfaceSoft, width: 1.5));
   BoxDecoration _on(BuildContext context) =>
-      BoxDecoration(color: V4.primary, borderRadius: BorderRadius.circular(16), boxShadow: [v4Shadow(8, 18, const Color(0x4DD93A40))]);
+      BoxDecoration(color: context.a.coral, borderRadius: BorderRadius.circular(16), boxShadow: context.a.coralShadow);
+  /// v4 "alternate selected": tint background + 1.5px coral border.
+  BoxDecoration _onSoft(BuildContext context) => BoxDecoration(
+        color: context.a.coralSoft,
+        borderRadius: BorderRadius.circular(16),
+        border: Border.all(color: context.a.coral, width: 1.5),
+      );
 
   Widget _stepPhoto(BuildContext context, bool isPremium) {
     final a = context.a;
@@ -915,7 +922,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                         key: ValueKey('photo-style-${s.id}'),
                         padding: const EdgeInsets.all(12),
                         decoration: _c.imageStyle == s.id
-                            ? BoxDecoration(gradient: a.gradLav, borderRadius: BorderRadius.circular(12), boxShadow: a.cardShadow)
+                            ? _onSoft(context)
                             : _off(context),
                         child: Column(
                           children: [
@@ -924,7 +931,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                             Text(
                               s.name,
                               textAlign: TextAlign.center,
-                              style: px(9, weight: FontWeight.w600, color: _c.imageStyle == s.id ? a.lavInk : a.ink, height: 1.25),
+                              style: V4.t(11, weight: FontWeight.w600, color: _c.imageStyle == s.id ? a.coralText : a.ink, height: 1.25),
                             ),
                           ],
                         ),
@@ -943,7 +950,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
             children: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Text('${categoryEmoji(entry.key)}${entry.key}', style: AStyles.listTitle(context)),
+                child: Text('${categoryEmoji(entry.key)}${entry.key}', style: V4.t(16, weight: FontWeight.w600, color: a.ink)),
               ),
               AGridCols(
                 columns: 4,
@@ -959,7 +966,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                           key: ValueKey('photo-bg-${bg.id}'),
                           padding: const EdgeInsets.all(8),
                           decoration: _c.background == bg.id
-                              ? BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(12), boxShadow: a.cardShadow)
+                              ? _onSoft(context)
                               : _off(context),
                           child: Stack(
                             clipBehavior: Clip.none,
@@ -973,10 +980,10 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                     textAlign: TextAlign.center,
-                                    style: px(
-                                      8,
+                                    style: V4.t(
+                                      10.5,
                                       weight: FontWeight.w600,
-                                      color: _c.background == bg.id ? a.accentInk : a.ink,
+                                      color: _c.background == bg.id ? a.coralText : a.ink,
                                       height: 1.25,
                                     ),
                                   ),
@@ -1032,9 +1039,9 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
       padding: const EdgeInsets.only(bottom: 12),
       child: Row(
         children: [
-          AIcon(icon, size: 20, color: color),
-          const SizedBox(width: 8),
-          Text(title, style: AStyles.listTitle(context)),
+          V4IconTile(icon: icon, size: 36, radius: 12, iconSize: 18, tint: a.surfaceSoft, ink: color),
+          const SizedBox(width: 10),
+          Text(title, style: V4.t(16, weight: FontWeight.w600, color: a.ink)),
         ],
       ),
     );
@@ -1056,20 +1063,20 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                     child: Column(
                       children: [
                         Container(
-                          width: 32,
-                          height: 32,
+                          width: 36,
+                          height: 36,
                           decoration: BoxDecoration(
                             shape: BoxShape.circle,
                             gradient: photoshootGradient(list[i].hex),
                             boxShadow: selected == list[i].id
-                                ? [BoxShadow(color: a.surface, spreadRadius: 2), BoxShadow(color: a.peach2, spreadRadius: 4)]
+                                ? [BoxShadow(color: a.surface, spreadRadius: 2), BoxShadow(color: a.coral, spreadRadius: 4)]
                                 : null,
                           ),
                         ),
                         const SizedBox(height: 4),
                         Text(
                           list[i].name,
-                          style: px(9, weight: FontWeight.w600, color: a.ink),
+                          style: V4.t(11, weight: FontWeight.w600, color: selected == list[i].id ? a.coralText : a.ink),
                         ),
                       ],
                     ),
@@ -1125,10 +1132,10 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                               hairStyles[i].name,
                               maxLines: 1,
                               overflow: TextOverflow.ellipsis,
-                              style: px(
-                                8,
+                              style: V4.t(
+                                10.5,
                                 weight: FontWeight.w600,
-                                color: _c.hairStyle == hairStyles[i].id ? const Color(0xFFFFFFFF) : a.ink,
+                                color: _c.hairStyle == hairStyles[i].id ? a.onCoral : a.ink,
                               ),
                             ),
                           ],
@@ -1166,7 +1173,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                             maxLines: 1,
                             overflow: TextOverflow.ellipsis,
                             textAlign: TextAlign.center,
-                            style: px(7, weight: FontWeight.w600, color: _c.outfit == o.id ? const Color(0xFFFFFFFF) : a.ink, height: 1.25),
+                            style: V4.t(10, weight: FontWeight.w600, color: _c.outfit == o.id ? a.onCoral : a.ink, height: 1.25),
                           ),
                         ],
                       ),

@@ -113,7 +113,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
     }
     if (user != null && q.isLoading) {
       return AScope(
-        child: ColoredBox(color: a.bg, child: Center(child: ARingSpinner(size: 32, color: a.peach2))),
+        child: ColoredBox(color: AV4.dark(context) ? a.bg : const Color(0x00000000), child: Center(child: ARingSpinner(size: 32, color: a.peach2))),
       );
     }
     final s = q.data ?? const NotificationSettings();
@@ -125,14 +125,16 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
           disabled: disabled,
           onChanged: onChanged ?? (v) => unawaited(_updateNotification(key, v)),
         );
-    Widget chevron({Color? color, double size = 18}) => AIcon(AIcons.chevronRight, size: size, color: color ?? a.inkFaint, mirrorInRtl: true);
+    Widget chevron({Color? color, double size = 18}) => AIcon(AIcons.chevronRight, size: size, color: color ?? a.inkSoft, mirrorInRtl: true);
     Widget timeBox(String key, String value, ValueChanged<String> onPicked) => GestureDetector(
           key: ValueKey<String>('settings-$key'),
           onTap: () => _pickTime(value, onPicked),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(10)),
-            child: Text(value, style: px(13, weight: FontWeight.w600, color: a.ink)),
+            height: 34,
+            alignment: Alignment.center,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(17)),
+            child: Text(value, style: AV4.text(13.5, weight: FontWeight.w600, color: a.coralText)),
           ),
         );
     final pt = privacyText;
@@ -140,7 +142,7 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
@@ -164,21 +166,21 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   dy: -10,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-                    decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(a.radiusMd)),
+                    decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(24)),
                     child: Row(children: <Widget>[
                       AIcon(AIcons.smartphone, size: 18, color: a.warnInk),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                          Text(tr('settingsscreen_web_rejiminde_calisirsiniz_157028', 'Web rejimində çalışırsınız'), style: px(13, weight: FontWeight.w700, color: a.warnInk)),
-                          Opacity(opacity: 0.8, child: Text(tr('settingsscreen_bildirisler_yalniz_mobil_tetbiqde_isleyi_64cd56', 'Bildirişlər yalnız mobil tətbiqdə işləyir'), style: px(11, color: a.warnInk))),
+                          Text(tr('settingsscreen_web_rejiminde_calisirsiniz_157028', 'Web rejimində çalışırsınız'), style: AV4.text(14, weight: FontWeight.w600, color: a.warnInk)),
+                          Opacity(opacity: 0.85, child: Text(tr('settingsscreen_bildirisler_yalniz_mobil_tetbiqde_isleyi_64cd56', 'Bildirişlər yalnız mobil tətbiqdə işləyir'), style: AV4.text(12.5, color: a.warnInk))),
                         ]),
                       ),
                     ]),
                   ),
                 ),
               SettingsSectionCard(title: tr('settingsscreen_bildirisler_54eb88', 'Bildirişlər'), children: <Widget>[
-                SettingRow(icon: AIcons.bell, label: tr('settingsscreen_bildirisler_54eb88', 'Bildirişlər'), description: tr('settingsscreen_butun_bildirisleri_aktivlesdirin_beb91d', 'Bütün bildirişləri aktivləşdirin'), tintBg: a.peach1, tintInk: a.accentInk, trailing: sw('notifications_enabled', s.notificationsEnabled)),
+                SettingRow(icon: AIcons.bell, label: tr('settingsscreen_bildirisler_54eb88', 'Bildirişlər'), description: tr('settingsscreen_butun_bildirisleri_aktivlesdirin_beb91d', 'Bütün bildirişləri aktivləşdirin'), tintBg: a.coralSoft, tintInk: a.coralText, trailing: sw('notifications_enabled', s.notificationsEnabled)),
                 SettingRow(icon: AIcons.volume2, label: tr('settingsscreen_ses_9b06b5', 'Səs'), description: tr('settingsscreen_bildiris_sesleri_fc9269', 'Bildiriş səsləri'), tintBg: a.blue1, tintInk: a.blueInk, trailing: sw('sound_enabled', s.soundEnabled, disabled: off)),
                 SettingRow(icon: AIcons.vibrate, label: tr('settingsscreen_titreme_6c5b87', 'Titrəmə'), description: tr('settingsscreen_titreme_bildirisleri_bdf642', 'Titrəmə bildirişləri'), tintBg: a.lav1, tintInk: a.lavInk, trailing: sw('vibration_enabled', s.vibrationEnabled, disabled: off)),
               ]),
@@ -218,15 +220,15 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
               SettingsSectionCard(title: tr('settingsscreen_xatirlatmalar_ddd8e7', 'Xatırlatmalar'), children: <Widget>[
                 SettingRow(icon: AIcons.droplets, label: tr('settingsscreen_su_xatirlatmasi_ca127e', 'Su xatırlatması'), description: tr('settingsscreen_her_2_saatda_bir_08_00_20_00_bc7ea9', 'Hər 2 saatda bir (08:00-20:00)'), tintBg: a.blue1, tintInk: a.blueInk, trailing: sw('water_reminder', s.waterReminder, disabled: off)),
                 SettingRow(icon: AIcons.pill, label: tr('settingsscreen_vitamin_xatirlatmasi_531a3d', 'Vitamin xatırlatması'), description: '${tr('settingsscreen_every_day_at', 'Hər gün saat')} ${s.vitaminTime}', tintBg: a.green1, tintInk: a.greenInk, trailing: sw('vitamin_reminder', s.vitaminReminder, disabled: off)),
-                SettingRow(icon: AIcons.dumbbell, label: tr('settingsscreen_mesq_xatirlatmasi_399c4f', 'Məşq xatırlatması'), description: tr('settingsscreen_b_e_c_c_gunleri_saat_10_00_40d25b', 'B.e., Ç., C. günləri saat 10:00'), tintBg: a.peach1, tintInk: a.accentInk, trailing: sw('exercise_reminder', s.exerciseReminder, disabled: off)),
+                SettingRow(icon: AIcons.dumbbell, label: tr('settingsscreen_mesq_xatirlatmasi_399c4f', 'Məşq xatırlatması'), description: tr('settingsscreen_b_e_c_c_gunleri_saat_10_00_40d25b', 'B.e., Ç., C. günləri saat 10:00'), tintBg: a.coralSoft, tintInk: a.coralText, trailing: sw('exercise_reminder', s.exerciseReminder, disabled: off)),
               ]),
               SettingsSectionCard(title: tr('settingsscreen_push_bildirisleri_c44832', 'Push Bildirişləri'), children: <Widget>[
                 SettingRow(
                   icon: AIcons.bell,
                   label: tr('settingsscreen_push_bildirisler_e7cb34', 'Push bildirişlər'),
                   description: tr('settingsscreen_tetbiq_bagli_olsa_bele_bildiris_alin_01f6eb', 'Tətbiq bağlı olsa belə bildiriş alın'),
-                  tintBg: a.peach1,
-                  tintInk: a.accentInk,
+                  tintBg: a.coralSoft,
+                  tintInk: a.coralText,
                   trailing: sw('push_enabled', push.pushEnabled, onChanged: (v) {
                     unawaited(_actions.updatePushSetting('push_enabled', v));
                     toasts(context).success(v ? tr('settingsscreen_push_bildirisler_aktivlesdiril_9147d9', 'Push bildirişlər aktivləşdirildi') : tr('settingsscreen_push_bildirisler_deaktiv_edild_e3832a', 'Push bildirişlər deaktiv edildi'));
@@ -262,9 +264,9 @@ class _SettingsScreenState extends ConsumerState<SettingsScreen> {
                   trailing: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
                     if (_lockActive) ...<Widget>[
                       Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                         decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(999)),
-                        child: Text(tr('paywall_aktiv', 'Aktiv'), style: px(10, weight: FontWeight.w800, color: a.greenInk)),
+                        child: Text(tr('paywall_aktiv', 'Aktiv'), style: AV4.text(11.5, weight: FontWeight.w600, color: a.greenInk)),
                       ),
                       const SizedBox(width: 6),
                     ],
@@ -319,18 +321,24 @@ class SettingsSectionCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    return Container(
-      clipBehavior: Clip.antiAlias,
-      padding: const EdgeInsets.only(bottom: 4),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow),
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-        Padding(
-          padding: const EdgeInsets.fromLTRB(16, 14, 16, 4),
-          child: Text(cssUpper(title), style: px(10.5, weight: FontWeight.w800, color: a.inkSoft, ls: 0.08)),
-        ),
-        ...children,
-      ]),
-    );
+    // v4 (Profil artboard): 18px w600 section title above a white radius-24 list card; rows split by 1px lines.
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: <Widget>[
+      Padding(
+        padding: const EdgeInsets.fromLTRB(2, 10, 2, 10),
+        child: Semantics(header: true, child: Text(title, style: AV4.text(18, weight: FontWeight.w600, color: a.onBg, ls: -0.01, height: 1.25))),
+      ),
+      Container(
+        clipBehavior: Clip.antiAlias,
+        padding: const EdgeInsets.symmetric(vertical: 2),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+          for (var i = 0; i < children.length; i++) ...<Widget>[
+            if (i > 0) Container(height: 1, color: a.line),
+            children[i],
+          ],
+        ]),
+      ),
+    ]);
   }
 }
 
@@ -351,24 +359,25 @@ class SettingRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     Widget row = Padding(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
       child: Row(children: <Widget>[
+        // v4 icon tile: 44px, radius 14, tint background + tint ink icon.
         Container(
-          width: 36,
-          height: 36,
+          width: 44,
+          height: 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: danger ? null : (tintBg ?? a.surfaceSoft),
-            gradient: danger ? a.alertBg : null,
-            borderRadius: BorderRadius.circular(12),
+            color: danger ? a.pink1 : (tintBg ?? a.surfaceSoft),
+            borderRadius: BorderRadius.circular(14),
           ),
-          child: AIcon(icon, size: 16, color: danger ? a.alertInk : (tintInk ?? a.inkSoft)),
+          child: AIcon(icon, size: 20, color: danger ? a.bad : (tintInk ?? a.inkSoft)),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Text(label, style: px(13, weight: FontWeight.w600, color: danger ? a.alertInk : a.ink)),
-            if (description != null) Padding(padding: const EdgeInsets.only(top: 1), child: Text(description!, style: px(11, color: a.inkSoft))),
+            Text(label, style: AV4.text(15, weight: FontWeight.w600, color: danger ? a.bad : a.ink)),
+            if (description != null)
+              Padding(padding: const EdgeInsets.only(top: 2), child: Text(description!, style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context), height: 1.35))),
           ]),
         ),
         if (trailing != null) ...<Widget>[const SizedBox(width: 12), trailing!],
@@ -438,8 +447,8 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
               width: 48,
               height: 48,
               alignment: Alignment.center,
-              decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(16)),
-              child: AIcon(AIcons.triangleAlert, size: 24, color: a.alertInk),
+              decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(16)),
+              child: AIcon(AIcons.triangleAlert, size: 22, color: a.bad),
             ),
             const SizedBox(width: 12),
             Expanded(child: Text(tr('settingsscreen_hesabi_sil_95d759', 'Hesabı sil'), style: shadTitle(context).copyWith(color: a.ink))),
@@ -451,7 +460,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
           child: VGap(gap: 12, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
             Text.rich(TextSpan(children: <InlineSpan>[
               TextSpan(text: '${tr('settingsscreen_bu_emeliyyat_61940b', 'Bu əməliyyat')} '),
-              TextSpan(text: tr('settingsscreen_geri_qaytarila_bilmez_700864', 'geri qaytarıla bilməz'), style: TextStyle(fontWeight: FontWeight.w700, color: a.alertInk)),
+              TextSpan(text: tr('settingsscreen_geri_qaytarila_bilmez_700864', 'geri qaytarıla bilməz'), style: TextStyle(fontWeight: FontWeight.w600, color: a.alertInk)),
               // The literal keeps its newline + indentation; HTML collapses the whitespace.
               TextSpan(text: tr('settingsscreen_hesabiniz_ve_butun_melumatlari_99630e', '. \n                Hesabınız və bütün məlumatlarınız həmişəlik silinəcək:').replaceAll(RegExp(r'\s+'), ' ')),
             ])),
@@ -473,7 +482,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                   child: Text.rich(
                     TextSpan(children: <InlineSpan>[
                       TextSpan(text: '${tr('settingsscreen_tesdiqlemek_ucun_fd471c', 'Təsdiqləmək üçün')} '),
-                      TextSpan(text: _deleteKeywordLabel(), style: const TextStyle(fontWeight: FontWeight.w700)),
+                      TextSpan(text: _deleteKeywordLabel(), style: const TextStyle(fontWeight: FontWeight.w600)),
                       TextSpan(text: ' ${tr('settingsscreen_yazin_e343c0', 'yazın:')}'),
                     ]),
                     style: Tw.xs.copyWith(fontWeight: FontWeight.w500, color: a.ink),

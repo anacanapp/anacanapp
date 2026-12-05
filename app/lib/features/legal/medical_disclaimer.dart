@@ -10,7 +10,6 @@ import '../../core/i18n/i18n.dart';
 import '../../design/design.dart';
 import '../../domain/health/emergency.dart';
 import '../../state/state.dart' show userStoreProvider;
-import '../settings/ui/settings_ui.dart';
 
 enum MedicalDisclaimerVariant { banner, compact, inline, anacan }
 
@@ -37,31 +36,31 @@ class MedicalDisclaimer extends ConsumerWidget {
       case MedicalDisclaimerVariant.anacan:
         return Container(
           margin: const EdgeInsets.only(top: 24),
+          // v4 info row: radius 24, rgba(255,255,255,.7), 16px icon, 12px #6B5A56 copy.
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(color: a.disclaimerBg, borderRadius: BorderRadius.circular(18), border: Border.all(color: a.disclaimerBorder)),
+          decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Padding(padding: const EdgeInsets.only(top: 1), child: AIcon(AIcons.stethoscope, size: 15, color: a.disclaimerInk)),
+            Padding(padding: const EdgeInsets.only(top: 1), child: AIcon(AIcons.stethoscope, size: 16, color: a.coralText)),
             const SizedBox(width: 10),
-            Expanded(child: Text(text, style: px(10.5, color: a.disclaimerInk, height: 1.55))),
+            Expanded(child: Text(text, style: AV4.text(12, weight: FontWeight.w500, color: AV4.soft2(context), height: 1.5))),
           ]),
         );
       case MedicalDisclaimerVariant.inline:
-        return Text('⚕️ $text', style: px(11, color: context.tokens.shadcn.mutedForeground, height: 1.625));
+        return Text('⚕️ $text', style: AV4.text(12, color: AV4.soft2(context), height: 1.55));
       case MedicalDisclaimerVariant.compact:
       case MedicalDisclaimerVariant.banner:
         final compact = variant == MedicalDisclaimerVariant.compact;
-        // amber-50/950@30, amber-200/900@50, amber-600/400, amber-800/200
-        final bg = dark ? const Color(0x4D451A03) : const Color(0xFFFFFBEB);
-        final border = dark ? const Color(0x8078350F) : const Color(0xFFFDE68A);
-        final icon = dark ? const Color(0xFFFBBF24) : const Color(0xFFD97706);
-        final ink = dark ? const Color(0xFFFDE68A) : const Color(0xFF92400E);
+        // v4 amber tint (#FFF0DC / #9A5A00) without a border; theme tokens keep dark readable.
+        final bg = a.yellow1;
+        final icon = a.yellowInk;
+        final ink = dark ? a.yellowInk : a.warnInk;
         return Container(
-          padding: EdgeInsets.symmetric(horizontal: 12, vertical: compact ? 8 : 10),
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(compact ? 8 : 12), border: Border.all(color: border)),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 16, vertical: compact ? 10 : 14),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(compact ? 18 : 24)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.circleAlert, size: compact ? 14 : 16, color: icon)),
+            Padding(padding: const EdgeInsets.only(top: 1), child: AIcon(AIcons.circleAlert, size: 16, color: icon)),
             SizedBox(width: compact ? 8 : 10),
-            Expanded(child: Text(text, style: px(compact ? 11 : 12, color: ink, height: 1.625))),
+            Expanded(child: Text(text, style: AV4.text(compact ? 12 : 12.5, weight: FontWeight.w500, color: ink, height: 1.5))),
           ]),
         );
     }

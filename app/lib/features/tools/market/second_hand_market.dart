@@ -52,14 +52,17 @@ List<_Category> _categories() => [
       _Category('other', tr('secondhandmarket_diger_293b3a', 'Digər'), '📦'),
     ];
 
+/// v4: flat category tints (a one-colour gradient keeps the `Gradient` slot of the callers).
+LinearGradient _flat(Color c) => LinearGradient(colors: [c, c]);
+
 (Gradient, Color) _categoryLook(ATokens a, String id) => switch (id) {
-      'clothing' => (a.gradPink, a.alertInk),
-      'toys' => (a.gradYellow, a.warnInk),
-      'furniture' => (a.gradPeach, a.accentInk),
-      'stroller' => (a.gradLav, a.lavInk),
-      'feeding' => (a.gradGreen, a.greenInk),
-      'hygiene' => (a.gradBlue, a.blueInk),
-      _ => (LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [a.surfaceSoft, a.lineStrong]), a.inkSoft),
+      'clothing' => (_flat(a.pink1), a.pinkInk),
+      'toys' => (_flat(a.yellow1), a.warnInk),
+      'furniture' => (_flat(a.peach1), a.accentInk),
+      'stroller' => (_flat(a.lav1), a.lavInk),
+      'feeding' => (_flat(a.green1), a.greenInk),
+      'hygiene' => (_flat(a.blue1), a.blueInk),
+      _ => (_flat(a.surfaceSoft), a.inkSoft),
     };
 
 class _Condition {
@@ -507,11 +510,11 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
     Widget stat(int value, String label, Color bg, Color ink, int delayMs) => FadeRise(
           delay: Duration(milliseconds: delayMs),
           child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Text('$value', style: x.heading(px(22, color: ink, height: 1.25))),
-              Opacity(opacity: 0.8, child: Text(label, style: px(12, weight: FontWeight.w600, color: ink, height: 16 / 12))),
+              Text('$value', style: V4.t(24, weight: FontWeight.w700, ls: -0.02, color: ink, height: 1.2)),
+              Text(label, style: px(12, weight: FontWeight.w600, color: ink, height: 16 / 12)),
             ]),
           ),
         );
@@ -532,11 +535,11 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
                 onTap: _showCreate,
                 child: Container(
                   key: const ValueKey('market-create-open'),
-                  width: 38,
-                  height: 38,
+                  width: 46,
+                  height: 46,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
-                  child: const AIcon(AIcons.plus, size: 16, strokeWidth: 2.4, color: Color(0xFFFFFFFF)),
+                  decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle, boxShadow: V4.fabShadow),
+                  child: const AIcon(AIcons.plus, size: 20, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
                 ),
               ),
             ),
@@ -544,7 +547,7 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
         ),
         ASearchField(controller: _search, placeholder: tr('untranslated_axtar_92w4nn', 'Axtar...'), fieldKey: const ValueKey('market-search')),
         const SizedBox(height: 12),
-        AGridCols(columns: 3, gap: 12, children: [
+        AGridCols(columns: 3, gap: 10, children: [
           stat(_listings.length, tr('untranslated_elan_voiz8p', 'Elan'), a.green1, a.greenInk, 100),
           stat(freeCount, tr('untranslated_pulsuz_27d02z', 'Pulsuz'), a.yellow1, a.warnInk, 150),
           stat(cats.length, tr('untranslated_kateqoriya_d7bf4y', 'Kateqoriya'), a.lav1, a.lavInk, 200),
@@ -563,20 +566,18 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
                   _update(() => _selectedCategory = null);
                   unawaited(_loadListings());
                 },
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                weight: FontWeight.w700,
+                // v4 chip: 44 high; coral when selected, white with coral text otherwise.
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                weight: FontWeight.w600,
                 gap: 8,
-                gradient: _selectedCategory == null ? a.gradCta : null,
-                background: _selectedCategory == null ? null : a.surface,
-                borderColor: _selectedCategory == null ? a.btnBorder : a.line,
-                color: _selectedCategory == null ? a.accentInk : a.inkSoft,
-                shadow: _selectedCategory == null ? a.cardShadow : null,
+                background: _selectedCategory == null ? a.coral : a.surface,
+                borderColor: const Color(0x00000000),
+                color: _selectedCategory == null ? a.onCoral : a.coralText,
                 children: [const AIcon(AIcons.sparkles, size: 16), Text(tr('secondhandmarket_hamisi_c73c4d', 'Hamısı'))],
               ),
               for (final c in cats) ...[
                 const SizedBox(width: 8),
                 () {
-                  final (grad, ink) = _categoryLook(a, c.id);
                   final on = _selectedCategory == c.id;
                   return MorePillChip(
                     key: ValueKey('market-cat-${c.id}'),
@@ -585,14 +586,12 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
                       _update(() => _selectedCategory = c.id);
                       unawaited(_loadListings());
                     },
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                    weight: FontWeight.w700,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                    weight: FontWeight.w600,
                     gap: 8,
-                    gradient: on ? grad : null,
-                    background: on ? null : a.surface,
-                    borderColor: on ? const Color(0x00000000) : a.line,
-                    color: on ? ink : a.inkSoft,
-                    shadow: on ? a.cardShadow : null,
+                    background: on ? a.coral : a.surface,
+                    borderColor: const Color(0x00000000),
+                    color: on ? a.onCoral : a.coralText,
                     children: [Text(c.emoji), Text(c.label)],
                   );
                 }(),
@@ -644,7 +643,7 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
                     height: 18,
                     padding: const EdgeInsets.symmetric(horizontal: 5),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: a.green2, borderRadius: BorderRadius.circular(999)),
+                    decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
                     child: Text(unread > 99 ? '99+' : '$unread', style: px(11, weight: FontWeight.w700, color: const Color(0xFFFFFFFF), height: 1)),
                   ),
                 ],
@@ -695,7 +694,7 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
             onOpen: _showThread,
           )
         else if (_isLoading)
-          AGridCols(columns: 2, gap: 12, children: [
+          AGridCols(columns: 2, gap: 10, children: [
             for (var i = 0; i < 4; i++)
               APulse(
                 child: ACard(
@@ -728,7 +727,7 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
             ),
           )
         else
-          AGridCols(columns: 2, gap: 12, children: [
+          AGridCols(columns: 2, gap: 10, children: [
             for (var i = 0; i < filtered.length; i++)
               FadeRise(
                 dy: 10,
@@ -749,11 +748,11 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       MoreDialogHeader(
         icon: Container(
-          width: 32,
-          height: 32,
+          width: 40,
+          height: 40,
           alignment: Alignment.center,
-          decoration: BoxDecoration(gradient: a.gradGreen, borderRadius: BorderRadius.circular(8)),
-          child: AIcon(AIcons.plus, size: 16, color: a.greenInk),
+          decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(14)),
+          child: AIcon(AIcons.plus, size: 18, color: a.greenInk),
         ),
         title: tr('secondhandmarket_yeni_elan_yarat_3c7a2d', 'Yeni elan yarat'),
       ),
@@ -765,7 +764,7 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
             AspectRatio(
               aspectRatio: 1,
               child: Stack(fit: StackFit.expand, children: [
-                ClipRRect(borderRadius: BorderRadius.circular(12), child: marketImage(_uploadedImages[i])),
+                ClipRRect(borderRadius: BorderRadius.circular(16), child: marketImage(_uploadedImages[i])),
                 PositionedDirectional(
                   top: 4,
                   end: 4,
@@ -780,7 +779,7 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
                         width: 24,
                         height: 24,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: a.pink2, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
                         child: const AIcon(AIcons.x, size: 12, color: Color(0xFFFFFFFF)),
                       ),
                     ),
@@ -840,10 +839,9 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
                 key: ValueKey('market-form-cat-${c.id}'),
                 selected: on,
                 onTap: () => _update(() => f.category = c.id),
-                gradient: on ? grad : null,
-                background: on ? null : a.surfaceSoft,
+                background: on ? (grad as LinearGradient).colors.first : a.surfaceSoft,
                 color: on ? ink : a.inkSoft,
-                shadow: on ? a.cardShadow : null,
+                borderColor: on ? ink.withValues(alpha: 0.35) : const Color(0x00000000),
                 children: [Text('${c.emoji} ${c.label}')],
               );
             }(),
@@ -877,9 +875,9 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
             MorePillChip(
               selected: f.ageRange == age,
               onTap: () => _update(() => f.ageRange = age),
-              background: f.ageRange == age ? a.peach1 : a.surfaceSoft,
-              color: f.ageRange == age ? a.accentInk : a.inkSoft,
-              borderColor: f.ageRange == age ? a.peach2 : const Color(0x00000000),
+              background: f.ageRange == age ? a.coralSoft : a.surfaceSoft,
+              color: f.ageRange == age ? a.coralText : a.inkSoft,
+              borderColor: f.ageRange == age ? a.coral : const Color(0x00000000),
               children: [Text(age)],
             ),
         ]),
@@ -892,8 +890,8 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
             APillButton(
               buttonKey: const ValueKey('market-form-free'),
               kind: f.isFree ? APillKind.cta : APillKind.soft,
-              background: f.isFree ? a.green2 : null,
-              height: 40,
+              background: f.isFree ? a.coral : null,
+              height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 18),
               label: tr('untranslated_pulsuz_27d02z', 'Pulsuz'),
               onTap: () => _update(() {
@@ -905,7 +903,8 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
             APillButton(
               buttonKey: const ValueKey('market-form-paid'),
               kind: !f.isFree ? APillKind.cta : APillKind.soft,
-              height: 40,
+              background: !f.isFree ? a.coral : null,
+              height: 44,
               padding: const EdgeInsets.symmetric(horizontal: 18),
               label: tr('secondhandmarket_pullu_3c7a2d', 'Pullu'),
               onTap: () => _update(() => f.isFree = false),
@@ -940,9 +939,9 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
       Builder(
         builder: (dialogContext) => APillButton(
           buttonKey: const ValueKey('market-form-submit'),
-          height: 46,
+          height: 52,
           expand: true,
-          background: a.green2,
+          background: a.coral,
           opacity: _isSubmitting ? 0.6 : 1,
           icon: _isSubmitting ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : const AIcon(AIcons.check, size: 15, strokeWidth: 2.2),
           label: _isSubmitting ? tr('secondhandmarket_yaradilir_9bb5ed', 'Yaradılır...') : tr('marketinbox_create_listing', 'Elan yarat'),
@@ -954,7 +953,6 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
 
   Widget _detailContent(BuildContext context, MarketListing l) {
     final a = context.a;
-    final x = context.aText;
     final me = _myId;
     final images = marketImages(l['images']);
     final (grad, _) = _categoryLook(a, '${l['category']}');
@@ -982,12 +980,11 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
                 scale: 0.95,
                 onTap: () => Navigator.of(context).pop(),
                 child: Container(
-                  width: 32,
-                  height: 32,
+                  width: 40,
+                  height: 40,
                   alignment: Alignment.center,
-                  // `bg-black/30 backdrop-blur-md`
-                  decoration: const BoxDecoration(color: Color(0x4D000000), shape: BoxShape.circle),
-                  child: const AIcon(AIcons.x, size: 16, color: Color(0xFFFFFFFF)),
+                  decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
+                  child: AIcon(AIcons.x, size: 18, color: a.ink),
                 ),
               ),
             ),
@@ -1007,7 +1004,7 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
                       height: 48,
                       clipBehavior: Clip.antiAlias,
                       // `border-2 border-white/50`
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: const Color(0x80FFFFFF), width: 2)),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xCCFFFFFF), width: 2)),
                       child: marketImage(images[i]),
                     ),
                   ],
@@ -1019,7 +1016,7 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
       Padding(
         padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text('${l['title'] ?? ''}', style: x.heading(px(20, weight: FontWeight.w700, color: a.ink, height: 28 / 20))),
+          Text('${l['title'] ?? ''}', style: V4.t(20, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.3)),
           const SizedBox(height: 8),
           Wrap(spacing: 8, runSpacing: 8, children: [
             ARankTagBox(cond.label, background: condSoft, color: condInk),
@@ -1028,37 +1025,37 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
           const SizedBox(height: 16),
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: isFree ? a.green1 : a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: isFree ? a.green1 : a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
             child: Row(children: [
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Opacity(opacity: 0.8, child: Text(tr('secondhandmarket_qiymet_54c4f3', 'Qiymət'), style: px(14, color: isFree ? a.greenInk : a.inkSoft, height: 20 / 14))),
+                  Text(tr('secondhandmarket_qiymet_54c4f3', 'Qiymət'), style: px(12.5, weight: FontWeight.w600, color: isFree ? a.greenInk : a.inkSoft, height: 20 / 12.5)),
                   Text(
                     isFree ? tr('secondhandmarket_pulsuz', 'Pulsuz') : '${_price(l['price'])} ₼',
-                    style: x.heading(px(24, color: isFree ? a.greenInk : a.ink, height: 1.25)),
+                    style: V4.t(24, weight: FontWeight.w700, ls: -0.02, color: isFree ? a.greenInk : a.ink, height: 1.25),
                   ),
                 ]),
               ),
               Container(
-                width: 48,
-                height: 48,
+                width: 44,
+                height: 44,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: isFree ? a.green2 : a.lineStrong, borderRadius: BorderRadius.circular(12)),
-                child: AIcon(AIcons.tag, size: 24, color: isFree ? const Color(0xFFFFFFFF) : a.inkSoft),
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(14)),
+                child: AIcon(AIcons.tag, size: 20, color: isFree ? a.greenInk : a.inkSoft),
               ),
             ]),
           ),
           if ('${l['description'] ?? ''}'.isNotEmpty) ...[
             const SizedBox(height: 16),
-            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('secondhandmarket_tesvir_f85651', 'Təsvir'), style: px(16, weight: FontWeight.w700, color: a.ink))),
-            Text('${l['description']}', style: px(16, color: a.bodyText)),
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('secondhandmarket_tesvir_f85651', 'Təsvir'), style: px(16, weight: FontWeight.w600, color: a.ink))),
+            Text('${l['description']}', style: px(14, color: a.bodyText, height: 1.55)),
           ],
           if ('${l['location_city'] ?? ''}'.isNotEmpty) ...[
             const SizedBox(height: 16),
             Row(children: [
               AIcon(AIcons.mapPin, size: 16, color: a.inkSoft),
               const SizedBox(width: 8),
-              Flexible(child: Text('${l['location_city']}', style: px(16, color: a.inkSoft))),
+              Flexible(child: Text('${l['location_city']}', style: px(14, color: a.inkSoft))),
             ]),
           ],
           const SizedBox(height: 16),
@@ -1070,9 +1067,9 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
           const SizedBox(height: 16),
           APillButton(
             buttonKey: const ValueKey('market-contact-open'),
-            height: 48,
+            height: 52,
             expand: true,
-            background: a.green2,
+            background: a.coral,
             opacity: own ? 0.5 : 1,
             icon: const AIcon(AIcons.messageCircle, size: 16, strokeWidth: 2.2),
             label: own ? tr('secondhandmarket_oz_elaninizdir_4cfb3d', 'Öz elanınızdır') : tr('secondhandmarket_satici_ile_elaqe_a7f3e8', 'Satıcı ilə əlaqə'),
@@ -1129,14 +1126,14 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
       width: 48,
       height: 48,
       alignment: Alignment.center,
-      decoration: BoxDecoration(gradient: grad, borderRadius: BorderRadius.circular(8)),
+      decoration: BoxDecoration(gradient: grad, borderRadius: BorderRadius.circular(14)),
       child: Text(cat.emoji, style: const TextStyle(fontSize: 20, height: 1)),
     );
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
       child: Row(children: [
-        if (image != null) ClipRRect(borderRadius: BorderRadius.circular(8), child: SizedBox(width: 48, height: 48, child: marketImage(image, fallback: fallback))) else fallback,
+        if (image != null) ClipRRect(borderRadius: BorderRadius.circular(14), child: SizedBox(width: 48, height: 48, child: marketImage(image, fallback: fallback))) else fallback,
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -1240,10 +1237,11 @@ class _Tabs extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
+    // v4 segmented tabs: 52 high, translucent white track, the active tab a white pill with coral text.
     return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+      height: 52,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(26)),
       child: Row(children: [
         for (var i = 0; i < tabs.length; i++) ...[
           if (i > 0) const SizedBox(width: 2),
@@ -1258,11 +1256,15 @@ class _Tabs extends StatelessWidget {
                 onTap: tabs[i].onTap,
                 child: AnimatedContainer(
                   duration: animationsDisabled(context) ? Duration.zero : const Duration(milliseconds: 150),
-                  padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: tabs[i].on ? a.peach1 : const Color(0x00000000), borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(
+                    color: tabs[i].on ? a.surface : const Color(0x00000000),
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: tabs[i].on ? a.cardShadow : null,
+                  ),
                   child: DefaultTextStyle.merge(
-                    style: x.aTab.copyWith(color: tabs[i].on ? a.accentInk : a.inkSoft),
+                    style: V4.t(13.5, weight: FontWeight.w600, color: tabs[i].on ? a.coralText : a.inkSoft),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     child: tabs[i].child,
@@ -1300,26 +1302,25 @@ class _ListingCard extends StatelessWidget {
         onTap: onTap,
         child: Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             AspectRatio(
               aspectRatio: 1,
               child: Stack(fit: StackFit.expand, children: [
                 ColoredBox(color: a.surfaceSoft, child: images.isNotEmpty ? marketImage(images.first, semanticLabel: '${l['title'] ?? ''}', fallback: emojiTile) : emojiTile),
                 PositionedDirectional(
-                  top: 8,
-                  start: 8,
+                  top: 10,
+                  start: 10,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
-                      // `rgba(255,255,255,0.92)` price badge (SecondHandMarket.tsx literal); shadow-lg
-                      color: l['is_free'] == true ? a.green2 : const Color(0xEBFFFFFF),
+                      // v4 pill badge: green tint when free, white otherwise.
+                      color: l['is_free'] == true ? a.green1 : const Color(0xEBFFFFFF),
                       borderRadius: BorderRadius.circular(999),
-                      boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3)],
                     ),
                     child: Text(
                       l['is_free'] == true ? tr('untranslated_pulsuz_27d02z', 'Pulsuz') : '${_price(l['price'])} ₼',
-                      style: px(12, weight: FontWeight.w700, color: l['is_free'] == true ? const Color(0xFFFFFFFF) : a.ink, height: 16 / 12),
+                      style: px(12, weight: FontWeight.w600, color: l['is_free'] == true ? a.greenInk : a.ink, height: 16 / 12),
                     ),
                   ),
                 ),
@@ -1330,7 +1331,7 @@ class _ListingCard extends StatelessWidget {
                     child: Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
                       // `bg-black/50 backdrop-blur-md`
-                      decoration: BoxDecoration(color: const Color(0x80000000), borderRadius: BorderRadius.circular(8)),
+                      decoration: BoxDecoration(color: const Color(0x80000000), borderRadius: BorderRadius.circular(999)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         const AIcon(AIcons.image, size: 12, color: Color(0xFFFFFFFF)),
                         const SizedBox(width: 4),
@@ -1341,9 +1342,9 @@ class _ListingCard extends StatelessWidget {
               ]),
             ),
             Padding(
-              padding: const EdgeInsets.all(12),
+              padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text('${l['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w700, color: a.ink, height: 20 / 14)),
+                Text('${l['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w600, color: a.ink, height: 20 / 14)),
                 const SizedBox(height: 6),
                 Row(children: [
                   Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
@@ -1440,7 +1441,7 @@ class _Dash extends CustomPainter {
   final Color fill;
   @override
   void paint(Canvas canvas, Size size) {
-    final rrect = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(12)).deflate(1);
+    final rrect = RRect.fromRectAndRadius(Offset.zero & size, const Radius.circular(16)).deflate(1);
     canvas.drawRRect(rrect, Paint()..color = fill);
     final paint = Paint()
       ..color = color

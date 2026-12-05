@@ -154,7 +154,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
     final disabled = sharing.loading || !sharing.available;
     final onNavigate = widget.onNavigate;
 
-    BoxDecoration card() => BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow);
+    BoxDecoration card() => BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow);
 
     final groupStyles = <String, (AIconData, Color, Color)>{
       'mood': (AIcons.smile, a.yellow1, a.yellowInk),
@@ -197,7 +197,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(title, style: pText(13.5, weight: FontWeight.w800, color: a.ink)),
+                          Text(title, style: pText(13.5, weight: FontWeight.w600, color: a.ink)),
                           Row(children: [
                             AIcon(on ? AIcons.eye : AIcons.eyeOff, size: 11, color: on ? a.inkSoft : a.inkFaint),
                             const SizedBox(width: 4),
@@ -294,18 +294,18 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Text(partnerProfile.name.isNotEmpty ? partnerProfile.name : tr('common_partnyor', 'Partnyor'),
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(16, weight: FontWeight.w900, color: a.ink)),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(16, weight: FontWeight.w600, color: a.ink)),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                       decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(999)),
-                      child: Text('● ${feature37Text('ph_linked')}', style: pText(10.5, weight: FontWeight.w800, color: a.greenInk)),
+                      child: Text('● ${feature37Text('ph_linked')}', style: pText(10.5, weight: FontWeight.w600, color: a.greenInk)),
                     ),
                   ]),
                 ),
               ]),
               Padding(
                 padding: const EdgeInsets.only(top: 14, bottom: 6),
-                child: Text(cssUpper(feature37Text('ph_week')), style: pText(11, weight: FontWeight.w700, color: a.inkFaint, ls: 0.06)),
+                child: Text(cssUpper(feature37Text('ph_week')), style: pText(11, weight: FontWeight.w600, color: a.inkFaint, ls: 0.06)),
               ),
               Row(children: [
                 for (final (i, s) in [('❤️', week.loves, feature37Text('ph_loves')), ('💬', week.texts, feature37Text('ph_messages'))].indexed) ...[
@@ -317,7 +317,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
                       child: Row(children: [
                         Text(s.$1, style: const TextStyle(fontSize: 18, height: 1.5)),
                         const SizedBox(width: 8),
-                        Text('${s.$2}', style: pText(17, weight: FontWeight.w900, color: a.ink)),
+                        Text('${s.$2}', style: pText(17, weight: FontWeight.w600, color: a.ink)),
                         const SizedBox(width: 8),
                         Flexible(child: Text(s.$3, maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(11, color: a.inkSoft))),
                       ]),
@@ -330,7 +330,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
         : PartnerCard(
             key: const ValueKey('sh-invite'),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(feature37Text('ph_invite_title'), style: pText(16, weight: FontWeight.w900, color: a.ink)),
+              Text(feature37Text('ph_invite_title'), style: pText(16, weight: FontWeight.w600, color: a.ink)),
               Padding(
                 padding: const EdgeInsets.only(top: 4, bottom: 12),
                 child: Text(feature37Text('ph_invite_body'), style: pText(12.5, color: a.bodyText)),
@@ -342,7 +342,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
                   child: Text(_code.isNotEmpty ? _code : 'ANACAN-······',
                       key: const ValueKey('sh-code'),
                       textAlign: TextAlign.center,
-                      style: TextStyle(fontFamily: 'monospace', fontSize: 18, height: 28 / 18, fontWeight: FontWeight.w700, letterSpacing: 0.05 * 18, color: a.ink)),
+                      style: TextStyle(fontFamily: 'monospace', fontSize: 18, height: 28 / 18, fontWeight: FontWeight.w600, letterSpacing: 0.05 * 18, color: a.ink)),
                 ),
                 const SizedBox(height: 10),
                 Row(children: [
@@ -378,7 +378,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       AIcon(AIcons.crown, size: 15, color: a.warnInk),
                       const SizedBox(width: 8),
-                      Flexible(child: Text(feature37Text('ph_invite_premium'), style: pText(13, weight: FontWeight.w800, color: a.warnInk))),
+                      Flexible(child: Text(feature37Text('ph_invite_premium'), style: pText(13, weight: FontWeight.w600, color: a.warnInk))),
                     ]),
                   ),
                 ),
@@ -414,7 +414,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(t.title, style: pText(13.5, weight: FontWeight.w800, color: a.ink)),
+                          Text(t.title, style: pText(13.5, weight: FontWeight.w600, color: a.ink)),
                           Text(t.sub, maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(11, color: a.inkSoft)),
                         ]),
                       ),
@@ -426,7 +426,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(feature37Text('ph_what_sees'), style: pText(15, weight: FontWeight.w900, color: a.ink)),
+            Text(feature37Text('ph_what_sees'), style: pText(15, weight: FontWeight.w600, color: a.ink)),
             Padding(padding: const EdgeInsets.only(top: 2), child: Text(feature37Text('ph_sees_sub'), style: pText(11.5, color: a.inkSoft))),
           ]),
         ),
@@ -448,7 +448,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
             child: Padding(
               padding: const EdgeInsets.all(6),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                Text(feature37Text('ph_more_groups'), style: pText(12, weight: FontWeight.w700, color: a.inkSoft)),
+                Text(feature37Text('ph_more_groups'), style: pText(12, weight: FontWeight.w600, color: a.inkSoft)),
                 const SizedBox(width: 4),
                 Transform.rotate(angle: _showOthers ? 3.14159265 : 0, child: AIcon(AIcons.chevronDown, size: 14, color: a.inkSoft)),
               ]),
@@ -473,14 +473,14 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
                   child: AIcon(AIcons.bell, size: 17, color: a.blueInk),
                 ),
                 const SizedBox(width: 12),
-                Expanded(child: Text(feature37Text('pn_title'), style: pText(13.5, weight: FontWeight.w800, color: a.ink))),
+                Expanded(child: Text(feature37Text('pn_title'), style: pText(13.5, weight: FontWeight.w600, color: a.ink))),
                 AIcon(AIcons.chevronRight, size: 15, color: a.inkFaint, mirrorInRtl: true),
               ]),
             ),
           ),
         Container(
           padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(color: a.disclaimerBg, border: Border.all(color: a.disclaimerBorder), borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.shieldCheck, size: 15, color: a.disclaimerStrong)),
             const SizedBox(width: 10),
@@ -506,7 +506,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
                 const SizedBox(width: 16),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('partnerv2_baglantini_kes', 'Bağlantını kəs'), style: pText(13.5, weight: FontWeight.w700, color: a.alertInk)),
+                    Text(tr('partnerv2_baglantini_kes', 'Bağlantını kəs'), style: pText(13.5, weight: FontWeight.w600, color: a.alertInk)),
                     Text(tr('partnerv2_baglantini_kes_sub', 'Partnyor bütün girişini itirəcək'), style: pText(11, color: a.alertSoft)),
                   ]),
                 ),

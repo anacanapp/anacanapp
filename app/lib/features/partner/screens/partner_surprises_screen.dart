@@ -211,7 +211,7 @@ class _SurpriseTabState extends ConsumerState<SurpriseTab> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr('surprisetab_surpriz_planla_d495ce', 'Sürpriz Planla'), style: Tw.lg.copyWith(fontWeight: FontWeight.w700)),
+                Text(tr('surprisetab_surpriz_planla_d495ce', 'Sürpriz Planla'), style: Tw.lg.copyWith(fontWeight: FontWeight.w600)),
                 Text(tr('surprisetab_onu_xosbext_etmek_ucun_7ecff1', 'Onu xoşbəxt etmək üçün'), style: Tw.sm.copyWith(color: muted)),
               ]),
             ),
@@ -228,7 +228,7 @@ class _SurpriseTabState extends ConsumerState<SurpriseTab> {
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   // text-[#9E2B2E] dark:text-[#FFC2C4] (SurpriseTab.tsx:246)
                   Text(tr('untranslated_toplam_lheej5', 'Toplam'), style: Tw.xs.copyWith(color: dark ? const Color(0xFFFFC2C4) : const Color(0xFF9E2B2E))),
-                  Text('${surprises.totalPoints} xal', style: Tw.base.copyWith(fontWeight: FontWeight.w700, color: dark ? const Color(0xFFFFC2C4) : const Color(0xFF9E2B2E))),
+                  Text('${surprises.totalPoints} xal', style: Tw.base.copyWith(fontWeight: FontWeight.w600, color: dark ? const Color(0xFFFFC2C4) : const Color(0xFF9E2B2E))),
                 ]),
               ]),
             ),
@@ -256,9 +256,8 @@ class _SurpriseTabState extends ConsumerState<SurpriseTab> {
                 child: Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    borderRadius: BorderRadius.circular(TwRadius.r2xl),
-                    border: Border.all(color: s.partner.withValues(alpha: 0.2)),
-                    gradient: LinearGradient(colors: [s.partner.withValues(alpha: 0.1), TwColors.violet500.withValues(alpha: 0.1)]),
+                    borderRadius: BorderRadius.circular(24),
+                    color: Color.alphaBlend(s.partner.withValues(alpha: 0.1), s.card),
                   ),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
@@ -369,7 +368,7 @@ class _SurpriseTabState extends ConsumerState<SurpriseTab> {
                   delay: Duration(milliseconds: i * 50),
                   child: Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: s.card, borderRadius: BorderRadius.circular(TwRadius.xl), border: Border.all(color: s.border.withValues(alpha: 0.5))),
+                    decoration: BoxDecoration(color: s.card, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
                     child: Row(children: [
                       Container(
                         width: 40,
@@ -394,7 +393,7 @@ class _SurpriseTabState extends ConsumerState<SurpriseTab> {
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const AIcon(AIcons.star, size: 12, color: TwColors.amber600),
                           const SizedBox(width: 4),
-                          Text('+${c['surprise_points'] ?? 0}', style: Tw.xs.copyWith(fontWeight: FontWeight.w700, color: dark ? TwColors.amber400 : TwColors.amber700)),
+                          Text('+${c['surprise_points'] ?? 0}', style: Tw.xs.copyWith(fontWeight: FontWeight.w600, color: dark ? TwColors.amber400 : TwColors.amber700)),
                         ]),
                       ),
                     ]),
@@ -413,21 +412,18 @@ class _SurpriseTabState extends ConsumerState<SurpriseTab> {
                   key: ValueKey('surprise-cat-${c.id}'),
                   onTap: () => setState(() => _category = c.id),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    // v4 chip: 40 high pill, selected in the partner colour, unselected white.
+                    height: 40,
+                    padding: const EdgeInsets.symmetric(horizontal: 16),
                     decoration: BoxDecoration(
-                      color: _category == c.id ? s.partner : s.muted.withValues(alpha: 0.5),
-                      borderRadius: BorderRadius.circular(TwRadius.xl),
-                      boxShadow: _category == c.id
-                          ? const [
-                              BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -1),
-                              BoxShadow(color: Color(0x1A000000), offset: Offset(0, 2), blurRadius: 4, spreadRadius: -2),
-                            ]
-                          : null,
+                      color: _category == c.id ? s.partner : s.card,
+                      borderRadius: BorderRadius.circular(999),
+                      boxShadow: _category == c.id ? null : V4.cardShadow,
                     ),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       Text(c.emoji),
                       const SizedBox(width: 8),
-                      Text(c.label, style: Tw.sm.copyWith(fontWeight: FontWeight.w500, color: _category == c.id ? const Color(0xFFFFFFFF) : muted)),
+                      Text(c.label, style: Tw.sm.copyWith(fontWeight: FontWeight.w600, color: _category == c.id ? const Color(0xFFFFFFFF) : s.foreground)),
                     ]),
                   ),
                 ),
@@ -466,7 +462,7 @@ class _SurpriseTabState extends ConsumerState<SurpriseTab> {
                 Row(children: [
                   const AIcon(AIcons.sparkles, size: 20, color: TwColors.pink500),
                   const SizedBox(width: 8),
-                  Text(tr('surprisetab_ipucu_a842e4', 'İpucu'), style: Tw.base.copyWith(fontWeight: FontWeight.w700, color: dark ? TwColors.pink200 : TwColors.pink800)),
+                  Text(tr('surprisetab_ipucu_a842e4', 'İpucu'), style: Tw.base.copyWith(fontWeight: FontWeight.w600, color: dark ? TwColors.pink200 : TwColors.pink800)),
                 ]),
                 const SizedBox(height: 12),
                 Text(
@@ -520,12 +516,10 @@ class _IdeaCard extends StatelessWidget {
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
         color: planned ? Color.alphaBlend(s.partner.withValues(alpha: 0.05), s.card) : s.card,
-        borderRadius: BorderRadius.circular(TwRadius.r2xl),
-        border: Border.all(color: planned ? s.partner.withValues(alpha: 0.5) : s.border.withValues(alpha: 0.5), width: 2),
-        boxShadow: const [
-          BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3),
-          BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -4),
-        ],
+        borderRadius: BorderRadius.circular(24),
+        // v4 card: no border at rest; a planned idea keeps a 1.5px partner-colour ring.
+        border: Border.all(color: planned ? s.partner.withValues(alpha: 0.5) : const Color(0x00000000), width: 1.5),
+        boxShadow: V4.cardShadow,
       ),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Container(
@@ -543,7 +537,7 @@ class _IdeaCard extends StatelessWidget {
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                 decoration: BoxDecoration(color: diffBg, borderRadius: BorderRadius.circular(999)),
-                child: Text(diffLabel, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: diffFg)),
+                child: Text(diffLabel, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: diffFg)),
               ),
             ]),
             const SizedBox(height: 4),
@@ -552,7 +546,7 @@ class _IdeaCard extends StatelessWidget {
             Row(children: [
               const AIcon(AIcons.star, size: 16, color: TwColors.amber500),
               const SizedBox(width: 4),
-              Expanded(child: Text('+${idea.points} xal', style: Tw.sm.copyWith(fontWeight: FontWeight.w700, color: TwColors.amber600))),
+              Expanded(child: Text('+${idea.points} xal', style: Tw.sm.copyWith(fontWeight: FontWeight.w600, color: TwColors.amber600))),
               if (planned)
                 Row(mainAxisSize: MainAxisSize.min, children: [
                   AIcon(AIcons.clock, size: 12, color: s.partner),
@@ -640,7 +634,7 @@ class _PlanSheetState extends State<_PlanSheet> {
                   const SizedBox(width: 16),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(idea.title, style: Tw.lg.copyWith(fontWeight: FontWeight.w700, color: s.cardForeground)),
+                      Text(idea.title, style: Tw.lg.copyWith(fontWeight: FontWeight.w600, color: s.cardForeground)),
                       if (idea.description != null) Text(idea.description!, style: Tw.sm.copyWith(color: s.mutedForeground)),
                     ]),
                   ),
@@ -704,7 +698,7 @@ class _PlanSheetState extends State<_PlanSheet> {
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         const AIcon(AIcons.gift, size: 20, color: Color(0xFFFFFFFF)),
                         const SizedBox(width: 8),
-                        Text(tr('surprisetab_surprizi_planla_f95b6f', 'Sürprizi Planla'), style: Tw.base.copyWith(fontWeight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+                        Text(tr('surprisetab_surprizi_planla_f95b6f', 'Sürprizi Planla'), style: Tw.base.copyWith(fontWeight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
                       ]),
                     ),
                   ),

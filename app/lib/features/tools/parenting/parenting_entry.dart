@@ -73,27 +73,27 @@ class ParentingAiCard extends ConsumerWidget {
             scale: 0.98,
             onTap: open,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
               child: Row(children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 44,
+                  height: 44,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(13)),
+                  decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(14)),
                   child: Text(match.emoji, style: css(20, height: 1.2)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Gap(gap: 2, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(pt(match.kind == 'sos' ? 'par_ai_kind_sos' : 'par_ai_kind_article').toUpperCase(), style: css(10.5, weight: FontWeight.w800, em: 0.04, color: a.coralText)),
-                    Text(match.title, style: css(14, weight: FontWeight.w700, height: 1.3, color: a.ink)),
+                    Text(pt(match.kind == 'sos' ? 'par_ai_kind_sos' : 'par_ai_kind_article').toUpperCase(), style: css(11, weight: FontWeight.w600, em: 0.06, color: a.coralText)),
+                    Text(match.title, style: css(14.5, weight: FontWeight.w600, height: 1.3, color: a.ink)),
                     Text(pt('par_ai_text'), style: css(12, color: a.inkSoft)),
                   ]),
                 ),
                 const SizedBox(width: 12),
                 Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text(pt('par_ai_open'), style: css(12.5, weight: FontWeight.w800, color: a.coralText)),
+                  Text(pt('par_ai_open'), style: css(12.5, weight: FontWeight.w600, color: a.coralText)),
                   const SizedBox(width: 2),
                   AIcon(AIcons.chevronRight, size: 14, color: a.coralText, mirrorInRtl: true),
                 ]),

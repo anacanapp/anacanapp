@@ -111,7 +111,6 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     final p = widget.product;
     final id = '${p['id'] ?? ''}';
     final isSaved = ref.watch(isAffiliateProductSavedQuery(id)).data ?? false;
@@ -135,7 +134,7 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
     void toggle() => toggleAffiliateSaved(ref, context, id, saved: isSaved);
     Widget cardTitle(String text, {Widget? icon}) => Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Row(children: [if (icon != null) ...[icon, const SizedBox(width: 8)], Flexible(child: Text(text, style: AStyles.cardTitle(context)))]),
+          child: Row(children: [if (icon != null) ...[icon, const SizedBox(width: 10)], Flexible(child: Text(text, style: AStyles.cardTitle(context, size: 17)))]),
         );
     Widget roundIcon(AIconData icon, Color color, Color bg, {double box = 24, double size = 14, bool filled = false}) => Container(
           width: box,
@@ -151,7 +150,7 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(icon, size: 12, color: ink)),
                 const SizedBox(width: 6),
-                Expanded(child: Text(items[i], style: px(12, color: ink, height: 16 / 12))),
+                Expanded(child: Text(items[i], style: px(12.5, color: ink, height: 1.4))),
               ]),
             ),
         ]);
@@ -166,12 +165,12 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
                 onPageChanged: (i) => setState(() => _current = i % images.length),
                 itemBuilder: (context, i) => Padding(
                   padding: const EdgeInsets.all(24),
-                  child: ClipRRect(borderRadius: BorderRadius.circular(16), child: _img(images[i % images.length])),
+                  child: ClipRRect(borderRadius: BorderRadius.circular(22), child: _img(images[i % images.length])),
                 ),
               )
             : Padding(
                 padding: const EdgeInsets.all(24),
-                child: ClipRRect(borderRadius: BorderRadius.circular(16), child: _img(images.firstOrNull)),
+                child: ClipRRect(borderRadius: BorderRadius.circular(22), child: _img(images.firstOrNull)),
               ),
       ),
       if (discount != null)
@@ -180,8 +179,8 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
           start: 16,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(color: a.pink2, borderRadius: BorderRadius.circular(999), boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3)]),
-            child: Text('-$discount%', style: px(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF), height: 20 / 14)),
+            decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
+            child: Text('-$discount%', style: px(13, weight: FontWeight.w600, color: const Color(0xFFFFFFFF), height: 20 / 13)),
           ),
         ),
       if (p['is_featured'] == true)
@@ -190,12 +189,11 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
           end: 16,
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-            decoration: BoxDecoration(color: a.yellow2, borderRadius: BorderRadius.circular(999), boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3)]),
+            decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(999)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              // `color: '#5a3d00'` (AffiliateProductDetail.tsx literal)
-              const AIcon(AIcons.sparkles, size: 12, color: Color(0xFF5A3D00)),
+              AIcon(AIcons.sparkles, size: 12, color: a.yellowInk),
               const SizedBox(width: 4),
-              Text(tr('affiliateproductdetail_tovsiyye_45368e', 'Tövsiyyə'), style: px(12, weight: FontWeight.w700, color: const Color(0xFF5A3D00), height: 16 / 12)),
+              Text(tr('affiliateproductdetail_tovsiyye_45368e', 'Tövsiyyə'), style: px(12, weight: FontWeight.w600, color: a.yellowInk, height: 16 / 12)),
             ]),
           ),
         ),
@@ -210,15 +208,11 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
               behavior: HitTestBehavior.opaque,
               onTap: () => _showVideo(video),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(
-                  color: a.surface,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: a.line),
-                  boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 20), blurRadius: 25, spreadRadius: -5)],
-                ),
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: a.cardShadow),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  LucideFilled(AIcons.play, size: 16, color: a.peach2),
+                  LucideFilled(AIcons.play, size: 16, color: a.coral),
                   const SizedBox(width: 8),
                   Text(trInline('AffiliateProductDetail.tsx', 'Video'), style: px(14, weight: FontWeight.w600, color: a.ink, height: 20 / 14)),
                 ]),
@@ -245,7 +239,7 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
                   key: const ValueKey('affiliate-save-top'),
                   semanticLabel: tr('a11y_save', 'Yadda saxla'),
                   onTap: toggle,
-                  icon: isSaved ? LucideFilled(AIcons.heart, size: 16, color: a.pink2) : const AIcon(AIcons.heart, size: 16),
+                  icon: isSaved ? LucideFilled(AIcons.heart, size: 16, color: a.coral) : const AIcon(AIcons.heart, size: 16),
                 ),
               ),
             ],
@@ -280,8 +274,8 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
                                   height: 56,
                                   clipBehavior: Clip.antiAlias,
                                   decoration: BoxDecoration(
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: i == _current ? a.peach2 : a.line, width: 2),
+                                    borderRadius: BorderRadius.circular(16),
+                                    border: Border.all(color: i == _current ? a.coral : a.line, width: 2),
                                     boxShadow: i == _current ? a.cardShadow : null,
                                   ),
                                   child: _img(images[i], fit: BoxFit.cover),
@@ -308,14 +302,14 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       AIcon(AIcons.store, size: 14, color: pInk),
                       const SizedBox(width: 6),
-                      Text(store, style: px(12, weight: FontWeight.w700, color: pInk, height: 16 / 12)),
+                      Text(store, style: px(12, weight: FontWeight.w600, color: pInk, height: 16 / 12)),
                     ]),
                   ),
                 ]),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 12),
-                child: Text(affiliateName(p), style: x.heading(px(20, weight: FontWeight.w700, color: a.ink, height: 1.25))),
+                child: Text(affiliateName(p), style: V4.t(20, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.3)),
               ),
               if (rating > 0)
                 Padding(
@@ -327,7 +321,7 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
                         child: s <= rating.round() ? LucideFilled(AIcons.star, size: 16, color: a.yellow2) : AIcon(AIcons.star, size: 16, color: a.lineStrong),
                       ),
                     const SizedBox(width: 6),
-                    Text(rating.toStringAsFixed(1), style: px(14, weight: FontWeight.w700, color: a.ink, height: 20 / 14)),
+                    Text(rating.toStringAsFixed(1), style: px(14, weight: FontWeight.w600, color: a.ink, height: 20 / 14)),
                     if (reviews > 0) ...[
                       const SizedBox(width: 8),
                       Text('(${affiliateNum(reviews)} ${tr('affiliateproductdetail_rey_f2285f', 'rəy)')}', style: px(12, color: a.inkSoft, height: 16 / 12)),
@@ -337,12 +331,12 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
               Container(
                 margin: const EdgeInsets.only(bottom: 16),
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(22)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                   if (price != null && price != 0)
                     Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 8, children: [
-                      Text(affiliateNum(price), style: x.heading(px(30, color: a.accentInk, height: 1.2))),
-                      Text(currency, style: px(18, weight: FontWeight.w700, color: a.accentInk, height: 28 / 18)),
+                      Text(affiliateNum(price), style: V4.t(30, weight: FontWeight.w700, ls: -0.02, color: a.accentInk, height: 1.2)),
+                      Text(currency, style: px(18, weight: FontWeight.w600, color: a.accentInk, height: 28 / 18)),
                       if (original != null && original != 0 && original > price)
                         Padding(
                           padding: const EdgeInsetsDirectional.only(start: 8),
@@ -378,13 +372,14 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
                       behavior: HitTestBehavior.opaque,
                       onTap: _goToStore,
                       child: Container(
-                        padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(12)),
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24)),
                         child: Row(children: [
-                          AIcon(AIcons.externalLink, size: 16, color: a.accentInk),
+                          AIcon(AIcons.externalLink, size: 16, color: a.coralText),
                           const SizedBox(width: 8),
-                          Expanded(child: Text(tr('affiliateproductdetail_mehsula_get_eff59e', 'Məhsula get'), style: px(14, weight: FontWeight.w700, color: a.accentInk, height: 20 / 14))),
-                          AIcon(AIcons.chevronRight, size: 16, color: a.accentInk, mirrorInRtl: true),
+                          Expanded(child: Text(tr('affiliateproductdetail_mehsula_get_eff59e', 'Məhsula get'), style: px(14, weight: FontWeight.w600, color: a.coralText, height: 20 / 14))),
+                          AIcon(AIcons.chevronRight, size: 16, color: a.coralText, mirrorInRtl: true),
                         ]),
                       ),
                     ),
@@ -395,12 +390,12 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
                 Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final t in tags)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                       decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        AIcon(AIcons.tag, size: 10, color: a.inkSoft),
+                        AIcon(AIcons.tag, size: 11, color: a.inkSoft),
                         const SizedBox(width: 4),
-                        Text(t, style: px(10.5, weight: FontWeight.w800, color: a.inkSoft)),
+                        Text(t, style: px(11.5, weight: FontWeight.w600, color: a.inkSoft)),
                       ]),
                     ),
                 ]),
@@ -410,7 +405,7 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
             const SizedBox(height: 12),
             ACard(
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                cardTitle(tr('affiliateproductdetail_mehsul_haqqinda_6389a1', 'Məhsul haqqında'), icon: roundIcon(AIcons.info, a.accentInk, a.peach1)),
+                cardTitle(tr('affiliateproductdetail_mehsul_haqqinda_6389a1', 'Məhsul haqqında'), icon: V4IconTile(icon: AIcons.info, size: 36, radius: 12, iconSize: 18, tint: a.peach1, ink: a.accentInk)),
                 Text(description, style: AStyles.ctaText(context)),
               ]),
             ),
@@ -423,35 +418,35 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
                   child: pros.isEmpty
                       ? const SizedBox()
                       : Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(16)),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(22)),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: Row(children: [
                                 roundIcon(AIcons.check, a.greenInk, a.chipOverlay, box: 20, size: 12),
                                 const SizedBox(width: 6),
-                                Flexible(child: Text(tr('affiliateproductdetail_ustunlukleri_06e1a1', 'Üstünlükləri'), style: px(12, weight: FontWeight.w700, color: a.greenInk, height: 16 / 12))),
+                                Flexible(child: Text(tr('affiliateproductdetail_ustunlukleri_06e1a1', 'Üstünlükləri'), style: px(12.5, weight: FontWeight.w600, color: a.greenInk, height: 16 / 12.5))),
                               ]),
                             ),
                             bullets(pros, AIcons.check, a.greenInk),
                           ]),
                         ),
                 ),
-                const SizedBox(width: 12),
+                const SizedBox(width: 10),
                 Expanded(
                   child: cons.isEmpty
                       ? const SizedBox()
                       : Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(16)),
+                          padding: const EdgeInsets.all(14),
+                          decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(22)),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
                               child: Row(children: [
                                 roundIcon(AIcons.x, a.pinkInk, a.chipOverlay, box: 20, size: 12),
                                 const SizedBox(width: 6),
-                                Flexible(child: Text(tr('affiliateproductdetail_catismazliqlari_1c0dce', 'Çatışmazlıqları'), style: px(12, weight: FontWeight.w700, color: a.pinkInk, height: 16 / 12))),
+                                Flexible(child: Text(tr('affiliateproductdetail_catismazliqlari_1c0dce', 'Çatışmazlıqları'), style: px(12.5, weight: FontWeight.w600, color: a.pinkInk, height: 16 / 12.5))),
                               ]),
                             ),
                             bullets(cons, AIcons.x, a.pinkInk),
@@ -472,11 +467,11 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
                     decoration: BoxDecoration(border: i != specs.length - 1 ? Border(bottom: BorderSide(color: a.line)) : null),
                     child: LayoutBuilder(
                       builder: (context, c) => Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Expanded(child: Text(e.key, style: px(14, color: a.inkSoft, height: 20 / 14))),
+                        Expanded(child: Text(e.key, style: px(13.5, color: a.inkSoft, height: 20 / 13.5))),
                         // `text-end max-w-[60%]`
                         ConstrainedBox(
                           constraints: BoxConstraints(maxWidth: c.maxWidth * 0.6),
-                          child: Text(e.value, textAlign: TextAlign.end, style: px(14, weight: FontWeight.w600, color: a.ink, height: 20 / 14)),
+                          child: Text(e.value, textAlign: TextAlign.end, style: px(13.5, weight: FontWeight.w600, color: a.ink, height: 20 / 13.5)),
                         ),
                       ]),
                     ),
@@ -487,15 +482,15 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
           if (summary.isNotEmpty) ...[
             const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(24)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 8),
                   child: Row(children: [
                     roundIcon(AIcons.star, a.warnInk, a.chipOverlay, filled: true),
                     const SizedBox(width: 8),
-                    Text(tr('affiliateproductdetail_rey_xulasesi_4d1c8e', 'Rəy xülasəsi'), style: px(14, weight: FontWeight.w700, color: a.warnInk, height: 20 / 14)),
+                    Text(tr('affiliateproductdetail_rey_xulasesi_4d1c8e', 'Rəy xülasəsi'), style: px(15, weight: FontWeight.w600, color: a.warnInk, height: 20 / 15)),
                   ]),
                 ),
                 Opacity(opacity: 0.9, child: Text('"$summary"', style: px(14, color: a.warnInk, height: 1.625).copyWith(fontStyle: FontStyle.italic))),
@@ -504,12 +499,12 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
           ],
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: a.disclaimerBg, borderRadius: BorderRadius.circular(16), border: Border.all(color: a.disclaimerBorder)),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(24)),
             child: Text(
               tr('affiliateproductdetail_bu_sehifedeki_link_affiliate_l_966c93', 'Bu səhifədəki link affiliate linkdir. Alış-veriş etdikdə biz kiçik komissiya qazana bilərik.\n            Qiymət dəyişə bilər.'),
               textAlign: TextAlign.center,
-              style: px(10, color: a.disclaimerInk, height: 1.625),
+              style: px(12, color: a.inkSoft, height: 1.5),
             ),
           ),
           // `pb-44` (176) instead of the ToolPage `pb-24` (96): room above the fixed bar.
@@ -522,7 +517,7 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
             child: _SoftButton(
               key: const ValueKey('affiliate-save-bar'),
               onTap: toggle,
-              icon: isSaved ? LucideFilled(AIcons.heart, size: 16, color: a.pink2, strokeWidth: 2.2) : AIcon(AIcons.heart, size: 16, strokeWidth: 2.2, color: a.accentInk),
+              icon: isSaved ? LucideFilled(AIcons.heart, size: 16, color: a.coral, strokeWidth: 2.2) : AIcon(AIcons.heart, size: 16, strokeWidth: 2.2, color: a.coralText),
               label: isSaved ? tr('affiliateproductdetail_saxlanildi_66ffe7', 'Saxlanıldı') : tr('affiliateproductdetail_saxla_3c7a2d', 'Saxla'),
             ),
           ),
@@ -536,12 +531,12 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
                 behavior: HitTestBehavior.opaque,
                 onTap: _goToStore,
                 child: Container(
-                  height: 48,
-                  decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+                  height: 52,
+                  decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                     const AIcon(AIcons.externalLink, size: 16, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-                    const SizedBox(width: 6),
-                    Flexible(child: Text(tr('affiliateproductdetail_mehsula_kec_4a61a9', 'Məhsula keç'), maxLines: 1, overflow: TextOverflow.ellipsis, style: px(12.5, weight: FontWeight.w700, color: const Color(0xFFFFFFFF)))),
+                    const SizedBox(width: 8),
+                    Flexible(child: Text(tr('affiliateproductdetail_mehsula_kec_4a61a9', 'Məhsula keç'), maxLines: 1, overflow: TextOverflow.ellipsis, style: px(15, weight: FontWeight.w600, color: const Color(0xFFFFFFFF)))),
                   ]),
                 ),
               ),
@@ -567,12 +562,12 @@ class _SoftButton extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          height: 48,
-          decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
+          height: 52,
+          decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(26)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             icon,
             const SizedBox(width: 6),
-            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(12, weight: FontWeight.w700, color: a.accentInk))),
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w600, color: a.coralText))),
           ]),
         ),
       ),
@@ -595,8 +590,8 @@ class _FixedBarState extends State<_FixedBar> {
   Widget _bar(BuildContext context) {
     final a = context.a;
     return Container(
-      decoration: BoxDecoration(color: a.navBg, border: Border(top: BorderSide(color: a.line))),
-      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: a.navBg, boxShadow: V4.navShadow),
+      padding: const EdgeInsets.fromLTRB(20, 14, 20, 14),
       child: widget.child,
     );
   }

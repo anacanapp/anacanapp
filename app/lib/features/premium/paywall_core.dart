@@ -29,18 +29,6 @@ typedef PlanKey = String;
 String formatMoney(String language, double amount, String? currency) =>
     formatCurrency(language, amount, currency != null && RegExp(r'^[A-Z]{3}$').hasMatch(currency) ? currency : 'USD');
 
-/// PaywallCore's literal rgba shadows/backgrounds (PaywallCore.tsx inline styles).
-abstract final class _PwColors {
-  /// `rgba(255,255,255,0.5)` inactive plan card.
-  static const Color cardIdle = Color(0x80FFFFFF);
-
-  /// `rgba(217, 108, 74, …)` peach shadow family.
-  static Color peach(double a) => Color.fromRGBO(217, 108, 74, a);
-
-  /// CTA gradient end `#e86a4c`.
-  static const Color ctaEnd = Color(0xFFE86A4C);
-}
-
 class PaywallCore extends ConsumerStatefulWidget {
   const PaywallCore({super.key, this.feature, this.analyticsSource, required this.onPurchased, this.onNonNativeCta, this.compact = false});
 
@@ -233,7 +221,7 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
     final gap = widget.compact ? 12.0 : 16.0;
     final features = paywallFeatures(stage);
     final proof = paywallSocialProof();
-    final tints = [(t.peach1, t.accentInk), (t.pink1, t.berryInk), (t.lav1, t.lavInk), (t.blue1, t.blueInk), (t.green1, t.greenInk), (t.yellow1, t.warnInk)];
+    final tints = [(t.coralSoft, t.coralText), (t.pink1, t.berryInk), (t.lav1, t.lavInk), (t.blue1, t.blueInk), (t.green1, t.greenInk), (t.yellow1, t.warnInk)];
 
     Widget planCard({required PlanKey plan, required String label, required String priceMain, String? suffix, required String sub, String? badge, Widget? icon, String? oldPrice, Widget? extra}) {
       final active = _selected == plan;
@@ -242,10 +230,11 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
         curve: ACurves.cssEase,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: active ? t.surface : _PwColors.cardIdle,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: active ? t.peach2 : t.lineStrong, width: 2),
-          boxShadow: active ? [BoxShadow(color: _PwColors.peach(0.55), offset: const Offset(0, 16), blurRadius: 32, spreadRadius: -18)] : const [],
+          color: t.surface,
+          borderRadius: BorderRadius.circular(24),
+          // v4: selected plan gets a 2px coral ring; idle plans are plain white cards.
+          border: Border.all(color: active ? t.coral : const Color(0x00000000), width: 2),
+          boxShadow: V4.cardShadow,
         ),
         child: Row(children: [
           Container(
@@ -253,20 +242,20 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
             height: 22,
             decoration: BoxDecoration(
               shape: BoxShape.circle,
-              color: active ? t.peach2 : null,
-              border: active ? null : Border.all(color: t.inkFaint, width: 2),
+              color: active ? t.coral : null,
+              border: active ? null : Border.all(color: t.lineStrong, width: 2),
             ),
             alignment: Alignment.center,
-            child: active ? const AIcon(AIcons.check, size: 12, strokeWidth: 3.5, color: Color(0xFFFFFFFF)) : null,
+            child: active ? AIcon(AIcons.check, size: 12, strokeWidth: 3.5, color: t.onCoral) : null,
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
                 if (icon != null) ...[icon, const SizedBox(width: 6)],
-                Flexible(child: Text(label, style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: t.ink))),
+                Flexible(child: Text(label, style: AV4.text(15, weight: FontWeight.w600, color: t.ink))),
               ]),
-              Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub, style: TextStyle(fontSize: 10.5, color: t.inkSoft))),
+              Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub, style: AV4.text(12, color: AV4.soft2(context)))),
               ?extra,
             ]),
           ),
@@ -274,8 +263,8 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
           Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
             if (oldPrice != null) Text(oldPrice, style: TextStyle(fontSize: 12, color: t.inkSoft, decoration: TextDecoration.lineThrough)),
             Text.rich(TextSpan(children: [
-              TextSpan(text: priceMain, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w900, color: t.ink, letterSpacing: em(-0.02, 19))),
-              if (suffix != null && suffix.isNotEmpty) TextSpan(text: suffix, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w500, color: t.inkSoft)),
+              TextSpan(text: priceMain, style: TextStyle(fontSize: 19, fontWeight: FontWeight.w600, color: t.ink, letterSpacing: em(-0.02, 19))),
+              if (suffix != null && suffix.isNotEmpty) TextSpan(text: suffix, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: t.inkSoft)),
             ])),
           ]),
         ]),
@@ -298,15 +287,13 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
                 child: Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                   decoration: BoxDecoration(
-                    gradient: t.gradPeach,
+                    color: t.coral,
                     borderRadius: BorderRadius.circular(999),
-                    border: Border.all(color: t.chipOverlay),
-                    boxShadow: [BoxShadow(color: _PwColors.peach(0.5), offset: const Offset(0, 6), blurRadius: 14, spreadRadius: -6)],
                   ),
                   child: Text(badge,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w900, letterSpacing: em(0.06, 9.5), color: t.accentInk)),
+                      style: AV4.text(11, weight: FontWeight.w600, ls: 0.04, color: t.onCoral)),
                 ),
               ),
           ]),
@@ -341,7 +328,7 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
           label: tr('pw_lifetime', 'Ömürlük'),
           priceMain: lifetimeStr,
           sub: tr('pw_lifetime_sub', 'Bir dəfə ödə — həmişəlik sənin'),
-          icon: AIcon(AIcons.infinity, size: 14, color: t.accentInk),
+          icon: AIcon(AIcons.infinity, size: 14, color: t.coralText),
         ),
     ];
 
@@ -355,9 +342,9 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
           child: Opacity(
             opacity: onTap == null ? 0.6 : 1,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 7),
-              decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(999), border: Border.all(color: t.lineStrong)),
-              child: DefaultTextStyle.merge(style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: t.ink), child: child),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+              decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(999), boxShadow: V4.cardShadow),
+              child: DefaultTextStyle.merge(style: AV4.text(13, weight: FontWeight.w600, color: t.ink), child: child),
             ),
           ),
         );
@@ -367,9 +354,9 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
       children: [
         Container(
           margin: const EdgeInsets.only(bottom: 16),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(12)),
-          child: Text(paywallHeadline(stage), textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w700, color: t.ink)),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
+          child: Text(paywallHeadline(stage), textAlign: TextAlign.center, style: AV4.text(14.5, height: 20 / 14.5, weight: FontWeight.w600, color: t.ink)),
         ),
         if (iap.error != null)
           Container(
@@ -402,23 +389,23 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
               _RiseIn(
                 delay: Duration(milliseconds: 50 + i * 40),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   decoration: BoxDecoration(
                     color: t.surface,
-                    borderRadius: BorderRadius.circular(15),
-                    boxShadow: [BoxShadow(color: _PwColors.peach(0.4), offset: const Offset(0, 8), blurRadius: 18, spreadRadius: -14)],
+                    borderRadius: BorderRadius.circular(20),
+                    boxShadow: V4.cardShadow,
                   ),
                   child: Row(children: [
                     Container(
-                      width: 30,
-                      height: 30,
-                      decoration: BoxDecoration(color: tints[i % 6].$1, borderRadius: BorderRadius.circular(10)),
+                      width: 32,
+                      height: 32,
+                      decoration: BoxDecoration(color: tints[i % 6].$1, borderRadius: BorderRadius.circular(11)),
                       alignment: Alignment.center,
                       child: Text(f.icon, style: const TextStyle(fontSize: 14)),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
-                      child: Text(f.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w700, color: t.ink, height: 1.25)),
+                      child: Text(f.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: AV4.text(12, weight: FontWeight.w600, color: t.ink, height: 1.25)),
                     ),
                   ]),
                 ),
@@ -429,7 +416,7 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
           key: const ValueKey('paywall-social-proof'),
           padding: EdgeInsets.only(bottom: gap),
           child: Wrap(alignment: WrapAlignment.center, spacing: 6, children: [
-            for (final s in [proof.rating, '·', proof.downloads]) Text(s, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: t.inkSoft)),
+            for (final s in [proof.rating, '·', proof.downloads]) Text(s, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: t.inkSoft)),
           ]),
         ),
         if (iap.isLoading && isNative)
@@ -467,7 +454,7 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         AIcon(AIcons.refreshCw, size: 13, color: t.ink),
                         const SizedBox(width: 6),
-                        Text(tr('paymenterror_yeniden_cehd_et_d273ac', 'Yenidən cəhd et'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: t.ink)),
+                        Text(tr('paymenterror_yeniden_cehd_et_d273ac', 'Yenidən cəhd et'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: t.ink)),
                       ]),
                     ),
                   ),
@@ -510,7 +497,7 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             AIcon(AIcons.shield, size: 12, color: t.greenInk),
             const SizedBox(width: 6),
-            Flexible(child: Text(cfg.cancelNotice, textAlign: TextAlign.center, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: t.inkSoft))),
+            Flexible(child: Text(cfg.cancelNotice, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: t.inkSoft))),
           ]),
         ),
         Padding(
@@ -526,15 +513,15 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
                       _Spin(spinning: _restoring, child: AIcon(AIcons.refreshCw, size: 11, color: t.inkSoft)),
                       const SizedBox(width: 4),
-                      Text(cfg.restoreText, style: TextStyle(fontSize: 10.5, color: t.inkSoft)),
+                      Text(cfg.restoreText, style: TextStyle(fontSize: 11, color: t.inkSoft)),
                     ]),
                   ),
                 ),
               ),
-              Text('•', style: TextStyle(fontSize: 10.5, color: t.inkFaint)),
+              Text('•', style: TextStyle(fontSize: 11, color: t.inkFaint)),
             ],
             _Link(cfg.termsLabel, 'https://anacan.az/az/istifade-sertleri/', t.inkSoft),
-            Text('•', style: TextStyle(fontSize: 10.5, color: t.inkFaint)),
+            Text('•', style: TextStyle(fontSize: 11, color: t.inkFaint)),
             _Link(cfg.privacyLabel, 'https://anacan.az/az/mexfilik-siyaseti/', t.inkSoft),
           ]),
         ),
@@ -544,7 +531,7 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               AIcon(AIcons.sparkles, size: 11, color: t.inkSoft),
               const SizedBox(width: 4),
-              Flexible(child: Text(cfg.nonNativeNotice, textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: t.inkSoft))),
+              Flexible(child: Text(cfg.nonNativeNotice, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: t.inkSoft))),
             ]),
           ),
       ],
@@ -584,7 +571,7 @@ class _Link extends StatelessWidget {
         link: true,
         child: GestureDetector(
           onTap: () => unawaited(launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication)),
-          child: Text(label, style: TextStyle(fontSize: 10.5, color: color, decoration: TextDecoration.underline)),
+          child: Text(label, style: TextStyle(fontSize: 11, color: color, decoration: TextDecoration.underline)),
         ),
       );
 }
@@ -711,10 +698,11 @@ class _CtaButtonState extends State<_CtaButton> with SingleTickerProviderStateMi
     final t = context.a;
     final body = Container(
       height: 56,
+      // v4 solid coral pill CTA (the shine sweep is kept).
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(999),
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.peach2, _PwColors.ctaEnd]),
-        boxShadow: [BoxShadow(color: _PwColors.peach(0.65), offset: const Offset(0, 18), blurRadius: 36, spreadRadius: -12)],
+        color: t.coral,
+        boxShadow: V4.fabShadow,
       ),
       clipBehavior: Clip.antiAlias,
       child: Stack(children: [
@@ -750,10 +738,10 @@ class _CtaButtonState extends State<_CtaButton> with SingleTickerProviderStateMi
         Center(
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             widget.busy
-                ? const _Spin(spinning: true, child: AIcon(AIcons.loaderCircle, size: 17, color: Color(0xFFFFFFFF)))
-                : const AIcon(AIcons.crown, size: 17, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
+                ? _Spin(spinning: true, child: AIcon(AIcons.loaderCircle, size: 17, color: t.onCoral))
+                : AIcon(AIcons.crown, size: 17, strokeWidth: 2.2, color: t.onCoral),
             const SizedBox(width: 8),
-            Flexible(child: Text(widget.label, style: const TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, color: Color(0xFFFFFFFF)))),
+            Flexible(child: Text(widget.label, style: AV4.text(16, weight: FontWeight.w600, color: t.onCoral))),
           ]),
         ),
       ]),

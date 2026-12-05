@@ -120,13 +120,13 @@ class _CkCta extends StatelessWidget {
       key: ctaKey,
       onTap: onTap,
       child: Opacity(
-        opacity: onTap == null ? 0.6 : 1,
+        opacity: onTap == null ? 0.45 : 1,
         child: Container(
           height: 52,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(16), boxShadow: a.coralShadow),
+          decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26), boxShadow: a.coralShadow),
           child: DefaultTextStyle.merge(
-            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: a.onCoral),
+            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: a.onCoral),
             child: IconTheme.merge(
               data: IconThemeData(color: a.onCoral),
               child: child,
@@ -158,9 +158,10 @@ class _CkIconBtn extends StatelessWidget {
       child: GestureDetector(
         key: btnKey,
         onTap: onTap,
+        // v4 round icon button: 46px white circle with the card shadow.
         child: SizedBox(
-          width: 44,
-          height: 44,
+          width: 46,
+          height: 46,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -168,11 +169,11 @@ class _CkIconBtn extends StatelessWidget {
                 child: Container(
                   decoration: BoxDecoration(
                     color: glass ? a.surface.withValues(alpha: 0.9) : a.surface,
-                    borderRadius: BorderRadius.circular(14),
-                    boxShadow: a.liftShadow,
+                    shape: BoxShape.circle,
+                    boxShadow: V4.cardShadow,
                   ),
                   child: Center(
-                    child: AIcon(icon, size: 18, strokeWidth: 2.2, color: a.ink, mirrorInRtl: icon == AIcons.arrowLeft),
+                    child: AIcon(icon, size: 20, strokeWidth: 1.8, color: a.ink, mirrorInRtl: icon == AIcons.arrowLeft),
                   ),
                 ),
               ),
@@ -188,7 +189,7 @@ class _CkIconBtn extends StatelessWidget {
                     decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(9)),
                     child: Text(
                       '$badge',
-                      style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, color: a.onCoral, height: 1),
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.onCoral, height: 1),
                     ),
                   ),
                 ),
@@ -218,17 +219,19 @@ class _CkChip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: small ? const EdgeInsets.symmetric(horizontal: 11, vertical: 6) : const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
-          alignment: expand ? Alignment.center : null,
+          // v4 chip: selected solid coral, unselected white pill (no border).
+          height: small ? 36 : 44,
+          padding: EdgeInsets.symmetric(horizontal: small ? 13 : 16),
+          alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: on ? a.deep : a.surface,
+            color: on ? a.coral : a.surface,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: on ? a.deep : a.line),
+            boxShadow: on ? null : V4.cardShadow,
           ),
           child: Text(
             label,
             maxLines: 1,
-            style: TextStyle(fontSize: small ? 12 : 13, fontWeight: FontWeight.w800, color: on ? a.onDeep : a.ink),
+            style: TextStyle(fontSize: small ? 12.5 : 13, fontWeight: FontWeight.w600, color: on ? a.onCoral : a.ink),
           ),
         ),
       ),
@@ -344,7 +347,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
                 Text(
                   tr('cakesscreen_sifarisiniz_qebul_edildi_ae5b9e', 'Sifarişiniz qəbul edildi!'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, height: 1.15, color: a.ink),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, height: 1.15, color: a.ink),
                 ),
                 const SizedBox(height: 8),
                 Text(
@@ -464,7 +467,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
                             cake.category == 'month' && cake.monthNumber != null && cake.monthNumber != 0
                                 ? cakeMonthLabel(cake.monthNumber!, language)
                                 : cake.milestoneLabel ?? categoryShort(categoryOf(cake)),
-                            style: TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: a.coralText),
+                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.coralText),
                           ),
                         ),
                       ),
@@ -482,7 +485,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
                     cake.name,
                     maxLines: 2,
                     overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, height: 1.25, color: a.ink),
+                    style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, height: 1.25, color: a.ink),
                   ),
                   const SizedBox(height: 6),
                   QcProductBadge(channel: 'cake', priceMinor: toMinor(cake.price)),
@@ -492,7 +495,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
                     children: [
                       Text(
                         cakeMoney(cake.price),
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: a.coralText),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: a.coralText),
                       ),
                       Semantics(
                         button: true,
@@ -554,7 +557,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
               children: [
                 Text(
                   categoryLabel(key),
-                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: a.ink),
+                  style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: a.ink),
                 ),
                 const SizedBox(height: 2),
                 Text(categorySub(key), style: TextStyle(fontSize: 12.5, color: a.inkSoft)),
@@ -666,7 +669,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
                                     nextMonth.days == 0
                                         ? tr('cakesscreen_next_today', 'Bu gün')
                                         : tr('cakesscreen_next_days', '{n} gün qalıb').replaceAll('{n}', '${nextMonth.days}'),
-                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, color: Color(0xFFFFFFFF)),
+                                    style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFFFFFFF)),
                                   ),
                                 ),
                                 const SizedBox(height: 4),
@@ -677,7 +680,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
                                           'cakesscreen_next_month',
                                           '{name} {m} aylıq olur',
                                         ).replaceAll('{name}', nextMonth.name).replaceAll('{m}', '${nextMonth.month}'),
-                                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1.2),
+                                  style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w700, height: 1.2),
                                 ),
                                 const SizedBox(height: 4),
                                 Row(
@@ -700,7 +703,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
                                       // .ck-hero-cta { color: #c4262e } (cakes.css literal)
                                       child: Text(
                                         tr('cakesscreen_order_now', 'Sifariş et'),
-                                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w900, color: Color(0xFFC4262E)),
+                                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFC4262E)),
                                       ),
                                     ),
                                   ],
@@ -749,7 +752,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
                           children: [
                             Text(
                               '${partyPackage.name} · ${cakeMoney(partyPackage.price)}',
-                              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w900, color: a.ink),
+                              style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: a.ink),
                             ),
                             const SizedBox(height: 2),
                             Text(tr('cakesscreen_party_sub', '2 kq tort, smash cake, 6 kapkeyk, topper'), style: TextStyle(fontSize: 12.5, color: a.inkSoft)),
@@ -773,7 +776,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
                     children: [
                       Text(
                         tr('cakesscreen_see_all_n', 'Hamısı · {n}').replaceAll('{n}', '${cakes.where((c) => categoryOf(c) == key).length}'),
-                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: a.coralText),
+                        style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: a.coralText),
                       ),
                       const SizedBox(width: 2),
                       AIcon(AIcons.chevronRight, size: 15, color: a.coralText, mirrorInRtl: true),
@@ -834,7 +837,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
     );
 
     final page = AScope(
-      child: ColoredBox(color: a.bg, child: content),
+      child: ColoredBox(color: AV4.dark(context) ? a.bg : const Color(0x00000000), child: content),
     );
     if (totalItems <= 0) return page;
     return _FixedBottom(
@@ -992,19 +995,19 @@ class _CakeDetailScreenState extends ConsumerState<CakeDetailScreen> {
     Widget spec(String value, String label) => Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 9),
-        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
         child: Column(
           children: [
             Text(
               value,
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: a.ink),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink),
             ),
             Text(label, style: TextStyle(fontSize: 12, color: a.inkSoft)),
           ],
         ),
       ),
     );
-    final ckLabel = TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: a.ink);
+    final ckLabel = TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink);
     final sheet = Transform.translate(
       offset: const Offset(0, -24),
       child: Container(
@@ -1026,13 +1029,13 @@ class _CakeDetailScreenState extends ConsumerState<CakeDetailScreen> {
                     children: [
                       Text(
                         '${categoryLabel(categoryOf(cake))}${cake.category != 'month' && cake.milestoneLabel != null ? ' · ${cake.milestoneLabel}' : ''}',
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: a.coralText),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: a.coralText),
                       ),
                       const SizedBox(height: 4),
                       Text(
                         cake.name,
                         key: const ValueKey('cake-detail-name'),
-                        style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, height: 1.2, color: a.ink),
+                        style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.2, color: a.ink),
                       ),
                       const SizedBox(height: 6),
                       QcProductBadge(channel: 'cake', priceMinor: toMinor(cake.price), fontSize: 12),
@@ -1042,7 +1045,7 @@ class _CakeDetailScreenState extends ConsumerState<CakeDetailScreen> {
                 const SizedBox(width: 12),
                 Text(
                   cakeMoney(cake.price),
-                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, color: a.coralText),
+                  style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, color: a.coralText),
                 ),
               ],
             ),
@@ -1095,8 +1098,9 @@ class _CakeDetailScreenState extends ConsumerState<CakeDetailScreen> {
                     padding: const EdgeInsets.all(10),
                     decoration: BoxDecoration(
                       color: _photoBox ? a.coralSoft : a.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: _photoBox ? a.coral : a.line, width: 1.5),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: _photoBox ? a.coral : const Color(0x00000000), width: 1.5),
+                      boxShadow: V4.cardShadow,
                     ),
                     child: Row(
                       children: [
@@ -1108,7 +1112,7 @@ class _CakeDetailScreenState extends ConsumerState<CakeDetailScreen> {
                             children: [
                               Text(
                                 tr('cakedetail_photo_box', 'Foto qutusuna çevir'),
-                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: a.ink),
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink),
                               ),
                               Text(
                                 tr('cakedetail_photo_box_sub', 'Bento + 6 kapkeyk bir pəncərəli qutuda'),
@@ -1120,7 +1124,7 @@ class _CakeDetailScreenState extends ConsumerState<CakeDetailScreen> {
                         const SizedBox(width: 12),
                         Text(
                           '+${cakeMoney(CakePhotoBox.extra)}',
-                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: a.ink),
+                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: a.ink),
                         ),
                         const SizedBox(width: 12),
                         Container(
@@ -1151,8 +1155,8 @@ class _CakeDetailScreenState extends ConsumerState<CakeDetailScreen> {
             height: 52,
             padding: const EdgeInsets.symmetric(horizontal: 4),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: a.line),
+              color: a.coralSoft,
+              borderRadius: BorderRadius.circular(26),
             ),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -1175,7 +1179,7 @@ class _CakeDetailScreenState extends ConsumerState<CakeDetailScreen> {
                     '$_quantity',
                     key: const ValueKey('cake-qty'),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontWeight: FontWeight.w900, color: a.ink),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: a.ink),
                   ),
                 ),
                 Semantics(
@@ -1203,7 +1207,7 @@ class _CakeDetailScreenState extends ConsumerState<CakeDetailScreen> {
       ),
       child: AScope(
         child: ColoredBox(
-          color: a.bg,
+          color: AV4.dark(context) ? a.bg : const Color(0x00000000),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [gallery, sheet]),
         ),
       ),
@@ -1276,7 +1280,7 @@ class CakeCartSheet extends ConsumerWidget {
                     Expanded(
                       child: Text(
                         '${tr('cakesscreen_cart', 'Səbət')}${cart.totalItems > 0 ? ' · ${cart.totalItems}' : ''}',
-                        style: TextStyle(fontSize: 21, fontWeight: FontWeight.w900, height: 1.15, color: a.ink),
+                        style: TextStyle(fontSize: 21, fontWeight: FontWeight.w700, height: 1.15, color: a.ink),
                       ),
                     ),
                     _CkIconBtn(icon: AIcons.x, label: tr('common_close', 'Bağla'), onTap: onClose),
@@ -1321,7 +1325,7 @@ class CakeCartSheet extends ConsumerWidget {
                                             '${item.cake['name'] ?? ''}',
                                             maxLines: 1,
                                             overflow: TextOverflow.ellipsis,
-                                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: a.ink),
+                                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink),
                                           ),
                                           () {
                                             final details = [
@@ -1345,8 +1349,8 @@ class CakeCartSheet extends ConsumerWidget {
                                                 height: 36,
                                                 padding: const EdgeInsets.symmetric(horizontal: 4),
                                                 decoration: BoxDecoration(
-                                                  borderRadius: BorderRadius.circular(12),
-                                                  border: Border.all(color: a.line),
+                                                  color: a.coralSoft,
+                                                  borderRadius: BorderRadius.circular(18),
                                                 ),
                                                 child: Row(
                                                   mainAxisSize: MainAxisSize.min,
@@ -1362,7 +1366,7 @@ class CakeCartSheet extends ConsumerWidget {
                                                     ),
                                                     Text(
                                                       '${item.quantity}',
-                                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: a.ink),
+                                                      style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink),
                                                     ),
                                                     GestureDetector(
                                                       key: ValueKey('cake-cart-plus-$index'),
@@ -1378,7 +1382,7 @@ class CakeCartSheet extends ConsumerWidget {
                                               ),
                                               Text(
                                                 cakeMoney(cakeUnitPrice(item) * item.quantity),
-                                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: a.ink),
+                                                style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: a.ink),
                                               ),
                                             ],
                                           ),
@@ -1421,7 +1425,7 @@ class CakeCartSheet extends ConsumerWidget {
                           Text(tr('cakecartdrawer_cemi_fbbec6', 'Cəmi:'), style: TextStyle(fontSize: 16, color: a.inkSoft)),
                           Text(
                             cakeMoney(cart.totalPrice),
-                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: a.ink),
+                            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: a.ink),
                           ),
                         ],
                       ),
@@ -1565,7 +1569,7 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
     final weekdays = [
       tr('wd_sun', 'B.'), tr('wd_mon', 'B.e.'), tr('wd_tue', 'Ç.a.'), tr('wd_wed', 'Ç.'), tr('wd_thu', 'C.a.'), tr('wd_fri', 'C.'), tr('wd_sat', 'Ş.'), //
     ];
-    final label = TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: a.ink);
+    final label = TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink);
     Widget field(String text, Widget input) => Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1581,19 +1585,20 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
       keyboardType: keyboard,
       minLines: multiline ? 3 : null,
       maxLines: multiline ? 6 : 1,
-      minHeight: multiline ? 84 : 48,
-      radius: 14,
+      minHeight: multiline ? 86 : 52,
+      radius: multiline ? 24 : 26,
       fontSize: 15,
-      borderColor: a.lineStrong,
+      background: a.surface,
+      borderColor: const Color(0x00000000),
       focusColor: a.coral,
-      padding: multiline ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12) : const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+      padding: multiline ? const EdgeInsets.symmetric(horizontal: 20, vertical: 14) : const EdgeInsets.symmetric(horizontal: 20, vertical: 15),
     );
     final picked = parseIsoDateFns(_date) ?? _days.first;
     final gap = const SizedBox(height: 18);
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Padding(
           padding: const EdgeInsets.only(bottom: 120),
           child: Column(
@@ -1635,7 +1640,7 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
                                     '${item.cake['name'] ?? ''}',
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: a.ink),
+                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink),
                                   ),
                                   Text(
                                     [
@@ -1653,7 +1658,7 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
                             const SizedBox(width: 12),
                             Text(
                               cakeMoney(cakeUnitPrice(item) * item.quantity),
-                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: a.ink),
+                              style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: a.ink),
                             ),
                           ],
                         ),
@@ -1681,17 +1686,17 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
                                     width: 62,
                                     padding: const EdgeInsets.symmetric(vertical: 8),
                                     decoration: BoxDecoration(
-                                      color: on ? a.deep : a.surface,
-                                      borderRadius: BorderRadius.circular(16),
-                                      border: Border.all(color: on ? a.deep : a.line),
+                                      color: on ? a.coral : a.surface,
+                                      borderRadius: BorderRadius.circular(22),
+                                      boxShadow: on ? null : V4.cardShadow,
                                     ),
                                     child: Column(
                                       children: [
                                         Text(
                                           '${d.day}',
-                                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w900, color: on ? a.onDeep : a.ink),
+                                          style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: on ? a.onCoral : a.ink),
                                         ),
-                                        Text(weekdays[d.weekday % 7], style: TextStyle(fontSize: 11.5, color: on ? a.onDeep : a.ink)),
+                                        Text(weekdays[d.weekday % 7], style: TextStyle(fontSize: 11.5, color: on ? a.onCoral : a.ink)),
                                       ],
                                     ),
                                   ),
@@ -1716,7 +1721,7 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
                     gap,
                     Container(
                       padding: const EdgeInsets.all(4),
-                      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(26), boxShadow: V4.cardShadow),
                       child: Row(
                         children: [
                           for (final (i, m) in const ['delivery', 'pickup'].indexed) ...[
@@ -1726,12 +1731,12 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
                                 key: ValueKey('ck-mode-$m'),
                                 onTap: () => setState(() => _mode = m),
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 10),
+                                  padding: const EdgeInsets.symmetric(vertical: 12),
                                   alignment: Alignment.center,
-                                  decoration: BoxDecoration(color: _mode == m ? a.coral : null, borderRadius: BorderRadius.circular(12)),
+                                  decoration: BoxDecoration(color: _mode == m ? a.coral : null, borderRadius: BorderRadius.circular(22)),
                                   child: Text(
                                     m == 'delivery' ? tr('cakeorderform_mode_delivery', 'Çatdırılma') : tr('cakeorderform_mode_pickup', 'Özüm götürəcəm'),
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: _mode == m ? a.onCoral : a.ink),
+                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: _mode == m ? a.onCoral : a.ink),
                                   ),
                                 ),
                               ),
@@ -1779,10 +1784,10 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
                       selected: true,
                       enabled: false,
                       child: Container(
-                        padding: const EdgeInsets.all(12),
+                        padding: const EdgeInsets.all(14),
                         decoration: BoxDecoration(
                           color: a.coralSoft,
-                          borderRadius: BorderRadius.circular(16),
+                          borderRadius: BorderRadius.circular(22),
                           border: Border.all(color: a.coral, width: 1.5),
                         ),
                         child: Row(
@@ -1804,7 +1809,7 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
                                 children: [
                                   Text(
                                     tr('cake_pay_card', 'Kartla ödəniş'),
-                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: a.ink),
+                                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink),
                                   ),
                                   Row(
                                     children: [
@@ -1878,12 +1883,12 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
                               children: [
                                 Text(
                                   tr('cakeorderform_cemi_fbbec6', 'Cəmi:'),
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: a.ink),
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: a.ink),
                                 ),
                                 Text(
                                   cakeMoney(netTotal),
                                   key: const ValueKey('ck-total'),
-                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: a.ink),
+                                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: a.ink),
                                 ),
                               ],
                             ),

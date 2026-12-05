@@ -137,7 +137,7 @@ class _BlogScreenState extends ConsumerState<BlogScreen> {
     if (blog.loading || _linkLoading) return _loadingView(context);
     if (_linkMissing) {
       return ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -203,7 +203,7 @@ class _BlogScreenState extends ConsumerState<BlogScreen> {
                 : tr('blogscreen_butun_meqaleler_df9384', 'Bütün Məqalələr');
 
     return ColoredBox(
-      color: a.bg,
+      color: AV4.dark(context) ? a.bg : const Color(0x00000000),
       child: BlogPageScroll(
         scrollKey: const ValueKey('blog-list'),
         controller: _list,
@@ -255,7 +255,7 @@ class _BlogScreenState extends ConsumerState<BlogScreen> {
                           children: [
                             const AIcon(AIcons.bookmark, size: 12),
                             Text(tr('blogscreen_saxlanilanlar_8882c1', 'Saxlanılanlar')),
-                            if (savedIds.isNotEmpty) Text('· ${savedIds.length}', style: const TextStyle(fontWeight: FontWeight.w800)),
+                            if (savedIds.isNotEmpty) Text('· ${savedIds.length}', style: const TextStyle(fontWeight: FontWeight.w600)),
                           ],
                         ),
                       ],
@@ -303,7 +303,7 @@ class _BlogScreenState extends ConsumerState<BlogScreen> {
                       ? _emptyCard(context, query)
                       : Container(
                           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
-                          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+                          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
                           child: Column(children: [
                             for (var i = 0; i < filtered.length; i++)
                               FadeRise(
@@ -367,7 +367,7 @@ class _BlogScreenState extends ConsumerState<BlogScreen> {
     final a = context.a;
     return BlogMinScreen(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Stack(children: [
           Center(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -452,7 +452,7 @@ class _FeaturedCard extends StatelessWidget {
         child: Container(
           width: 240,
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), border: Border.all(color: a.line)),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             SizedBox(
               height: 120,
@@ -469,8 +469,8 @@ class _FeaturedCard extends StatelessWidget {
                   start: 8,
                   child: Container(
                     padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                    decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
-                    child: Text('⭐ ${tr('blogscreen_secilmis_1fa6ef', 'Seçilmiş')}', style: px(9.5, weight: FontWeight.w800, color: a.accentInk, ls: 0.03)),
+                    decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
+                    child: Text('⭐ ${tr('blogscreen_secilmis_1fa6ef', 'Seçilmiş')}', style: px(10.5, weight: FontWeight.w600, color: a.coralText, ls: 0.03)),
                   ),
                 ),
               ]),
@@ -480,7 +480,7 @@ class _FeaturedCard extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
-                  child: Text('${post['title'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: px(13, weight: FontWeight.w700, color: a.ink)),
+                  child: Text('${post['title'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: px(13, weight: FontWeight.w600, color: a.ink)),
                 ),
                 if (excerpt is String) Text(excerpt, maxLines: 2, overflow: TextOverflow.ellipsis, style: px(11.5, color: a.inkSoft)),
                 BlogMeta(top: 8, items: [
@@ -560,7 +560,7 @@ class _ArticleRow extends StatelessWidget {
                     style: context.aText.aListValue.copyWith(color: a.peach2),
                   ),
                 ),
-                Text('${post['title'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: px(12.5, weight: FontWeight.w700, color: a.ink, height: 1.35)),
+                Text('${post['title'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: px(12.5, weight: FontWeight.w600, color: a.ink, height: 1.35)),
                 BlogMeta(items: [
                   (AIcons.clock, '${post['reading_time']} ${tr('blogscreen_deq_780a5c', 'dəq')}'),
                   (AIcons.eye, '${post['view_count']}'),

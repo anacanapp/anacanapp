@@ -270,8 +270,8 @@ class _EpointPayOptionViewState extends State<EpointPayOptionView> {
                     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                     decoration: BoxDecoration(
                       color: a.surface,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: a.lineStrong, width: 1.5),
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: V4.cardShadow,
                     ),
                     child: Row(
                       children: [
@@ -289,7 +289,7 @@ class _EpointPayOptionViewState extends State<EpointPayOptionView> {
                             children: [
                               Text(
                                 iepText('iep_pay_title'),
-                                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: a.ink),
+                                style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: a.ink),
                               ),
                               const SizedBox(height: 2),
                               Wrap(
@@ -303,16 +303,16 @@ class _EpointPayOptionViewState extends State<EpointPayOptionView> {
                                     ),
                                   Text(
                                     iepFormat(plan == 'yearly' ? 'iep_price_yearly' : 'iep_price_monthly', {'price': formatAzn(price.price)}),
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: a.ink, fontFeatures: tabularFigures),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: a.ink, fontFeatures: tabularFigures),
                                   ),
                                   if (price.usd != null) Text('≈ \$${price.usd!.toStringAsFixed(2)}', style: TextStyle(fontSize: 11, color: a.inkSoft)),
                                   if (campaign)
                                     Container(
                                       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-                                      decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
+                                      decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
                                       child: Text(
                                         iepText('iep_campaign'),
-                                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: a.accentInk),
+                                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.coralText),
                                       ),
                                     ),
                                 ],
@@ -330,12 +330,12 @@ class _EpointPayOptionViewState extends State<EpointPayOptionView> {
               padding: const EdgeInsets.fromLTRB(4, 6, 4, 0),
               child: Text(
                 iepText(plan == 'yearly' ? 'iep_consent_yearly' : 'iep_consent_monthly'),
-                style: TextStyle(fontSize: 10.5, height: 1.45, color: a.inkSoft),
+                style: TextStyle(fontSize: 11, height: 1.45, color: a.inkSoft),
               ),
             ),
             Padding(
               padding: const EdgeInsets.fromLTRB(4, 3, 4, 0),
-              child: Text(iepText('iep_legal'), style: TextStyle(fontSize: 9.5, height: 1.4, color: a.inkFaint)),
+              child: Text(iepText('iep_legal'), style: TextStyle(fontSize: 10.5, height: 1.4, color: a.inkFaint)),
             ),
           ],
           if (showStatus) _EpointStatusLine(status: epoint.status, messageKey: epoint.messageKey, onRetry: epoint.checkAgain),
@@ -385,7 +385,7 @@ class _EpointStatusLine extends StatelessWidget {
             Text(
               text,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: tone),
+              style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: tone),
             ),
             if (alert)
               GestureDetector(
@@ -398,7 +398,7 @@ class _EpointStatusLine extends StatelessWidget {
                     const SizedBox(width: 4),
                     Text(
                       iepText('iep_check_again'),
-                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, color: a.ink, decoration: TextDecoration.underline, decorationColor: a.ink),
+                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: a.ink, decoration: TextDecoration.underline, decorationColor: a.ink),
                     ),
                   ],
                 ),

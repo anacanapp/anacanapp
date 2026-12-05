@@ -141,10 +141,10 @@ class _MarketThreadState extends State<MarketThread> {
             child: Opacity(
               opacity: disabled ? 0.5 : 1,
               child: Container(
-                width: 42,
-                height: 42,
+                width: 48,
+                height: 48,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.green2, borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
                 child: widget.sending ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : const AIcon(AIcons.send, size: 16, color: Color(0xFFFFFFFF)),
               ),
             ),
@@ -166,14 +166,14 @@ class _MarketThreadState extends State<MarketThread> {
         child: Align(
           alignment: mine ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: BoxDecoration(
               color: mine ? a.peach1 : a.surfaceSoft,
               borderRadius: BorderRadiusDirectional.only(
-                topStart: const Radius.circular(16),
-                topEnd: const Radius.circular(16),
-                bottomStart: Radius.circular(mine ? 16 : 2),
-                bottomEnd: Radius.circular(mine ? 2 : 16),
+                topStart: const Radius.circular(20),
+                topEnd: const Radius.circular(20),
+                bottomStart: Radius.circular(mine ? 20 : 6),
+                bottomEnd: Radius.circular(mine ? 6 : 20),
               ),
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [

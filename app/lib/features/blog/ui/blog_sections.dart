@@ -291,7 +291,7 @@ class RelatedPosts extends StatelessWidget {
           ),
           Container(
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
             child: Column(children: [
               for (var i = 0; i < related.length; i++)
                 FadeRise(

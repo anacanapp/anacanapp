@@ -112,13 +112,19 @@ class _OfferForVisitState extends ConsumerState<_OfferForVisit> {
           label: t('remove_ads_premium'),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Padding(padding: const EdgeInsets.only(top: 4), child: AIcon(AIcons.shieldCheck, size: 24, color: a.accentInk)),
-              const SizedBox(width: 12),
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(14)),
+                child: AIcon(AIcons.shieldCheck, size: 22, color: a.coralText),
+              ),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(t('remove_ads_premium'), style: TextStyle(fontSize: 14, height: 20 / 14, fontWeight: FontWeight.w700, color: a.ink)),
+                  Text(t('remove_ads_premium'), style: AV4.text(15, height: 20 / 15, weight: FontWeight.w600, color: a.ink)),
                   const SizedBox(height: 4),
-                  Text(t('remove_ads_sub'), style: TextStyle(fontSize: 12, height: 16 / 12, color: a.inkSoft)),
+                  Text(t('remove_ads_sub'), style: AV4.text(13, height: 18 / 13, color: AV4.soft2(context))),
                 ]),
               ),
             ]),
@@ -130,13 +136,13 @@ class _OfferForVisitState extends ConsumerState<_OfferForVisit> {
               child: GestureDetector(
                 onTap: () => showPremiumModal(context, feature: 'ad_free'),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 44),
-                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-                  decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+                  constraints: const BoxConstraints(minHeight: 52),
+                  padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+                  decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
                   child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                    const AIcon(AIcons.crown, size: 16, color: Color(0xFFFFFFFF)),
-                    const SizedBox(width: 6),
-                    Text(t('premium_cta'), style: context.aText.aCtaBtn.copyWith(fontSize: 14)),
+                    AIcon(AIcons.crown, size: 17, color: a.onCoral),
+                    const SizedBox(width: 8),
+                    Text(t('premium_cta'), style: AV4.text(15, weight: FontWeight.w600, color: a.onCoral)),
                   ]),
                 ),
               ),

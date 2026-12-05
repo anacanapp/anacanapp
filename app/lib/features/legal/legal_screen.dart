@@ -98,7 +98,7 @@ class _LegalScreenState extends ConsumerState<LegalScreen> {
       'disclaimer' => (AIcons.triangleAlert, a.yellow1, a.yellowInk),
       'refund_policy' => (AIcons.creditCard, a.green1, a.greenInk),
       'data_usage' => (AIcons.database, a.pink1, a.pinkInk),
-      _ => (AIcons.fileText, a.peach1, a.accentInk),
+      _ => (AIcons.fileText, a.coralSoft, a.coralText),
     };
   }
 
@@ -138,19 +138,19 @@ class _LegalScreenState extends ConsumerState<LegalScreen> {
       final typo = looksLikeHtml(content) ? ContentTypography.legal(ContentTypography.html) : ContentTypography.legal(ContentTypography.markdown);
       return AScope(
         child: ColoredBox(
-          color: a.bg,
+          color: AV4.dark(context) ? a.bg : const Color(0x00000000),
           child: Column(children: <Widget>[
             _header(pickLegalField(selected, 'title', language), () => setState(() => _selected = null)),
             Expanded(
               child: SingleChildScrollView(
-                padding: const EdgeInsets.all(16),
+                padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
                 child: Center(
                   child: ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 768),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                       Padding(
                         padding: const EdgeInsets.only(bottom: 16),
-                        child: Text('Versiya: ${selected['version'] ?? ''} ${tr('legalscreen_son_yenilenme_8a61f0', '| Son yenilənmə:')} $updatedText', style: px(12.5, color: a.inkSoft)),
+                        child: Text('Versiya: ${selected['version'] ?? ''} ${tr('legalscreen_son_yenilenme_8a61f0', '| Son yenilənmə:')} $updatedText', style: AV4.text(12.5, weight: FontWeight.w500, color: a.onBgSoft)),
                       ),
                       ACard(
                         child: DefaultTextStyle.merge(
@@ -172,12 +172,12 @@ class _LegalScreenState extends ConsumerState<LegalScreen> {
     final sorted = sortLegalDocuments(docs);
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Column(children: <Widget>[
           _header(tr('legalscreen_huquqi_senedler_ca8c60', 'Hüquqi Sənədlər'), widget.onBack),
           Expanded(
             child: SingleChildScrollView(
-              padding: const EdgeInsets.all(16),
+              padding: const EdgeInsets.fromLTRB(20, 4, 20, 24),
               child: q.isLoading
                   ? Padding(padding: const EdgeInsets.symmetric(vertical: 32), child: Center(child: ARingSpinner(size: 32, color: a.peach2)))
                   : VGap(gap: 10, children: <Widget>[
@@ -189,18 +189,18 @@ class _LegalScreenState extends ConsumerState<LegalScreen> {
                             scale: 0.98,
                             onTap: () => setState(() => _selected = d),
                             child: Container(
-                              padding: const EdgeInsets.all(14),
-                              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
                               child: Row(children: <Widget>[
-                                Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)), child: AIcon(icon, size: 18, color: ink)),
-                                const SizedBox(width: 16),
+                                Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)), child: AIcon(icon, size: 20, color: ink)),
+                                const SizedBox(width: 14),
                                 Expanded(
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                                    Text(pickLegalField(d, 'title', language), style: px(13.5, weight: FontWeight.w700, color: a.ink)),
-                                    Padding(padding: const EdgeInsets.only(top: 1), child: Text('Versiya ${d['version'] ?? ''}', style: px(11.5, color: a.inkSoft))),
+                                    Text(pickLegalField(d, 'title', language), style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                                    Padding(padding: const EdgeInsets.only(top: 2), child: Text('Versiya ${d['version'] ?? ''}', style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context)))),
                                   ]),
                                 ),
-                                AIcon(AIcons.chevronRight, size: 18, color: a.inkFaint, mirrorInRtl: true),
+                                AIcon(AIcons.chevronRight, size: 18, color: a.inkSoft, mirrorInRtl: true),
                               ]),
                             ),
                           );

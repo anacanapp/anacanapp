@@ -230,7 +230,7 @@ class _PlayHomeState extends ConsumerState<_PlayHome> {
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                       KidsEyebrow(t.u('today'), language: t.language),
-                      Text(t.minutes(minutesOn(_state, today)), key: const ValueKey('play-minutes'), style: px(26, weight: FontWeight.w900, color: a.coralText, height: 1)),
+                      Text(t.minutes(minutesOn(_state, today)), key: const ValueKey('play-minutes'), style: V4.t(26, weight: FontWeight.w700, ls: -0.02, color: a.coralText, height: 1.1)),
                     ]),
                   ),
                   const SizedBox(width: 12),
@@ -241,9 +241,9 @@ class _PlayHomeState extends ConsumerState<_PlayHome> {
                 ]),
                 Container(
                   margin: const EdgeInsets.only(top: 12),
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(a.radiusMd)),
-                  child: Text('📵 ${t.guide(guide)}', style: px(13, color: a.ink, height: 1.45)),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
+                  child: Text('📵 ${t.guide(guide)}', style: px(13, color: a.bodyText, height: 1.45)),
                 ),
                 Padding(padding: const EdgeInsets.only(top: 6), child: Text(t.u('guideSource'), style: px(10.5, color: a.inkFaint))),
               ]),
@@ -318,24 +318,30 @@ class _Pick extends StatelessWidget {
     final meta = Row(mainAxisSize: MainAxisSize.min, children: [
       AIcon(AIcons.clock, size: 12, color: ink),
       const SizedBox(width: 4),
-      Flexible(child: Text(t.minutes(game.minutes), style: px(11.5, weight: FontWeight.w700, color: ink))),
+      Flexible(child: Text(t.minutes(game.minutes), style: px(11.5, weight: FontWeight.w600, color: ink))),
       if (done) ...[const SizedBox(width: 4), AIcon(AIcons.check, size: 13, color: a.ok, semanticLabel: t.u('playedDone'))],
     ]);
-    final emoji = Text(game.emoji, style: const TextStyle(fontSize: 28, height: 1));
-    final title = Text(game.title, style: px(13, weight: FontWeight.w800, color: ink, height: 1.25));
+    final emoji = Container(
+      width: 44,
+      height: 44,
+      alignment: Alignment.center,
+      decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(14)),
+      child: Text(game.emoji, style: const TextStyle(fontSize: 22, height: 1)),
+    );
+    final title = Text(game.title, style: px(13.5, weight: FontWeight.w600, color: ink, height: 1.25));
     return ATap(
       key: ValueKey('play-pick-${game.id}'),
       onTap: onTap,
       scale: 1,
       child: Container(
-        constraints: BoxConstraints(minHeight: row ? 0 : 128),
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(a.radiusLg)),
+        constraints: BoxConstraints(minHeight: row ? 0 : 140),
+        padding: const EdgeInsets.all(12),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
         child: row
             ? Row(children: [emoji, const SizedBox(width: 6), Expanded(child: title), const SizedBox(width: 6), Opacity(opacity: 0.85, child: meta)])
             : Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 emoji,
-                const SizedBox(height: 6),
+                const SizedBox(height: 10),
                 Expanded(child: Align(alignment: AlignmentDirectional.topStart, child: title)),
                 const SizedBox(height: 6),
                 Opacity(opacity: 0.85, child: meta),
@@ -358,13 +364,13 @@ class _GameRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     final (bg, _) = playCatTint(a, game.cat);
-    final sub = px(12, color: a.inkSoft);
+    final sub = px(12.5, color: a.inkSoft);
     return ATap(
       onTap: onTap,
       scale: 1,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
         child: Row(children: [
           Container(
             width: 44,
@@ -376,7 +382,7 @@ class _GameRow extends StatelessWidget {
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(game.title, style: px(14, weight: FontWeight.w800, color: a.ink)),
+              Text(game.title, style: px(14.5, weight: FontWeight.w600, color: a.ink)),
               const SizedBox(height: 2),
               Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 3, children: [
                 Text('${_catEmoji[game.cat]} ${t.cat(game.cat)} · ${t.minutes(game.minutes)}', style: sub),
@@ -420,7 +426,7 @@ class _BookStrip extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 _Cover(id: books[i].id, width: 112, height: 150),
                 const SizedBox(height: 5),
-                Text(books[i].title, style: px(12.5, weight: FontWeight.w800, color: a.ink, height: 1.25)),
+                Text(books[i].title, style: px(13, weight: FontWeight.w600, color: a.ink, height: 1.25)),
                 if (tagsOf(books[i]).isNotEmpty) ...[
                   const SizedBox(height: 5),
                   Text(tagsOf(books[i]), style: px(11, color: a.inkSoft, height: 1.3)),
@@ -446,7 +452,7 @@ class _Cover extends StatelessWidget {
       width: width,
       height: height,
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12), boxShadow: a.cardShadow),
+      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
       child: Image.asset(bookCoverAsset(id), fit: BoxFit.cover, excludeFromSemantics: true, errorBuilder: (_, _, _) => const SizedBox.expand()),
     );
   }
@@ -513,20 +519,26 @@ class _PlayGameScreenState extends State<_PlayGameScreen> {
         ),
         KidsWrap(children: [
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 18),
-            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(a.radiusXl)),
+            padding: const EdgeInsets.all(20),
+            decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(28)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text(g.emoji, style: const TextStyle(fontSize: 44, height: 1)),
+              Container(
+                width: 64,
+                height: 64,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(20)),
+                child: Text(g.emoji, style: const TextStyle(fontSize: 34, height: 1)),
+              ),
               Padding(
                 padding: const EdgeInsets.only(top: 10, bottom: 6),
-                child: Text(g.title, style: context.aText.heading(px(22, weight: FontWeight.w900, color: ink, height: 1.2))),
+                child: Text(g.title, style: V4.t(22, weight: FontWeight.w600, ls: -0.01, color: ink, height: 1.25)),
               ),
               Opacity(
                 opacity: 0.9,
                 child: Row(children: [
                   AIcon(AIcons.clock, size: 13, color: ink),
                   const SizedBox(width: 5),
-                  Flexible(child: Text('${t.minutes(g.minutes)} · ${t.ageRange(g.minM, g.maxM)}', style: px(13, weight: FontWeight.w700, color: ink))),
+                  Flexible(child: Text('${t.minutes(g.minutes)} · ${t.ageRange(g.minM, g.maxM)}', style: px(13, weight: FontWeight.w600, color: ink))),
                 ]),
               ),
             ]),
@@ -549,12 +561,12 @@ class _PlayGameScreenState extends State<_PlayGameScreen> {
                         padding: const EdgeInsets.symmetric(vertical: 4),
                         child: Row(children: [
                           Container(
-                            width: 20,
-                            height: 20,
+                            width: 22,
+                            height: 22,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(
                               color: _have.contains(i) ? a.ok : null,
-                              borderRadius: BorderRadius.circular(6),
+                              borderRadius: BorderRadius.circular(7),
                               border: Border.all(color: _have.contains(i) ? a.ok : a.lineStrong, width: 2),
                             ),
                             child: _have.contains(i) ? AIcon(AIcons.check, size: 12, color: a.onCoral) : null,
@@ -582,11 +594,11 @@ class _PlayGameScreenState extends State<_PlayGameScreen> {
                   padding: EdgeInsets.only(top: i > 0 ? 10 : 0),
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Container(
-                      width: 24,
-                      height: 24,
+                      width: 28,
+                      height: 28,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
-                      child: Text('${i + 1}', style: px(12, weight: FontWeight.w900, color: a.coralText, height: 1)),
+                      child: Text('${i + 1}', style: px(13, weight: FontWeight.w700, color: a.coralText, height: 1)),
                     ),
                     const SizedBox(width: 10),
                     Expanded(child: Text(g.steps[i], style: px(14, color: a.ink, height: 1.45))),
@@ -658,13 +670,9 @@ class _BookSheet extends StatelessWidget {
         child: Builder(builder: (context) {
           final a = context.a;
           Widget tag(String s, {bool soft = false}) => Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                decoration: BoxDecoration(
-                  color: soft ? a.surfaceSoft : a.surface,
-                  borderRadius: BorderRadius.circular(999),
-                  border: Border.all(color: a.line),
-                ),
-                child: Text(s, style: px(12, weight: FontWeight.w700, color: soft ? a.inkSoft : a.coralText)),
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                decoration: BoxDecoration(color: soft ? a.surfaceSoft : a.coralSoft, borderRadius: BorderRadius.circular(999)),
+                child: Text(s, style: px(12, weight: FontWeight.w600, color: soft ? a.inkSoft : a.coralText)),
               );
           return Material(
             type: MaterialType.transparency,
@@ -677,7 +685,7 @@ class _BookSheet extends StatelessWidget {
                 key: const ValueKey('play-book-sheet'),
                 constraints: BoxConstraints(maxWidth: 520, maxHeight: mq.size.height * 0.86),
                 width: double.infinity,
-                decoration: BoxDecoration(color: a.bg, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+                decoration: BoxDecoration(color: a.bg, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
                 child: Stack(children: [
                   SingleChildScrollView(
                     padding: EdgeInsets.fromLTRB(16, 18, 16, 18 + mq.padding.bottom),
@@ -692,7 +700,7 @@ class _BookSheet extends StatelessWidget {
                               KidsEyebrow('${t.ageLabel(book.age)} · ${t.pages(book.pages)}', language: t.language),
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 4),
-                                child: Text(book.title, style: px(18, weight: FontWeight.w900, color: a.ink, height: 1.2)),
+                                child: Text(book.title, style: px(18, weight: FontWeight.w600, color: a.ink, height: 1.25)),
                               ),
                               Text(book.subtitle, style: px(12.5, color: a.inkSoft, height: 1.4)),
                             ]),

@@ -24,8 +24,8 @@ import '../../../domain/js_compat.dart';
 import '../../../domain/pregnancy/pregnancy_utils.dart';
 import '../../baby/hooks/baby_services.dart';
 import '../../baby/hooks/use_children.dart';
-import '../../settings/ui/settings_ui.dart' show AIconBtn, DateFieldBox, FadeRise, ShadDialogFrame, ShadInput, Tw, shadTitle, showShadDialog;
-import '../baby_tracker/bt_ui.dart' show ARankTag;
+import '../../settings/ui/settings_ui.dart' show AIconBtn, DateFieldBox, FadeRise, ShadDialogFrame, ShadInput, shadTitle, showShadDialog;
+import '../baby_tracker/bt_ui.dart' show ARankTag, BtV4Stat, BtV4Text;
 import '../kit/kit.dart';
 import 'baby_growth_data.dart';
 import 'growth_chart_view.dart';
@@ -127,7 +127,6 @@ class _BabyGrowthTrackerState extends ConsumerState<BabyGrowthTracker> {
     final entries = q.data ?? const <GrowthRow>[];
     final isLoading = ref.watch(authUserProvider) != null && q.isLoading;
     final a = context.a;
-    final x = context.aText;
 
     final latest = entries.isNotEmpty ? entries[0] : null;
     final previous = entries.length > 1 ? entries[1] : null;
@@ -150,44 +149,20 @@ class _BabyGrowthTrackerState extends ConsumerState<BabyGrowthTracker> {
       if (c == null || c == 0) return const SizedBox.shrink();
       final up = c > 0;
       return Padding(
-        padding: const EdgeInsets.only(top: 3),
+        padding: const EdgeInsets.only(top: 4),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          AIcon(up ? AIcons.trendingUp : AIcons.trendingDown, size: 11, color: up ? a.green2 : a.pink2),
+          AIcon(up ? AIcons.trendingUp : AIcons.trendingDown, size: 12, color: up ? a.greenInk : a.coralText),
           const SizedBox(width: 3),
-          Text('${up ? '+' : ''}${c.toStringAsFixed(digits)}', style: x.aListSub.copyWith(fontSize: 11, fontWeight: FontWeight.w700, color: up ? a.green2 : a.pink2)),
+          Text('${up ? '+' : ''}${c.toStringAsFixed(digits)}', style: V4.t(12, weight: FontWeight.w600, color: up ? a.greenInk : a.coralText, height: 1.3)),
         ]),
       );
     }
 
-    Widget trio(int i, {required Gradient bg, required Color ink, required AIconData icon, required String value, required String label, Widget? extra}) =>
+    Widget trio(int i, {required Color bg, required Color ink, required AIconData icon, required String value, required String label, Widget? extra}) =>
         FadeRise(
           dy: 20,
           delay: Duration(milliseconds: 100 + i * 50),
-          child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
-            decoration: BoxDecoration(
-              color: a.surface,
-              border: Border.all(color: a.line),
-              borderRadius: BorderRadius.circular(a.radiusMd),
-              boxShadow: a.cardShadow,
-            ),
-            child: Column(mainAxisSize: MainAxisSize.min, children: [
-              Container(
-                width: 38,
-                height: 38,
-                margin: const EdgeInsets.only(bottom: 9),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: bg, borderRadius: BorderRadius.circular(12)),
-                child: AIcon(icon, size: 17, color: ink),
-              ),
-              Padding(
-                padding: const EdgeInsets.only(top: 3),
-                child: Text(value, textAlign: TextAlign.center, style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: a.ink, height: 1.5)),
-              ),
-              Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: a.inkSoft, height: 1.5)),
-              ?extra,
-            ]),
-          ),
+          child: BtV4Stat(tint: bg, ink: ink, icon: icon, value: value, label: label, extra: extra, center: true, valueSize: 22),
         );
 
     String valueText(Object? v) => v is num && v != 0 ? _num(v) : '—';
@@ -205,8 +180,9 @@ class _BabyGrowthTrackerState extends ConsumerState<BabyGrowthTracker> {
               background: a.peach2,
               foreground: const Color(0xFFFFFFFF),
               border: false,
+              size: 46,
               onTap: () => unawaited(_openForm()),
-              icon: const AIcon(AIcons.plus, size: 17, strokeWidth: 2.4),
+              icon: const AIcon(AIcons.plus, size: 20, strokeWidth: 2),
             ),
           ],
         ),
@@ -215,8 +191,8 @@ class _BabyGrowthTrackerState extends ConsumerState<BabyGrowthTracker> {
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Expanded(
               child: trio(0,
-                  bg: a.gradPeach,
-                  ink: a.accentInk,
+                  bg: a.peach1,
+                  ink: a.coralText,
                   icon: AIcons.scale,
                   value: valueText(latest?['weight_kg']),
                   label: tr('unit_kg', 'kq'),
@@ -225,7 +201,7 @@ class _BabyGrowthTrackerState extends ConsumerState<BabyGrowthTracker> {
             const SizedBox(width: 10),
             Expanded(
               child: trio(1,
-                  bg: a.gradBlue,
+                  bg: a.blue1,
                   ink: a.blueInk,
                   icon: AIcons.ruler,
                   value: valueText(latest?['height_cm']),
@@ -235,8 +211,8 @@ class _BabyGrowthTrackerState extends ConsumerState<BabyGrowthTracker> {
             const SizedBox(width: 10),
             Expanded(
               child: trio(2,
-                  bg: a.gradYellow,
-                  ink: a.warnInk,
+                  bg: a.yellow1,
+                  ink: a.yellowInk,
                   icon: AIcons.baby,
                   value: valueText(latest?['head_cm']),
                   label: tr('babygrowthtracker_bas_sm_1367d0', 'baş sm'),
@@ -244,12 +220,12 @@ class _BabyGrowthTrackerState extends ConsumerState<BabyGrowthTracker> {
                       ? Tooltip(
                           message: tr(headChip.key, headChip.fallback),
                           child: Padding(
-                            padding: const EdgeInsets.only(top: 3),
+                            padding: const EdgeInsets.only(top: 4),
                             child: Text('P$headPercentile',
-                                style: TextStyle(
-                                  fontSize: 11,
-                                  fontWeight: FontWeight.w700,
-                                  height: 1.5,
+                                style: V4.t(
+                                  12,
+                                  weight: FontWeight.w600,
+                                  height: 1.3,
                                   color: headChip.tone == 'ok' ? a.greenInk : headChip.tone == 'watch' ? a.warnInk : a.pinkInk,
                                 )),
                           ),
@@ -266,7 +242,7 @@ class _BabyGrowthTrackerState extends ConsumerState<BabyGrowthTracker> {
           child: ASection(
             variant: ASectionVariant.a,
             title: tr('babygrowthtracker_olcu_tarixcesi_249279', 'Ölçü Tarixçəsi'),
-            trailing: Text(formatCount(CountNoun.records, entries.length), style: x.aSectionLink),
+            trailing: Text(formatCount(CountNoun.records, entries.length), style: V4.t(13, weight: FontWeight.w500, color: a.onBgSoft)),
             child: isLoading
                 ? Column(children: [
                     for (var i = 0; i < 3; i++) ...[
@@ -276,24 +252,20 @@ class _BabyGrowthTrackerState extends ConsumerState<BabyGrowthTracker> {
                   ])
                 : entries.isEmpty
                     ? ACard(
-                        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 32),
+                        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 28),
                         child: Column(mainAxisSize: MainAxisSize.min, children: [
-                          Container(
-                            width: 64,
-                            height: 64,
-                            margin: const EdgeInsets.only(bottom: 16),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(gradient: a.gradPeach, shape: BoxShape.circle),
-                            child: AIcon(AIcons.scale, size: 26, color: a.accentInk),
+                          Padding(
+                            padding: const EdgeInsets.only(bottom: 14),
+                            child: V4IconTile(icon: AIcons.scale, size: 64, radius: 22, iconSize: 28, tint: a.coralSoft, ink: a.coralText),
                           ),
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
-                            child: Text(tr('babygrowthtracker_hele_olcu_yoxdur_7f7813', 'Hələ ölçü yoxdur'), textAlign: TextAlign.center, style: x.aListTitle),
+                            child: Text(tr('babygrowthtracker_hele_olcu_yoxdur_7f7813', 'Hələ ölçü yoxdur'), textAlign: TextAlign.center, style: BtV4Text.cardTitle(context)),
                           ),
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 16),
+                            padding: const EdgeInsets.only(bottom: 18),
                             child: Text(tr('babygrowthtracker_korpenizin_ceki_ve_boyunu_izle_36b05f', 'Körpənizin çəki və boyunu izləmək üçün ilk ölçünü əlavə edin'),
-                                textAlign: TextAlign.center, style: x.aListSub),
+                                textAlign: TextAlign.center, style: BtV4Text.sub(context)),
                           ),
                           AButton(
                             key: const ValueKey('growth-first'),
@@ -360,11 +332,10 @@ class _EntryRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     Widget part(AIconData icon, Object? v, String unit) => Row(mainAxisSize: MainAxisSize.min, children: [
-          AIcon(icon, size: 11, color: a.inkSoft),
-          const SizedBox(width: 3),
-          Text('${_num(v)} $unit', style: x.aListSub),
+          AIcon(icon, size: 13, color: a.inkSoft),
+          const SizedBox(width: 4),
+          Text('${_num(v)} $unit', style: BtV4Text.sub(context)),
         ]);
     bool has(Object? v) => v is num && v != 0;
     final date = parseJsDate('${entry['entry_date']}');
@@ -372,24 +343,14 @@ class _EntryRow extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: a.line))),
       child: Row(children: [
-        Container(
-          width: 40,
-          height: 40,
-          alignment: Alignment.center,
-          decoration: BoxDecoration(
-            gradient: first ? a.gradPeach : null,
-            color: first ? null : a.surfaceSoft,
-            borderRadius: BorderRadius.circular(13),
-          ),
-          child: AIcon(AIcons.calendar, size: 17, color: first ? a.accentInk : a.inkSoft),
-        ),
-        const SizedBox(width: 13),
+        V4IconTile(icon: AIcons.calendar, iconSize: 20, tint: first ? a.coralSoft : a.surfaceSoft, ink: first ? a.coralText : a.inkSoft),
+        const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(date == null ? '' : formatDateAz(date, includeYear: true), style: x.aListTitle),
+            Text(date == null ? '' : formatDateAz(date, includeYear: true), style: BtV4Text.title(context)),
             Padding(
               padding: const EdgeInsets.only(top: 2),
-              child: Wrap(spacing: 10, children: [
+              child: Wrap(spacing: 12, runSpacing: 2, children: [
                 if (has(entry['weight_kg'])) part(AIcons.scale, entry['weight_kg'], tr('unit_kg', 'kq')),
                 if (has(entry['height_cm'])) part(AIcons.ruler, entry['height_cm'], tr('unit_cm', 'sm')),
                 if (has(entry['head_cm'])) part(AIcons.baby, entry['head_cm'], tr('unit_cm', 'sm')),
@@ -397,29 +358,30 @@ class _EntryRow extends StatelessWidget {
             ),
             if ((entry['notes'] as String? ?? '').isNotEmpty)
               Padding(
-                padding: const EdgeInsets.only(top: 1),
-                child: Text('📝 ${entry['notes']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: x.aListTime),
+                padding: const EdgeInsets.only(top: 2),
+                child: Text('📝 ${entry['notes']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: BtV4Text.sub(context, size: 12)),
               ),
           ]),
         ),
         const SizedBox(width: 13),
         AIconBtn(
           key: ValueKey('growth-edit-${entry['id']}'),
-          size: 30,
+          size: 36,
           semanticLabel: tr('a11y_edit', 'Redaktə et'),
+          background: a.surfaceSoft,
           onTap: onEdit,
-          icon: const AIcon(AIcons.pen, size: 13),
+          icon: const AIcon(AIcons.pen, size: 15),
         ),
         const SizedBox(width: 6),
         AIconBtn(
           key: ValueKey('growth-delete-${entry['id']}'),
-          size: 30,
+          size: 36,
           semanticLabel: tr('common_sil', 'Sil'),
-          background: a.pink1,
-          foreground: a.pinkInk,
+          background: a.coralSoft,
+          foreground: a.coralText,
           border: false,
           onTap: onDelete,
-          icon: const AIcon(AIcons.trash2, size: 13),
+          icon: const AIcon(AIcons.trash2, size: 15),
         ),
       ]),
     );
@@ -458,7 +420,7 @@ class _WhoPercentileCardState extends State<_WhoPercentileCard> {
     final (Color tagBg, Color tagInk) = chip?.tone == 'ok'
         ? (a.green1, a.greenInk)
         : chip?.tone == 'watch'
-            ? (a.yellow1, a.warnInk)
+            ? (a.yellow1, a.yellowInk)
             : (a.pink1, a.pinkInk);
     final ticks = chartTicks(max);
     final monthShort = tr('who_month_short', 'ay');
@@ -487,23 +449,27 @@ class _WhoPercentileCardState extends State<_WhoPercentileCard> {
         padding: const EdgeInsets.only(top: 12),
         child: ACard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            ACardHead(
-              title: tr('who_curves_title', 'WHO inkişaf əyriləri'),
-              trailing: latest != null
-                  ? ARankTag(text: 'P$latest · ${chip != null ? tr(chip.key, chip.fallback) : ''}', background: tagBg, color: tagInk)
-                  : null,
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Row(children: [
+                Expanded(child: Text(tr('who_curves_title', 'WHO inkişaf əyriləri'), style: BtV4Text.cardTitle(context))),
+                if (latest != null) ...[
+                  const SizedBox(width: 8),
+                  ARankTag(text: 'P$latest · ${chip != null ? tr(chip.key, chip.fallback) : ''}', background: tagBg, color: tagInk),
+                ],
+              ]),
             ),
             if (prematurity.isPremature)
               Padding(
-                padding: const EdgeInsets.only(bottom: 8),
+                padding: const EdgeInsets.only(bottom: 12),
                 child: Text(
                   '${tr('who_corrected_note', 'Qrafik korreksiya olunmuş yaşla qurulur (vaxtından əvvəl doğulub')}'
                   '${prematurity.gestationalWeeksAtBirth != null ? ' — ${prematurity.gestationalWeeksAtBirth} ${tr('who_corrected_weeks', 'həftəlik')}' : ''})',
-                  style: TextStyle(fontSize: 11, color: a.inkSoft, height: 1.5),
+                  style: BtV4Text.sub(context, size: 12),
                 ),
               ),
             Padding(
-              padding: const EdgeInsets.only(bottom: 12),
+              padding: const EdgeInsets.only(bottom: 14),
               child: Row(children: [
                 for (var i = 0; i < growthMeasures.length; i++) ...[
                   if (i > 0) const SizedBox(width: 8),
@@ -516,22 +482,17 @@ class _WhoPercentileCardState extends State<_WhoPercentileCard> {
                         onTap: () => setState(() => _measure = growthMeasures[i]),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 150),
-                          padding: const EdgeInsets.symmetric(vertical: 8),
+                          constraints: const BoxConstraints(minHeight: 44),
+                          padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 6),
                           alignment: Alignment.center,
                           decoration: BoxDecoration(
-                            color: _measure == growthMeasures[i] ? a.peach1 : a.surfaceSoft,
-                            borderRadius: BorderRadius.circular(12),
-                            border: Border.all(color: _measure == growthMeasures[i] ? a.peach2 : const Color(0x00000000), width: 2),
+                            color: _measure == growthMeasures[i] ? a.coral : a.surfaceSoft,
+                            borderRadius: BorderRadius.circular(22),
                           ),
                           child: Text(
                             tr(measureLabel(growthMeasures[i]).key, measureLabel(growthMeasures[i]).fallback),
                             textAlign: TextAlign.center,
-                            style: TextStyle(
-                              fontSize: 12,
-                              fontWeight: FontWeight.w700,
-                              height: 1.33,
-                              color: _measure == growthMeasures[i] ? a.accentInk : a.inkSoft,
-                            ),
+                            style: V4.t(13, weight: FontWeight.w600, height: 1.25, color: _measure == growthMeasures[i] ? a.onCoral : a.bodyText),
                           ),
                         ),
                       ),
@@ -594,10 +555,10 @@ class _WhoPercentileCardState extends State<_WhoPercentileCard> {
                       line((c) => c.p3, _p97, 1, dash: const [4, 3]),
                       LineChartBarData(
                         spots: [for (final p in points) FlSpot(p.month, p.value.toDouble())],
-                        color: a.peach2,
+                        color: a.coral,
                         barWidth: 2.5,
                         dotData: FlDotData(
-                          getDotPainter: (spot, _, _, _) => FlDotCirclePainter(radius: 3.5, color: a.peach2, strokeWidth: 0),
+                          getDotPainter: (spot, _, _, _) => FlDotCirclePainter(radius: 3.5, color: a.coral, strokeWidth: 0),
                         ),
                       ),
                     ],
@@ -609,10 +570,10 @@ class _WhoPercentileCardState extends State<_WhoPercentileCard> {
             Container(
               margin: const EdgeInsets.only(top: 8 + 14),
               padding: const EdgeInsets.only(top: 14),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: a.lineStrong))),
+              decoration: BoxDecoration(border: Border(top: BorderSide(color: a.line))),
               child: Text(
                 tr('who_explainer', 'Yaşıl xətt — WHO medianı (P50). P15-P85 arası tam normaldır; P3-dən aşağı və ya P97-dən yuxarıdırsa pediatrla məsləhətləşin.'),
-                style: TextStyle(fontSize: 12, color: a.inkSoft, height: 1.55),
+                style: BtV4Text.sub(context, size: 12.5),
               ),
             ),
           ]),
@@ -666,14 +627,13 @@ class _GrowthFormState extends State<_GrowthForm> {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final s = context.tokens.shadcn;
-    final label = Tw.sm.copyWith(fontWeight: FontWeight.w500, color: s.foreground);
-    final muted = s.muted.withValues(alpha: 0.5);
+    final label = V4.t(14, weight: FontWeight.w500, color: a.ink, height: 1.3);
+    final muted = a.surfaceSoft;
     Widget field(String title, Widget input, {AIconData? icon, Color? iconColor}) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
-            padding: const EdgeInsets.only(bottom: 6),
+            padding: const EdgeInsets.only(bottom: 8),
             child: Row(children: [
-              if (icon != null) ...[AIcon(icon, size: 14, color: iconColor), const SizedBox(width: 4)],
+              if (icon != null) ...[AIcon(icon, size: 15, color: iconColor), const SizedBox(width: 5)],
               Flexible(child: Text(title, style: label)),
             ]),
           ),
@@ -681,19 +641,13 @@ class _GrowthFormState extends State<_GrowthForm> {
         ]);
     final decimal = [FilteringTextInputFormatter.allow(RegExp(r'[0-9.,]'))];
     return ShadDialogFrame(
-      radius: 8,
+      radius: 28,
       maxWidth: 448,
       inset: 16,
       children: [
         Row(children: [
-          Container(
-            width: 32,
-            height: 32,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(8)),
-            child: AIcon(AIcons.scale, size: 16, color: a.accentInk),
-          ),
-          const SizedBox(width: 8),
+          V4IconTile(icon: AIcons.scale, iconSize: 20, tint: a.coralSoft, ink: a.coralText),
+          const SizedBox(width: 12),
           Flexible(
             child: Text(
               widget.editing != null
@@ -703,38 +657,38 @@ class _GrowthFormState extends State<_GrowthForm> {
             ),
           ),
         ]),
-        field(tr('untranslated_tarix_6hhkyx', 'Tarix'), DateFieldBox(value: _date, onChanged: (v) => setState(() => _date = v), height: 40, radius: 6, background: muted)),
+        field(tr('untranslated_tarix_6hhkyx', 'Tarix'), DateFieldBox(value: _date, onChanged: (v) => setState(() => _date = v), height: 52, radius: 26, background: muted, borderColor: a.line)),
         Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           Expanded(
             child: field(tr('babygrowthtracker_ceki_kq_2f7555', 'Çəki (kq)'),
-                ShadInput(fieldKey: const ValueKey('growth-weight'), controller: _weight, placeholder: '5.2', background: muted, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: decimal),
+                ShadInput(fieldKey: const ValueKey('growth-weight'), controller: _weight, placeholder: '5.2', height: 52, radius: 22, background: muted, borderColor: a.line, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: decimal),
                 icon: AIcons.scale,
-                iconColor: TwColors.rose500),
+                iconColor: a.coralText),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: field(tr('babygrowthtracker_boy_sm_3bc841', 'Boy (sm)'),
-                ShadInput(fieldKey: const ValueKey('growth-height'), controller: _height, placeholder: '58', background: muted, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: decimal),
+                ShadInput(fieldKey: const ValueKey('growth-height'), controller: _height, placeholder: '58', height: 52, radius: 22, background: muted, borderColor: a.line, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: decimal),
                 icon: AIcons.ruler,
-                iconColor: TwColors.indigo500),
+                iconColor: a.blueInk),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: field(tr('babygrowthtracker_bas_sm_927b99', 'Baş (sm)'),
-                ShadInput(fieldKey: const ValueKey('growth-head'), controller: _head, placeholder: '38', background: muted, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: decimal),
+                ShadInput(fieldKey: const ValueKey('growth-head'), controller: _head, placeholder: '38', height: 52, radius: 22, background: muted, borderColor: a.line, keyboardType: const TextInputType.numberWithOptions(decimal: true), inputFormatters: decimal),
                 icon: AIcons.baby,
-                iconColor: TwColors.violet500),
+                iconColor: a.yellowInk),
           ),
         ]),
         field(
           tr('babygrowthtracker_qeyd_isteye_bagli_96c689', 'Qeyd (istəyə bağlı)'),
-          ShadInput(controller: _notes, placeholder: tr('babygrowthtracker_hekim_yoxlamasi_vaksinasiya_6ce4a0', 'Həkim yoxlaması, vaksinasiya...'), background: muted),
+          ShadInput(controller: _notes, height: 52, radius: 26, placeholder: tr('babygrowthtracker_hekim_yoxlamasi_vaksinasiya_6ce4a0', 'Həkim yoxlaması, vaksinasiya...'), background: muted, borderColor: a.line),
         ),
         AButton(
           key: const ValueKey('growth-save'),
-          variant: AButtonVariant.pillSolid,
+          variant: AButtonVariant.accent,
           block: true,
-          leading: const AIcon(AIcons.sparkles, size: 15, strokeWidth: 2.2),
+          leading: const AIcon(AIcons.sparkles, size: 17, strokeWidth: 2),
           onPressed: () async {
             final close = await widget.onSubmit((
               weight: _weight.text.replaceFirst(',', '.'),

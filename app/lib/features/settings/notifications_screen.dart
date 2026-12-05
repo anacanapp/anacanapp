@@ -135,11 +135,12 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(color: grad == null ? bg : null, gradient: grad, borderRadius: BorderRadius.circular(999)),
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: grad == null ? bg : null, gradient: grad, borderRadius: BorderRadius.circular(18)),
             child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-              if (icon != null) ...<Widget>[AIcon(icon, size: 13, color: fg), const SizedBox(width: 4)],
-              Text(text, style: px(12, weight: FontWeight.w700, color: fg)),
+              if (icon != null) ...<Widget>[AIcon(icon, size: 14, color: fg), const SizedBox(width: 5)],
+              Text(text, style: AV4.text(12.5, weight: FontWeight.w600, color: fg, height: 1)),
             ]),
           ),
         );
@@ -158,11 +159,11 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
               height: 64,
               margin: const EdgeInsets.only(bottom: 16),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-              child: AIcon(AIcons.bell, size: 26, color: a.inkFaint),
+              decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
+              child: AIcon(AIcons.bell, size: 26, color: a.coralText),
             ),
-            Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(tr('notificationsscreen_bildiris_yoxdur_6ccf4d', 'Bildiriş yoxdur'), style: context.aText.aListTitle)),
-            Text(tr('notificationsscreen_yeni_bildirisler_burada_gorunecek_a0484a', 'Yeni bildirişlər burada görünəcək'), textAlign: TextAlign.center, style: context.aText.aListSub),
+            Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(tr('notificationsscreen_bildiris_yoxdur_6ccf4d', 'Bildiriş yoxdur'), style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01))),
+            Text(tr('notificationsscreen_yeni_bildirisler_burada_gorunecek_a0484a', 'Yeni bildirişlər burada görünəcək'), textAlign: TextAlign.center, style: AV4.text(13, color: AV4.soft2(context), height: 1.45)),
           ]),
         ),
       );
@@ -177,12 +178,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             Widget row = AnimatedContainer(
               key: ValueKey<String>('notification-${n.id}'),
               duration: const Duration(milliseconds: 200),
-              padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 14),
+              padding: const EdgeInsets.all(16),
+              // v4 list card: white, radius 24, card shadow; unread rows carry a coral 1.5px outline.
               decoration: BoxDecoration(
                 color: a.surface,
-                borderRadius: BorderRadius.circular(a.radiusMd),
-                boxShadow: a.cardShadow,
-                border: Border.all(color: n.isRead ? const Color(0x00000000) : a.peach2, width: 1.5),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: V4.cardShadow,
+                border: Border.all(color: n.isRead ? const Color(0x00000000) : a.coral.withValues(alpha: 0.35), width: 1.5),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                 Semantics(
@@ -196,18 +198,18 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     onTap: () => _expand(n),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                       Container(
-                        width: 40,
-                        height: 40,
+                        width: 44,
+                        height: 44,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
-                        child: AIcon(icon, size: 17, color: ink),
+                        child: AIcon(icon, size: 20, color: ink),
                       ),
-                      const SizedBox(width: 12),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                           Wrap(alignment: WrapAlignment.spaceBetween, spacing: 6, runSpacing: 6, children: <Widget>[
-                            Text(n.title, style: px(15, weight: FontWeight.w700, color: n.isRead ? a.ink : a.accentInk, height: 1.4)),
-                            Text(formatNotificationTime(n.createdAt), style: px(11, weight: FontWeight.w500, color: a.inkFaint)),
+                            Text(n.title, style: AV4.text(15, weight: FontWeight.w600, color: n.isRead ? a.ink : a.coralText, height: 1.35)),
+                            Text(formatNotificationTime(n.createdAt), style: AV4.text(12, weight: FontWeight.w500, color: AV4.placeholder(context), height: 1.6)),
                           ]),
                           Padding(
                             padding: const EdgeInsets.only(top: 4),
@@ -216,15 +218,15 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                               key: ValueKey<String>('notification-message-${n.id}'),
                               maxLines: expanded ? null : 2,
                               overflow: expanded ? null : TextOverflow.ellipsis,
-                              style: px(14, color: a.inkSoft, height: 1.625),
+                              style: AV4.text(13.5, color: a.bodyText, height: 1.55),
                             ),
                           ),
                           Padding(
                             padding: const EdgeInsets.only(top: 8),
                             child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                              Text(expanded ? tr('notifications_collapse', 'Yığ') : tr('notifications_read_full', 'Tam mətni oxu'), style: px(12, weight: FontWeight.w700, color: a.accentInk)),
+                              Text(expanded ? tr('notifications_collapse', 'Yığ') : tr('notifications_read_full', 'Tam mətni oxu'), style: AV4.text(12.5, weight: FontWeight.w600, color: a.coralText)),
                               const SizedBox(width: 4),
-                              Transform.rotate(angle: expanded ? 3.14159265 : 0, child: AIcon(AIcons.chevronDown, size: 14, color: a.accentInk)),
+                              Transform.rotate(angle: expanded ? 3.14159265 : 0, child: AIcon(AIcons.chevronDown, size: 14, color: a.coralText)),
                             ]),
                           ),
                         ]),
@@ -266,10 +268,10 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                   ),
                   const SizedBox(width: 8),
                   if (!n.isRead) ...<Widget>[
-                    pill(tr('notificationsscreen_read', 'Oxundu'), key: ValueKey<String>('notification-read-${n.id}'), bg: a.peach1, fg: a.accentInk, onTap: () => unawaited(_actions.markAsRead(n.id))),
+                    pill(tr('notificationsscreen_read', 'Oxundu'), key: ValueKey<String>('notification-read-${n.id}'), bg: a.coralSoft, fg: a.coralText, onTap: () => unawaited(_actions.markAsRead(n.id))),
                     const SizedBox(width: 8),
                   ],
-                  pill(tr('notificationsscreen_delete', 'Sil'), key: ValueKey<String>('notification-delete-${n.id}'), bg: a.peach1, grad: a.alertBg, fg: a.alertInk, icon: AIcons.trash2, onTap: () => unawaited(_actions.deleteNotification(n.id))),
+                  pill(tr('notificationsscreen_delete', 'Sil'), key: ValueKey<String>('notification-delete-${n.id}'), bg: a.pink1, fg: a.bad, icon: AIcons.trash2, onTap: () => unawaited(_actions.deleteNotification(n.id))),
                 ]),
               ]),
             );
@@ -281,7 +283,7 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
@@ -297,12 +299,13 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
                     scale: 0.95,
                     onTap: () => unawaited(_actions.markAllAsRead()),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
                       child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                        AIcon(AIcons.check, size: 12, strokeWidth: 2.5, color: a.accentInk),
-                        const SizedBox(width: 4),
-                        Text(tr('notificationsscreen_hamisini_oxu_29ceea', 'Hamısını oxu'), style: px(11, weight: FontWeight.w700, color: a.accentInk)),
+                        AIcon(AIcons.check, size: 14, strokeWidth: 2.2, color: a.coralText),
+                        const SizedBox(width: 6),
+                        Text(tr('notificationsscreen_hamisini_oxu_29ceea', 'Hamısını oxu'), style: AV4.text(13, weight: FontWeight.w600, color: a.coralText, height: 1)),
                       ]),
                     ),
                   ),
@@ -310,30 +313,37 @@ class _NotificationsScreenState extends ConsumerState<NotificationsScreen> {
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-                  child: SingleChildScrollView(
-                    scrollDirection: Axis.horizontal,
-                    child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                      for (var i = 0; i < filters.length; i++) ...<Widget>[
-                        if (i > 0) const SizedBox(width: 2),
-                        GestureDetector(
+              // v4 segmented tabs: 52px translucent track, active segment white with #C4262E text.
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(26)),
+                child: Row(children: <Widget>[
+                  for (var i = 0; i < filters.length; i++) ...<Widget>[
+                    if (i > 0) const SizedBox(width: 4),
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: _filter == filters[i].$1,
+                        child: GestureDetector(
                           key: ValueKey<String>('notifications-filter-${filters[i].$1.name}'),
+                          behavior: HitTestBehavior.opaque,
                           onTap: () => setState(() => _filter = filters[i].$1),
                           child: AnimatedContainer(
                             duration: const Duration(milliseconds: 150),
-                            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                            decoration: BoxDecoration(color: _filter == filters[i].$1 ? a.peach1 : null, borderRadius: BorderRadius.circular(999)),
-                            child: Text(filters[i].$2, style: px(11.5, weight: FontWeight.w700, color: _filter == filters[i].$1 ? a.accentInk : a.inkSoft)),
+                            height: 44,
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(color: _filter == filters[i].$1 ? a.surface : null, borderRadius: BorderRadius.circular(22)),
+                            child: Text(filters[i].$2,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AV4.text(14, weight: FontWeight.w600, color: _filter == filters[i].$1 ? a.coralText : AV4.soft2(context))),
                           ),
                         ),
-                      ],
-                    ]),
-                  ),
-                ),
+                      ),
+                    ),
+                  ],
+                ]),
               ),
             ),
             body,

@@ -86,7 +86,7 @@ String _blockLabel(ScheduleBlock b, int i) => b.type == 'nap'
             : bc('sleeptraining_block_awake');
 
 class _Ico extends StatelessWidget {
-  const _Ico(this.icon, {this.tone = 'lav', this.size = 36});
+  const _Ico(this.icon, {this.tone = 'lav', this.size = 44});
   final AIconData icon;
   final String tone;
   final double size;
@@ -97,8 +97,8 @@ class _Ico extends StatelessWidget {
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(jsRound(size * 0.34).toDouble())),
-      child: AIcon(icon, size: jsRound(size * 0.5).toDouble(), strokeWidth: 2.2, color: c.fg),
+      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(jsRound(size * 0.32).toDouble())),
+      child: AIcon(icon, size: jsRound(size * 0.46).toDouble(), strokeWidth: 1.8, color: c.fg),
     );
   }
 }
@@ -119,11 +119,11 @@ class _Card extends StatelessWidget {
       variant: ACardVariant.a3,
       child: Gap(gap: 12, children: [
         Row(children: [
-          if (icon != null) ...[_Ico(icon!, tone: tone), const SizedBox(width: 12)],
+          if (icon != null) ...[_Ico(icon!, tone: tone), const SizedBox(width: 14)],
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: css(16, weight: FontWeight.w700, em: -0.01, color: a.ink)),
-              if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: context.aText.a3Meta)),
+              Text(title, style: V4.t(17, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.3)),
+              if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: V4.t(13, color: a.inkSoft, height: 1.4))),
             ]),
           ),
           if (aside != null) ...[const SizedBox(width: 12), aside!],
@@ -143,11 +143,11 @@ class _Pill extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = stTone(context.a, tone);
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (icon != null) ...[AIcon(icon!, size: 12, strokeWidth: 2.4, color: c.fg), const SizedBox(width: 4)],
-        Text(label, style: css(11.5, weight: FontWeight.w700, color: c.fg)),
+        if (icon != null) ...[AIcon(icon!, size: 13, strokeWidth: 2, color: c.fg), const SizedBox(width: 4)],
+        Text(label, style: css(11.5, weight: FontWeight.w600, color: c.fg)),
       ]),
     );
   }
@@ -223,7 +223,7 @@ class _Stepper extends StatelessWidget {
               height: size,
               alignment: Alignment.center,
               decoration: BoxDecoration(color: c.bg, shape: BoxShape.circle),
-              child: AIcon(icon, size: 18, strokeWidth: 2.4, color: c.fg),
+              child: AIcon(icon, size: 18, strokeWidth: 2, color: c.fg),
             ),
           ),
         );
@@ -232,7 +232,7 @@ class _Stepper extends StatelessWidget {
       const SizedBox(width: 6),
       ConstrainedBox(
         constraints: BoxConstraints(minWidth: width),
-        child: Text(value, textAlign: TextAlign.center, style: css(18, weight: FontWeight.w800, color: context.a.ink)),
+        child: Text(value, textAlign: TextAlign.center, style: css(18, weight: FontWeight.w700, color: context.a.ink)),
       ),
       const SizedBox(width: 6),
       btn(plusLabel, onPlus, plusDisabled, AIcons.plus, 'plus'),
@@ -248,14 +248,14 @@ class _LinkButton extends StatelessWidget {
   final AIconData? icon;
   @override
   Widget build(BuildContext context) {
-    final fg = stTone(context.a, tone).fg;
+    final fg = tone == 'neutral' ? context.a.coralText : stTone(context.a, tone).fg;
     return Tap(
       onTap: onTap,
       child: Padding(
         padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           if (icon != null) ...[AIcon(icon!, size: 14, strokeWidth: 2.2, color: fg), const SizedBox(width: 4)],
-          Flexible(child: Text(label, style: css(12.5, weight: FontWeight.w700, color: fg))),
+          Flexible(child: Text(label, style: V4.t(13, weight: FontWeight.w600, color: fg, height: 1.3))),
         ]),
       ),
     );
@@ -275,12 +275,12 @@ class _CheckRow extends StatelessWidget {
       pressed: on,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: on ? a.green1 : a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+        decoration: BoxDecoration(color: on ? a.green1 : a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           AIcon(on ? AIcons.circleCheck : AIcons.circle, size: 20, color: on ? a.greenInk : a.inkFaint),
           const SizedBox(width: 12),
-          Expanded(child: Text(label, style: css(13, color: a.ink))),
+          Expanded(child: Text(label, style: V4.t(13.5, color: a.bodyText, height: 1.45))),
         ]),
       ),
     );
@@ -297,12 +297,12 @@ class _Note extends StatelessWidget {
   Widget build(BuildContext context) {
     final c = stTone(context.a, tone);
     return Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(16)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(22)),
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Padding(padding: const EdgeInsets.only(top: 1), child: AIcon(icon, size: 18, strokeWidth: 2.2, color: c.fg)),
+        Padding(padding: const EdgeInsets.only(top: 1), child: AIcon(icon, size: 18, strokeWidth: 2, color: c.fg)),
         const SizedBox(width: 12),
-        Expanded(child: Text(text, style: css(13, color: context.a.ink))),
+        Expanded(child: Text(text, style: V4.t(13.5, color: context.a.bodyText, height: 1.5))),
       ]),
     );
   }
@@ -421,26 +421,26 @@ class _LiveSleep extends StatelessWidget {
                 height: 140,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: asleep ? a.coralStrong : a.lav1,
-                  border: asleep ? null : Border.all(color: a.lav2, width: 3),
-                  boxShadow: a.cardShadow,
+                  color: asleep ? a.coral : a.lav1,
+                  border: asleep ? null : Border.all(color: a.surface, width: 6),
+                  boxShadow: asleep ? a.coralShadow : a.liftShadow,
                 ),
                 child: DefaultTextStyle.merge(
-                  style: css(14, weight: FontWeight.w800, color: asleep ? a.onCoral : a.lavInk),
+                  style: css(14, weight: FontWeight.w600, color: asleep ? a.onCoral : a.lavInk),
                   child: Column(mainAxisAlignment: MainAxisAlignment.center, children: asleep
                       ? [
-                          _SleepClock(since: sleepingSince!, style: css(28, weight: FontWeight.w800, height: 1, color: a.onCoral)),
+                          _SleepClock(since: sleepingSince!, style: css(28, weight: FontWeight.w700, height: 1, color: a.onCoral)),
                           const SizedBox(height: 4),
                           Row(mainAxisSize: MainAxisSize.min, children: [
                             AIcon(AIcons.sun, size: 15, strokeWidth: 2.4, color: a.onCoral),
                             const SizedBox(width: 4),
-                            Text(bc('sleeptraining_live_stop'), style: css(13, weight: FontWeight.w800, color: a.onCoral)),
+                            Text(bc('sleeptraining_live_stop'), style: css(13, weight: FontWeight.w600, color: a.onCoral)),
                           ]),
                         ]
                       : [
                           AIcon(AIcons.moon, size: 36, strokeWidth: 2, color: a.lavInk),
                           const SizedBox(height: 4),
-                          Text(bc('sleeptraining_live_start'), style: css(13, weight: FontWeight.w800, color: a.lavInk)),
+                          Text(bc('sleeptraining_live_start'), style: css(13, weight: FontWeight.w600, color: a.lavInk)),
                         ]),
                 ),
               ),
@@ -454,7 +454,7 @@ class _LiveSleep extends StatelessWidget {
         ]),
         Container(
           padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
           child: Row(children: [
             const _Ico(AIcons.bellRing, tone: 'blue'),
             const SizedBox(width: 12),
@@ -552,7 +552,7 @@ class _DayTimelineState extends State<_DayTimeline> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                 decoration: BoxDecoration(color: widget.wakeTime == v ? a.yellow1 : a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-                child: Text(v, style: css(12, weight: FontWeight.w800, color: widget.wakeTime == v ? a.warnInk : a.inkSoft)),
+                child: Text(v, style: css(12, weight: FontWeight.w600, color: widget.wakeTime == v ? a.warnInk : a.inkSoft)),
               ),
             ),
         ]),
@@ -563,7 +563,7 @@ class _DayTimelineState extends State<_DayTimeline> {
             return Stack(clipBehavior: Clip.none, children: [
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 ClipRRect(
-                  borderRadius: BorderRadius.circular(12),
+                  borderRadius: BorderRadius.circular(18),
                   child: Container(
                     height: 38,
                     color: a.surfaceSoft,
@@ -593,7 +593,7 @@ class _DayTimelineState extends State<_DayTimeline> {
                 ),
                 const SizedBox(height: 4),
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  for (final h in const ['00', '06', '12', '18', '24']) Text(h, style: css(10, weight: FontWeight.w700, color: a.inkFaint)),
+                  for (final h in const ['00', '06', '12', '18', '24']) Text(h, style: css(10, weight: FontWeight.w600, color: a.inkFaint)),
                 ]),
               ]),
               Positioned(
@@ -617,7 +617,7 @@ class _DayTimelineState extends State<_DayTimeline> {
                       : k == 'nap'
                           ? bc('sleeptraining_legend_nap')
                           : bc('sleeptraining_legend_night'),
-                  style: css(11.5, weight: FontWeight.w700, color: a.inkSoft)),
+                  style: css(11.5, weight: FontWeight.w600, color: a.inkSoft)),
             ]),
         ]),
         Gap(gap: 8, children: [
@@ -645,7 +645,7 @@ class _DayTimelineState extends State<_DayTimeline> {
           padding: const EdgeInsets.all(10),
           decoration: BoxDecoration(
             color: lit ? c.bg : a.surfaceSoft,
-            borderRadius: BorderRadius.circular(16),
+            borderRadius: BorderRadius.circular(22),
             border: Border.all(color: isNow ? a.inkSoft : const Color(0x00000000), width: 2),
           ),
           child: Row(children: [
@@ -726,7 +726,7 @@ class _Routine extends StatelessWidget {
                     ),
                   ]),
                   const SizedBox(height: 8),
-                  Text(bc('sleeptraining_step_$s'), style: css(13, weight: FontWeight.w700, height: 1.3, color: a.ink)),
+                  Text(bc('sleeptraining_step_$s'), style: css(13, weight: FontWeight.w600, height: 1.3, color: a.ink)),
                 ]),
               ),
             ),
@@ -761,7 +761,7 @@ class _TimeFieldState extends State<_TimeField> {
       Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(widget.label, style: context.aText.a3FieldLabel)),
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 14),
-        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
         child: Material(
           type: MaterialType.transparency,
           child: TextField(
@@ -805,7 +805,7 @@ class _PastSleepState extends State<_PastSleep> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(bc('sleeptraining_manual_title'), style: css(16, weight: FontWeight.w700, em: -0.01, color: a.ink)),
+                Text(bc('sleeptraining_manual_title'), style: css(16, weight: FontWeight.w600, em: -0.01, color: a.ink)),
                 Text(bc('sleeptraining_manual_subtitle'), style: context.aText.a3Meta),
               ]),
             ),
@@ -907,7 +907,7 @@ class _WeekChartState extends State<_WeekChart> {
                     }),
                     child: Container(
                       height: 130,
-                      decoration: BoxDecoration(color: i == index ? a.surfaceSoft : null, borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: i == index ? a.surfaceSoft : null, borderRadius: BorderRadius.circular(18)),
                       child: LayoutBuilder(builder: (context, c) {
                         final d = days[i];
                         final pct = d.totalMinutes == 0 ? 4.0 : math.max(6, d.totalMinutes / 60 / maxH * 100).toDouble();
@@ -915,7 +915,7 @@ class _WeekChartState extends State<_WeekChart> {
                           Padding(
                             padding: const EdgeInsets.only(bottom: 3),
                             child: Text(d.totalMinutes > 0 ? (d.totalMinutes / 60).toStringAsFixed(1) : '',
-                                style: css(10, weight: FontWeight.w800, color: a.inkSoft)),
+                                style: css(10, weight: FontWeight.w600, color: a.inkSoft)),
                           ),
                           Container(
                             width: math.min(30, c.maxWidth * 0.62),
@@ -946,7 +946,7 @@ class _WeekChartState extends State<_WeekChart> {
             Row(mainAxisSize: MainAxisSize.min, children: [
               Container(width: 10, height: 10, decoration: BoxDecoration(color: _bar(a, k), borderRadius: BorderRadius.circular(4))),
               const SizedBox(width: 6),
-              Text(bc('sleeptraining_chart_$k'), style: css(11.5, weight: FontWeight.w700, color: a.inkSoft)),
+              Text(bc('sleeptraining_chart_$k'), style: css(11.5, weight: FontWeight.w600, color: a.inkSoft)),
             ]),
         ]),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -961,7 +961,7 @@ class _WeekChartState extends State<_WeekChart> {
                 for (final s in day.sessions)
                   Container(
                     padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
                     child: Row(children: [
                       _Ico(s.kind == 'night' ? AIcons.moon : AIcons.cloudMoon, tone: s.kind == 'night' ? 'blue' : 'lav', size: 32),
                       const SizedBox(width: 12),
@@ -990,7 +990,7 @@ class _WeekChartState extends State<_WeekChart> {
                             AIcon(AIcons.trash2, size: 15, color: _armed == s.id ? a.alertInk : a.inkSoft),
                             if (_armed == s.id) ...[
                               const SizedBox(width: 4),
-                              Text(bc('sleeptraining_delete_sure'), style: css(12, weight: FontWeight.w700, color: a.alertInk)),
+                              Text(bc('sleeptraining_delete_sure'), style: css(12, weight: FontWeight.w600, color: a.alertInk)),
                             ],
                           ]),
                         ),
@@ -1037,15 +1037,19 @@ class _Stat extends StatelessWidget {
   final String label;
   final String value;
   @override
-  Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: context.a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          _Ico(icon, tone: tone, size: 28),
-          Padding(padding: const EdgeInsets.only(top: 8), child: Text(value, style: css(17, weight: FontWeight.w700, color: context.a.ink))),
-          Text(label, style: context.aText.a3Meta),
-        ]),
-      );
+  Widget build(BuildContext context) {
+    final c = stTone(context.a, tone);
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(color: c.bg, borderRadius: BorderRadius.circular(22)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+        AIcon(icon, size: 20, strokeWidth: 1.8, color: c.fg),
+        Padding(padding: const EdgeInsets.only(top: 8), child: Text(value, style: V4.t(22, weight: FontWeight.w700, ls: -0.02, color: context.a.ink, height: 1.2))),
+        const SizedBox(height: 2),
+        Text(label, style: V4.t(12, weight: FontWeight.w600, color: c.fg, height: 1.3)),
+      ]),
+    );
+  }
 }
 
 class _Averages extends StatelessWidget {
@@ -1226,13 +1230,13 @@ class _PlanState extends State<_Plan> {
                     padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: c.bg,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: current == r ? c.fg : const Color(0x00000000), width: 2),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: current == r ? c.fg : const Color(0x00000000), width: 1.5),
                     ),
                     child: Row(children: [
                       AIcon(_rateInfo[r]!.icon, size: 22, color: c.fg),
                       const SizedBox(width: 12),
-                      Text(bc('sleeptraining_rate_$r'), style: css(15, weight: FontWeight.w800, color: c.fg)),
+                      Text(bc('sleeptraining_rate_$r'), style: css(15, weight: FontWeight.w600, color: c.fg)),
                     ]),
                   );
                 }),
@@ -1284,18 +1288,18 @@ class _PlanState extends State<_Plan> {
                   final c = stTone(a, info.tone);
                   final on = method == m;
                   return Container(
-                    padding: const EdgeInsets.all(12),
+                    padding: const EdgeInsets.all(14),
                     decoration: BoxDecoration(
                       color: on ? c.bg : a.surfaceSoft,
-                      borderRadius: BorderRadius.circular(18),
-                      border: Border.all(color: on ? c.fg : const Color(0x00000000), width: 2),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: on ? c.fg : const Color(0x00000000), width: 1.5),
                     ),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      _Ico(info.icon, tone: info.tone, size: 34),
-                      const SizedBox(height: 8),
-                      Text(bc('sleeptraining_method_$m'), style: css(13.5, weight: FontWeight.w700, color: a.ink)),
-                      const SizedBox(height: 8),
-                      Text(bc('sleeptraining_method_${m}_desc'), style: context.aText.a3Meta.copyWith(fontSize: 12, height: 1.4)),
+                      _Ico(info.icon, tone: info.tone, size: 40),
+                      const SizedBox(height: 10),
+                      Text(bc('sleeptraining_method_$m'), style: V4.t(14, weight: FontWeight.w600, color: a.ink, height: 1.3)),
+                      const SizedBox(height: 6),
+                      Text(bc('sleeptraining_method_${m}_desc'), style: V4.t(12, color: a.inkSoft, height: 1.4)),
                     ]),
                   );
                 }),
@@ -1395,11 +1399,11 @@ class _PlanState extends State<_Plan> {
           child: Container(
             decoration: BoxDecoration(
               color: marked ? c.bg : a.surfaceSoft,
-              borderRadius: BorderRadius.circular(14),
+              borderRadius: BorderRadius.circular(18),
               border: d == today ? Border.all(color: a.coralStrong, width: 2) : null,
             ),
             child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
-              Text('$d', style: css(13, weight: FontWeight.w700, color: marked ? c.fg : a.inkSoft)),
+              Text('$d', style: css(13, weight: FontWeight.w600, color: marked ? c.fg : a.inkSoft)),
               SizedBox(
                 height: 14,
                 child: marked ? AIcon(rating != null ? _rateInfo[rating]!.icon : AIcons.check, size: 14, strokeWidth: 2.4, color: c.fg) : null,
@@ -1700,61 +1704,54 @@ class _SleepTrainingState extends ConsumerState<SleepTraining> {
     final heroBox = Container(
       key: const ValueKey('sleep-hero'),
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(a.radiusXl)),
+      decoration: BoxDecoration(
+        color: context.tokens.isV4 ? null : a.surface,
+        gradient: context.tokens.isV4 ? V4.heroGradient : null,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: context.tokens.isV4 ? V4.heroShadow : a.cardShadow,
+      ),
       child: Stack(children: [
         // `.st-hero::before`
         Positioned.directional(
           textDirection: Directionality.of(context),
           end: -34,
           top: -34,
-          child: Opacity(opacity: 0.28, child: Container(width: 130, height: 130, decoration: BoxDecoration(color: a.lav2, shape: BoxShape.circle))),
+          child: Opacity(opacity: 0.18, child: Container(width: 130, height: 130, decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle))),
         ),
         Padding(
-          padding: const EdgeInsets.all(18),
+          padding: const EdgeInsets.all(20),
           child: Gap(gap: 14, children: [
             Row(children: [
-              Container(
-                width: 48,
-                height: 48,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(16)),
-                child: AIcon(AIcons.moonStar, size: 24, strokeWidth: 2.1, color: a.lavInk),
-              ),
+              V4IconTile(icon: AIcons.moonStar, size: 48, radius: 16, iconSize: 24, tint: a.lav1, ink: a.lavInk),
               const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(bc(_bandKey[band]!).toUpperCase(), style: context.aText.a3Eyebrow),
+                  Text(bc(_bandKey[band]!).toUpperCase(), style: V4.t(11, weight: FontWeight.w600, ls: 0.06, color: a.inkSoft, height: 1.3)),
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(bc('sleeptraining_age_label', {'months': months}), style: css(20, weight: FontWeight.w700, height: 1.2, color: a.ink)),
+                    child: Text(bc('sleeptraining_age_label', {'months': months}), style: V4.t(22, weight: FontWeight.w600, ls: -0.01, height: 1.2, color: a.ink)),
                   ),
                 ]),
               ),
             ]),
             Container(
               padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18)),
+              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22)),
               child: Row(children: [
-                Container(
-                  width: 36,
-                  height: 36,
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: stTone(a, hero.sleeping ? 'blue' : 'yellow').bg, borderRadius: BorderRadius.circular(12)),
-                  child: AIcon(hero.sleeping ? AIcons.moon : AIcons.sun, size: 18, color: stTone(a, hero.sleeping ? 'blue' : 'yellow').fg),
-                ),
+                _Ico(hero.sleeping ? AIcons.moon : AIcons.sun, tone: hero.sleeping ? 'blue' : 'yellow'),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(hero.title, style: css(14.5, weight: FontWeight.w600, color: a.ink)),
-                    Text(hero.detail, style: context.aText.a3Meta),
+                    Text(hero.title, style: V4.t(15, weight: FontWeight.w600, color: a.ink, height: 1.3)),
+                    Text(hero.detail, style: V4.t(13, color: a.inkSoft, height: 1.4)),
                   ]),
                 ),
               ]),
             ),
             Row(children: [
-              AIcon(AIcons.activity, size: 14, color: a.lavInk),
+              AIcon(AIcons.activity, size: 15, color: a.coralText),
               const SizedBox(width: 6),
-              Flexible(child: Text(todaySummary, style: css(12.5, weight: FontWeight.w700, color: a.lavInk))),
+              Flexible(child: Text(todaySummary, style: V4.t(13, weight: FontWeight.w600, color: a.coralText, height: 1.35))),
             ]),
           ]),
         ),

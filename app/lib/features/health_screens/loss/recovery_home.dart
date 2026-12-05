@@ -68,7 +68,7 @@ class RecoveryHome extends ConsumerWidget {
       child: lossStack([
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 2, 4, 4),
-          child: Text('${t.s('home_title')} 🤍', style: px(22, weight: FontWeight.w900, color: a.ink, height: 1.25, ls: -0.01)),
+          child: Text('${t.s('home_title')} 🤍', style: px(22, weight: FontWeight.w700, color: a.ink, height: 1.25, ls: -0.01)),
         ),
         LossCard(
           tapScale: 0.99,
@@ -77,14 +77,14 @@ class RecoveryHome extends ConsumerWidget {
             Text(week != null ? t.s('home_week').replaceFirst('{n}', '$week') : t.s('home_done'), style: lossTag(context)),
             Padding(
               padding: const EdgeInsets.fromLTRB(0, 5, 0, 9),
-              child: Text(week != null ? w.s('title') : t.s('home_done'), style: px(16, weight: FontWeight.w900, color: a.ink)),
+              child: Text(week != null ? w.s('title') : t.s('home_done'), style: px(16, weight: FontWeight.w600, color: a.ink)),
             ),
             LossBar(fraction: (week ?? lossRecoveryWeeks) / lossRecoveryWeeks),
             Padding(padding: const EdgeInsets.only(top: 9), child: Text(week != null ? w.s('body') : t.s('home_done_body'), style: lossBody(context))),
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(t.s('home_open_week'), style: px(13, weight: FontWeight.w800, color: l.accentInk)),
+                Text(t.s('home_open_week'), style: px(13, weight: FontWeight.w600, color: l.accentInk)),
                 const SizedBox(width: 4),
                 AIcon(AIcons.chevronRight, size: 14, color: l.accentInk, mirrorInRtl: true),
               ]),
@@ -95,7 +95,7 @@ class RecoveryHome extends ConsumerWidget {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 10),
-              child: Semantics(header: true, child: Text(t.s('mood_title'), style: px(15, weight: FontWeight.w900, color: a.ink))),
+              child: Semantics(header: true, child: Text(t.s('mood_title'), style: px(15, weight: FontWeight.w600, color: a.ink))),
             ),
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               for (var i = 0; i < moods.length; i++) ...[
@@ -120,7 +120,7 @@ class RecoveryHome extends ConsumerWidget {
                         Text(
                           moods[i],
                           textAlign: TextAlign.center,
-                          style: px(10.5, weight: mood == i + 1 ? FontWeight.w800 : FontWeight.w600, color: a.inkSoft, height: 1.2),
+                          style: px(11, weight: mood == i + 1 ? FontWeight.w600 : FontWeight.w600, color: a.inkSoft, height: 1.2),
                         ),
                       ]),
                     ),

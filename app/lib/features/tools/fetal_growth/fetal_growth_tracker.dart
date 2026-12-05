@@ -80,9 +80,9 @@ class _FetalGrowthTrackerState extends ConsumerState<FetalGrowthTracker> {
 
   ({Gradient grad, Color ink}) _toneStyle(String tone) {
     final a = context.a;
-    if (tone == 'watch-low') return (grad: a.gradYellow, ink: a.warnInk);
-    if (tone == 'watch-high') return (grad: a.gradBlue, ink: a.blueInk);
-    return (grad: a.gradGreen, ink: a.greenInk);
+    if (tone == 'watch-low') return (grad: _tint(a.yellow1), ink: a.warnInk);
+    if (tone == 'watch-high') return (grad: _tint(a.blue1), ink: a.blueInk);
+    return (grad: _tint(a.green1), ink: a.greenInk);
   }
 
   @override
@@ -117,10 +117,10 @@ class _FetalGrowthTrackerState extends ConsumerState<FetalGrowthTracker> {
     }
     final discordance = isMultiple ? calculateDiscordance([for (final l in labels) if (latest[l] != null && latest[l]!.scan.efwGrams != 0) latest[l]!.scan.efwGrams]) : null;
     final discordanceStyle = discordance?.level == 'high'
-        ? (grad: a.gradPink, ink: a.berryInk)
+        ? (grad: _tint(a.pink1), ink: a.berryInk)
         : discordance?.level == 'watch'
-            ? (grad: a.gradYellow, ink: a.warnInk)
-            : (grad: a.gradGreen, ink: a.greenInk);
+            ? (grad: _tint(a.yellow1), ink: a.warnInk)
+            : (grad: _tint(a.green1), ink: a.greenInk);
 
     return ToolPage(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -135,20 +135,21 @@ class _FetalGrowthTrackerState extends ConsumerState<FetalGrowthTracker> {
               onTap: () => unawaited(_openAdd(isMultiple, labels)),
               child: Container(
                 key: const ValueKey('fetal-add'),
-                width: 38,
-                height: 38,
+                width: 46,
+                height: 46,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(12)),
-                child: const AIcon(AIcons.plus, size: 17, strokeWidth: 2.4, color: Color(0xFFFFFFFF)),
+                // v4 round add button: solid coral circle.
+                decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle, boxShadow: a.coralShadow),
+                child: AIcon(AIcons.plus, size: 20, strokeWidth: 2, color: a.onCoral),
               ),
             ),
           ],
         ),
         const MedicalDisclaimer(variant: MedicalDisclaimerVariant.anacan),
         PTrio(marginTop: 12, children: [
-          PTrioItem(icon: AIcons.trendingUp, iconGradient: a.gradPeach, iconColor: a.accentInk, value: currentWeek?.toString() ?? '–', label: tr('fetalgrowth_current_week', 'Cari həftə')),
-          PTrioItem(icon: AIcons.baby, iconGradient: a.gradBlue, iconColor: a.blueInk, value: '${data.scans.length}', label: tr('fetalgrowth_scan_count', 'USM qeydi')),
-          PTrioItem(icon: AIcons.users, iconGradient: a.gradLav, iconColor: a.lavInk, value: '$babyCount', label: tr('fetalgrowth_baby_count', 'Körpə sayı')),
+          PTrioItem(icon: AIcons.trendingUp, iconGradient: _tint(a.peach1), iconColor: a.coralText, value: currentWeek?.toString() ?? '–', label: tr('fetalgrowth_current_week', 'Cari həftə')),
+          PTrioItem(icon: AIcons.baby, iconGradient: _tint(a.blue1), iconColor: a.blueInk, value: '${data.scans.length}', label: tr('fetalgrowth_scan_count', 'USM qeydi')),
+          PTrioItem(icon: AIcons.users, iconGradient: _tint(a.lav1), iconColor: a.lavInk, value: '$babyCount', label: tr('fetalgrowth_baby_count', 'Körpə sayı')),
         ]),
         for (var i = 0; i < labels.length; i++)
           if (latest[labels[i]] != null) _latestCard(context, labels[i], latest[labels[i]]!, isMultiple, i == 0 ? 12 : 8),
@@ -366,11 +367,11 @@ class _FetalGrowthTrackerState extends ConsumerState<FetalGrowthTracker> {
                     key: ValueKey('fetal-delete-${reversed[i].scan.id}'),
                     onTap: () => unawaited(_confirmDelete(reversed[i].scan.id)),
                     child: Container(
-                      width: 30,
-                      height: 30,
+                      width: 36,
+                      height: 36,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.btnBorder)),
-                      child: AIcon(AIcons.trash2, size: 13, strokeWidth: 2, color: a.ink),
+                      decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
+                      child: AIcon(AIcons.trash2, size: 16, strokeWidth: 1.8, color: a.inkSoft),
                     ),
                   ),
                 ),
@@ -382,7 +383,10 @@ class _FetalGrowthTrackerState extends ConsumerState<FetalGrowthTracker> {
   }
 }
 
-/// `.a-rank-avatar` (42×42, radius 13).
+/// Single-colour gradient (v4 tints in slots that take a [Gradient]).
+Gradient _tint(Color c) => LinearGradient(colors: [c, c]);
+
+/// v4 icon tile (44×44, radius 14).
 class _Avatar extends StatelessWidget {
   const _Avatar({required this.child, this.color, this.gradient});
   final Widget child;
@@ -391,10 +395,10 @@ class _Avatar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 42,
-        height: 42,
+        width: 44,
+        height: 44,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: gradient == null ? color : null, gradient: gradient, borderRadius: BorderRadius.circular(13)),
+        decoration: BoxDecoration(color: gradient == null ? color : null, gradient: gradient, borderRadius: BorderRadius.circular(14)),
         child: child,
       );
 }
@@ -453,18 +457,19 @@ class _AddScanFormState extends State<_AddScanForm> {
                     key: ValueKey('fetal-label-${widget.labels[i]}'),
                     onTap: () => setState(() => _label = widget.labels[i]),
                     child: Container(
-                      height: 44,
+                      height: 48,
                       alignment: Alignment.center,
+                      // v4 choice button: pill, selected = 1.5px border in the baby colour + its tint.
                       decoration: BoxDecoration(
-                        color: _label == widget.labels[i] ? _babyAlpha(widget.labels[i], 0x18) : a.surface,
-                        borderRadius: BorderRadius.circular(14),
+                        color: _label == widget.labels[i] ? _babyAlpha(widget.labels[i], 0x18) : a.surfaceSoft,
+                        borderRadius: BorderRadius.circular(24),
                         border: Border.all(
-                          color: _label == widget.labels[i] ? kBabyColors[widget.labels[i]]! : a.lineStrong,
-                          width: _label == widget.labels[i] ? 2 : 1,
+                          color: _label == widget.labels[i] ? kBabyColors[widget.labels[i]]! : const Color(0x00000000),
+                          width: 1.5,
                         ),
                       ),
                       child: Text(widget.labels[i],
-                          style: px(14, weight: FontWeight.w700, color: _label == widget.labels[i] ? kBabyColors[widget.labels[i]] : a.inkSoft)),
+                          style: px(14, weight: FontWeight.w600, color: _label == widget.labels[i] ? kBabyColors[widget.labels[i]] : a.inkSoft)),
                     ),
                   ),
                 ),
@@ -491,12 +496,14 @@ class _AddScanFormState extends State<_AddScanForm> {
         onTap: _submit,
         child: Container(
           key: const ValueKey('fetal-save'),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          // v4 primary pill: solid #D93A40, white 15px w600.
+          decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const AIcon(AIcons.sparkles, size: 17, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-            const SizedBox(width: 6),
-            Text(tr('weighttracker_yadda_saxla', 'Yadda saxla'), style: px(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+            AIcon(AIcons.sparkles, size: 17, strokeWidth: 1.8, color: a.onCoral),
+            const SizedBox(width: 8),
+            Text(tr('weighttracker_yadda_saxla', 'Yadda saxla'), style: px(15, weight: FontWeight.w600, color: a.onCoral, height: 1.2)),
           ]),
         ),
       ),

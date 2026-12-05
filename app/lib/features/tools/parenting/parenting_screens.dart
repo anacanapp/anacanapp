@@ -161,11 +161,12 @@ class _Badge extends StatelessWidget {
     final a = context.a;
     final fg = free ? a.greenInk : a.warnInk;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
+      constraints: const BoxConstraints(minHeight: 22),
+      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
       decoration: BoxDecoration(color: free ? a.green1 : a.yellow1, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
-        if (crown) ...[AIcon(AIcons.crown, size: 10, strokeWidth: 2.6, color: fg), const SizedBox(width: 3)],
-        Text(text, style: css(10.5, weight: FontWeight.w800, em: 0.02, color: fg)),
+        if (crown) ...[AIcon(AIcons.crown, size: 11, strokeWidth: 2.2, color: fg), const SizedBox(width: 4)],
+        Text(text, style: css(11, weight: FontWeight.w600, height: 1.3, color: fg)),
       ]),
     );
   }
@@ -183,13 +184,13 @@ class _Sec extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     return Padding(
-      padding: const EdgeInsets.fromLTRB(2, 6, 2, 0),
-      child: Row(crossAxisAlignment: CrossAxisAlignment.end, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-        Flexible(child: Text(title, style: css(16, weight: FontWeight.w800, em: -0.01, color: a.onBg))),
+      padding: const EdgeInsets.fromLTRB(2, 10, 2, 0),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.center, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
+        Flexible(child: Semantics(header: true, child: Text(title, style: css(18, weight: FontWeight.w600, height: 1.25, em: -0.01, color: a.onBg)))),
         if (action != null && onAction != null)
           Tap(
             onTap: onAction,
-            child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(action!, style: css(12.5, weight: FontWeight.w700, color: a.coralText))),
+            child: Padding(padding: const EdgeInsets.symmetric(vertical: 4), child: Text(action!, style: css(13, weight: FontWeight.w600, color: a.coralText))),
           ),
       ]),
     );
@@ -214,12 +215,12 @@ class _Box extends StatelessWidget {
     return Semantics(
       liveRegion: tone == 'red',
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        decoration: BoxDecoration(color: bg, gradient: g, borderRadius: BorderRadius.circular(18)),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        decoration: BoxDecoration(color: bg, gradient: g, borderRadius: BorderRadius.circular(24)),
         child: DefaultTextStyle.merge(
           style: css(13.5, height: 1.55, color: fg),
-          child: Gap(gap: 6, children: [
-            Text(label.toUpperCase(), style: css(12, weight: FontWeight.w800, em: 0.04, color: fg)),
+          child: Gap(gap: 8, children: [
+            Text(label.toUpperCase(), style: css(11.5, weight: FontWeight.w600, em: 0.06, color: fg)),
             ...children,
           ]),
         ),
@@ -264,13 +265,13 @@ class _CallButton extends ConsumerWidget {
         behavior: HitTestBehavior.opaque,
         onTap: () => unawaited(ref.read(safetyCallLauncherProvider)(Uri(scheme: 'tel', path: emergency))),
         child: Container(
-          constraints: BoxConstraints(minHeight: compact ? 38 : 44),
-          padding: EdgeInsets.symmetric(horizontal: compact ? 14 : 0),
-          decoration: BoxDecoration(color: a.coralStrong, borderRadius: BorderRadius.circular(999)),
+          constraints: BoxConstraints(minHeight: compact ? 40 : 52),
+          padding: EdgeInsets.symmetric(horizontal: compact ? 16 : 0),
+          decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
           child: Row(mainAxisSize: compact ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
-            const AIcon(AIcons.phone, size: 15, color: Color(0xFFFFFFFF)),
-            const SizedBox(width: 6),
-            Text(label, style: css(13, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+            const AIcon(AIcons.phone, size: 16, color: Color(0xFFFFFFFF)),
+            const SizedBox(width: 8),
+            Text(label, style: css(compact ? 13 : 15, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
           ]),
         ),
       ),
@@ -288,7 +289,7 @@ class _Sources extends StatelessWidget {
       padding: const EdgeInsets.only(top: 10),
       decoration: BoxDecoration(border: Border(top: BorderSide(color: a.line))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(pt('par_h_sources'), style: css(11.5, weight: FontWeight.w700, color: a.ink))),
+        Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(pt('par_h_sources'), style: css(12, weight: FontWeight.w600, color: a.ink))),
         for (final (i, s) in sources.indexed)
           Padding(
             padding: const EdgeInsets.only(bottom: 3),
@@ -319,13 +320,13 @@ class _SupportCard extends ConsumerWidget {
     final mh = kind == 'mental-health';
     return Container(
       key: ValueKey('par-support-$kind'),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(18)),
-      child: Gap(gap: 8, children: [
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(24)),
+      child: Gap(gap: 10, children: [
         Row(children: [
-          AIcon(AIcons.heartHandshake, size: 15, color: a.lavInk),
-          const SizedBox(width: 6),
-          Flexible(child: Text(pt(mh ? 'par_support_mh_title' : 'par_support_cs_title').toUpperCase(), style: css(12, weight: FontWeight.w800, em: 0.04, color: a.lavInk))),
+          AIcon(AIcons.heartHandshake, size: 16, color: a.lavInk),
+          const SizedBox(width: 8),
+          Flexible(child: Text(pt(mh ? 'par_support_mh_title' : 'par_support_cs_title').toUpperCase(), style: css(11.5, weight: FontWeight.w600, em: 0.06, color: a.lavInk))),
         ]),
         Text(pf(mh ? 'par_support_mh_text' : 'par_support_cs_text', {'emergency': ctx.emergency}), style: css(13.5, height: 1.55, color: a.lavInk)),
         WrapRow(gap: 8, children: [
@@ -360,19 +361,19 @@ class ParBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final fg = ghost ? a.ink : a.onCoral;
+    // v4: solid coral pill (52 / small 40) or a white pill with coral text.
+    final fg = ghost ? a.coralText : a.onCoral;
     final body = Container(
-      constraints: BoxConstraints(minHeight: small ? 38 : 48),
-      padding: EdgeInsets.symmetric(horizontal: small ? 14 : 16, vertical: small ? 8 : 12),
+      constraints: BoxConstraints(minHeight: small ? 40 : 52),
+      padding: EdgeInsets.symmetric(horizontal: small ? 16 : 20, vertical: small ? 8 : 12),
       decoration: BoxDecoration(
         color: ghost ? a.surface : a.coral,
         borderRadius: BorderRadius.circular(999),
-        border: ghost ? Border.all(color: a.line) : null,
-        boxShadow: ghost ? a.cardShadow : a.coralShadow,
+        boxShadow: ghost ? a.cardShadow : null,
       ),
       child: Row(mainAxisSize: small ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
-        if (icon != null) ...[AIcon(icon!, size: 14, color: fg, mirrorInRtl: icon == AIcons.chevronLeft), const SizedBox(width: 6)],
-        Flexible(child: Text(label, textAlign: TextAlign.center, style: css(small ? 12.5 : 15, weight: ghost ? FontWeight.w700 : FontWeight.w800, color: fg))),
+        if (icon != null) ...[AIcon(icon!, size: small ? 15 : 16, color: fg, mirrorInRtl: icon == AIcons.chevronLeft), const SizedBox(width: 8)],
+        Flexible(child: Text(label, textAlign: TextAlign.center, style: css(small ? 13 : 15, weight: FontWeight.w600, color: fg))),
       ]),
     );
     return Tap(label: label, enabled: !disabled, pressed: pressed, onTap: onTap, excludeSemantics: true, child: Opacity(opacity: disabled ? 0.45 : 1, child: body));
@@ -441,7 +442,7 @@ class _ShareRowState extends ConsumerState<_ShareRow> {
 Widget _small(BuildContext context, String text, {Key? key}) => Text(text, key: key, style: css(11.5, height: 1.45, color: context.a.inkSoft));
 Widget _lead(BuildContext context, String text) => Text(text, style: css(14.5, weight: FontWeight.w600, height: 1.55, color: context.a.ink));
 Widget _meta(BuildContext context, String text) => Text(text, style: css(12, color: context.a.inkSoft));
-Widget _title(BuildContext context, String text) => Text(text, style: css(22, weight: FontWeight.w800, height: 1.25, em: -0.02, color: context.a.ink));
+Widget _title(BuildContext context, String text) => Text(text, style: css(22, weight: FontWeight.w600, height: 1.25, em: -0.01, color: context.a.ink));
 Widget _para(BuildContext context, String text) => Text(text, style: css(14, height: 1.6, color: context.a.bodyText));
 
 /// `.a-par-card`.
@@ -452,14 +453,14 @@ class _ParCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     return Container(
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(20), boxShadow: a.cardShadow),
-      child: DefaultTextStyle.merge(style: css(13.5, height: 1.55, color: a.bodyText), child: Gap(gap: 8, children: children)),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
+      child: DefaultTextStyle.merge(style: css(13.5, height: 1.55, color: a.bodyText), child: Gap(gap: 10, children: children)),
     );
   }
 }
 
-Widget _cardH3(BuildContext context, String text) => Text(text, style: css(15, weight: FontWeight.w800, height: 1.35, color: context.a.ink));
+Widget _cardH3(BuildContext context, String text) => Text(text, style: css(17, weight: FontWeight.w600, height: 1.3, em: -0.01, color: context.a.ink));
 
 /// Partner app: the items the mother sent him (newest first); tapping opens the item.
 class _PartnerShares extends ConsumerStatefulWidget {
@@ -537,26 +538,26 @@ class _Row extends StatelessWidget {
       label: title,
       onTap: onTap,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
           color: a.surface,
-          borderRadius: BorderRadius.circular(18),
+          borderRadius: BorderRadius.circular(24),
           boxShadow: a.cardShadow,
           border: isNew ? BorderDirectional(start: BorderSide(color: a.coral, width: 3)) : null,
         ),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Container(
-            width: 38,
-            height: 38,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(13)),
-            child: Text(emoji, style: css(19, height: 1.2)),
+            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(14)),
+            child: Text(emoji, style: css(20, height: 1.2)),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Gap(gap: 3, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: css(14, weight: FontWeight.w700, height: 1.3, color: a.ink)),
-              Text(sub, style: css(12, height: 1.4, color: a.inkSoft)),
+              Text(title, style: css(14.5, weight: FontWeight.w600, height: 1.3, color: a.ink)),
+              Text(sub, style: css(12.5, height: 1.4, color: a.inkSoft)),
               if (meta != null) Text(meta!, style: css(11, color: a.inkFaint)),
             ]),
           ),
@@ -586,7 +587,7 @@ class _ParRing extends StatelessWidget {
           child: Container(
             alignment: Alignment.center,
             decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle),
-            child: Text(label, style: css(11.5, weight: FontWeight.w800, height: 1.2, color: a.ink)),
+            child: Text(label, style: css(11.5, weight: FontWeight.w700, height: 1.2, color: a.ink)),
           ),
         ),
       ),
@@ -627,8 +628,9 @@ class _BandChips extends StatelessWidget {
         label: pt('par_band_pick'),
         container: true,
         child: Container(
+          height: 52,
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), boxShadow: a.cardShadow),
+          decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(26)),
           child: Row(children: [
             for (final b in bands)
               Expanded(
@@ -639,10 +641,10 @@ class _BandChips extends StatelessWidget {
                   excludeSemantics: true,
                   onTap: () => onChange(b),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+                    padding: const EdgeInsets.symmetric(horizontal: 4),
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: b == value ? a.peach1 : null, borderRadius: BorderRadius.circular(999)),
-                    child: Text(bandLabel(b), maxLines: 1, style: css(12.5, weight: FontWeight.w700, color: b == value ? a.accentInk : a.inkSoft)),
+                    decoration: BoxDecoration(color: b == value ? a.surface : null, borderRadius: BorderRadius.circular(22)),
+                    child: Text(bandLabel(b), maxLines: 1, style: css(13.5, weight: FontWeight.w600, color: b == value ? a.coralText : a.inkSoft)),
                   ),
                 ),
               ),
@@ -673,9 +675,11 @@ Widget _chip(BuildContext context, bool on, String label, VoidCallback onTap, Ke
     excludeSemantics: true,
     onTap: onTap,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 8),
-      decoration: BoxDecoration(color: on ? a.ink : a.surface, borderRadius: BorderRadius.circular(999), boxShadow: a.cardShadow),
-      child: Text(label, maxLines: 1, style: css(13, weight: FontWeight.w700, color: on ? a.bg : a.inkSoft)),
+      height: 44,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 16),
+      decoration: BoxDecoration(color: on ? a.coral : a.surface, borderRadius: BorderRadius.circular(22)),
+      child: Text(label, maxLines: 1, style: css(13, weight: FontWeight.w600, height: 1.2, color: on ? a.onCoral : a.coralText)),
     ),
   );
 }
@@ -727,15 +731,21 @@ class _SosTile extends StatelessWidget {
       onTap: () => ctx.go(ParRoute('sos', id: card.id)),
       child: Container(
         width: width,
-        constraints: const BoxConstraints(minHeight: 110),
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+        constraints: const BoxConstraints(minHeight: 132),
+        padding: const EdgeInsets.all(14),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(card.emoji, style: css(22, height: 1.2)),
+          Container(
+            width: 44,
+            height: 44,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(14)),
+            child: Text(card.emoji, style: css(20, height: 1.2)),
+          ),
+          const SizedBox(height: 10),
+          Text(card.title, style: css(13.5, weight: FontWeight.w600, height: 1.3, color: a.ink)),
           const SizedBox(height: 4),
-          Text(card.title, style: css(13, weight: FontWeight.w700, height: 1.3, color: a.ink)),
-          const SizedBox(height: 4),
-          Text(pt(card.free ? 'par_sos_meta_free' : 'par_sos_meta_premium'), style: css(11, color: a.inkSoft)),
+          Text(pt(card.free ? 'par_sos_meta_free' : 'par_sos_meta_premium'), style: css(11.5, color: a.inkSoft)),
         ]),
       ),
     );
@@ -757,15 +767,15 @@ class _Feature extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     final body = Container(
-      padding: plain ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-      decoration: plain ? null : BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: a.cardShadow),
+      padding: plain ? EdgeInsets.zero : const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: plain ? null : BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
       child: Row(children: [
         leading,
         const SizedBox(width: 12),
         Expanded(
           child: Gap(gap: 3, crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(title, style: css(14, weight: FontWeight.w700, height: 1.3, color: a.ink)),
-            Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: css(12, height: 1.4, color: a.inkSoft)),
+            Text(title, style: css(14.5, weight: FontWeight.w600, height: 1.3, color: a.ink)),
+            Text(sub, maxLines: 2, overflow: TextOverflow.ellipsis, style: css(12.5, height: 1.4, color: a.inkSoft)),
           ]),
         ),
         if (trailing != null) ...[const SizedBox(width: 12), trailing!],
@@ -776,11 +786,11 @@ class _Feature extends StatelessWidget {
 }
 
 Widget _emojiSquare(BuildContext context, String emoji) => Container(
-      width: 48,
-      height: 48,
+      width: 44,
+      height: 44,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: context.a.lav1, borderRadius: BorderRadius.circular(16)),
-      child: Text(emoji, style: css(22, height: 1.2)),
+      decoration: BoxDecoration(color: context.a.lav1, borderRadius: BorderRadius.circular(14)),
+      child: Text(emoji, style: css(20, height: 1.2)),
     );
 
 // ── Home ─────────────────────────────────────────────────────────────────────────────────────
@@ -803,6 +813,9 @@ class ParHomeScreen extends StatelessWidget {
     void setBand(String b) => ctx.updateSlot((slot) => setSlotBand(slot, b, ctx.childBand));
     final overviewMin = readingMinutes([overview.lead, ...overview.brain, ...overview.needs, ...overview.normal, ...overview.tryThis]);
     final searching = ctx.query.trim().length >= 2;
+    // v4 hero card (light): 150deg white → pink gradient with ink text; dark keeps the coral card.
+    final dark = context.tokens.isDark;
+    final heroFg = dark ? a.onCoral : a.ink;
 
     return _Par(children: [
       _SearchBox(ctx: ctx),
@@ -814,30 +827,32 @@ class ParHomeScreen extends StatelessWidget {
           container: true,
           child: Container(
             key: const ValueKey('par-tip'),
-            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+            padding: const EdgeInsets.all(20),
             decoration: BoxDecoration(
-              gradient: LinearGradient(begin: const Alignment(-0.77, -0.64), end: const Alignment(0.77, 0.64), colors: [a.coralStrong, a.coral]),
-              borderRadius: BorderRadius.circular(24),
-              boxShadow: a.coralShadow,
+              gradient: dark
+                  ? LinearGradient(begin: const Alignment(-0.77, -0.64), end: const Alignment(0.77, 0.64), colors: [a.coralStrong, a.coral])
+                  : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE6E6), Color(0xFFF9C4C7)], const [0, 0.55, 1]),
+              borderRadius: BorderRadius.circular(28),
+              boxShadow: dark ? a.coralShadow : V4.heroShadow,
             ),
             child: DefaultTextStyle.merge(
-              style: TextStyle(color: a.onCoral),
-              child: Gap(gap: 6, children: [
+              style: TextStyle(color: heroFg),
+              child: Gap(gap: 8, children: [
                 Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                  Flexible(child: Opacity(opacity: 0.92, child: Text(pt('par_tip_title').toUpperCase(), style: css(11.5, weight: FontWeight.w800, em: 0.05, color: a.onCoral)))),
+                  Flexible(child: Text(pt('par_tip_title').toUpperCase(), style: css(11.5, weight: FontWeight.w600, em: 0.06, color: dark ? a.onCoral : a.coralText))),
                   if (ctx.childAgeLabel != null)
                     ConstrainedBox(
                       constraints: BoxConstraints(maxWidth: MediaQuery.sizeOf(context).width * 0.5),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-                        decoration: BoxDecoration(color: const Color(0x29000000), borderRadius: BorderRadius.circular(999)),
-                        child: Text('${ctx.childName} · ${ctx.childAgeLabel}', maxLines: 1, overflow: TextOverflow.ellipsis, style: css(11, weight: FontWeight.w800, color: a.onCoral)),
+                        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                        decoration: BoxDecoration(color: dark ? const Color(0x29000000) : a.surface, borderRadius: BorderRadius.circular(999)),
+                        child: Text('${ctx.childName} · ${ctx.childAgeLabel}', maxLines: 1, overflow: TextOverflow.ellipsis, style: css(11.5, weight: FontWeight.w600, color: dark ? a.onCoral : a.coralText)),
                       ),
                     ),
                 ]),
                 if (tip != null) ...[
-                  Text(tip.title, style: css(19, weight: FontWeight.w800, height: 1.3, em: -0.01, color: a.onCoral)),
-                  Opacity(opacity: 0.96, child: Text(tip.text, style: css(13.5, color: a.onCoral))),
+                  Text(tip.title, style: css(19, weight: FontWeight.w600, height: 1.3, em: -0.01, color: heroFg)),
+                  Text(tip.text, style: css(13.5, color: dark ? a.onCoral : a.bodyText)),
                 ],
                 Tap(
                   key: const ValueKey('par-tip-sources'),
@@ -847,7 +862,7 @@ class ParHomeScreen extends StatelessWidget {
                     padding: const EdgeInsets.only(top: 2),
                     child: Opacity(
                       opacity: 0.92,
-                      child: Text(pt('par_tip_sources'), style: css(12, weight: FontWeight.w700, color: a.onCoral, decoration: TextDecoration.underline)),
+                      child: Text(pt('par_tip_sources'), style: css(12.5, weight: FontWeight.w600, color: dark ? a.onCoral : a.coralText, decoration: TextDecoration.underline)),
                     ),
                   ),
                 ),
@@ -918,12 +933,12 @@ class _SearchBoxState extends State<_SearchBox> {
   Widget build(BuildContext context) {
     final a = context.a;
     return Container(
-      constraints: const BoxConstraints(minHeight: 46),
-      padding: const EdgeInsetsDirectional.only(start: 14, end: 6),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(16), boxShadow: a.cardShadow),
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsetsDirectional.only(start: 18, end: 9),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(26)),
       child: Row(children: [
-        AIcon(AIcons.search, size: 16, color: a.inkSoft),
-        const SizedBox(width: 8),
+        AIcon(AIcons.search, size: 18, color: a.inkSoft),
+        const SizedBox(width: 10),
         Expanded(
           child: Semantics(
             label: pt('par_search_label'),
@@ -960,7 +975,7 @@ class _SearchBoxState extends State<_SearchBox> {
               width: 34,
               height: 34,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
               child: AIcon(AIcons.x, size: 15, color: a.inkSoft),
             ),
           ),
@@ -990,7 +1005,7 @@ class _SearchResultsState extends State<_SearchResults> {
     final a = context.a;
     Widget head(String t) => Padding(
           padding: const EdgeInsets.fromLTRB(2, 6, 2, 0),
-          child: Text(t.toUpperCase(), style: css(12, weight: FontWeight.w800, em: 0.05, color: a.inkSoft)),
+          child: Text(t.toUpperCase(), style: css(11.5, weight: FontWeight.w600, em: 0.06, color: a.inkSoft)),
         );
     return Gap(gap: 10, children: [
       Semantics(liveRegion: true, child: _small(context, pf('par_search_results', {'n': res.total}))),
@@ -1031,22 +1046,22 @@ class _AreaTile extends StatelessWidget {
       label: area.title,
       onTap: () => ctx.go(ParRoute('topics', area: area.id)),
       child: Container(
-        constraints: const BoxConstraints(minHeight: 108),
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: a.cardShadow),
+        constraints: const BoxConstraints(minHeight: 120),
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
         child: Stack(children: [
           Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
-              width: 36,
-              height: 36,
-              margin: const EdgeInsets.only(bottom: 4),
+              width: 44,
+              height: 44,
+              margin: const EdgeInsets.only(bottom: 10),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: _tint(a, _areaTint[area.id] ?? 'amber'), borderRadius: BorderRadius.circular(12)),
-              child: Text(area.emoji, style: css(18, height: 1.2)),
+              decoration: BoxDecoration(color: _tint(a, _areaTint[area.id] ?? 'amber'), borderRadius: BorderRadius.circular(14)),
+              child: Text(area.emoji, style: css(20, height: 1.2)),
             ),
-            Text(area.title, style: css(13.5, weight: FontWeight.w700, height: 1.25, color: a.ink)),
+            Text(area.title, style: css(14, weight: FontWeight.w600, height: 1.25, color: a.ink)),
             const SizedBox(height: 4),
-            Text(pf('par_count_articles', {'n': articles.length}), style: css(11.5, color: a.inkSoft)),
+            Text(pf('par_count_articles', {'n': articles.length}), style: css(12, color: a.inkSoft)),
           ]),
           if (allLocked) PositionedDirectional(top: -3, end: -3, child: _premiumBadge()),
         ]),
@@ -1226,10 +1241,10 @@ class ArticleScreen extends StatelessWidget {
           for (final b in ageBandIds)
             if (art.byAge![b] != null && art.byAge![b]!.isNotEmpty)
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                decoration: BoxDecoration(color: b == ctx.band ? a.peach1 : null, borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+                decoration: BoxDecoration(color: b == ctx.band ? a.peach1 : null, borderRadius: BorderRadius.circular(18)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(bandLabel(b), style: css(12, weight: FontWeight.w700, color: a.ink))),
+                  Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(bandLabel(b), style: css(12.5, weight: FontWeight.w600, color: a.ink))),
                   Text(art.byAge![b]!),
                 ]),
               ),
@@ -1302,20 +1317,20 @@ class _SosScreenState extends State<SosScreen> {
     final open = canRead(c.free, ctx.isPremium);
     final sources = sourcesFor(c.sources, ctx.sources);
     Widget step(int i) => Container(
-          padding: const EdgeInsets.all(13),
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
-              width: 30,
-              height: 30,
+              width: 36,
+              height: 36,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
-              child: Text('${i + 1}', style: css(14, weight: FontWeight.w800, height: 1.2, color: a.onCoral)),
+              decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
+              child: Text('${i + 1}', style: css(15, weight: FontWeight.w700, height: 1.2, color: a.coralText)),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(c.steps[i].title, style: css(14, weight: FontWeight.w700, color: a.ink))),
+                Padding(padding: const EdgeInsets.only(bottom: 3), child: Text(c.steps[i].title, style: css(14.5, weight: FontWeight.w600, color: a.ink))),
                 Text(c.steps[i].text, style: css(13, color: a.bodyText)),
               ]),
             ),
@@ -1325,12 +1340,12 @@ class _SosScreenState extends State<SosScreen> {
       step(0),
       step(1),
       Container(
-        padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-        decoration: BoxDecoration(color: a.deep, borderRadius: BorderRadius.circular(18)),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+        decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(24)),
         child: DefaultTextStyle.merge(
-          style: css(14, color: a.onDeep),
-          child: Gap(gap: 6, children: [
-            Opacity(opacity: 0.75, child: Text(pt('par_sos_say').toUpperCase(), style: css(11, weight: FontWeight.w800, em: 0.05, color: a.onDeep))),
+          style: css(14, weight: FontWeight.w500, color: a.accentInk),
+          child: Gap(gap: 8, children: [
+            Text(pt('par_sos_say').toUpperCase(), style: css(11.5, weight: FontWeight.w600, em: 0.06, color: a.coralText)),
             for (final t in c.say) Text(t),
           ]),
         ),
@@ -1432,14 +1447,14 @@ class _ProgrammeScreenState extends State<ProgrammeScreen> {
     final doneToday = prog.done.isNotEmpty && prog.done.last == ctx.today;
     final canDo = sel == next && canCompleteToday(prog, total, ctx.today) && !locked && prog.paused != true;
     final task = Container(
-      padding: const EdgeInsets.all(15),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: a.cardShadow),
-      child: Gap(gap: 6, children: [
-        Text(pf('par_prog_day', {'n': sel + 1}).toUpperCase(), style: css(11.5, weight: FontWeight.w800, em: 0.05, color: a.coralText)),
-        Text(day.title, style: css(17, weight: FontWeight.w800, height: 1.3, color: a.ink)),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
+      child: Gap(gap: 8, children: [
+        Text(pf('par_prog_day', {'n': sel + 1}).toUpperCase(), style: css(11.5, weight: FontWeight.w600, em: 0.06, color: a.coralText)),
+        Text(day.title, style: css(18, weight: FontWeight.w600, height: 1.3, em: -0.01, color: a.ink)),
         Text(day.task, style: css(13.5, height: 1.55, color: a.bodyText)),
         Text.rich(TextSpan(style: css(12.5, height: 1.55, color: a.inkSoft), children: [
-          TextSpan(text: '${pt('par_prog_why')}: ', style: const TextStyle(fontWeight: FontWeight.w700)),
+          TextSpan(text: '${pt('par_prog_why')}: ', style: const TextStyle(fontWeight: FontWeight.w600)),
           TextSpan(text: day.why),
         ])),
         if (canDo)
@@ -1523,15 +1538,15 @@ class _ProgrammeScreenState extends State<ProgrammeScreen> {
         child: Transform.translate(
           offset: Offset(0, selected ? -2 : 0),
           child: Container(
-            height: 40,
+            height: 42,
             alignment: Alignment.center,
             decoration: BoxDecoration(
-              color: done ? a.coral : a.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: now ? Border.all(color: a.coral, width: 2) : null,
+              color: done ? a.coral : now ? a.coralSoft : a.surface,
+              borderRadius: BorderRadius.circular(14),
+              border: now ? Border.all(color: a.coral, width: 1.5) : null,
               boxShadow: selected ? a.liftShadow : a.cardShadow,
             ),
-            child: Text('${i + 1}', style: css(12.5, weight: FontWeight.w800, color: done ? a.onCoral : now ? a.coralText : a.inkSoft)),
+            child: Text('${i + 1}', style: css(13, weight: FontWeight.w600, color: done ? a.onCoral : now ? a.coralText : a.inkSoft)),
           ),
         ),
       ),
@@ -1556,16 +1571,16 @@ class _ProgrammeDone extends StatelessWidget {
     final to = formatParentingDay(sum.to, ctx.locale);
     return Container(
       key: const ValueKey('par-programme-summary'),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(18)),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(24)),
       child: Gap(gap: 4, crossAxisAlignment: CrossAxisAlignment.start, children: [
-        Text(pf('par_prog_summary_days', {'n': sum.days}), style: css(15, weight: FontWeight.w700, color: a.greenInk)),
-        Text(from == to ? from : '$from – $to', style: css(12.5, weight: FontWeight.w700, color: a.greenInk)),
+        Text(pf('par_prog_summary_days', {'n': sum.days}), style: css(17, weight: FontWeight.w600, em: -0.01, color: a.greenInk)),
+        Text(from == to ? from : '$from – $to', style: css(12.5, weight: FontWeight.w600, color: a.greenInk)),
         if (next != null)
           Padding(
-            padding: const EdgeInsets.only(top: 8),
-            child: Gap(gap: 6, children: [
-              Text(pt('par_prog_next_title').toUpperCase(), style: css(11, weight: FontWeight.w800, em: 0.04, color: a.greenInk)),
+            padding: const EdgeInsets.only(top: 10),
+            child: Gap(gap: 8, children: [
+              Text(pt('par_prog_next_title').toUpperCase(), style: css(11.5, weight: FontWeight.w600, em: 0.06, color: a.greenInk)),
               _Feature(
                 key: const ValueKey('par-programme-next'),
                 leading: _emojiSquare(context, next.emoji),
@@ -1617,21 +1632,21 @@ class _ReminderCardState extends State<_ReminderCard> {
     }
     return Container(
       key: const ValueKey('parenting-reminder'),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 12),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
-      child: Gap(gap: 10, children: [
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
+      child: Gap(gap: 12, children: [
         Row(children: [
           Container(
-            width: 36,
-            height: 36,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(12)),
-            child: AIcon(AIcons.bell, size: 16, color: a.blueInk),
+            decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(14)),
+            child: AIcon(AIcons.bell, size: 20, color: a.blueInk),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Gap(gap: 2, crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(pt('par_reminder_title'), style: css(14, weight: FontWeight.w700, color: a.ink)),
+              Text(pt('par_reminder_title'), style: css(14.5, weight: FontWeight.w600, color: a.ink)),
               Text(allowed ? (widget.paused && on ? pt('par_reminder_paused') : pt('par_reminder_text')) : pt('par_reminder_premium'),
                   style: css(12, height: 1.4, color: a.inkSoft)),
               if (freeOnly) Text(pf('par_reminder_free', {'n': freeProgrammeDays}), style: css(12, height: 1.4, color: a.inkSoft)),
@@ -1664,7 +1679,7 @@ class _ReminderCardState extends State<_ReminderCard> {
                     decoration: const BoxDecoration(
                       color: Color(0xFFFFFFFF),
                       shape: BoxShape.circle,
-                      boxShadow: [BoxShadow(color: Color(0x40000000), offset: Offset(0, 1), blurRadius: 3)],
+                      boxShadow: [BoxShadow(color: Color(0x26000000), offset: Offset(0, 1), blurRadius: 3)],
                     ),
                   ),
                 ),
@@ -1675,14 +1690,14 @@ class _ReminderCardState extends State<_ReminderCard> {
         ]),
         if (on)
           Container(
-            padding: const EdgeInsetsDirectional.fromSTEB(12, 8, 10, 8),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 8, 8, 8),
+            decoration: BoxDecoration(color: a.surfaceSoft, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(22)),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Text(pt('par_reminder_time'), style: css(13, weight: FontWeight.w700, color: a.inkSoft)),
+              Text(pt('par_reminder_time'), style: css(13.5, weight: FontWeight.w500, color: a.ink)),
               Container(
                 width: 84,
-                padding: const EdgeInsets.symmetric(horizontal: 10),
-                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(10)),
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18)),
                 child: Material(
                   type: MaterialType.transparency,
                   child: TextField(
@@ -1690,7 +1705,7 @@ class _ReminderCardState extends State<_ReminderCard> {
                     controller: _time,
                     keyboardType: TextInputType.datetime,
                     // `.a-par-time input` (15px) loses to keyboard.css: max(16px, 1em) of the 13px row = 16px.
-                    style: phoneInputStyle(context, css(15, weight: FontWeight.w800, color: a.ink)),
+                    style: phoneInputStyle(context, css(15, weight: FontWeight.w600, color: a.ink)),
                     decoration: const InputDecoration(border: InputBorder.none, isDense: true, contentPadding: EdgeInsets.symmetric(vertical: 6)),
                     onChanged: (v) {
                       if (RegExp(r'^\d{2}:\d{2}$').hasMatch(v)) set(time: v);
@@ -1722,14 +1737,17 @@ class _QuizProgress extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     return Gap(gap: 6, children: [
-      Text(pf('par_quiz_question', {'n': n, 'total': total}), style: css(12, weight: FontWeight.w700, color: a.inkSoft)),
+      Text(pf('par_quiz_question', {'n': n, 'total': total}), style: css(12.5, weight: FontWeight.w600, color: a.inkSoft)),
       ClipRRect(
         borderRadius: BorderRadius.circular(99),
         child: Container(
-          height: 6,
-          color: a.line,
+          height: 8,
+          color: a.surface.withValues(alpha: 0.7),
           alignment: AlignmentDirectional.centerStart,
-          child: FractionallySizedBox(widthFactor: jsRound((n - 1) / total * 100) / 100, child: Container(color: a.coral)),
+          child: FractionallySizedBox(
+            widthFactor: jsRound((n - 1) / total * 100) / 100,
+            child: Container(decoration: BoxDecoration(gradient: context.tokens.isDark ? null : V4.progressGradient, color: a.coral)),
+          ),
         ),
       ),
     ]);
@@ -1755,15 +1773,16 @@ Widget _answers(BuildContext context, List<(String label, bool pressed, VoidCall
         excludeSemantics: true,
         onTap: it.$3,
         child: Container(
-          constraints: const BoxConstraints(minHeight: 48),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          constraints: const BoxConstraints(minHeight: 52),
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
           alignment: AlignmentDirectional.centerStart,
           decoration: BoxDecoration(
-            color: it.$2 ? a.peach1 : a.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: it.$2 ? a.coral : a.lineStrong, width: 1.5),
+            color: it.$2 ? a.coralSoft : a.surface,
+            borderRadius: BorderRadius.circular(26),
+            border: Border.all(color: it.$2 ? a.coral : a.surface, width: 1.5),
+            boxShadow: a.cardShadow,
           ),
-          child: Text(it.$1, style: css(14, weight: FontWeight.w700, color: a.ink)),
+          child: Text(it.$1, style: css(14, weight: FontWeight.w600, color: it.$2 ? a.coralText : a.ink)),
         ),
       ),
   ]);
@@ -1773,11 +1792,16 @@ Widget _answers(BuildContext context, List<(String label, bool pressed, VoidCall
 Widget _softHero(BuildContext context, String small, String title, String text, {bool warn = false}) {
   final a = context.a;
   return Container(
-    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
-    decoration: BoxDecoration(color: warn ? a.yellow1 : a.peach1, borderRadius: BorderRadius.circular(24)),
-    child: Gap(gap: 6, children: [
-      Text(small.toUpperCase(), style: css(11.5, weight: FontWeight.w800, em: 0.05, color: warn ? a.warnInk : a.accentInk)),
-      Text(title, style: css(19, weight: FontWeight.w800, height: 1.3, em: -0.01, color: a.ink)),
+    padding: const EdgeInsets.all(20),
+    decoration: BoxDecoration(
+      color: warn ? a.yellow1 : a.peach1,
+      gradient: warn || context.tokens.isDark ? null : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE6E6), Color(0xFFF9C4C7)], const [0, 0.55, 1]),
+      borderRadius: BorderRadius.circular(28),
+      boxShadow: warn ? null : V4.heroShadow,
+    ),
+    child: Gap(gap: 8, children: [
+      Text(small.toUpperCase(), style: css(11.5, weight: FontWeight.w600, em: 0.06, color: warn ? a.warnInk : a.coralText)),
+      Text(title, style: css(20, weight: FontWeight.w600, height: 1.3, em: -0.01, color: a.ink)),
       Text(text, style: css(13.5, color: a.bodyText)),
     ]),
   );
@@ -1949,7 +1973,7 @@ class _MilestoneQuizScreenState extends State<_MilestoneQuizScreen> {
         for (final i in res.notYet)
           Text.rich(TextSpan(style: css(13.5, color: a.bodyText), children: [
             const TextSpan(text: '•  '),
-            TextSpan(text: cp.items[i].text, style: const TextStyle(fontWeight: FontWeight.w700)),
+            TextSpan(text: cp.items[i].text, style: const TextStyle(fontWeight: FontWeight.w600)),
             TextSpan(text: ' ${cp.items[i].support}'),
           ])),
       ]),

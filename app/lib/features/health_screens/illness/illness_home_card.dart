@@ -46,7 +46,7 @@ class IllnessHomeCard extends ConsumerWidget {
                 active != null
                     ? fill(t.s('home_card_active'), {'kind': t.at('kinds', active.kind) ?? active.kind, 'n': episodeDay(active.startedAt)})
                     : t.s('home_card_entry'),
-                style: px(14.5, weight: FontWeight.w700, color: a.ink),
+                style: px(14.5, weight: FontWeight.w600, color: a.ink),
               ),
               Text(
                 active != null ? ((active.childName ?? '').isNotEmpty ? active.childName! : t.s('title')) : t.s('home_card_entry_desc'),
@@ -56,7 +56,7 @@ class IllnessHomeCard extends ConsumerWidget {
           ),
           if (lastTemp != null) ...[
             const SizedBox(width: 12),
-            Text('${toUnit(lastTemp, unit).toStringAsFixed(1)}°', style: px(18, weight: FontWeight.w700, color: bandColor[tempBand(lastTemp)])),
+            Text('${toUnit(lastTemp, unit).toStringAsFixed(1)}°', style: px(18, weight: FontWeight.w600, color: bandColor[tempBand(lastTemp)])),
           ],
           const SizedBox(width: 12),
           AIcon(AIcons.chevronRight, size: 18, color: a.inkFaint, mirrorInRtl: true),

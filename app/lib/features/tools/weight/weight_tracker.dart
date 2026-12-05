@@ -198,21 +198,21 @@ class _WeightTrackerState extends ConsumerState<WeightTracker> {
       _ => tr('safety_weight_bmi_normal', 'normal'),
     };
 
-    // Status → anacan palette (gradient + ink).
-    final ({String status, String text, Gradient grad, Color ink}) status;
+    // Status → anacan palette (bar gradient + v4 tint + ink).
+    final ({String status, String text, Gradient grad, Color tint, Color ink}) status;
     if (!stage.showGainRange) {
       final trend = weightTrend(totalGain);
       status = trend == 'up'
-          ? (status: 'high', text: tr('weighttracker_trend_up', 'Artır'), grad: a.gradPeach, ink: a.accentInk)
+          ? (status: 'high', text: tr('weighttracker_trend_up', 'Artır'), grad: a.gradPeach, tint: a.peach1, ink: a.accentInk)
           : trend == 'down'
-              ? (status: 'low', text: tr('weighttracker_trend_down', 'Azalır'), grad: a.gradBlue, ink: a.blueInk)
-              : (status: 'normal', text: tr('weighttracker_trend_stable', 'Sabit'), grad: a.gradGreen, ink: a.greenInk);
+              ? (status: 'low', text: tr('weighttracker_trend_down', 'Azalır'), grad: a.gradBlue, tint: a.blue1, ink: a.blueInk)
+              : (status: 'normal', text: tr('weighttracker_trend_stable', 'Sabit'), grad: a.gradGreen, tint: a.green1, ink: a.greenInk);
     } else if (totalGain < recommended.min) {
-      status = (status: 'low', text: tr('weighttracker_status_low', 'Az'), grad: a.gradYellow, ink: a.warnInk);
+      status = (status: 'low', text: tr('weighttracker_status_low', 'Az'), grad: a.gradYellow, tint: a.yellow1, ink: a.warnInk);
     } else if (totalGain > recommended.max) {
-      status = (status: 'high', text: tr('weighttracker_cox_72c890', 'Çox'), grad: a.gradPink, ink: a.berryInk);
+      status = (status: 'high', text: tr('weighttracker_cox_72c890', 'Çox'), grad: a.gradPink, tint: a.pink1, ink: a.berryInk);
     } else {
-      status = (status: 'normal', text: tr('weighttracker_status_normal', 'Normal'), grad: a.gradGreen, ink: a.greenInk);
+      status = (status: 'normal', text: tr('weighttracker_status_normal', 'Normal'), grad: a.gradGreen, tint: a.green1, ink: a.greenInk);
     }
 
     final aiKey = (entries.length, stage.mode, currentWeek, totalGain, recommended.min, recommended.max);
@@ -271,7 +271,7 @@ class _WeightTrackerState extends ConsumerState<WeightTracker> {
           child: Row(children: [
             Expanded(
               child: SizedBox(
-                height: 44,
+                height: 48,
                 child: _Field(
                   controller: _heightInput,
                   placeholder: tr('safety_weight_height_placeholder', 'Boy, sm'),
@@ -283,7 +283,7 @@ class _WeightTrackerState extends ConsumerState<WeightTracker> {
             ),
             const SizedBox(width: 8),
             ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 44),
+              constraints: const BoxConstraints(minHeight: 48),
               child: AButton(
                 key: const ValueKey('weight-height-save'),
                 variant: AButtonVariant.pillSoft,
@@ -312,20 +312,21 @@ class _WeightTrackerState extends ConsumerState<WeightTracker> {
               onTap: _openAddSheet,
               child: Container(
                 key: const ValueKey('weight-add'),
-                width: 38,
-                height: 38,
+                width: 46,
+                height: 46,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(12)),
-                child: const AIcon(AIcons.plus, size: 17, strokeWidth: 2.4, color: Color(0xFFFFFFFF)),
+                // v4 round add button: solid coral circle.
+                decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle, boxShadow: a.coralShadow),
+                child: AIcon(AIcons.plus, size: 20, strokeWidth: 2, color: a.onCoral),
               ),
             ),
           ],
         ),
         PTrio(children: [
-          PTrioItem(icon: AIcons.scale, iconGradient: a.gradPeach, iconColor: a.accentInk, value: _n(currentWeight), label: tr('weighttracker_hazirki_kg_426054', 'Hazırkı (kg)')),
+          PTrioItem(icon: AIcons.scale, iconGradient: _tint(a.peach1), iconColor: a.coralText, value: _n(currentWeight), label: tr('weighttracker_hazirki_kg_426054', 'Hazırkı (kg)')),
           PTrioItem(
             icon: AIcons.activity,
-            iconGradient: a.gradBlue,
+            iconGradient: _tint(a.blue1),
             iconColor: a.blueInk,
             value: '${totalGain >= 0 ? '+' : ''}${_fixed1(totalGain)}',
             label: tr('weighttracker_ferq_kg_8bd06d', 'Fərq (kg)'),
@@ -333,14 +334,14 @@ class _WeightTrackerState extends ConsumerState<WeightTracker> {
           stage.showGainRange
               ? PTrioItem(
                   icon: AIcons.target,
-                  iconGradient: a.gradLav,
+                  iconGradient: _tint(a.lav1),
                   iconColor: a.lavInk,
                   value: '${_n(recommended.min)}-${_n(recommended.max)}',
                   label: isMultiple ? tr('weighttracker_tovsiye_kg_ekiz', 'Tövsiyə (kg) · əkiz üçün') : tr('weighttracker_tovsiye_kg_6a77a1', 'Tövsiyə (kg)'),
                 )
               : PTrioItem(
                   icon: AIcons.target,
-                  iconGradient: a.gradLav,
+                  iconGradient: _tint(a.lav1),
                   iconColor: a.lavInk,
                   value: !isPregnancy && bmi != null ? _fixed1(bmi) : '–',
                   label: isPregnancy ? tr('weighttracker_tovsiye_kg_6a77a1', 'Tövsiyə (kg)') : tr('weighttracker_bmi_label', 'BMI'),
@@ -351,10 +352,10 @@ class _WeightTrackerState extends ConsumerState<WeightTracker> {
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: status.grad, borderRadius: BorderRadius.circular(13)),
+                decoration: BoxDecoration(color: status.tint, borderRadius: BorderRadius.circular(14)),
                 child: AIcon(
                   status.status == 'normal' ? AIcons.minus : (status.status == 'low' ? AIcons.trendingDown : AIcons.trendingUp),
                   size: 19,
@@ -437,7 +438,8 @@ class _WeightTrackerState extends ConsumerState<WeightTracker> {
         ),
         PCta(
           marginTop: 12,
-          gradient: a.gradGreen,
+          // v4: flat green tint card (no gradient).
+          gradient: _tint(a.green1),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               PCtaBadge(
@@ -635,7 +637,7 @@ class _WeightTrackerState extends ConsumerState<WeightTracker> {
                     message: '${_n(shown[i].weight)} kg',
                     child: Container(
                       height: 128 * ((shown[i].weight - minW) / range * 60 + 40) / 100,
-                      decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: const BorderRadius.vertical(top: Radius.circular(8), bottom: Radius.circular(4))),
+                      decoration: BoxDecoration(color: a.coral, borderRadius: const BorderRadius.vertical(top: Radius.circular(10), bottom: Radius.circular(4))),
                     ),
                   ),
                 ),
@@ -646,7 +648,7 @@ class _WeightTrackerState extends ConsumerState<WeightTracker> {
             padding: const EdgeInsets.only(top: 10),
             child: Row(children: [
               for (final e in shown)
-                Expanded(child: Text(formatDateAz(e.entryDate), textAlign: TextAlign.center, style: px(10, weight: FontWeight.w700, color: a.inkFaint))),
+                Expanded(child: Text(formatDateAz(e.entryDate), textAlign: TextAlign.center, style: px(11, weight: FontWeight.w600, color: a.inkSoft))),
             ]),
           ),
         ]),
@@ -733,7 +735,10 @@ class _WeightTrackerState extends ConsumerState<WeightTracker> {
   }
 }
 
-/// `.a-icon-btn` at 30×30.
+/// Single-colour gradient (v4 tints in slots that take a [Gradient]).
+Gradient _tint(Color c) => LinearGradient(colors: [c, c]);
+
+/// v4 small round icon button (36px soft circle).
 class _SmallIconBox extends StatelessWidget {
   const _SmallIconBox({required this.icon, required this.iconSize});
   final AIconData icon;
@@ -743,17 +748,11 @@ class _SmallIconBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     return Container(
-      width: 30,
-      height: 30,
+      width: 36,
+      height: 36,
       alignment: Alignment.center,
-      decoration: BoxDecoration(
-        color: a.surface,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: a.btnBorder),
-        // `0 6px 14px -8px rgba(217, 108, 74, 0.35)` (.a-icon-btn, anacan-design.css)
-        boxShadow: const [BoxShadow(offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8, color: Color(0x59D96C4A))],
-      ),
-      child: AIcon(icon, size: iconSize, strokeWidth: 2, color: a.ink),
+      decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
+      child: AIcon(icon, size: iconSize + 3, strokeWidth: 1.8, color: a.inkSoft),
     );
   }
 }
@@ -771,9 +770,10 @@ class _Field extends StatelessWidget {
     // `.a-input` (13px) loses to keyboard.css's phone rule (16px).
     final style = phoneInputStyle(context, px(13, color: a.ink));
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: AlignmentDirectional.centerStart,
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.lineStrong)),
+      // v4 input inside a card: soft bg, 1px line border, pill.
+      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(24), border: Border.all(color: a.line)),
       child: Material(
         type: MaterialType.transparency,
         child: Semantics(
@@ -784,7 +784,7 @@ class _Field extends StatelessWidget {
             onChanged: onChanged,
             keyboardType: const TextInputType.numberWithOptions(decimal: true),
             style: style,
-            cursorColor: a.peach2,
+            cursorColor: a.coral,
             decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
           ),
         ),
@@ -860,12 +860,14 @@ class _AddWeightFormState extends State<_AddWeightForm> {
         onTap: _submit,
         child: Container(
           key: const ValueKey('weight-save'),
-          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
-          decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+          height: 52,
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          // v4 primary pill: solid #D93A40, white 15px w600.
+          decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-            const AIcon(AIcons.sparkles, size: 17, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-            const SizedBox(width: 6),
-            Text(tr('weighttracker_yadda_saxla', 'Yadda saxla'), style: px(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+            AIcon(AIcons.sparkles, size: 17, strokeWidth: 1.8, color: a.onCoral),
+            const SizedBox(width: 8),
+            Text(tr('weighttracker_yadda_saxla', 'Yadda saxla'), style: px(15, weight: FontWeight.w600, color: a.onCoral, height: 1.2)),
           ]),
         ),
       ),

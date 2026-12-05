@@ -163,7 +163,7 @@ class _AptekScreenState extends ConsumerState<AptekScreen> {
     final a = context.a;
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
@@ -212,7 +212,7 @@ class _AptekScreenState extends ConsumerState<AptekScreen> {
                 Text(
                   ap('err_disabled'),
                   textAlign: TextAlign.center,
-                  style: TextStyle(fontWeight: FontWeight.w700, color: a.ink),
+                  style: TextStyle(fontWeight: FontWeight.w600, color: a.ink),
                 ),
               ],
             ),
@@ -277,7 +277,7 @@ class _AptekScreenState extends ConsumerState<AptekScreen> {
                 opacity: 0.5,
                 child: Container(
                   height: 250,
-                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: a.cardShadow),
+                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: V4.cardShadow),
                 ),
               ),
           ],
@@ -447,7 +447,7 @@ class _SearchBox extends StatelessWidget {
       height: 50,
       margin: const EdgeInsets.only(bottom: 14),
       padding: EdgeInsetsDirectional.only(start: 16, end: trailing != null ? 4 : 16),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), boxShadow: a.cardShadow),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), boxShadow: V4.cardShadow),
       child: Row(
         children: [
           if (icon) ...[AIcon(AIcons.search, size: 18, color: a.inkSoft), const SizedBox(width: 10)],
@@ -550,7 +550,7 @@ class _StoreHomeState extends State<_StoreHome> {
                         width: w,
                         constraints: const BoxConstraints(minHeight: 96),
                         padding: const EdgeInsets.all(12),
-                        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+                        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: V4.cardShadow),
                         child: Stack(
                           children: [
                             Column(
@@ -776,17 +776,18 @@ class _ChipButton extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: 36,
+          height: 40,
           padding: const EdgeInsets.symmetric(horizontal: 16),
           alignment: Alignment.center,
+          // v4 chip: selected solid coral, unselected white pill.
           decoration: BoxDecoration(
-            color: on ? a.ink : a.surface,
+            color: on ? a.coral : a.surface,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: on ? a.ink : a.line),
+            boxShadow: on ? null : V4.cardShadow,
           ),
           child: Text(
             label,
-            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: on ? a.bg : a.inkSoft),
+            style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: on ? a.onCoral : a.coralText),
           ),
         ),
       ),
@@ -832,7 +833,7 @@ class _ProductPageState extends State<_ProductPage> {
       children: [
         Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: aptekImageBg(context), borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
+          decoration: BoxDecoration(color: aptekImageBg(context), borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
           child: AspectRatio(
             aspectRatio: 1,
             child: Stack(
@@ -893,7 +894,7 @@ class _ProductPageState extends State<_ProductPage> {
                 children: [
                   Text(
                     formatAzn(p.price),
-                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.84, color: a.ink, fontFeatures: tabularFigures),
+                    style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.84, color: a.ink, fontFeatures: tabularFigures),
                   ),
                   if (off > 0 && p.originalPrice != null)
                     Text(
@@ -1050,7 +1051,7 @@ class _Summary extends StatelessWidget {
               value,
               style: TextStyle(
                 fontSize: total ? 17 : 14.5,
-                fontWeight: total ? FontWeight.w800 : FontWeight.w600,
+                fontWeight: total ? FontWeight.w600 : FontWeight.w600,
                 color: ok ? a.greenInk : a.ink,
                 fontFeatures: tabularFigures,
               ),
@@ -1139,7 +1140,7 @@ class _CartViewState extends ConsumerState<_CartView> {
               const SizedBox(height: 6),
               Text(
                 ap('cart_empty'),
-                style: TextStyle(fontWeight: FontWeight.w700, color: a.ink),
+                style: TextStyle(fontWeight: FontWeight.w600, color: a.ink),
               ),
               const SizedBox(height: 6),
               Text(ap('cart_empty_sub'), textAlign: TextAlign.center, style: context.aText.a3Meta),
@@ -1217,7 +1218,7 @@ class _CartViewState extends ConsumerState<_CartView> {
                                   QtyStepper(small: true, value: l.quantity, onChanged: (n) => c.setQty(l.productId, n)),
                                   Text(
                                     formatAzn(l.product.price * l.quantity),
-                                    style: TextStyle(fontWeight: FontWeight.w700, color: a.ink, fontFeatures: tabularFigures),
+                                    style: TextStyle(fontWeight: FontWeight.w600, color: a.ink, fontFeatures: tabularFigures),
                                   ),
                                 ],
                               ),
@@ -1639,7 +1640,7 @@ class _OrdersView extends ConsumerWidget {
                     children: [
                       Text(
                         o.orderNumber,
-                        style: TextStyle(fontWeight: FontWeight.w700, color: a.ink, fontFeatures: tabularFigures),
+                        style: TextStyle(fontWeight: FontWeight.w600, color: a.ink, fontFeatures: tabularFigures),
                       ),
                       A3Chip(
                         ap('status_${o.status}'),
@@ -1697,7 +1698,7 @@ class _OrdersView extends ConsumerWidget {
                       Text(o.deliverySlot != null ? ap('slot_${o.deliverySlot}') : '', style: context.aText.a3Meta),
                       Text(
                         formatAzn(o.totalAmount),
-                        style: TextStyle(fontWeight: FontWeight.w700, color: a.ink, fontFeatures: tabularFigures),
+                        style: TextStyle(fontWeight: FontWeight.w600, color: a.ink, fontFeatures: tabularFigures),
                       ),
                     ],
                   ),

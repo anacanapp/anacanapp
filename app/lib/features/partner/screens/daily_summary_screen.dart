@@ -106,7 +106,7 @@ Widget _tile(Color bg, Color ink, String value, String label, {Widget? icon, Col
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
       child: Column(children: [
         if (icon != null) Padding(padding: const EdgeInsets.only(bottom: 4), child: icon),
-        Text(value, textAlign: TextAlign.center, style: pText(16, weight: FontWeight.w800, color: valueColor ?? ink)),
+        Text(value, textAlign: TextAlign.center, style: pText(16, weight: FontWeight.w600, color: valueColor ?? ink)),
         Text(label, textAlign: TextAlign.center, style: pText(10.5, color: ink)),
       ]),
     );
@@ -168,8 +168,8 @@ class _SummaryCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         color: a.surface,
-        borderRadius: BorderRadius.circular(a.radiusMd),
-        boxShadow: a.cardShadow,
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: V4.cardShadow,
         border: Border.all(color: recent ? a.blue2 : const Color(0x00000000), width: 1.5),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -177,12 +177,12 @@ class _SummaryCard extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
           decoration: BoxDecoration(border: Border(bottom: BorderSide(color: a.line))),
           child: Row(children: [
-            Expanded(child: Text(summaryDateLabel(summary.summaryDate), style: pText(14, weight: FontWeight.w700, color: a.ink))),
+            Expanded(child: Text(summaryDateLabel(summary.summaryDate), style: pText(14, weight: FontWeight.w600, color: a.ink))),
             if (recent)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
                 decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(999)),
-                child: Text(tr('dailysummaryscreen_en_son_473654', 'Ən son'), style: pText(10.5, weight: FontWeight.w800, color: a.blueInk)),
+                child: Text(tr('dailysummaryscreen_en_son_473654', 'Ən son'), style: pText(10.5, weight: FontWeight.w600, color: a.blueInk)),
               ),
           ]),
         ),
@@ -203,7 +203,7 @@ class _SummaryCard extends StatelessWidget {
               const SizedBox(width: 16),
               Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(tr('dailysummaryscreen_ehval_0457f9', 'Əhval'), style: pText(12, color: a.inkSoft)),
-                Text(summaryMoodLabel(mood), style: pText(14, weight: FontWeight.w700, color: a.ink)),
+                Text(summaryMoodLabel(mood), style: pText(14, weight: FontWeight.w600, color: a.ink)),
               ]),
             ]),
             const SizedBox(height: 16),

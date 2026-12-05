@@ -118,40 +118,50 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     body = FadeRise(key: ValueKey<String>(_tab), dy: 0, dx: -20, child: body);
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
             ATopbar(onBack: widget.onBack, eyebrow: tr('helpscreen_suallariniza_cavab_tapin_764218', 'Suallarınıza cavab tapın'), title: tr('helpscreen_yardim_merkezi_0987ed', 'Yardım Mərkəzi')),
             Padding(
               padding: const EdgeInsets.only(bottom: 14),
-              child: Align(
-                alignment: AlignmentDirectional.centerStart,
-                child: Container(
-                  padding: const EdgeInsets.all(3),
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                    for (var i = 0; i < tabs.length; i++) ...<Widget>[
-                      if (i > 0) const SizedBox(width: 2),
-                      GestureDetector(
-                        key: ValueKey<String>('help-tab-${tabs[i].$1}'),
-                        onTap: () => setState(() => _tab = tabs[i].$1),
-                        child: AnimatedContainer(
-                          duration: const Duration(milliseconds: 150),
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                          decoration: BoxDecoration(color: _tab == tabs[i].$1 ? a.peach1 : null, borderRadius: BorderRadius.circular(999)),
-                          child: Text(tabs[i].$2, style: px(11.5, weight: FontWeight.w700, color: _tab == tabs[i].$1 ? a.accentInk : a.inkSoft)),
+              // v4 segmented tabs: 52px translucent track, active segment white with #C4262E text.
+              child: Container(
+                padding: const EdgeInsets.all(4),
+                decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(26)),
+                child: Row(children: <Widget>[
+                  for (var i = 0; i < tabs.length; i++) ...<Widget>[
+                    if (i > 0) const SizedBox(width: 4),
+                    Expanded(
+                      child: Semantics(
+                        button: true,
+                        selected: _tab == tabs[i].$1,
+                        child: GestureDetector(
+                          key: ValueKey<String>('help-tab-${tabs[i].$1}'),
+                          behavior: HitTestBehavior.opaque,
+                          onTap: () => setState(() => _tab = tabs[i].$1),
+                          child: AnimatedContainer(
+                            duration: const Duration(milliseconds: 150),
+                            height: 44,
+                            alignment: Alignment.center,
+                            padding: const EdgeInsets.symmetric(horizontal: 8),
+                            decoration: BoxDecoration(color: _tab == tabs[i].$1 ? a.surface : null, borderRadius: BorderRadius.circular(22)),
+                            child: Text(tabs[i].$2,
+                                maxLines: 1,
+                                overflow: TextOverflow.ellipsis,
+                                style: AV4.text(14, weight: FontWeight.w600, color: _tab == tabs[i].$1 ? a.coralText : AV4.soft2(context))),
+                          ),
                         ),
                       ),
-                    ],
-                  ]),
-                ),
+                    ),
+                  ],
+                ]),
               ),
             ),
             body,
             Padding(
               padding: const EdgeInsets.only(top: 16 + 14),
-              child: Text(tr('helpscreen_2025_anacan_butun_huquqlar_qorunur_c35c11', '© 2025 Anacan. Bütün hüquqlar qorunur.'), textAlign: TextAlign.center, style: px(11, color: a.inkFaint)),
+              child: Text(tr('helpscreen_2025_anacan_butun_huquqlar_qorunur_c35c11', '© 2025 Anacan. Bütün hüquqlar qorunur.'), textAlign: TextAlign.center, style: AV4.text(12, color: AV4.placeholder(context))),
             ),
           ]),
         ),
@@ -164,8 +174,8 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     return Padding(
       padding: EdgeInsets.only(bottom: bottom),
       child: Row(children: <Widget>[
-        if (icon != null) ...<Widget>[AIcon(icon, size: 16, color: a.accentInk), const SizedBox(width: 8)],
-        Expanded(child: Text(text, style: context.aText.aCardTitle)),
+        if (icon != null) ...<Widget>[AIcon(icon, size: 18, color: a.coralText), const SizedBox(width: 8)],
+        Expanded(child: Text(text, style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01))),
       ]),
     );
   }
@@ -180,20 +190,21 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
         if (q.isLoading)
           Padding(padding: const EdgeInsets.symmetric(vertical: 32), child: Center(child: ALoader(size: 24, color: a.peach2)))
         else
-          VGap(gap: 8, children: <Widget>[
+          Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
             for (var i = 0; i < faqs.length; i++)
               Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+                if (i > 0) Container(height: 1, margin: const EdgeInsets.symmetric(vertical: 4), color: a.line),
                 GestureDetector(
                   key: ValueKey<String>('faq-$i'),
                   behavior: HitTestBehavior.opaque,
                   onTap: () => setState(() => _openFaq = _openFaq == i ? null : i),
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
-                    decoration: BoxDecoration(color: _openFaq == i ? a.peach1 : null, borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
+                    decoration: BoxDecoration(color: _openFaq == i ? a.coralSoft : null, borderRadius: BorderRadius.circular(18)),
                     child: Row(children: <Widget>[
-                      Expanded(child: Text(faqs[i].str('question') ?? '', style: Tw.sm.copyWith(fontWeight: FontWeight.w500, color: _openFaq == i ? a.accentInk : a.ink))),
+                      Expanded(child: Text(faqs[i].str('question') ?? '', style: AV4.text(15, weight: FontWeight.w600, color: _openFaq == i ? a.coralText : a.ink, height: 1.35))),
                       const SizedBox(width: 8),
-                      AnimatedRotation(turns: _openFaq == i ? 0.5 : 0, duration: const Duration(milliseconds: 200), child: AIcon(AIcons.chevronDown, size: 16, color: _openFaq == i ? a.accentInk : a.ink)),
+                      AnimatedRotation(turns: _openFaq == i ? 0.5 : 0, duration: const Duration(milliseconds: 200), child: AIcon(AIcons.chevronDown, size: 18, color: _openFaq == i ? a.coralText : a.inkSoft)),
                     ]),
                   ),
                 ),
@@ -201,7 +212,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                   duration: const Duration(milliseconds: 200),
                   curve: Curves.easeOut,
                   child: _openFaq == i
-                      ? Padding(padding: const EdgeInsets.fromLTRB(12, 8, 12, 12), child: Text(faqs[i].str('answer') ?? '', style: Tw.sm.copyWith(color: a.inkSoft)))
+                      ? Padding(padding: const EdgeInsets.fromLTRB(14, 8, 14, 12), child: Text(faqs[i].str('answer') ?? '', style: AV4.text(13.5, color: a.bodyText, height: 1.55)))
                       : const SizedBox(width: double.infinity),
                 ),
               ]),
@@ -218,18 +229,18 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
           scale: 0.98,
           onTap: () => unawaited(open(uri)),
           child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(vertical: 10),
+            color: const Color(0x00000000),
             child: Row(children: <Widget>[
-              Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)), child: AIcon(icon, size: 19, color: ink)),
-              const SizedBox(width: 16),
+              Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)), child: AIcon(icon, size: 20, color: ink)),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                  Text(title, style: px(13.5, weight: FontWeight.w700, color: a.ink)),
-                  Text(value, style: px(12.5, weight: FontWeight.w600, color: ink)),
+                  Text(title, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(value, style: AV4.text(13, weight: FontWeight.w600, color: ink))),
                 ]),
               ),
-              AIcon(AIcons.chevronRight, size: 18, color: a.inkFaint, mirrorInRtl: true),
+              AIcon(AIcons.chevronRight, size: 18, color: a.inkSoft, mirrorInRtl: true),
             ]),
           ),
         );
@@ -237,19 +248,19 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
       ACard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
           _cardTitle(tr('helpscreen_bizimle_elaqe_ebc559', 'Bizimlə Əlaqə'), bottom: 14),
-          link('help-mail', AIcons.mail, a.peach1, a.accentInk, tr('helpscreen_e_poct_f5c193', 'E-poçt'), 'info@anacan.az', Uri.parse('mailto:info@anacan.az')),
-          const SizedBox(height: 10),
+          link('help-mail', AIcons.mail, a.coralSoft, a.coralText, tr('helpscreen_e_poct_f5c193', 'E-poçt'), 'info@anacan.az', Uri.parse('mailto:info@anacan.az')),
+          Container(height: 1, color: a.line),
           link('help-phone', AIcons.phone, a.green1, a.greenInk, tr('untranslated_telefon_vwjgg5', 'Telefon'), '+994 10 321 65 07', Uri.parse('tel:+994103216507')),
         ]),
       ),
       ACard(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
           _cardTitle(tr('helpscreen_is_saatlari_cfa6fe', 'İş saatları'), bottom: 6),
-          Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(tr('helpscreen_bazar_ertesi_cume_09_00_18_00_bb0b17', 'Bazar ertəsi - Cümə: 09:00 - 18:00'), style: px(13, color: a.inkSoft))),
+          Padding(padding: const EdgeInsets.only(bottom: 14), child: Text(tr('helpscreen_bazar_ertesi_cume_09_00_18_00_bb0b17', 'Bazar ertəsi - Cümə: 09:00 - 18:00'), style: AV4.text(13.5, color: a.bodyText))),
           Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(14)),
-            child: Text(tr('helpscreen_suretli_cavab_ucun_muracietler_630f46', '💡 Sürətli cavab üçün "Müraciətlər" bölməsindən bilet göndərin'), style: px(12.5, color: a.accentInk)),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
+            child: Text(tr('helpscreen_suretli_cavab_ucun_muracietler_630f46', '💡 Sürətli cavab üçün "Müraciətlər" bölməsindən bilet göndərin'), style: AV4.text(13, weight: FontWeight.w500, color: a.peachInk, height: 1.45)),
           ),
         ]),
       ),
@@ -264,8 +275,9 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
         : [for (final c in cats) (c.str('category_key') ?? '', c.str('name') ?? '')];
     final q = ref.watch(supportTicketsQuery);
     final tickets = q.data ?? const <Map<String, dynamic>>[];
-    final label = px(12.5, weight: FontWeight.w600, color: a.inkSoft);
-    final peachShadow = const <BoxShadow>[BoxShadow(color: Color(0x8CD96C4A), offset: Offset(0, 14), blurRadius: 28, spreadRadius: -12)];
+    final label = AV4.text(14, weight: FontWeight.w500, color: a.ink);
+    // `0 12px 28px rgba(217,58,64,.35)`: the big bottom action.
+    final peachShadow = <BoxShadow>[v4Shadow(12, 28, const Color(0x59D93A40))];
     return VGap(gap: 14, children: <Widget>[
       if (!_showNew)
         PressScale(
@@ -273,12 +285,13 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
           scale: 0.98,
           onTap: () => setState(() => _showNew = true),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 15),
-            decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999), boxShadow: peachShadow),
+            height: 56,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(28), boxShadow: AV4.dark(context) ? null : peachShadow),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-              const AIcon(AIcons.plus, size: 20, color: Color(0xFFFFFFFF)),
+              AIcon(AIcons.plus, size: 20, color: a.onCoral),
               const SizedBox(width: 8),
-              Text(tr('helpscreen_yeni_muraciet_gonder_45ce1f', 'Yeni müraciət göndər'), style: px(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+              Text(tr('helpscreen_yeni_muraciet_gonder_45ce1f', 'Yeni müraciət göndər'), style: AV4.text(15, weight: FontWeight.w600, color: a.onCoral)),
             ]),
           ),
         )
@@ -290,8 +303,8 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Row(children: <Widget>[
-                  Expanded(child: Text(tr('helpscreen_yeni_muraciet_f62908', 'Yeni Müraciət'), style: context.aText.aCardTitle)),
-                  GestureDetector(onTap: () => setState(() => _showNew = false), child: Text(tr('helpscreen_legv_et_b5e49c', 'Ləğv et'), style: px(13, weight: FontWeight.w600, color: a.inkSoft))),
+                  Expanded(child: Text(tr('helpscreen_yeni_muraciet_f62908', 'Yeni Müraciət'), style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01))),
+                  GestureDetector(onTap: () => setState(() => _showNew = false), child: Text(tr('helpscreen_legv_et_b5e49c', 'Ləğv et'), style: AV4.text(13, weight: FontWeight.w600, color: a.coralText))),
                 ]),
               ),
               VGap(gap: 16, children: <Widget>[
@@ -304,41 +317,44 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                         onTap: () => setState(() => _category = c.$1),
                         child: AnimatedContainer(
                           duration: const Duration(milliseconds: 150),
-                          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
+                          height: 40,
+                          alignment: Alignment.center,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
                           decoration: BoxDecoration(
-                            color: _category == c.$1 ? a.peach1 : a.surfaceSoft,
-                            borderRadius: BorderRadius.circular(999),
-                            border: Border.all(color: _category == c.$1 ? a.peach2 : const Color(0x00000000), width: 1.5),
+                            color: _category == c.$1 ? a.coral : AV4.fieldFill(context, inCard: true),
+                            borderRadius: BorderRadius.circular(20),
+                            border: Border.all(color: _category == c.$1 ? a.coral : a.line),
                           ),
-                          child: Text(c.$2, style: px(12.5, weight: FontWeight.w600, color: _category == c.$1 ? a.accentInk : a.inkSoft)),
+                          child: Text(c.$2, style: AV4.text(13, weight: FontWeight.w600, color: _category == c.$1 ? a.onCoral : AV4.neutralInk(context))),
                         ),
                       ),
                   ]),
                 ]),
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                   Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(tr('helpscreen_movzu_5ac952', 'Mövzu'), style: label)),
-                  ShadInput(fieldKey: const ValueKey<String>('help-subject'), controller: _subject, height: 44, radius: 12, background: a.surface, borderColor: a.lineStrong, textColor: a.ink, placeholder: tr('helpscreen_muracietinizin_movzusu_d111c4', 'Müraciətinizin mövzusu')),
+                  ShadInput(fieldKey: const ValueKey<String>('help-subject'), controller: _subject, height: 52, radius: 26, background: AV4.fieldFill(context, inCard: true), borderColor: a.line, textColor: a.ink, placeholder: tr('helpscreen_muracietinizin_movzusu_d111c4', 'Müraciətinizin mövzusu')),
                 ]),
                 Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                   Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(tr('untranslated_mesaj_3c09op', 'Mesaj'), style: label)),
-                  ShadInput(fieldKey: const ValueKey<String>('help-message'), controller: _message, maxLines: null, radius: 12, background: a.surface, borderColor: a.lineStrong, textColor: a.ink, placeholder: tr('helpscreen_probleminizi_etrafli_tesvir_edin_2c4a86', 'Probleminizi ətraflı təsvir edin...')),
+                  ShadInput(fieldKey: const ValueKey<String>('help-message'), controller: _message, maxLines: null, radius: 24, background: AV4.fieldFill(context, inCard: true), borderColor: a.line, textColor: a.ink, placeholder: tr('helpscreen_probleminizi_etrafli_tesvir_edin_2c4a86', 'Probleminizi ətraflı təsvir edin...')),
                 ]),
                 Opacity(
-                  opacity: _submitting ? 0.5 : 1,
+                  opacity: _submitting ? 0.45 : 1,
                   child: PressScale(
                     key: const ValueKey<String>('help-submit'),
                     scale: 0.98,
                     onTap: _submitting ? null : _submit,
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
-                      decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+                      height: 52,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
                         if (_submitting)
-                          const ARingSpinner(size: 20, width: 2, color: Color(0xFFFFFFFF))
+                          ARingSpinner(size: 20, width: 2, color: a.onCoral)
                         else ...<Widget>[
-                          const AIcon(AIcons.send, size: 16, color: Color(0xFFFFFFFF)),
+                          AIcon(AIcons.send, size: 17, color: a.onCoral),
                           const SizedBox(width: 8),
-                          Text(tr('helpscreen_gonder_3f11bd', 'Göndər'), style: px(13.5, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+                          Text(tr('helpscreen_gonder_3f11bd', 'Göndər'), style: AV4.text(15, weight: FontWeight.w600, color: a.onCoral)),
                         ],
                       ]),
                     ),
@@ -358,7 +374,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
               padding: const EdgeInsets.symmetric(vertical: 32),
               child: Column(children: <Widget>[
                 const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('📩', style: TextStyle(fontSize: 36))),
-                Text(tr('helpscreen_hele_muraciet_yoxdur_6f37de', 'Hələ müraciət yoxdur'), style: px(13, color: a.inkSoft)),
+                Text(tr('helpscreen_hele_muraciet_yoxdur_6f37de', 'Hələ müraciət yoxdur'), style: AV4.text(13.5, color: AV4.soft2(context))),
               ]),
             )
           else
@@ -369,23 +385,23 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
                   scale: 0.98,
                   onTap: () => setState(() => _selected = t),
                   child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                    decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: a.line)),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                       Padding(
                         padding: const EdgeInsets.only(bottom: 6),
                         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                          Expanded(child: Text(t.str('subject') ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: px(13.5, weight: FontWeight.w700, color: a.ink))),
+                          Expanded(child: Text(t.str('subject') ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(15, weight: FontWeight.w600, color: a.ink))),
                           const SizedBox(width: 8),
                           AIcon(_statusIcon(t.str('status') ?? 'open').$1, size: 16, color: _statusIcon(t.str('status') ?? 'open').$2),
                           const SizedBox(width: 4),
-                          Text(_statusText(t.str('status') ?? 'open'), style: px(11, color: a.inkSoft)),
+                          Text(_statusText(t.str('status') ?? 'open'), style: AV4.text(12, weight: FontWeight.w600, color: a.inkSoft)),
                         ]),
                       ),
-                      Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(t.str('message') ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: px(12.5, color: a.inkSoft))),
+                      Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(t.str('message') ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(13, color: AV4.soft2(context)))),
                       Row(children: <Widget>[
-                        Expanded(child: Text(_fmt(t.str('created_at'), 'd MMM yyyy'), style: px(11, color: a.inkFaint))),
-                        AIcon(AIcons.chevronRight, size: 15, color: a.inkFaint, mirrorInRtl: true),
+                        Expanded(child: Text(_fmt(t.str('created_at'), 'd MMM yyyy'), style: AV4.text(12, color: AV4.placeholder(context)))),
+                        AIcon(AIcons.chevronRight, size: 16, color: a.inkSoft, mirrorInRtl: true),
                       ]),
                     ]),
                   ),
@@ -451,9 +467,9 @@ class _TicketChatState extends ConsumerState<_TicketChat> {
     Widget supportBadge() => Padding(
           padding: const EdgeInsets.only(bottom: 4),
           child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-            Container(width: 20, height: 20, alignment: Alignment.center, decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle), child: const Text('👩‍⚕️', style: TextStyle(fontSize: 10))),
+            Container(width: 20, height: 20, alignment: Alignment.center, decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle), child: const Text('👩‍⚕️', style: TextStyle(fontSize: 11))),
             const SizedBox(width: 6),
-            Text(tr('helpscreen_destek_73b142', 'Dəstək'), style: px(10, weight: FontWeight.w700, color: a.accentInk)),
+            Text(tr('helpscreen_destek_73b142', 'Dəstək'), style: AV4.text(11, weight: FontWeight.w600, color: a.coralText)),
           ]),
         );
     Widget bubble({required bool admin, required String text, required String time, bool badge = true}) => Align(
@@ -466,19 +482,18 @@ class _TicketChatState extends ConsumerState<_TicketChat> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
                 decoration: BoxDecoration(
-                  color: admin ? a.surface : a.ink,
-                  border: admin ? Border.all(color: a.line) : null,
-                  boxShadow: admin ? a.cardShadow : null,
+                  color: admin ? a.surface : a.coral,
+                  boxShadow: admin ? V4.cardShadow : null,
                   borderRadius: admin
-                      ? const BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(18), bottomRight: Radius.circular(18), bottomLeft: Radius.circular(4))
-                      : const BorderRadius.only(topLeft: Radius.circular(18), topRight: Radius.circular(18), bottomLeft: Radius.circular(18), bottomRight: Radius.circular(4)),
+                      ? const BorderRadiusDirectional.only(topStart: Radius.circular(22), topEnd: Radius.circular(22), bottomEnd: Radius.circular(22), bottomStart: Radius.circular(6))
+                      : const BorderRadiusDirectional.only(topStart: Radius.circular(22), topEnd: Radius.circular(22), bottomStart: Radius.circular(22), bottomEnd: Radius.circular(6)),
                 ),
                 child: Column(crossAxisAlignment: admin ? CrossAxisAlignment.start : CrossAxisAlignment.end, mainAxisSize: MainAxisSize.min, children: <Widget>[
                   if (admin && badge) supportBadge(),
-                  Text(text, style: px(13, color: admin ? a.ink : a.bg, height: 1.55)),
+                  Text(text, style: AV4.text(14, color: admin ? a.ink : a.onCoral, height: 1.5)),
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
-                    child: Opacity(opacity: admin ? 1 : 0.6, child: Text(time, style: px(10, color: admin ? a.inkFaint : a.bg))),
+                    child: Opacity(opacity: admin ? 1 : 0.75, child: Text(time, style: AV4.text(11, color: admin ? AV4.placeholder(context) : a.onCoral))),
                   ),
                 ]),
               ),
@@ -487,7 +502,7 @@ class _TicketChatState extends ConsumerState<_TicketChat> {
         );
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Column(children: <Widget>[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -499,7 +514,7 @@ class _TicketChatState extends ConsumerState<_TicketChat> {
               eyebrowChild: Row(children: <Widget>[
                 AIcon(icon, size: 16, color: iconColor),
                 const SizedBox(width: 6),
-                Flexible(child: Text(widget.statusText(status), maxLines: 1, overflow: TextOverflow.ellipsis, style: px(12, color: a.inkSoft))),
+                Flexible(child: Text(widget.statusText(status), maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(12, weight: FontWeight.w600, color: a.inkSoft))),
               ]),
               onBack: widget.onBack,
               backLabel: tr('common_geri', 'Geri'),
@@ -527,21 +542,20 @@ class _TicketChatState extends ConsumerState<_TicketChat> {
           ),
           if (canReply)
             Container(
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
-              decoration: BoxDecoration(border: Border(top: BorderSide(color: a.line))),
+              padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + MediaQuery.paddingOf(context).bottom),
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
                 Expanded(
                   child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44, maxHeight: 120),
+                    constraints: const BoxConstraints(minHeight: 52, maxHeight: 120),
                     child: CallbackShortcuts(
                       bindings: <ShortcutActivator, VoidCallback>{const SingleActivator(LogicalKeyboardKey.enter): () => unawaited(_send())},
                       child: ShadInput(
                         fieldKey: const ValueKey<String>('ticket-reply'),
                         controller: _reply,
                         maxLines: null,
-                        radius: 16,
+                        radius: 26,
                         background: a.surface,
-                        borderColor: a.lineStrong,
+                        borderColor: const Color(0x00000000),
                         textColor: a.ink,
                         placeholder: tr('helpscreen_mesajinizi_yazin_21d48f', 'Mesajınızı yazın...'),
                         onChanged: (_) => setState(() {}),
@@ -551,7 +565,7 @@ class _TicketChatState extends ConsumerState<_TicketChat> {
                 ),
                 const SizedBox(width: 8),
                 Opacity(
-                  opacity: _submitting || _reply.text.trim().isEmpty ? 0.5 : 1,
+                  opacity: _submitting || _reply.text.trim().isEmpty ? 0.45 : 1,
                   child: PressScale(
                     key: const ValueKey<String>('ticket-send'),
                     scale: 0.92,
@@ -560,11 +574,11 @@ class _TicketChatState extends ConsumerState<_TicketChat> {
                       button: true,
                       label: tr('helpscreen_gonder_3f11bd', 'Göndər'),
                       child: Container(
-                        width: 44,
-                        height: 44,
+                        width: 52,
+                        height: 52,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: a.peach2, shape: BoxShape.circle),
-                        child: _submitting ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : const AIcon(AIcons.send, size: 16, color: Color(0xFFFFFFFF)),
+                        decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle, boxShadow: AV4.dark(context) ? null : V4.fabShadow),
+                        child: _submitting ? ALoader(size: 16, color: a.onCoral) : AIcon(AIcons.send, size: 19, color: a.onCoral),
                       ),
                     ),
                   ),
@@ -574,9 +588,10 @@ class _TicketChatState extends ConsumerState<_TicketChat> {
           else
             Container(
               width: double.infinity,
-              padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + MediaQuery.paddingOf(context).bottom),
-              decoration: BoxDecoration(color: a.disclaimerBg, border: Border(top: BorderSide(color: a.line))),
-              child: Text(tr('helpscreen_bu_muraciet_baglanib_yeni_mura_a27374', 'Bu müraciət bağlanıb. Yeni müraciət göndərə bilərsiniz.'), textAlign: TextAlign.center, style: px(12.5, color: a.disclaimerInk)),
+              margin: EdgeInsets.fromLTRB(20, 8, 20, 16 + MediaQuery.paddingOf(context).bottom),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
+              child: Text(tr('helpscreen_bu_muraciet_baglanib_yeni_mura_a27374', 'Bu müraciət bağlanıb. Yeni müraciət göndərə bilərsiniz.'), textAlign: TextAlign.center, style: AV4.text(13, color: AV4.soft2(context), height: 1.45)),
             ),
         ]),
       ),

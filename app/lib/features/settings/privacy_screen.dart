@@ -130,31 +130,34 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
     final accent = _partner ? a.blueInk : a.accentInk;
     Widget cardTitle(AIconData icon, String text, {double bottom = 12}) => Padding(
           padding: EdgeInsets.only(bottom: bottom),
-          child: Row(children: <Widget>[AIcon(icon, size: 16, color: accent), const SizedBox(width: 8), Expanded(child: Text(text, style: context.aText.aCardTitle))]),
+          child: Row(children: <Widget>[AIcon(icon, size: 18, color: accent), const SizedBox(width: 8), Expanded(child: Text(text, style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01)))]),
         );
     Widget action({required String key, required AIconData icon, required Color iconBg, required Color iconInk, required String title, required String sub, required VoidCallback onTap, bool danger = false}) => PressScale(
           key: ValueKey<String>(key),
           scale: 0.98,
           onTap: onTap,
+          // v4 list row: 44px tinted icon tile, 15px w600 title, 12.5px soft sub, chevron.
           child: Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(color: danger ? null : a.surfaceSoft, gradient: danger ? a.alertBg : null, borderRadius: BorderRadius.circular(16)),
+            color: const Color(0x00000000),
+            padding: const EdgeInsets.symmetric(vertical: 12),
             child: Row(children: <Widget>[
-              Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(13)), child: AIcon(icon, size: 17, color: iconInk)),
-              const SizedBox(width: 16),
+              Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: danger ? a.pink1 : iconBg, borderRadius: BorderRadius.circular(14)), child: AIcon(icon, size: 20, color: danger ? a.bad : iconInk)),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                  Text(title, style: px(13.5, weight: FontWeight.w700, color: danger ? a.alertInk : a.ink)),
-                  Text(sub, style: px(11, color: danger ? a.alertSoft : a.inkSoft)),
+                  Text(title, style: AV4.text(15, weight: FontWeight.w600, color: danger ? a.bad : a.ink)),
+                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub, style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context), height: 1.35))),
                 ]),
               ),
+              const SizedBox(width: 10),
+              AIcon(AIcons.chevronRight, size: 18, color: a.inkSoft, mirrorInRtl: true),
             ]),
           ),
         );
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
@@ -168,17 +171,18 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                 child: ACard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                     cardTitle(AIcons.lock, tr('${_p}_gizlilik_ayarlari_4055d3', 'Gizlilik Ayarları')),
-                    VGap(gap: 4, children: <Widget>[
-                      for (final o in options)
-                        Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
+                    Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+                      for (final (i, o) in options.indexed)
+                        Container(
+                          padding: const EdgeInsets.symmetric(vertical: 12),
+                          decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: a.line))),
                           child: Row(children: <Widget>[
-                            Container(width: 40, height: 40, alignment: Alignment.center, decoration: BoxDecoration(color: o.bg, borderRadius: BorderRadius.circular(13)), child: AIcon(o.icon, size: 17, color: o.ink)),
-                            const SizedBox(width: 12),
+                            Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: o.bg, borderRadius: BorderRadius.circular(14)), child: AIcon(o.icon, size: 20, color: o.ink)),
+                            const SizedBox(width: 14),
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                                Text(o.title, style: px(13, weight: FontWeight.w600, color: a.ink)),
-                                Padding(padding: const EdgeInsets.only(top: 1), child: Text(o.desc, style: px(11, color: a.inkSoft))),
+                                Text(o.title, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                                Padding(padding: const EdgeInsets.only(top: 2), child: Text(o.desc, style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context), height: 1.35))),
                               ]),
                             ),
                             const SizedBox(width: 12),
@@ -202,7 +206,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                   child: ACard(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                       cardTitle(AIcons.shield, privacyText('section_title'), bottom: 4),
-                      Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(privacyText('section_desc'), style: px(11, color: a.inkSoft))),
+                      Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(privacyText('section_desc'), style: AV4.text(12.5, color: AV4.soft2(context), height: 1.45))),
                       if (slots.consentControls != null)
                         slots.consentControls!(
                           context,
@@ -225,7 +229,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                 child: ACard(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                     cardTitle(AIcons.shield, tr('${_p}_melumat_i_dareetmesi_19f40f', 'Məlumat İdarəetməsi')),
-                    VGap(gap: 10, children: <Widget>[
+                    _Divided(children: <Widget>[
                       action(
                         key: 'privacy-export',
                         icon: AIcons.download,
@@ -270,7 +274,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
                       child: GestureDetector(
                         key: const ValueKey<String>('privacy-legal-link'),
                         onTap: _partner ? null : () => widget.onOpenLegal?.call('privacy_policy'),
-                        child: Text(tr('${_p}_buraya_klikleyin_c20d44', 'buraya klikləyin'), style: px(12.5, weight: FontWeight.w700, color: a.disclaimerStrong)),
+                        child: Text(tr('${_p}_buraya_klikleyin_c20d44', 'buraya klikləyin'), style: AV4.text(12.5, weight: FontWeight.w600, color: a.coralText)),
                       ),
                     ),
                     const TextSpan(text: '.'),
@@ -283,6 +287,16 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
       ),
     );
   }
+}
+
+/// Rows separated by 1px `--a-line` dividers (v4 list card).
+class _Divided extends StatelessWidget {
+  const _Divided({required this.children});
+  final List<Widget> children;
+  @override
+  Widget build(BuildContext context) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
+        for (var i = 0; i < children.length; i++) ...<Widget>[if (i > 0) Container(height: 1, color: context.a.line), children[i]],
+      ]);
 }
 
 class _UnlinkDialog extends ConsumerStatefulWidget {

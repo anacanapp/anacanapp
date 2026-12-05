@@ -9,7 +9,7 @@ import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../domain/health/emergency.dart';
 import '../../legal/medical_disclaimer.dart';
-import '../../settings/ui/settings_ui.dart' show ARingSpinner, FadeRise, px;
+import '../../settings/ui/settings_ui.dart' show ARingSpinner, FadeRise;
 import '../health_common/health_common.dart';
 import '../health_common/health_ui.dart';
 import '../kit/kit.dart';
@@ -17,9 +17,16 @@ import 'first_aid_data.dart';
 
 /// Emergency level → palette: (gradient, ink, tag colour).
 ({Gradient grad, Color ink, Color tag}) firstAidStyle(ATokens a, String level) => switch (level) {
-      'critical' => (grad: a.gradPink, ink: a.alertInk, tag: a.pink2),
-      'high' => (grad: a.gradPeach, ink: a.accentInk, tag: a.peach2),
-      _ => (grad: a.gradYellow, ink: a.warnInk, tag: a.yellow2),
+      'critical' => (grad: a.gradPink, ink: a.alertInk, tag: a.coral),
+      'high' => (grad: a.gradPeach, ink: a.accentInk, tag: a.coral),
+      _ => (grad: a.gradYellow, ink: a.yellowInk, tag: a.yellow2),
+    };
+
+/// v4 flat tint of an emergency level (pink / coral / amber).
+Color firstAidTint(ATokens a, String level) => switch (level) {
+      'critical' => a.pink1,
+      'high' => a.coralSoft,
+      _ => a.yellow1,
     };
 
 class FirstAidGuide extends ConsumerStatefulWidget {
@@ -90,31 +97,29 @@ class _FirstAidGuideState extends ConsumerState<FirstAidGuide> {
             onTap: () => _call(emergency),
             child: Container(
               margin: const EdgeInsets.only(bottom: 12),
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-              decoration: BoxDecoration(color: a.pink2, borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+              padding: const EdgeInsets.all(18),
+              decoration: BoxDecoration(
+                color: context.tokens.isV4 ? null : a.surface,
+                gradient: context.tokens.isV4 ? V4.heroGradient : null,
+                borderRadius: BorderRadius.circular(28),
+                boxShadow: context.tokens.isV4 ? V4.heroShadow : a.cardShadow,
+              ),
               child: Row(children: [
-                const AListIconBox(background: Color(0x40FFFFFF), color: Color(0xFFFFFFFF), child: AIcon(AIcons.phone, size: 18, strokeWidth: 2.2, color: Color(0xFFFFFFFF))),
-                const SizedBox(width: 12),
+                V4IconTile(icon: AIcons.phone, size: 58, radius: 18, iconSize: 26, tint: a.coral, ink: a.onCoral),
+                const SizedBox(width: 14),
                 Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(emergency, style: AStyles.heading(context, 19, color: const Color(0xFFFFFFFF))),
-                    Text(tr('firstaidguide_tecili_tibbi_yardim_b28b39', 'Təcili Tibbi Yardım'), style: px(11.5, weight: FontWeight.w600, color: const Color(0xD9FFFFFF))),
-                  ]),
+                  child: Text(tr('firstaidguide_tecili_tibbi_yardim_b28b39', 'Təcili Tibbi Yardım'),
+                      style: V4.t(16, weight: FontWeight.w600, color: a.coralText, height: 1.3)),
                 ),
-                Container(
-                  width: 32,
-                  height: 32,
-                  alignment: Alignment.center,
-                  decoration: const BoxDecoration(color: Color(0x40FFFFFF), shape: BoxShape.circle),
-                  child: const AIcon(AIcons.chevronRight, size: 15, color: Color(0xFFFFFFFF), mirrorInRtl: true),
-                ),
+                const SizedBox(width: 8),
+                Text(emergency, style: V4.t(34, weight: FontWeight.w700, ls: -0.02, color: a.coralText, height: 1.1)),
               ]),
             ),
           ),
         ),
       ),
       const Padding(padding: EdgeInsets.only(bottom: 12), child: MedicalDisclaimer(variant: MedicalDisclaimerVariant.anacan)),
-      ASectionHeadRow(top: 4, title: tr('firstaidguide_tecili_veziyyet_secin_51d6bd', 'Təcili Vəziyyət Seçin'), trailing: AIcon(AIcons.triangleAlert, size: 15, color: a.pink2)),
+      ASectionHeadRow(top: 4, title: tr('firstaidguide_tecili_veziyyet_secin_51d6bd', 'Təcili Vəziyyət Seçin'), trailing: AIcon(AIcons.triangleAlert, size: 17, color: a.coralText)),
       if (loading)
         vgap(10, [
           for (var i = 0; i < 3; i++)
@@ -137,7 +142,7 @@ class _FirstAidGuideState extends ConsumerState<FirstAidGuide> {
                   semanticLabel: s.title,
                   onTap: () => setState(() => _scenario = s),
                   children: [
-                    AListIconBox(gradient: st.grad, child: Text(s.icon ?? '', style: const TextStyle(fontSize: 18))),
+                    V4IconTile(tint: firstAidTint(a, s.emergencyLevel), ink: st.ink, child: Text(s.icon ?? '', style: const TextStyle(fontSize: 20))),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Text(s.title, style: AStyles.listTitle(context)),
@@ -154,8 +159,7 @@ class _FirstAidGuideState extends ConsumerState<FirstAidGuide> {
                             : s.emergencyLevel == 'high'
                                 ? tr('firstaidguide_yuksek_22d925', 'YÜKSƏK')
                                 : tr('firstaid_medium', 'ORTA'),
-                        background: null,
-                        gradient: st.grad,
+                        background: firstAidTint(a, s.emergencyLevel),
                         color: st.ink,
                       ),
                       const SizedBox(width: 6),
@@ -179,10 +183,10 @@ class _FirstAidGuideState extends ConsumerState<FirstAidGuide> {
       dy: 0,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 12),
+          padding: const EdgeInsets.only(bottom: 14),
           child: Row(children: hgap(4, [
             for (var i = 0; i < steps.length; i++)
-              Expanded(child: Container(height: 4, decoration: BoxDecoration(color: i <= _step ? st.tag : a.lineStrong, borderRadius: BorderRadius.circular(999)))),
+              Expanded(child: Container(height: 6, decoration: BoxDecoration(color: i <= _step ? st.tag : a.lineStrong, borderRadius: BorderRadius.circular(999)))),
           ])),
         ),
         if (steps.isEmpty) FirstAidUnavailable(emergency: emergency, retrying: fetching, onRetry: retry),
@@ -198,11 +202,10 @@ class _FirstAidGuideState extends ConsumerState<FirstAidGuide> {
                     Padding(
                       padding: const EdgeInsets.only(bottom: 8),
                       child: Row(children: [
-                        AListIconBox(
-                          size: 34,
-                          radius: 11,
-                          gradient: st.grad,
-                          child: Text(_step == 0 ? '👋' : last ? '✅' : (scenario.icon ?? ''), style: const TextStyle(fontSize: 15)),
+                        V4IconTile(
+                          tint: firstAidTint(a, scenario.emergencyLevel),
+                          ink: st.ink,
+                          child: Text(_step == 0 ? '👋' : last ? '✅' : (scenario.icon ?? ''), style: const TextStyle(fontSize: 20)),
                         ),
                         const SizedBox(width: 8),
                         ATagChip(padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), fontSize: 10, children: [Text('${tr('firstaidguide_addim_9346cd', 'Addım')} ${_step + 1}')]),
@@ -217,13 +220,13 @@ class _FirstAidGuideState extends ConsumerState<FirstAidGuide> {
                           ),
                         ],
                         const Spacer(),
-                        if (step.durationSeconds != null && step.durationSeconds != 0) Text('⏱️ ${step.durationSeconds}s', style: AStyles.listTime(context)),
+                        if (step.durationSeconds != null && step.durationSeconds != 0) Text('⏱️ ${step.durationSeconds}s', style: V4.t(12.5, weight: FontWeight.w600, color: a.onBgSoft)),
                       ]),
                     ),
                     ACard(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(step.title, style: AStyles.cardTitle(context))),
-                        Text(step.instruction, style: AStyles.ctaText(context)),
+                        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(step.title, style: AStyles.cardTitle(context, size: 18))),
+                        Text(step.instruction, style: V4.t(14, color: a.bodyText, height: 1.6)),
                       ]),
                     ),
                     Padding(
@@ -234,9 +237,10 @@ class _FirstAidGuideState extends ConsumerState<FirstAidGuide> {
                             child: APillButton(
                               kind: APillKind.soft,
                               label: tr('firstaidguide_evvelki_936896', 'Əvvəlki'),
-                              icon: const AIcon(AIcons.chevronLeft, size: 15, strokeWidth: 2.2, mirrorInRtl: true),
-                              height: 44,
+                              icon: const AIcon(AIcons.chevronLeft, size: 17, strokeWidth: 2, mirrorInRtl: true),
+                              height: 52,
                               expand: true,
+                              background: a.surface,
                               disabledOpacity: 0.45,
                               onTap: _step == 0 ? null : () => setState(() => _step--),
                             ),
@@ -245,10 +249,10 @@ class _FirstAidGuideState extends ConsumerState<FirstAidGuide> {
                           Expanded(
                             child: APillButton(
                               label: last ? tr('firstaid_complete', 'Tamamla') : tr('firstaidguide_novbeti_6e8661', 'Növbəti'),
-                              trailingIcon: const AIcon(AIcons.chevronRight, size: 15, strokeWidth: 2.2, mirrorInRtl: true),
-                              height: 44,
+                              trailingIcon: const AIcon(AIcons.chevronRight, size: 17, strokeWidth: 2, mirrorInRtl: true),
+                              height: 52,
                               expand: true,
-                              background: last ? a.green2 : st.tag,
+                              background: last ? a.greenInk : a.coral,
                               onTap: last ? _back : () => setState(() => _step++),
                             ),
                           ),
@@ -256,11 +260,11 @@ class _FirstAidGuideState extends ConsumerState<FirstAidGuide> {
                         APillButton(
                           kind: APillKind.soft,
                           label: fillEmergencyNumber(tr('firstaidguide_103_zeng_et_52da85', '{emergency} Zəng Et'), emergency),
-                          icon: const AIcon(AIcons.phone, size: 13, strokeWidth: 2.2),
-                          height: 40,
+                          icon: const AIcon(AIcons.phone, size: 16, strokeWidth: 2),
+                          height: 48,
                           expand: true,
-                          background: a.pink1,
-                          foreground: a.pinkInk,
+                          background: a.surface,
+                          foreground: a.coralText,
                           onTap: () => _call(emergency),
                         ),
                       ]),
@@ -295,7 +299,7 @@ class FirstAidUnavailable extends ConsumerWidget {
           Center(
             child: Padding(
               padding: const EdgeInsets.only(bottom: 8),
-              child: AListIconBox(gradient: a.gradYellow, child: AIcon(AIcons.wifiOff, size: 17, strokeWidth: 2.2, color: a.warnInk)),
+              child: V4IconTile(icon: AIcons.wifiOff, iconSize: 20, tint: a.yellow1, ink: a.yellowInk),
             ),
           ),
           Padding(
@@ -311,17 +315,17 @@ class FirstAidUnavailable extends ConsumerWidget {
             APillButton(
               buttonKey: const ValueKey('firstaid-unavailable-call'),
               label: fillEmergencyNumber(tr('firstaidguide_103_zeng_et_52da85', '{emergency} Zəng Et'), emergency),
-              icon: const AIcon(AIcons.phone, size: 15, strokeWidth: 2.2),
-              height: 44,
+              icon: const AIcon(AIcons.phone, size: 17, strokeWidth: 2),
+              height: 52,
               expand: true,
-              background: a.pink2,
+              background: a.coral,
               onTap: () => ref.read(healthLinkLauncherProvider)(Uri(scheme: 'tel', path: emergency)),
             ),
             APillButton(
               kind: APillKind.soft,
               label: tr('firstaid_retry', 'Yenidən cəhd et'),
-              icon: retrying ? ARingSpinner(size: 14, width: 2, color: a.accentInk) : const AIcon(AIcons.refreshCw, size: 14, strokeWidth: 2.2),
-              height: 40,
+              icon: retrying ? ARingSpinner(size: 14, width: 2, color: a.accentInk) : const AIcon(AIcons.refreshCw, size: 16, strokeWidth: 2),
+              height: 48,
               expand: true,
               disabledOpacity: 0.6,
               onTap: retrying ? null : onRetry,

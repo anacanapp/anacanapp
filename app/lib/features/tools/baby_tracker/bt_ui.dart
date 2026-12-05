@@ -329,7 +329,8 @@ class BtTile extends StatelessWidget {
       );
 }
 
-/// `.a-cta-btn` / `.a-btn-soft` with an inline background (`style={{ background, justifyContent: 'center', height }}`).
+/// v4 pill button: solid #D93A40 (or [background]) with white 15px w600 text, height 52 (radius 26); [soft] is the
+/// #FFE7E1 / #C4262E 13px w600 pill (height 44). Disabled: the same colours at opacity .45.
 class ACtaButton extends StatelessWidget {
   const ACtaButton({
     super.key,
@@ -349,36 +350,43 @@ class ACtaButton extends StatelessWidget {
   final Color foreground;
   final double? height;
 
-  /// `.a-btn-soft` (peach-1 / accent ink, 12px, padding 10 16) instead of `.a-cta-btn` (12.5px, padding 11 18).
+  /// Soft pill (coral tint / coral text) instead of the solid one.
   final bool soft;
   final bool block;
 
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final bg = background ?? (soft ? a.peach1 : a.peach2);
-    final fg = soft ? a.accentInk : foreground;
+    final bg = background ?? (soft ? a.coralSoft : a.coral);
+    final fg = soft ? a.coralText : foreground;
+    final h = height ?? (soft ? 44.0 : 52.0);
     final body = Container(
-      height: height,
-      padding: soft ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10) : const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+      height: h,
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(h / 2)),
       child: Row(mainAxisSize: block ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-        if (icon != null) ...[AIcon(icon!, size: 15, strokeWidth: 2.2, color: fg), const SizedBox(width: 6)],
-        Flexible(child: Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: soft ? 12 : 12.5, fontWeight: FontWeight.w700, color: fg, height: 1.5))),
+        if (icon != null) ...[AIcon(icon!, size: 17, strokeWidth: 2, color: fg), const SizedBox(width: 8)],
+        Flexible(
+          child: Text(label,
+              textAlign: TextAlign.center,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: V4.t(soft ? 13 : 15, weight: FontWeight.w600, color: fg, height: 1.2)),
+        ),
       ]),
     );
     return Semantics(
       button: true,
       enabled: onPressed != null,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onPressed, child: onPressed == null ? Opacity(opacity: 0.5, child: body) : body),
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onPressed, child: onPressed == null ? Opacity(opacity: 0.45, child: body) : body),
     );
   }
 }
 
-/// `.a-rank-tag` (10.5/800, padding 5 11, pill) with inline colours.
+/// v4 status pill (height ~24, radius 999, tint bg + tint ink 11.5px w600).
 class ARankTag extends StatelessWidget {
-  const ARankTag({super.key, required this.text, required this.background, required this.color, this.padding = const EdgeInsets.symmetric(horizontal: 11, vertical: 5)});
+  const ARankTag({super.key, required this.text, required this.background, required this.color, this.padding = const EdgeInsets.symmetric(horizontal: 10, vertical: 4)});
   final String text;
   final Color background;
   final Color color;
@@ -388,7 +396,7 @@ class ARankTag extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: padding,
         decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
-        child: Text(text, style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: color, height: 1.5)),
+        child: Text(text, style: V4.t(11.5, weight: FontWeight.w600, color: color, height: 1.4)),
       );
 }
 
@@ -445,4 +453,144 @@ class BtBars extends StatelessWidget {
       ),
     );
   }
+}
+
+
+// ── v4 helpers shared by the baby tools (token colours, so they also read in dark mode) ──
+
+/// v4 text styles in theme colours: card title 17 w600, row title 15 w600, sub 13 soft, body 14, label 12 w600.
+abstract final class BtV4Text {
+  static TextStyle cardTitle(BuildContext c, {double size = 17}) =>
+      V4.t(size, weight: FontWeight.w600, ls: -0.01, color: c.a.ink, height: 1.3);
+  static TextStyle title(BuildContext c, {double size = 15}) => V4.t(size, weight: FontWeight.w600, color: c.a.ink, height: 1.3);
+  static TextStyle sub(BuildContext c, {double size = 13}) => V4.t(size, color: c.a.inkSoft, height: 1.4);
+  static TextStyle body(BuildContext c, {double size = 14}) => V4.t(size, color: c.a.bodyText, height: 1.5);
+  static TextStyle label(BuildContext c, {double size = 12, Color? color}) =>
+      V4.t(size, weight: FontWeight.w600, color: color ?? c.a.inkSoft, height: 1.3);
+  static TextStyle number(BuildContext c, {double size = 24, Color? color}) =>
+      V4.t(size, weight: FontWeight.w700, ls: -0.02, color: color ?? c.a.ink, height: 1.15, );
+  static TextStyle section(BuildContext c, {double size = 18}) =>
+      V4.t(size, weight: FontWeight.w600, ls: -0.01, color: c.a.onBg, height: 1.25);
+}
+
+/// v4 segmented tabs: height 52, padding 4, radius 26, translucent white; the active segment is white with
+/// #C4262E text, the others transparent with soft text, 14px w600. [keys] go on the tappable segments.
+class BtV4Seg extends StatelessWidget {
+  const BtV4Seg({super.key, required this.labels, required this.selected, required this.onSelect, this.keys, this.icons, this.height = 52, this.fontSize = 14});
+  final List<String> labels;
+  final int selected;
+  final ValueChanged<int> onSelect;
+  final List<Key?>? keys;
+  final List<AIconData?>? icons;
+  final double height;
+  final double fontSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    return Container(
+      height: height,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(height / 2)),
+      child: Row(children: [
+        for (var i = 0; i < labels.length; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Expanded(
+            child: Semantics(
+              button: true,
+              selected: i == selected,
+              child: GestureDetector(
+                key: keys != null && i < keys!.length ? keys![i] : null,
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onSelect(i),
+                child: AnimatedContainer(
+                  duration: animationsDisabled(context) ? Duration.zero : const Duration(milliseconds: 180),
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: i == selected ? a.surface : a.surface.withValues(alpha: 0),
+                    borderRadius: BorderRadius.circular((height - 8) / 2),
+                    boxShadow: i == selected ? a.cardShadow : const [],
+                  ),
+                  child: Row(mainAxisSize: MainAxisSize.min, children: [
+                    if (icons != null && i < icons!.length && icons![i] != null) ...[
+                      AIcon(icons![i]!, size: 16, color: i == selected ? a.coralText : a.inkSoft),
+                      const SizedBox(width: 6),
+                    ],
+                    Flexible(
+                      child: Text(labels[i],
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: V4.t(fontSize, weight: FontWeight.w600, color: i == selected ? a.coralText : a.inkSoft, height: 1.2)),
+                    ),
+                  ]),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ]),
+    );
+  }
+}
+
+/// v4 stat tile: radius 22, tint background, 20px icon in the tint ink, 24px w700 number, 12px w600 label.
+class BtV4Stat extends StatelessWidget {
+  const BtV4Stat({super.key, required this.tint, required this.ink, required this.value, required this.label, this.icon, this.emoji, this.extra, this.valueKey, this.center = false, this.valueSize = 24});
+  final Color tint;
+  final Color ink;
+  final String value;
+  final String label;
+  final AIconData? icon;
+  final String? emoji;
+  final Widget? extra;
+  final Key? valueKey;
+  final bool center;
+  final double valueSize;
+
+  @override
+  Widget build(BuildContext context) {
+    final cross = center ? CrossAxisAlignment.center : CrossAxisAlignment.start;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(14, 14, 14, 14),
+      decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(22)),
+      child: Column(crossAxisAlignment: cross, mainAxisSize: MainAxisSize.min, children: [
+        if (icon != null) AIcon(icon!, size: 20, color: ink, strokeWidth: 1.8),
+        if (emoji != null) Text(emoji!, style: const TextStyle(fontSize: 20, height: 1.1)),
+        if (icon != null || emoji != null) const SizedBox(height: 8),
+        Text(value,
+            key: valueKey,
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
+            textAlign: center ? TextAlign.center : TextAlign.start,
+            style: V4.t(valueSize, weight: FontWeight.w700, ls: -0.02, color: context.a.ink, height: 1.15)),
+        const SizedBox(height: 2),
+        Text(label,
+            maxLines: 2,
+            overflow: TextOverflow.ellipsis,
+            textAlign: center ? TextAlign.center : TextAlign.start,
+            style: V4.t(12, weight: FontWeight.w600, color: ink, height: 1.3)),
+        ?extra,
+      ]),
+    );
+  }
+}
+
+/// 44px tinted icon tile holding an emoji (radius 14).
+class BtV4EmojiTile extends StatelessWidget {
+  const BtV4EmojiTile(this.emoji, {super.key, required this.tint, this.size = 44, this.fontSize = 20, this.radius = 14});
+  final String emoji;
+  final Color tint;
+  final double size;
+  final double fontSize;
+  final double radius;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: size,
+        height: size,
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(radius)),
+        child: Text(emoji, style: TextStyle(fontSize: fontSize, height: 1.1)),
+      );
 }

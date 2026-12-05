@@ -98,7 +98,7 @@ class _NightShiftScreenState extends ConsumerState<NightShiftScreen> {
     final error = query.error;
     final noFamily = error != null && _errorMessage(error).contains('NIGHT_SHIFT_NO_FAMILY');
 
-    BoxDecoration card() => BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow);
+    BoxDecoration card() => BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow);
 
     void finishLastNight() {
       if (lastNight == null) return;
@@ -139,7 +139,7 @@ class _NightShiftScreenState extends ConsumerState<NightShiftScreen> {
               const SizedBox(width: 10),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(feature37Text('pm_night_shift_sub'), style: pText(15.5, weight: FontWeight.w900, color: a.ink)),
+                  Text(feature37Text('pm_night_shift_sub'), style: pText(15.5, weight: FontWeight.w600, color: a.ink)),
                   Text(tonight != null ? nameOf(tonight.assignee) : feature37Text('ns_unassigned'), style: pText(11.5, color: a.inkSoft)),
                 ]),
               ),
@@ -163,7 +163,7 @@ class _NightShiftScreenState extends ConsumerState<NightShiftScreen> {
                           decoration: BoxDecoration(color: active ? a.lavInk : a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             if (active) ...[AIcon(AIcons.check, size: 16, color: a.surface), const SizedBox(width: 6)],
-                            Flexible(child: Text(nameOf(who), maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(14, weight: FontWeight.w800, color: active ? a.surface : a.ink))),
+                            Flexible(child: Text(nameOf(who), maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(14, weight: FontWeight.w600, color: active ? a.surface : a.ink))),
                           ]),
                         ),
                       ),
@@ -181,7 +181,7 @@ class _NightShiftScreenState extends ConsumerState<NightShiftScreen> {
             padding: const EdgeInsets.all(16),
             decoration: card(),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              Text(cssUpper('${feature37Text('ns_last_night')} · ${nameOf(lastNight.assignee)}'), style: pText(11, weight: FontWeight.w800, color: a.inkFaint, ls: 0.06)),
+              Text(cssUpper('${feature37Text('ns_last_night')} · ${nameOf(lastNight.assignee)}'), style: pText(11, weight: FontWeight.w600, color: a.inkFaint, ls: 0.06)),
               if (lastNight.isDone)
                 Padding(
                   padding: const EdgeInsets.only(top: 6),
@@ -192,20 +192,20 @@ class _NightShiftScreenState extends ConsumerState<NightShiftScreen> {
                       child: Text.rich(TextSpan(children: [
                         TextSpan(text: '${feature37Text('ns_done')} · ${lastNight.wakeups ?? 0} ${feature37Text('ns_total_wakeups')}'),
                         if ((lastNight.note ?? '').isNotEmpty) TextSpan(text: ' · ${lastNight.note}', style: TextStyle(fontWeight: FontWeight.w500, color: a.inkSoft)),
-                      ]), style: pText(13.5, weight: FontWeight.w700, color: a.greenInk)),
+                      ]), style: pText(13.5, weight: FontWeight.w600, color: a.greenInk)),
                     ),
                   ]),
                 )
               else ...[
                 Padding(
                   padding: const EdgeInsets.only(top: 6, bottom: 10),
-                  child: Text(feature37Text('ns_how_night'), style: pText(14, weight: FontWeight.w800, color: a.ink)),
+                  child: Text(feature37Text('ns_how_night'), style: pText(14, weight: FontWeight.w600, color: a.ink)),
                 ),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
                   decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
                   child: Row(children: [
-                    Expanded(child: Text(feature37Text('ns_wakeups'), style: pText(13, weight: FontWeight.w700, color: a.ink))),
+                    Expanded(child: Text(feature37Text('ns_wakeups'), style: pText(13, weight: FontWeight.w600, color: a.ink))),
                     AIconBtn(
                       key: const ValueKey('ns-minus'),
                       size: 32,
@@ -216,7 +216,7 @@ class _NightShiftScreenState extends ConsumerState<NightShiftScreen> {
                     const SizedBox(width: 12),
                     SizedBox(
                       width: 22,
-                      child: Text('$_wakeups', key: const ValueKey('ns-wakeups'), textAlign: TextAlign.center, style: pText(18, weight: FontWeight.w900, color: a.ink)),
+                      child: Text('$_wakeups', key: const ValueKey('ns-wakeups'), textAlign: TextAlign.center, style: pText(18, weight: FontWeight.w600, color: a.ink)),
                     ),
                     const SizedBox(width: 12),
                     AIconBtn(
@@ -253,7 +253,7 @@ class _NightShiftScreenState extends ConsumerState<NightShiftScreen> {
           padding: const EdgeInsets.all(16),
           decoration: card(),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(feature37Text('ns_week'), style: pText(14, weight: FontWeight.w900, color: a.ink)),
+            Text(feature37Text('ns_week'), style: pText(14, weight: FontWeight.w600, color: a.ink)),
             Padding(
               padding: const EdgeInsets.only(top: 2, bottom: 10),
               child: Text(feature37Text('ns_week_hint').replaceFirst('{name}', otherName), style: pText(11, color: a.inkSoft)),
@@ -278,9 +278,9 @@ class _NightShiftScreenState extends ConsumerState<NightShiftScreen> {
                           padding: const EdgeInsets.symmetric(vertical: 8),
                           decoration: BoxDecoration(color: shift != null ? (mine ? a.lav1 : a.blue1) : a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
                           child: Column(children: [
-                            Text(weekday, maxLines: 1, overflow: TextOverflow.clip, style: pText(10, weight: FontWeight.w700, color: a.inkSoft)),
+                            Text(weekday, maxLines: 1, overflow: TextOverflow.clip, style: pText(10, weight: FontWeight.w600, color: a.inkSoft)),
                             const SizedBox(height: 4),
-                            Text('${day.day}', style: pText(13, weight: FontWeight.w900, color: a.ink)),
+                            Text('${day.day}', style: pText(13, weight: FontWeight.w600, color: a.ink)),
                             const SizedBox(height: 4),
                             Text(shift != null ? (mine ? '🙋' : '💙') : '·', style: const TextStyle(fontSize: 14, height: 1)),
                           ]),
@@ -299,7 +299,7 @@ class _NightShiftScreenState extends ConsumerState<NightShiftScreen> {
           padding: const EdgeInsets.all(16),
           decoration: card(),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(feature37Text('ns_stats'), style: pText(14, weight: FontWeight.w900, color: a.ink))),
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(feature37Text('ns_stats'), style: pText(14, weight: FontWeight.w600, color: a.ink))),
             Row(children: [
               for (final (i, s) in [
                 (stats.mine, '${feature37Text('ns_me')} · ${feature37Text('ns_nights')}'),
@@ -312,7 +312,7 @@ class _NightShiftScreenState extends ConsumerState<NightShiftScreen> {
                     padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 10),
                     decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
                     child: Column(children: [
-                      Text('${s.$1}', style: pText(20, weight: FontWeight.w900, color: a.ink)),
+                      Text('${s.$1}', style: pText(20, weight: FontWeight.w600, color: a.ink)),
                       Text(s.$2, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: pText(10.5, color: a.inkSoft)),
                     ]),
                   ),

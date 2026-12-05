@@ -75,7 +75,7 @@ class _PartnerShoppingScreenState extends ConsumerState<PartnerShoppingScreen> {
                 height: 48,
                 padding: const EdgeInsets.symmetric(horizontal: 16),
                 alignment: AlignmentDirectional.centerStart,
-                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), boxShadow: a.cardShadow),
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), boxShadow: V4.cardShadow),
                 child: TextField(
                   key: const ValueKey('shopping-input'),
                   controller: _newItem,
@@ -187,7 +187,7 @@ class _ShoppingRow extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
             decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(10)),
-            child: Text('x$quantity', style: pText(11, weight: FontWeight.w700, color: a.ink)),
+            child: Text('x$quantity', style: pText(11, weight: FontWeight.w600, color: a.ink)),
           ),
         ],
       ]),

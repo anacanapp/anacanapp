@@ -136,7 +136,7 @@ class _PregnancyLossSheetState extends ConsumerState<PregnancyLossSheet> {
                       const ExcludeSemantics(child: Text('🤍', textAlign: TextAlign.center, style: TextStyle(fontSize: 30, height: 1.2))),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(0, 6, 0, 4),
-                        child: Text(t.s('sheet_title'), textAlign: TextAlign.center, style: px(19, weight: FontWeight.w900, color: a.ink)),
+                        child: Text(t.s('sheet_title'), textAlign: TextAlign.center, style: px(19, weight: FontWeight.w600, color: a.ink)),
                       ),
                       Padding(
                         padding: const EdgeInsets.only(bottom: 10),
@@ -152,7 +152,7 @@ class _PregnancyLossSheetState extends ConsumerState<PregnancyLossSheet> {
                         child: Row(children: [
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Text(t.s('sheet_date'), style: px(13.5, weight: FontWeight.w700, color: a.ink)),
+                              Text(t.s('sheet_date'), style: px(13.5, weight: FontWeight.w600, color: a.ink)),
                               Text(t.s('sheet_date_sub'), style: px(11.5, color: a.inkSoft)),
                             ]),
                           ),
@@ -167,7 +167,7 @@ class _PregnancyLossSheetState extends ConsumerState<PregnancyLossSheet> {
                                 decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12)),
                                 child: Text(
                                   shown == null ? _date : '${pad2(shown.day)}.${pad2(shown.month)}.${shown.year}',
-                                  style: px(13, weight: FontWeight.w700, color: a.ink),
+                                  style: px(13, weight: FontWeight.w600, color: a.ink),
                                 ),
                               ),
                             ),
@@ -187,7 +187,7 @@ class _PregnancyLossSheetState extends ConsumerState<PregnancyLossSheet> {
                               child: Row(children: [
                                 Expanded(
                                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                    Text(t.s('sheet_partner'), style: px(13.5, weight: FontWeight.w700, color: a.ink)),
+                                    Text(t.s('sheet_partner'), style: px(13.5, weight: FontWeight.w600, color: a.ink)),
                                     Text(t.s('sheet_partner_sub'), style: px(11.5, color: a.inkSoft, height: 1.4)),
                                   ]),
                                 ),

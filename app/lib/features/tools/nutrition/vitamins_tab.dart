@@ -32,11 +32,11 @@ class VitaminsTab extends ConsumerWidget {
     final recommended = vitamins.where((v) => v['importance'] == 'recommended').toList();
 
     Widget head(AIconData icon, Color color, String title) => Padding(
-          padding: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.only(bottom: 10),
           child: Row(children: [
-            AIcon(icon, size: 16, color: color),
+            AIcon(icon, size: 18, color: color),
             const SizedBox(width: 8),
-            Text(title, style: AStyles.heading(context, 14, color: a.onBg)),
+            Text(title, style: AStyles.heading(context, 17, color: a.onBg)),
           ]),
         );
 
@@ -46,30 +46,30 @@ class VitaminsTab extends ConsumerWidget {
       child: vgap(16, [
         if (lifeStage == 'bump' && week != null)
           ACard(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
             child: Row(children: [
-              AIcon(AIcons.info, size: 16, color: a.peach2),
+              AIcon(AIcons.info, size: 16, color: a.coralText),
               const SizedBox(width: 8),
               Expanded(
                 child: Text.rich(
                   TextSpan(children: [
-                    TextSpan(text: '${tr('vitaminstab_hefte_3aa886', 'Həftə')} $week', style: const TextStyle(fontWeight: FontWeight.w700)),
+                    TextSpan(text: '${tr('vitaminstab_hefte_3aa886', 'Həftə')} $week', style: const TextStyle(fontWeight: FontWeight.w600)),
                     TextSpan(text: ' ${tr('vitaminstab_ucun_tovsiye_olunan_vitaminler_1552cd', 'üçün tövsiyə olunan vitaminlər')}'),
                   ]),
-                  style: px(12, color: a.ink, height: 16 / 12),
+                  style: px(13, color: a.ink, height: 1.4),
                 ),
               ),
             ]),
           ),
         if (essential.isNotEmpty)
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            head(AIcons.circleAlert, a.peach2, tr('vitaminstab_vacib_vitaminler_167026', 'Vacib Vitaminlər')),
-            vgap(8, [for (var i = 0; i < essential.length; i++) _VitaminCard(vitamin: essential[i], index: i, essential: true)]),
+            head(AIcons.circleAlert, a.coralText, tr('vitaminstab_vacib_vitaminler_167026', 'Vacib Vitaminlər')),
+            vgap(10, [for (var i = 0; i < essential.length; i++) _VitaminCard(vitamin: essential[i], index: i, essential: true)]),
           ]),
         if (recommended.isNotEmpty)
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             head(AIcons.pill, a.onBgSoft, tr('vitaminstab_tovsiye_olunan_f7f407', 'Tövsiyə Olunan')),
-            vgap(8, [for (var i = 0; i < recommended.length; i++) _VitaminCard(vitamin: recommended[i], index: i, essential: false)]),
+            vgap(10, [for (var i = 0; i < recommended.length; i++) _VitaminCard(vitamin: recommended[i], index: i, essential: false)]),
           ]),
         if (vitamins.isEmpty)
           ACard(
@@ -80,12 +80,12 @@ class VitaminsTab extends ConsumerWidget {
             ]),
           ),
         Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: a.disclaimerBg, border: Border.all(color: a.disclaimerBorder), borderRadius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(color: a.disclaimerBg, borderRadius: BorderRadius.circular(24)),
           child: Text(
             tr('vitaminstab_bu_melumatlar_umumi_xarakter_d_0af27f', '⚠️ Bu məlumatlar ümumi xarakter daşıyır. Vitamin qəbulundan əvvəl həkiminizlə məsləhətləşin.'),
             textAlign: TextAlign.center,
-            style: px(10, color: a.disclaimerInk),
+            style: px(12, color: a.inkSoft, height: 1.45),
           ),
         ),
       ]),
@@ -115,9 +115,8 @@ class _VitaminCard extends StatelessWidget {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           color: essential ? a.peach1 : a.surface,
-          borderRadius: BorderRadius.circular(a.radiusLg),
-          border: essential ? null : Border.all(color: a.line),
-          boxShadow: a.cardShadow,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: essential ? null : a.cardShadow,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -132,21 +131,21 @@ class _VitaminCard extends StatelessWidget {
                   Flexible(child: Text('${vitamin['name'] ?? ''}', style: AStyles.listTitle(context, color: essential ? a.accentInk : null))),
                   if (essential) ...[
                     const SizedBox(width: 8),
-                    APill(tr('vitamins_vacib', 'Vacib'), background: a.peach2, color: const Color(0xFFFFFFFF), padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), fontSize: 9, weight: FontWeight.w700),
+                    APill(tr('vitamins_vacib', 'Vacib'), background: a.coral, color: a.onCoral, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), fontSize: 11, weight: FontWeight.w600),
                   ],
                 ]),
                 if (description is String && description.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(description, maxLines: 2, overflow: TextOverflow.ellipsis, style: px(12, color: essential ? brown75 : a.inkSoft, height: 16 / 12)),
+                    child: Text(description, maxLines: 2, overflow: TextOverflow.ellipsis, style: px(13, color: essential ? brown75 : a.inkSoft, height: 1.4)),
                   ),
                 if (dosage is String && dosage.isNotEmpty)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Row(children: [
-                      AIcon(AIcons.pill, size: 12, color: a.accentInk),
-                      const SizedBox(width: 4),
-                      Flexible(child: Text(dosage, style: px(10, weight: FontWeight.w700, color: a.accentInk))),
+                      AIcon(AIcons.pill, size: 13, color: a.accentInk),
+                      const SizedBox(width: 6),
+                      Flexible(child: Text(dosage, style: px(12, weight: FontWeight.w600, color: a.accentInk))),
                     ]),
                   ),
               ]),
@@ -154,21 +153,21 @@ class _VitaminCard extends StatelessWidget {
           ]),
           if (benefits.isNotEmpty)
             Container(
-              margin: const EdgeInsets.only(top: 8),
-              padding: const EdgeInsets.only(top: 8),
+              margin: const EdgeInsets.only(top: 12),
+              padding: const EdgeInsets.only(top: 12),
               decoration: BoxDecoration(border: divider),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Padding(
-                  padding: const EdgeInsets.only(bottom: 4),
-                  child: Text(tr('vitaminstab_faydalari_8b3d9f', 'Faydaları:'), style: px(10, weight: FontWeight.w700, color: essential ? brown75 : a.inkSoft)),
+                  padding: const EdgeInsets.only(bottom: 6),
+                  child: Text(tr('vitaminstab_faydalari_8b3d9f', 'Faydaları:'), style: px(12, weight: FontWeight.w600, color: essential ? brown75 : a.inkSoft)),
                 ),
                 Wrap(spacing: 4, runSpacing: 4, children: [
                   for (final b in benefits.take(3))
                     APill(b,
                         background: essential ? a.chipOverlay : a.surfaceSoft,
                         color: essential ? a.accentInk : a.inkSoft,
-                        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
-                        fontSize: 9,
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        fontSize: 11,
                         weight: FontWeight.w600),
                 ]),
               ]),
@@ -182,12 +181,12 @@ class _VitaminCard extends StatelessWidget {
                 Padding(
                   padding: const EdgeInsets.only(bottom: 4),
                   child: Row(children: [
-                    AIcon(AIcons.leaf, size: 12, color: a.greenInk),
-                    const SizedBox(width: 4),
-                    Text(tr('vitaminstab_qida_menbeleri_b0a789', 'Qida mənbələri:'), style: px(10, weight: FontWeight.w700, color: a.greenInk)),
+                    AIcon(AIcons.leaf, size: 13, color: a.greenInk),
+                    const SizedBox(width: 6),
+                    Text(tr('vitaminstab_qida_menbeleri_b0a789', 'Qida mənbələri:'), style: px(12, weight: FontWeight.w600, color: a.greenInk)),
                   ]),
                 ),
-                Text(sources.join(', '), style: px(12, color: essential ? brown85 : a.bodyText, height: 16 / 12)),
+                Text(sources.join(', '), style: px(13, color: essential ? brown85 : a.bodyText, height: 1.45)),
               ]),
             ),
         ]),

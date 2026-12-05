@@ -114,13 +114,13 @@ class KegelTrainerState extends ConsumerState<KegelTrainer> {
       if (phase == 'idle') return const Text('🌸', style: TextStyle(fontSize: 64, height: 1));
       if (phase == 'done') {
         return Column(mainAxisSize: MainAxisSize.min, children: [
-          Text('✓', style: px(52, weight: FontWeight.w800, color: white, height: 1)),
-          Text(fill(t.s('kegel_done'), {'n': widget.done == 0 ? 1 : widget.done}), textAlign: TextAlign.center, style: px(15, weight: FontWeight.w700, color: white)),
+          Text('✓', style: px(52, weight: FontWeight.w700, color: white, height: 1)),
+          Text(fill(t.s('kegel_done'), {'n': widget.done == 0 ? 1 : widget.done}), textAlign: TextAlign.center, style: px(15, weight: FontWeight.w600, color: white)),
         ]);
       }
       return Column(mainAxisSize: MainAxisSize.min, children: [
-        Text(squeezing ? t.s('squeeze') : t.s('relax'), style: px(15, weight: FontWeight.w700, color: white)),
-        Text('${left < 0 ? 0 : left}', style: px(52, weight: FontWeight.w800, color: white, height: 1)),
+        Text(squeezing ? t.s('squeeze') : t.s('relax'), style: px(15, weight: FontWeight.w600, color: white)),
+        Text('${left < 0 ? 0 : left}', style: px(52, weight: FontWeight.w700, color: white, height: 1)),
         Opacity(opacity: 0.85, child: Text(t.s('seconds'), style: px(12, color: white))),
       ]);
     }
@@ -130,7 +130,7 @@ class KegelTrainerState extends ConsumerState<KegelTrainer> {
       child: Column(children: [
         Column(children: [
           CxEyebrow(level.level < levels.length ? levels[level.level] : ''),
-          Text(t.s('kegel_title'), textAlign: TextAlign.center, style: px(17, weight: FontWeight.w700, color: a.ink)),
+          Text(t.s('kegel_title'), textAlign: TextAlign.center, style: px(17, weight: FontWeight.w600, color: a.ink)),
           Text(
             '${fill(t.s('rhythm'), {'hold': level.hold, 'rest': level.rest})} · ${fill(t.s('kegel_today'), {'done': widget.done, 'goal': kegelDailyGoal, 'min': minutes})}',
             textAlign: TextAlign.center,

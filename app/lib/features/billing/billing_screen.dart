@@ -290,7 +290,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: PurchasesBuilder(
           controller: purchases,
           builder: (context, _) => CustomScrollView(
@@ -298,7 +298,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
             slivers: <Widget>[
               SliverPersistentHeader(pinned: true, delegate: _HeaderDelegate(onBack: widget.onBack)),
               SliverPadding(
-                padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + (bottom > 16 ? bottom : 16)),
+                padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + (bottom > 16 ? bottom : 16)),
                 sliver: SliverToBoxAdapter(
                   child: Center(
                     child: ConstrainedBox(
@@ -339,7 +339,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
         background: a.green1,
         children: <Widget>[
           APulse(child: Container(width: 6, height: 6, decoration: const BoxDecoration(color: _green, shape: BoxShape.circle))),
-          Text(config.s('active_badge'), style: px(10, weight: FontWeight.w800, color: a.greenInk)),
+          Text(config.s('active_badge'), style: px(11, weight: FontWeight.w600, color: a.greenInk)),
         ],
       );
     } else if (st.isCancelled && isPremium) {
@@ -348,7 +348,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
         background: a.yellow1,
         children: <Widget>[
           AIcon(AIcons.triangleAlert, size: 10, color: a.warnInk),
-          Text(config.s('cancelled_badge'), style: px(10, weight: FontWeight.w800, color: a.warnInk)),
+          Text(config.s('cancelled_badge'), style: px(11, weight: FontWeight.w600, color: a.warnInk)),
         ],
       );
     } else if (st.statusLoading) {
@@ -358,32 +358,32 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
     }
 
     return Container(
-      padding: const EdgeInsets.all(18),
+      padding: const EdgeInsets.all(20),
+      // v4: Premium is the hero card (150deg white to pink, hero shadow); free is a plain white radius-28 card.
       decoration: BoxDecoration(
-        color: a.surface,
-        borderRadius: BorderRadius.circular(a.radiusMd),
-        boxShadow: a.cardShadow,
-        border: Border.all(color: isPremium ? a.peach2 : const Color(0x00000000), width: 1.5),
+        color: isPremium && !AV4.dark(context) ? null : a.surface,
+        gradient: isPremium && !AV4.dark(context) ? V4.heroGradient : null,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: isPremium ? V4.heroShadow : V4.cardShadow,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(children: <Widget>[
             Container(
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 borderRadius: BorderRadius.circular(14),
-                color: isPremium ? null : a.surfaceSoft,
-                gradient: isPremium ? a.gradPeach : null,
+                color: isPremium ? (AV4.dark(context) ? a.coralSoft : a.surface) : a.coralSoft,
               ),
-              child: AIcon(AIcons.crown, size: 19, color: isPremium ? a.accentInk : a.inkSoft),
+              child: AIcon(AIcons.crown, size: 20, color: a.coralText),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                Text(planName, key: const ValueKey<String>('billing-plan-name'), style: px(17, weight: FontWeight.w800, color: a.ink, height: 1.2, ls: -0.01)),
+                Text(planName, key: const ValueKey<String>('billing-plan-name'), style: AV4.text(18, weight: FontWeight.w600, color: a.ink, height: 1.2, ls: -0.01)),
                 Padding(padding: const EdgeInsets.only(top: 2), child: badge),
               ]),
             ),
@@ -393,7 +393,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: <Widget>[
-              Text(planPrice, key: const ValueKey<String>('billing-price'), textDirection: TextDirection.ltr, style: px(30, weight: FontWeight.w900, color: a.ink, ls: -0.03)),
+              Text(planPrice, key: const ValueKey<String>('billing-price'), textDirection: TextDirection.ltr, style: AV4.text(30, weight: FontWeight.w700, color: a.ink, ls: -0.02)),
               const SizedBox(width: 4),
               Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(planPeriod, style: px(13, weight: FontWeight.w600, color: a.inkSoft))),
             ]),
@@ -403,11 +403,10 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
             padding: const EdgeInsets.only(top: 16),
             child: _PillButton(
               key: const ValueKey<String>('billing-upgrade-free'),
-              height: 48,
-              background: a.peach2,
-              foreground: const Color(0xFFFFFFFF),
-              // 0 14px 28px -12px rgba(217, 108, 74, 0.55)
-              shadow: const <BoxShadow>[BoxShadow(color: Color(0x8CD96C4A), offset: Offset(0, 14), blurRadius: 28, spreadRadius: -12)],
+              height: 52,
+              background: a.coral,
+              foreground: a.onCoral,
+              shadow: V4.fabShadow,
               icon: AIcons.crown,
               iconGap: 16,
               label: tr('billingscreen_upgrade_btn', 'Upgrade to Premium'),
@@ -426,17 +425,17 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
 
     Widget dateCard(String label, AIconData? icon, Color? iconColor, String value, Color valueColor, Key key) => Container(
           key: key,
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
             Padding(
               padding: const EdgeInsets.only(bottom: 4),
               child: Row(children: <Widget>[
                 if (icon != null) ...<Widget>[AIcon(icon, size: 12, color: iconColor ?? a.inkSoft), const SizedBox(width: 4)],
-                Flexible(child: Text(cssUpper(label), style: px(10, weight: FontWeight.w800, color: a.inkSoft, ls: 0.06))),
+                Flexible(child: Text(cssUpper(label), style: px(11, weight: FontWeight.w600, color: a.inkSoft, ls: 0.06))),
               ]),
             ),
-            Text(value, style: px(13.5, weight: FontWeight.w700, color: valueColor)),
+            Text(value, style: AV4.text(15, weight: FontWeight.w600, color: valueColor)),
           ]),
         );
 
@@ -471,8 +470,8 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
           child: _PillButton(
             key: const ValueKey<String>('billing-upgrade'),
             height: 44,
-            background: a.peach1,
-            foreground: a.accentInk,
+            background: a.coralSoft,
+            foreground: a.coralText,
             icon: AIcons.crown,
             iconGap: 14,
             label: tr('billingscreen_upgrade', 'Upgrade'),
@@ -521,7 +520,7 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
       Container(
         key: const ValueKey<String>('billing-actions'),
         padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(30), boxShadow: V4.cardShadow),
         // An empty flex box keeps its 8 px padding (16 px tall), as in React.
         child: actions ?? const SizedBox.shrink(),
       ),
@@ -531,36 +530,35 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
   Widget _featuresCard(BuildContext context, List<Map<String, dynamic>> features, bool isPremium) {
     final a = context.a;
     return ClipRRect(
-      borderRadius: BorderRadius.circular(a.radiusMd),
+      borderRadius: BorderRadius.circular(28),
       child: Container(
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-            decoration: BoxDecoration(color: a.surfaceSoft, border: Border(bottom: BorderSide(color: a.line))),
+            padding: const EdgeInsets.fromLTRB(18, 18, 18, 6),
             child: _SectionTitle(icon: AIcons.layoutGrid, text: tr('billingscreen_premium_features', 'Premium Features')),
           ),
           Padding(
             padding: const EdgeInsets.all(8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
               for (var i = 0; i < features.length; i++) ...<Widget>[
-                if (i > 0) const SizedBox(height: 4),
+                if (i > 0) Container(height: 1, margin: const EdgeInsets.symmetric(horizontal: 10), color: a.line),
                 Padding(
-                  padding: const EdgeInsets.all(8),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 10),
                   child: Row(children: <Widget>[
                     Container(
-                      width: 32,
-                      height: 32,
+                      width: 44,
+                      height: 44,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(10)),
-                      child: Text('${features[i]['icon'] ?? ''}', style: Tw.sm),
+                      decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(14)),
+                      child: Text('${features[i]['icon'] ?? ''}', style: const TextStyle(fontSize: 19)),
                     ),
-                    const SizedBox(width: 12),
-                    Expanded(child: Text('${features[i]['title'] ?? ''}', style: px(12, weight: FontWeight.w600, color: a.ink))),
+                    const SizedBox(width: 14),
+                    Expanded(child: Text('${features[i]['title'] ?? ''}', style: AV4.text(14.5, weight: FontWeight.w600, color: a.ink))),
                     const SizedBox(width: 12),
                     Padding(
                       padding: const EdgeInsetsDirectional.only(end: 4),
-                      child: isPremium ? const AIcon(AIcons.circleCheckBig, size: 14, color: _green) : AIcon(AIcons.lock, size: 14, color: a.inkFaint),
+                      child: isPremium ? AIcon(AIcons.circleCheckBig, size: 18, color: a.ok) : AIcon(AIcons.lock, size: 17, color: a.inkSoft),
                     ),
                   ]),
                 ),
@@ -577,8 +575,8 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
     final showStoreButton = purchases.isSupported && _platform != 'android';
     return Container(
       key: const ValueKey<String>('billing-history'),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
@@ -613,12 +611,12 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
                 unawaited(_fetchPaymentHistory());
               },
               child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 10),
-                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+                height: 44,
+                decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-                  Text(tr('billingscreen_open_in_store', 'View in App Store'), style: px(12, weight: FontWeight.w700, color: a.accentInk)),
+                  Text(tr('billingscreen_open_in_store', 'View in App Store'), style: AV4.text(13.5, weight: FontWeight.w600, color: a.coralText)),
                   const SizedBox(width: 6),
-                  AIcon(AIcons.chevronRight, size: 14, color: a.accentInk, mirrorInRtl: true),
+                  AIcon(AIcons.chevronRight, size: 15, color: a.coralText, mirrorInRtl: true),
                 ]),
               ),
             ),
@@ -637,12 +635,12 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
         crossAxisAlignment: WrapCrossAlignment.center,
         spacing: 6,
         children: <Widget>[
-          AIcon(AIcons.gift, size: 14, color: a.inkSoft),
-          Text(tr('billingscreen_need_help', 'Need help?'), style: px(12, color: a.inkSoft)),
+          AIcon(AIcons.gift, size: 15, color: a.onBgSoft),
+          Text(tr('billingscreen_need_help', 'Need help?'), style: AV4.text(13, color: a.onBgSoft)),
           GestureDetector(
             key: const ValueKey<String>('billing-support-email'),
             onTap: () => unawaited(ref.read(billingLinkOpenerProvider)(Uri.parse('mailto:$email'))),
-            child: Text(email, style: px(12, weight: FontWeight.w700, color: a.accentInk)),
+            child: Text(email, style: AV4.text(13, weight: FontWeight.w600, color: a.coralText)),
           ),
         ],
       ),
@@ -660,7 +658,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   final VoidCallback onBack;
 
   // py-2.5 + 44 px back button (`.a-subscreen .sticky.top-0 > .a-icon-btn`) + 1 px bottom border.
-  static const double _height = 10 + 44 + 10 + 1;
+  static const double _height = 10 + 46 + 10 + 1;
 
   @override
   double get minExtent => _height;
@@ -672,7 +670,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
     final a = context.a;
     return AGlass.header(
       context: context,
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Row(children: <Widget>[
         Semantics(
           button: true,
@@ -681,25 +679,20 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
             key: const ValueKey<String>('billing-back'),
             scale: 0.95,
             onTap: onBack,
+            // v4 back button: 46px white circle with the card shadow.
             child: Container(
-              width: 44,
-              height: 44,
+              width: 46,
+              height: 46,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: a.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: a.btnBorder),
-                // .a-icon-btn: 0 6px 14px -8px rgba(217, 108, 74, .35)
-                boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x59D96C4A), offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8)],
-              ),
-              child: AIcon(AIcons.arrowLeft, size: 16, strokeWidth: 2, color: a.ink, mirrorInRtl: true),
+              decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: V4.cardShadow),
+              child: AIcon(AIcons.arrowLeft, size: 20, strokeWidth: 1.8, color: a.ink, mirrorInRtl: true),
             ),
           ),
         ),
-        const SizedBox(width: 12),
+        const SizedBox(width: 14),
         Expanded(
           child: Text(tr('billingscreen_title', 'My Subscription'),
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: px(16, weight: FontWeight.w800, color: a.ink, ls: -0.01)),
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(22, weight: FontWeight.w600, color: a.onBg, ls: -0.01, height: 1.25)),
         ),
       ]),
     );
@@ -717,9 +710,9 @@ class _SectionTitle extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     return Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-      AIcon(icon, size: 15, color: a.accentInk),
-      const SizedBox(width: 6),
-      Flexible(child: Text(text, style: px(13, weight: FontWeight.w800, color: a.ink))),
+      AIcon(icon, size: 18, color: a.coralText),
+      const SizedBox(width: 8),
+      Flexible(child: Text(text, style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01))),
     ]);
   }
 }
@@ -730,7 +723,7 @@ class _Pill extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
           for (var i = 0; i < children.length; i++) ...<Widget>[if (i > 0) const SizedBox(width: 4), children[i]],
@@ -774,11 +767,11 @@ class _PillButton extends StatelessWidget {
         loading ? ALoader(size: 16, color: foreground) : AIcon(icon, size: 16, color: foreground),
         SizedBox(width: iconGap),
         Flexible(
-          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w700, color: foreground, height: 20 / 14)),
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(15, weight: FontWeight.w600, color: foreground, height: 20 / 15)),
         ),
       ]),
     );
-    if (disabled) body = Opacity(opacity: 0.5, child: body);
+    if (disabled) body = Opacity(opacity: 0.45, child: body);
     return Semantics(button: true, enabled: !disabled, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: body));
   }
 }
@@ -840,16 +833,16 @@ class _TimelineEntry extends StatelessWidget {
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
             Text(entry.isYearly ? tr('billingscreen_annual_premium', 'Annual Premium') : tr('billingscreen_monthly_premium', 'Monthly Premium'),
-                style: px(12, weight: FontWeight.w700, color: a.ink)),
-            Text('${_fmt(entry.date)} · $label', style: px(10, color: a.inkSoft)),
+                style: AV4.text(14, weight: FontWeight.w600, color: a.ink)),
+            Text('${_fmt(entry.date)} · $label', style: AV4.text(12, color: AV4.soft2(context))),
           ]),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
-          decoration: BoxDecoration(color: isNext ? a.yellow1 : a.green1, borderRadius: BorderRadius.circular(7)),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+          decoration: BoxDecoration(color: isNext ? a.yellow1 : a.green1, borderRadius: BorderRadius.circular(999)),
           child: Text(
             cssUpper(isNext ? tr('billingscreen_scheduled', 'Scheduled') : paidLabel),
-            style: px(9, weight: FontWeight.w800, color: isNext ? a.yellowInk : a.greenInk, ls: 0.04),
+            style: px(10.5, weight: FontWeight.w600, color: isNext ? a.yellowInk : a.greenInk, ls: 0.04),
           ),
         ),
       ]),

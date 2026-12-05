@@ -222,7 +222,7 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
             children: [
               TextSpan(
                 text: value,
-                style: px(12, weight: FontWeight.w700, color: a.onBg, height: 16 / 12),
+                style: px(13, weight: FontWeight.w700, color: a.onBg, height: 16 / 12),
               ),
               TextSpan(text: ' $label'),
             ],
@@ -246,8 +246,8 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                 child: AIconBtn(
                   key: const ValueKey('mom-filter'),
                   semanticLabel: tr('a11y_filter', 'Filtr'),
-                  background: filterOn ? a.pink2 : null,
-                  foreground: filterOn ? const Color(0xFFFFFFFF) : null,
+                  background: filterOn ? a.coral : null,
+                  foreground: filterOn ? a.onCoral : null,
                   border: !filterOn,
                   onTap: () => _update(() => _showFilters = !_showFilters),
                   icon: const AIcon(AIcons.filter, size: 16),
@@ -289,16 +289,13 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                       key: ValueKey('mom-cat-${cats[i].value}'),
                       selected: _selectedCategory == cats[i].value,
                       onTap: () => _update(() => _selectedCategory = cats[i].value),
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      weight: FontWeight.w700,
+                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
+                      weight: FontWeight.w600,
                       gap: 8,
-                      background: _selectedCategory == cats[i].value ? a.pink2 : a.surface,
-                      color: _selectedCategory == cats[i].value ? const Color(0xFFFFFFFF) : a.inkSoft,
-                      borderColor: _selectedCategory == cats[i].value ? const Color(0x00000000) : a.line,
-                      // `0 8px 18px -8px rgba(255, 138, 164, 0.8)` (MomFriendlyMap.tsx literal)
-                      shadow: _selectedCategory == cats[i].value
-                          ? const [BoxShadow(color: Color(0xCCFF8AA4), offset: Offset(0, 8), blurRadius: 18, spreadRadius: -8)]
-                          : null,
+                      background: _selectedCategory == cats[i].value ? a.coral : a.surface,
+                      color: _selectedCategory == cats[i].value ? a.onCoral : a.coralText,
+                      borderColor: const Color(0x00000000),
+                      shadow: _selectedCategory == cats[i].value ? null : a.cardShadow,
                       children: [AIcon(cats[i].icon, size: 16), Text(cats[i].label)],
                     ),
                   ],
@@ -317,12 +314,12 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
                       children: [
-                        AIcon(AIcons.sparkles, size: 16, color: a.pink2),
+                        AIcon(AIcons.sparkles, size: 18, color: a.coralText),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             tr('momfriendlymap_i_mkanlara_gore_suz_f2f5d6', 'İmkanlara görə süz'),
-                            style: x.heading(px(14.5, weight: FontWeight.w700, color: a.ink)),
+                            style: x.heading(px(17, weight: FontWeight.w600, color: a.ink)),
                           ),
                         ),
                         if (_selectedAmenities.isNotEmpty)
@@ -332,7 +329,7 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                             onTap: () => _update(() => _selectedAmenities = []),
                             child: Text(
                               tr('momfriendlymap_temizle_1c3651', 'Təmizlə'),
-                              style: px(12, weight: FontWeight.w700, color: a.pinkInk, height: 16 / 12),
+                              style: px(13, weight: FontWeight.w600, color: a.coralText, height: 16 / 13),
                             ),
                           ),
                       ],
@@ -351,8 +348,8 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                                 ? _selectedAmenities.where((k) => k != am.key).toList()
                                 : [..._selectedAmenities, am.key],
                           ),
-                          background: _selectedAmenities.contains(am.key) ? a.pink2 : a.surfaceSoft,
-                          color: _selectedAmenities.contains(am.key) ? const Color(0xFFFFFFFF) : a.ink,
+                          background: _selectedAmenities.contains(am.key) ? a.coral : a.surfaceSoft,
+                          color: _selectedAmenities.contains(am.key) ? a.onCoral : a.ink,
                           children: [Text(am.icon), Text(am.label)],
                         ),
                     ],
@@ -374,9 +371,9 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                       child: Row(
                         children: [
                           Container(
-                            width: 64,
-                            height: 64,
-                            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                            width: 44,
+                            height: 44,
+                            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
                           ),
                           const SizedBox(width: 16),
                           Expanded(
@@ -411,14 +408,16 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
             )
           else if (filtered.isEmpty)
             DashedEmptyCard(
-              gradient: a.gradPink,
-              icon: AIcon(AIcons.mapPin, size: 32, color: a.alertInk),
+              gradient: _tint(a.peach1),
+              icon: AIcon(AIcons.mapPin, size: 32, color: a.coralText),
               title: tr('momfriendlymap_mekan_tapilmadi_ffea6b', 'Məkan tapılmadı'),
               text: tr('momfriendlymap_bu_filtrlere_uygun_mekan_yoxdu_d1f970', 'Bu filtrlərə uyğun məkan yoxdur'),
               action: APillButton(
                 buttonKey: const ValueKey('mom-add-first'),
-                background: a.pink2,
-                foreground: const Color(0xFFFFFFFF),
+                height: 48,
+                fontSize: 14,
+                background: a.coral,
+                foreground: a.onCoral,
                 icon: const AIcon(AIcons.plus, size: 15, strokeWidth: 2.2),
                 label: tr('momfriendlymap_i_lk_mekani_elave_et_47627a', 'İlk məkanı əlavə et'),
                 onTap: _showAdd,
@@ -452,7 +451,7 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
           const SizedBox(width: 4),
           Text(
             tr('momfriendlymap_tesdiqlenib_96c431', 'Təsdiqlənib'),
-            style: px(10.5, weight: FontWeight.w800, color: a.greenInk),
+            style: px(11, weight: FontWeight.w600, color: a.greenInk),
           ),
         ],
       ),
@@ -471,8 +470,8 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
       onTap: () => _showPlace(place),
       children: [
         AListIconBox(
-          gradient: a.gradPink,
-          child: AIcon(cat.icon, size: 18, strokeWidth: 2.2, color: a.alertInk),
+          background: a.peach1,
+          child: AIcon(cat.icon, size: 20, strokeWidth: 1.8, color: a.coralText),
         ),
         // `items-start` row: the chevron alone is `self-center` (centred against the text column's height).
         Expanded(
@@ -515,12 +514,12 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                               const SizedBox(width: 4),
                               Text(
                                 _rating(place['avg_rating']),
-                                style: px(12, weight: FontWeight.w700, color: a.ink, height: 16 / 12),
+                                style: px(12, weight: FontWeight.w600, color: a.ink, height: 16 / 12),
                               ),
                               const SizedBox(width: 4),
                               Text(
                                 '(${place['review_count'] ?? 0})',
-                                style: px(10, color: a.inkSoft, height: 15 / 10),
+                                style: px(11, color: a.inkSoft, height: 15 / 11),
                               ),
                             ],
                           ),
@@ -532,8 +531,8 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                                   tooltip: am.label,
                                   child: Container(
                                     margin: const EdgeInsetsDirectional.only(end: 4),
-                                    padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 2),
-                                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(4)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 2),
+                                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(8)),
                                     child: Text(am.icon, style: px(12, height: 16 / 12)),
                                   ),
                                 ),
@@ -543,7 +542,7 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                                   padding: const EdgeInsets.symmetric(horizontal: 4),
                                   child: Text(
                                     '+${ams.length - 5}',
-                                    style: px(10, color: a.inkSoft, height: 15 / 10),
+                                    style: px(11, color: a.inkSoft, height: 15 / 11),
                                   ),
                                 ),
                             ],
@@ -574,11 +573,11 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
       children: [
         MoreDialogHeader(
           icon: Container(
-            width: 32,
-            height: 32,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(gradient: a.gradPink, borderRadius: BorderRadius.circular(8)),
-            child: AIcon(AIcons.plus, size: 16, color: a.alertInk),
+            decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(14)),
+            child: AIcon(AIcons.plus, size: 20, color: a.coralText),
           ),
           title: tr('momfriendlymap_yeni_mekan_elave_et_53fb45', 'Yeni Məkan Əlavə Et'),
         ),
@@ -602,10 +601,10 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
         ShadSelect<String>(
           fieldKey: const ValueKey('mom-new-category'),
           value: '${_newPlace['category']}',
-          background: a.surface,
-          borderColor: a.lineStrong,
+          background: a.surfaceSoft,
+          borderColor: a.line,
           textColor: a.ink,
-          radius: 12,
+          radius: 24,
           options: [
             for (final c in cats.where((c) => c.value != 'all'))
               (
@@ -627,8 +626,8 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
         for (var i = 0; i < amenities.length; i++) ...[
           if (i > 0) const SizedBox(height: 8),
           Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(20)),
             child: Row(
               children: [
                 Text(amenities[i].icon, style: px(18, height: 28 / 18)),
@@ -636,7 +635,7 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                 Expanded(
                   child: Text(
                     amenities[i].label,
-                    style: px(14, color: a.ink, height: 20 / 14),
+                    style: px(13, color: a.ink, height: 18 / 13),
                   ),
                 ),
                 ShadSwitch(
@@ -652,10 +651,11 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
         Builder(
           builder: (dialogContext) => APillButton(
             buttonKey: const ValueKey('mom-new-submit'),
-            height: 46,
+            height: 52,
+            fontSize: 15,
             expand: true,
-            background: a.pink2,
-            foreground: const Color(0xFFFFFFFF),
+            background: a.coral,
+            foreground: a.onCoral,
             opacity: _addingPlace ? 0.6 : 1,
             label: _addingPlace ? tr('momfriendlymap_elave_edilir_3c28b4', 'Əlavə edilir...') : tr('momfriendlymap_mekan_elave_et_dd9c6e', 'Məkan Əlavə Et'),
             onTap: _addingPlace ? null : () => _addPlace(dialogContext),
@@ -706,11 +706,10 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
           children: [
             Container(
               height: 128,
-              decoration: BoxDecoration(gradient: a.gradPink),
+              decoration: BoxDecoration(color: a.peach1),
               child: Stack(
                 children: [
-                  // `rgba(122, 31, 52, 0.3)` (MomFriendlyMap.tsx literal)
-                  Center(child: AIcon(cat.icon, size: 64, color: const Color(0x4D7A1F34))),
+                  Center(child: AIcon(cat.icon, size: 64, strokeWidth: 1.5, color: a.coralText.withValues(alpha: 0.35))),
                   PositionedDirectional(
                     top: 12,
                     end: 12,
@@ -721,12 +720,11 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                         scale: 0.95,
                         onTap: () => Navigator.of(context).pop(),
                         child: Container(
-                          width: 32,
-                          height: 32,
+                          width: 40,
+                          height: 40,
                           alignment: Alignment.center,
-                          // `rgba(255,255,255,0.35)` (MomFriendlyMap.tsx literal)
-                          decoration: const BoxDecoration(color: Color(0x59FFFFFF), shape: BoxShape.circle),
-                          child: AIcon(AIcons.x, size: 16, color: a.alertInk),
+                          decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
+                          child: AIcon(AIcons.x, size: 18, color: a.ink),
                         ),
                       ),
                     ),
@@ -749,24 +747,24 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                       children: [
                         Text(
                           '${place['name'] ?? ''}',
-                          style: x.heading(px(20, weight: FontWeight.w700, color: a.ink, height: 28 / 20)),
+                          style: x.heading(px(20, weight: FontWeight.w600, color: a.ink, height: 28 / 20)),
                         ),
                         if (place['is_verified'] == true) _verifiedTag(context),
                       ],
                     ),
                   ),
-                  Text('${place['address'] ?? ''}', style: px(16, color: a.inkSoft)),
+                  Text('${place['address'] ?? ''}', style: px(14, color: a.inkSoft, height: 1.4)),
                   const SizedBox(height: 16),
                   Container(
                     padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(22)),
                     child: Row(
                       children: [
                         Container(
-                          width: 48,
-                          height: 48,
+                          width: 44,
+                          height: 44,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(gradient: a.gradYellow, borderRadius: BorderRadius.circular(12)),
+                          decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(14)),
                           child: LucideFilled(AIcons.star, size: 24, color: a.warnInk),
                         ),
                         const SizedBox(width: 12),
@@ -774,7 +772,7 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                           crossAxisAlignment: CrossAxisAlignment.start,
                           mainAxisSize: MainAxisSize.min,
                           children: [
-                            Text(_rating(place['avg_rating']), style: x.heading(px(24, color: a.warnInk, height: 1.25))),
+                            Text(_rating(place['avg_rating']), style: x.heading(px(24, weight: FontWeight.w700, color: a.warnInk, height: 1.25))),
                             Opacity(
                               opacity: 0.8,
                               child: Text(
@@ -792,11 +790,11 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
                       children: [
-                        AIcon(AIcons.sparkles, size: 16, color: a.pink2),
+                        AIcon(AIcons.sparkles, size: 18, color: a.coralText),
                         const SizedBox(width: 8),
                         Text(
                           tr('momfriendlymap_imkanlar_60eb86', 'İmkanlar'),
-                          style: px(16, weight: FontWeight.w700, color: a.ink),
+                          style: px(17, weight: FontWeight.w600, color: a.ink),
                         ),
                       ],
                     ),
@@ -806,8 +804,8 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                       children: [
                         for (final am in amenities)
                           Container(
-                            padding: const EdgeInsets.all(10),
-                            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                            padding: const EdgeInsets.all(12),
+                            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
                             child: Row(
                               children: [
                                 Text(am.icon, style: px(18, height: 28 / 18)),
@@ -815,7 +813,7 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                                 Expanded(
                                   child: Text(
                                     am.label,
-                                    style: px(14, color: a.ink, height: 20 / 14),
+                                    style: px(13, color: a.ink, height: 18 / 13),
                                   ),
                                 ),
                               ],
@@ -833,9 +831,10 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                     APillButton(
                       buttonKey: const ValueKey('mom-phone'),
                       kind: APillKind.soft,
-                      height: 44,
+                      height: 48,
+                      fontSize: 14,
                       expand: true,
-                      icon: const AIcon(AIcons.phone, size: 14, strokeWidth: 2.2),
+                      icon: const AIcon(AIcons.phone, size: 16, strokeWidth: 2),
                       label: phone,
                       onTap: () => ref.read(healthLinkLauncherProvider)(Uri(scheme: 'tel', path: phone)),
                     ),
@@ -845,22 +844,22 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
                       children: [
-                        AIcon(AIcons.star, size: 16, color: a.yellow2),
+                        AIcon(AIcons.star, size: 18, color: a.yellowInk),
                         const SizedBox(width: 8),
                         Expanded(
                           child: Text(
                             '${tr('momfriendlymap_reyler_8be233', 'Rəylər (')}${reviews.length})',
-                            style: px(16, weight: FontWeight.w700, color: a.ink),
+                            style: px(17, weight: FontWeight.w600, color: a.ink),
                           ),
                         ),
                         APillButton(
                           buttonKey: const ValueKey('mom-review-toggle'),
                           kind: _showReviewForm ? APillKind.soft : APillKind.cta,
-                          height: 34,
-                          padding: const EdgeInsets.symmetric(horizontal: 14),
-                          fontSize: 11,
-                          background: _showReviewForm ? null : a.pink2,
-                          foreground: _showReviewForm ? null : const Color(0xFFFFFFFF),
+                          height: 40,
+                          padding: const EdgeInsets.symmetric(horizontal: 16),
+                          fontSize: 13,
+                          background: _showReviewForm ? null : a.coral,
+                          foreground: _showReviewForm ? null : a.onCoral,
                           label: _showReviewForm ? tr('momfriendlymap_legv_et_b5e49c', 'Ləğv et') : tr('momfriendlymap_rey_yaz_7b3aab', 'Rəy yaz'),
                           onTap: () => _update(() => _showReviewForm = !_showReviewForm),
                         ),
@@ -870,8 +869,8 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                   if (_showReviewForm)
                     Container(
                       margin: const EdgeInsets.only(bottom: 12),
-                      padding: const EdgeInsets.all(16),
-                      decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(16)),
+                      padding: const EdgeInsets.all(18),
+                      decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(24)),
                       child: Column(
                         crossAxisAlignment: CrossAxisAlignment.stretch,
                         mainAxisSize: MainAxisSize.min,
@@ -880,7 +879,7 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Text(
                               tr('momfriendlymap_qiymetlendirme_1fde6b', 'Qiymətləndirmə'),
-                              style: px(14, weight: FontWeight.w700, color: a.berryInk, height: 20 / 14),
+                              style: px(14, weight: FontWeight.w600, color: a.berryInk, height: 20 / 14),
                             ),
                           ),
                           stars(_reviewRating, 28, tappable: true),
@@ -889,7 +888,7 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                             padding: const EdgeInsets.only(bottom: 8),
                             child: Text(
                               tr('momfriendlymap_serh_isteye_bagli_0acfd0', 'Şərh (istəyə bağlı)'),
-                              style: px(14, weight: FontWeight.w700, color: a.berryInk, height: 20 / 14),
+                              style: px(14, weight: FontWeight.w600, color: a.berryInk, height: 20 / 14),
                             ),
                           ),
                           ATextArea(
@@ -901,10 +900,11 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                           const SizedBox(height: 12),
                           APillButton(
                             buttonKey: const ValueKey('mom-review-send'),
-                            height: 44,
+                            height: 48,
+                            fontSize: 14,
                             expand: true,
-                            background: a.pink2,
-                            foreground: const Color(0xFFFFFFFF),
+                            background: a.coral,
+                            foreground: a.onCoral,
                             opacity: _reviewRating == 0 || _addingReview ? 0.5 : 1,
                             label: _addingReview
                                 ? tr('momfriendlymap_gonderilir_1d548c', 'Göndərilir...')
@@ -931,8 +931,8 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                         for (var i = 0; i < reviews.length; i++) ...[
                           if (i > 0) const SizedBox(height: 8),
                           Container(
-                            padding: const EdgeInsets.all(12),
-                            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                            padding: const EdgeInsets.all(14),
+                            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(20)),
                             child: Column(
                               crossAxisAlignment: CrossAxisAlignment.stretch,
                               mainAxisSize: MainAxisSize.min,
@@ -953,7 +953,7 @@ class _MomFriendlyMapState extends ConsumerState<MomFriendlyMap> {
                                 if ('${reviews[i]['comment'] ?? ''}'.isNotEmpty)
                                   Text(
                                     '${reviews[i]['comment']}',
-                                    style: px(14, color: a.ink, height: 20 / 14),
+                                    style: px(13, color: a.ink, height: 18 / 13),
                                   ),
                               ],
                             ),
@@ -1019,3 +1019,6 @@ class _InputState extends State<_Input> {
   @override
   Widget build(BuildContext context) => AField(fieldKey: widget.fieldKey, controller: _c, placeholder: widget.placeholder, onChanged: widget.onChanged);
 }
+
+/// Flat tint for kit slots that only accept a gradient.
+Gradient _tint(Color c) => LinearGradient(colors: [c, c]);

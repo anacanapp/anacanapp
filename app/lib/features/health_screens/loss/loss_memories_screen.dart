@@ -91,7 +91,7 @@ class _LossMemoriesScreenState extends ConsumerState<LossMemoriesScreen> {
                               child: Text(
                                 fmtDayMonthYearLong(DateTime.tryParse('${day}T12:00:00') ?? DateTime.now(), language),
                                 textAlign: TextAlign.center,
-                                style: px(10.5, weight: FontWeight.w800, color: a.inkFaint),
+                                style: px(11, weight: FontWeight.w600, color: a.inkFaint),
                               ),
                             ),
                             for (final m in _threads[day]!)
@@ -128,7 +128,7 @@ class _LossMemoriesScreenState extends ConsumerState<LossMemoriesScreen> {
                                   label: t.s('mem_chat_delete'),
                                   background: a.alertInk,
                                   color: white,
-                                  weight: FontWeight.w800,
+                                  weight: FontWeight.w600,
                                   onTap: () {
                                     deleteThreads(store, userId);
                                     setState(() {
@@ -157,7 +157,7 @@ class _LossMemoriesScreenState extends ConsumerState<LossMemoriesScreen> {
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   AIcon(AIcons.trash2, size: 14, color: a.alertInk),
                                   const SizedBox(width: 8),
-                                  Text(t.s('mem_chat_delete'), style: px(12.5, weight: FontWeight.w700, color: a.alertInk)),
+                                  Text(t.s('mem_chat_delete'), style: px(12.5, weight: FontWeight.w600, color: a.alertInk)),
                                 ]),
                               ),
                             ),
@@ -225,7 +225,7 @@ class _LossMemoriesScreenState extends ConsumerState<LossMemoriesScreen> {
 }
 
 class _FlatButton extends StatelessWidget {
-  const _FlatButton({required this.label, required this.onTap, required this.color, this.background, this.weight = FontWeight.w700});
+  const _FlatButton({required this.label, required this.onTap, required this.color, this.background, this.weight = FontWeight.w600});
   final String label;
   final VoidCallback onTap;
   final Color color;

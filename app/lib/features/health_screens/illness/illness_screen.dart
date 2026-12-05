@@ -199,7 +199,7 @@ class _IllnessScreenState extends ConsumerState<IllnessScreen> {
     ];
 
     if (episodesQ.isLoading) {
-      body.add(Container(height: 220, decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line))));
+      body.add(Container(height: 220, decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), border: Border.all(color: a.line))));
     } else if (viewing == null) {
       body.add(_StartCard(
         t: t,
@@ -245,11 +245,11 @@ class _IllnessScreenState extends ConsumerState<IllnessScreen> {
                   const SizedBox(height: 6),
                   if (latestTemp != null)
                     Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 10, runSpacing: 6, children: [
-                      Text(formatTemp(latestTemp.tempC!, unit, locale), style: px(40, weight: FontWeight.w800, color: bandColor[band], ls: -0.03, height: 1)),
+                      Text(formatTemp(latestTemp.tempC!, unit, locale), style: px(40, weight: FontWeight.w700, color: bandColor[band], ls: -0.03, height: 1)),
                       CxPill(label: t.at('bands', band!) ?? band, background: bandColor[band]!.withValues(alpha: 0x1F / 255), color: bandColor[band]),
                     ])
                   else
-                    Text('—', style: px(40, weight: FontWeight.w800, color: a.inkFaint, ls: -0.03, height: 1)),
+                    Text('—', style: px(40, weight: FontWeight.w700, color: a.inkFaint, ls: -0.03, height: 1)),
                 ]),
               ),
               const TempUnitToggle(),
@@ -283,7 +283,7 @@ class _IllnessScreenState extends ConsumerState<IllnessScreen> {
                       child: Text(emoji, style: const TextStyle(fontSize: 20, height: 1.2)),
                     ),
                     const SizedBox(height: 6),
-                    Text(label, textAlign: TextAlign.center, style: px(13, weight: FontWeight.w800, color: a.ink, height: 1.25)),
+                    Text(label, textAlign: TextAlign.center, style: px(13, weight: FontWeight.w600, color: a.ink, height: 1.25)),
                   ]),
                 ),
               ),
@@ -343,7 +343,7 @@ class _IllnessScreenState extends ConsumerState<IllnessScreen> {
                       onTap: () => setState(() => _showAll = true),
                       child: Padding(
                         padding: const EdgeInsets.symmetric(vertical: 12),
-                        child: Text('+${entries.length - 6} ⌄', textAlign: TextAlign.center, style: px(14, weight: FontWeight.w800, color: a.accentInk)),
+                        child: Text('+${entries.length - 6} ⌄', textAlign: TextAlign.center, style: px(14, weight: FontWeight.w600, color: a.accentInk)),
                       ),
                     ),
                   ),
@@ -358,7 +358,7 @@ class _IllnessScreenState extends ConsumerState<IllnessScreen> {
                 gradient: a.alertBg,
                 onTap: () => showCareSheet<void>(context, (_) => FlagsSheet(t: t, emergency: emergency, locale: locale)),
                 icon: const AIcon(AIcons.shieldAlert, size: 20, color: Color(0xFFC92A2A)), // IllnessScreen inline #c92a2a
-                child: Text(t.s('flags_btn'), style: px(13.5, weight: FontWeight.w700, color: a.alertInk, height: 1.3)),
+                child: Text(t.s('flags_btn'), style: px(13.5, weight: FontWeight.w600, color: a.alertInk, height: 1.3)),
               ),
             ),
             const SizedBox(width: 10),
@@ -368,7 +368,7 @@ class _IllnessScreenState extends ConsumerState<IllnessScreen> {
                 onTap: sharePdf,
                 icon: AIcon(AIcons.fileText, size: 20, color: a.blueInk),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text('${t.s('report_title')}${isPremium ? '' : ' ✨'}', style: px(13.5, weight: FontWeight.w700, color: a.blueInk, height: 1.3)),
+                  Text('${t.s('report_title')}${isPremium ? '' : ' ✨'}', style: px(13.5, weight: FontWeight.w600, color: a.blueInk, height: 1.3)),
                   Opacity(
                     opacity: 0.8,
                     child: Text(
@@ -419,7 +419,7 @@ class _IllnessScreenState extends ConsumerState<IllnessScreen> {
             onTap: () => _confirmDelete(v),
             children: [
               CxIcon(icon: AIcon(AIcons.trash2, size: 17, color: a.pinkInk), color: a.pink1),
-              Text(t.s('delete'), style: px(14, weight: FontWeight.w700, color: a.pinkInk)),
+              Text(t.s('delete'), style: px(14, weight: FontWeight.w600, color: a.pinkInk)),
             ],
           ),
         ]),
@@ -485,7 +485,6 @@ class _StartCard extends StatelessWidget {
     return CxEnter(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         CxCard(
-          gradient: LinearGradient(begin: const Alignment(-0.34, -0.94), end: const Alignment(0.34, 0.94), colors: [a.surface, a.surfaceSoft]), // 160deg
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               CxIcon(emoji: '🤒', color: a.peach1, size: 52, fontSize: 26),
@@ -531,7 +530,7 @@ class _StartCard extends StatelessWidget {
           child: Row(children: [
             const AIcon(AIcons.shieldAlert, size: 20, color: Color(0xFFC92A2A)), // IllnessScreen inline #c92a2a
             const SizedBox(width: 12),
-            Expanded(child: Text(t.s('flags_btn'), style: px(14, weight: FontWeight.w700, color: a.alertInk))),
+            Expanded(child: Text(t.s('flags_btn'), style: px(14, weight: FontWeight.w600, color: a.alertInk))),
             AIcon(AIcons.chevronRight, size: 18, color: a.alertInk, mirrorInRtl: true),
           ]),
         ),
@@ -591,7 +590,7 @@ class _DoseCardState extends State<_DoseCard> {
           const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text('${med.name}${(med.dose ?? '').isNotEmpty ? ' · ${med.dose}' : ''}', style: px(15, weight: FontWeight.w700, color: a.ink)),
+              Text('${med.name}${(med.dose ?? '').isNotEmpty ? ' · ${med.dose}' : ''}', style: px(15, weight: FontWeight.w600, color: a.ink)),
               Text(fill(t.s('med_card_last'), {'time': widget.time(med.lastAt), 'h': jsNumberToString(med.intervalHours)}), style: cxSub(context)),
               if (!widget.done)
                 Padding(
@@ -599,7 +598,7 @@ class _DoseCardState extends State<_DoseCard> {
                   child: Wrap(spacing: 8, runSpacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                     Text(
                       ready ? t.s('can_give_now') : '${t.s('next_dose')}: ${fill(t.s('next_dose_at'), {'time': widget.time(med.nextAt)})}',
-                      style: px(17, weight: FontWeight.w700, color: ready ? a.greenInk : a.ink, height: 1.3),
+                      style: px(17, weight: FontWeight.w600, color: ready ? a.greenInk : a.ink, height: 1.3),
                     ),
                     if (med.remind && !ready) CxPill(label: t.s('reminder_on'), leading: const AIcon(AIcons.bell, size: 12)),
                   ]),

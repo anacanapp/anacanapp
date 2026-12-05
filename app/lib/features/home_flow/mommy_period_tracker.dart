@@ -249,7 +249,7 @@ class _StripDay extends StatelessWidget {
                     color: on ? const Color(0xFFEF4B6C) : a.surfaceSoft, // anacan-design.css .a-period-day.on
                     border: Border.all(color: today ? a.ink : const Color(0x00000000), width: 1.5),
                   ),
-                  child: Text('${d.day}', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, height: 1, color: on ? TwColors.white : a.inkSoft)),
+                  child: Text('${d.day}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, height: 1, color: on ? TwColors.white : a.inkSoft)),
                 ),
               ),
             ),
@@ -317,7 +317,7 @@ class _MommyCycleCard extends StatelessWidget {
                 ARankRow(first: i == 0, children: [
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(date(c.start), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: a.ink)),
+                      Text(date(c.start), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: a.ink)),
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(t('cycle_len').replaceFirst('{n}', '${c.length}'), style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: a.inkSoft)),
@@ -352,7 +352,7 @@ class _MommyPhaseTips extends ConsumerWidget {
           borderless: true,
           background: info.color.withValues(alpha: 0x22 / 255),
           color: info.color,
-          weight: FontWeight.w700,
+          weight: FontWeight.w600,
           child: Text('${info.emoji} ${info.labelAz}'),
         ),
       ),

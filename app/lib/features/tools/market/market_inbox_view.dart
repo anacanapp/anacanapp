@@ -116,7 +116,7 @@ class MarketInbox extends StatelessWidget {
       width: 48,
       height: 48,
       alignment: Alignment.center,
-      decoration: BoxDecoration(gradient: a.gradGreen, borderRadius: BorderRadius.circular(12)),
+      decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(15)),
       child: AIcon(AIcons.messageCircle, size: 20, color: a.greenInk),
     );
     return Semantics(
@@ -129,11 +129,11 @@ class MarketInbox extends StatelessWidget {
         onTap: () => onOpen(c),
         child: Container(
           constraints: const BoxConstraints(minHeight: 64),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
           child: Row(children: [
             if (images.isNotEmpty)
-              ClipRRect(borderRadius: BorderRadius.circular(12), child: SizedBox(width: 48, height: 48, child: marketImage(images.first, fallback: thumbFallback)))
+              ClipRRect(borderRadius: BorderRadius.circular(15), child: SizedBox(width: 48, height: 48, child: marketImage(images.first, fallback: thumbFallback)))
             else
               thumbFallback,
             const SizedBox(width: 12),
@@ -144,7 +144,7 @@ class MarketInbox extends StatelessWidget {
                   const SizedBox(width: 8),
                   Text(
                     inboxTimeLabel(c.last.createdAt, now),
-                    style: px(12, weight: c.unread > 0 ? FontWeight.w700 : FontWeight.w400, color: c.unread > 0 ? a.greenInk : a.inkFaint, height: 16 / 12),
+                    style: px(12, weight: c.unread > 0 ? FontWeight.w600 : FontWeight.w400, color: c.unread > 0 ? a.coralText : a.onBgFaint, height: 16 / 12),
                   ),
                 ]),
                 Text.rich(
@@ -169,7 +169,7 @@ class MarketInbox extends StatelessWidget {
                       '${mine ? '${tr('chat_you', 'Siz')}: ' : ''}$preview',
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: px(14, weight: c.unread > 0 ? FontWeight.w700 : FontWeight.w400, color: c.unread > 0 ? a.ink : a.inkSoft, height: 20 / 14),
+                      style: px(13.5, weight: c.unread > 0 ? FontWeight.w600 : FontWeight.w400, color: c.unread > 0 ? a.ink : a.inkSoft, height: 20 / 13.5),
                     ),
                   ),
                   if (c.unread > 0) ...[
@@ -180,8 +180,8 @@ class MarketInbox extends StatelessWidget {
                       height: 20,
                       padding: const EdgeInsets.symmetric(horizontal: 6),
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: a.green2, borderRadius: BorderRadius.circular(999)),
-                      child: Text(c.unread > 99 ? '99+' : '${c.unread}', style: px(12, weight: FontWeight.w700, color: const Color(0xFFFFFFFF), height: 1)),
+                      decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
+                      child: Text(c.unread > 99 ? '99+' : '${c.unread}', style: px(11.5, weight: FontWeight.w600, color: const Color(0xFFFFFFFF), height: 1)),
                     ),
                   ],
                 ]),
@@ -215,6 +215,6 @@ class ARankTagBoxPadded extends StatelessWidget {
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 6),
         decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
-        child: Text(text, maxLines: 1, softWrap: false, style: px(10.5, weight: FontWeight.w800, color: color)),
+        child: Text(text, maxLines: 1, softWrap: false, style: px(10.5, weight: FontWeight.w600, color: color)),
       );
 }

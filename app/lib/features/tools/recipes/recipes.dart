@@ -125,7 +125,7 @@ class _RecipesState extends ConsumerState<Recipes> {
                 dy: 10,
                 child: ACard(
                   child: Row(children: [
-                    AListIconBox(gradient: a.gradYellow, child: AIcon(AIcons.crown, size: 17, strokeWidth: 2.2, color: a.warnInk)),
+                    AListIconBox(background: a.yellow1, child: AIcon(AIcons.crown, size: 20, strokeWidth: 1.8, color: a.warnInk)),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -156,16 +156,16 @@ class _RecipesState extends ConsumerState<Recipes> {
                     semanticLabel: catName(c.id).isNotEmpty ? catName(c.id) : c.name,
                     selected: _category == c.id,
                     onTap: () => setState(() => _category = c.id),
+                    // v4 chip: height 44, radius 22; selected #D93A40 / white, else white / ink.
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                      decoration: _category == c.id
-                          ? ASurfaces.gradCta(a, borderRadius: BorderRadius.circular(999))
-                          : BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.line)),
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      decoration: BoxDecoration(color: _category == c.id ? a.coral : a.surface, borderRadius: BorderRadius.circular(22)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text(c.emoji, style: const TextStyle(fontSize: 18, height: 28 / 18)),
-                        const SizedBox(width: 8),
+                        Text(c.emoji, style: const TextStyle(fontSize: 16, height: 1.2)),
+                        const SizedBox(width: 6),
                         Text(catName(c.id).isNotEmpty ? catName(c.id) : c.name,
-                            style: px(14, weight: FontWeight.w700, color: _category == c.id ? a.accentInk : a.inkSoft, height: 20 / 14)),
+                            style: px(14, weight: FontWeight.w600, color: _category == c.id ? a.onCoral : a.ink, height: 1.2)),
                       ]),
                     ),
                   ),
@@ -197,8 +197,8 @@ class _RecipesState extends ConsumerState<Recipes> {
                   height: 80,
                   margin: const EdgeInsets.only(bottom: 16),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(gradient: a.illusGrad, borderRadius: BorderRadius.circular(24)),
-                  child: AIcon(AIcons.utensilsCrossed, size: 40, color: a.peach2),
+                  decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(24)),
+                  child: AIcon(AIcons.utensilsCrossed, size: 36, strokeWidth: 1.7, color: a.coralText),
                 ),
                 Text(tr('recipes_resept_tapilmadi_dde89b', 'Resept tapılmadı'), style: AStyles.listTitle(context)),
                 Padding(
@@ -213,7 +213,7 @@ class _RecipesState extends ConsumerState<Recipes> {
             Padding(
               padding: const EdgeInsets.only(top: 24),
               child: Text('${filtered.length} ${tr('recipes_resept_tapildi_1d8733', 'resept tapıldı')}',
-                  textAlign: TextAlign.center, style: px(12, color: a.onBgSoft, height: 16 / 12)),
+                  textAlign: TextAlign.center, style: px(13, color: a.onBgSoft, height: 1.3)),
             ),
         ]),
       ),
@@ -228,7 +228,8 @@ class _RecipesState extends ConsumerState<Recipes> {
     final emoji = Container(
       height: height,
       alignment: Alignment.center,
-      decoration: BoxDecoration(gradient: a.illusGrad),
+      // v4: flat amber tint behind the recipe emoji.
+      decoration: BoxDecoration(color: a.yellow1),
       child: Text(r['emoji'] is String && (r['emoji'] as String).isNotEmpty ? r['emoji'] as String : '🍽️', style: TextStyle(fontSize: emojiSize, height: 1)),
     );
     if (url is! String || url.isEmpty) return emoji;
@@ -255,7 +256,7 @@ class _RecipesState extends ConsumerState<Recipes> {
         onTap: () => _open(r, isPremium, free),
         child: Container(
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
           child: Stack(children: [
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               SizedBox(
@@ -264,15 +265,15 @@ class _RecipesState extends ConsumerState<Recipes> {
                   _image(context, r, 112, 48),
                   if (_time(r) > 0)
                     PositionedDirectional(
-                      top: 8,
-                      start: 8,
+                      top: 10,
+                      start: 10,
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 4),
+                        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                         decoration: BoxDecoration(color: const Color(0x99000000), borderRadius: BorderRadius.circular(999)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const AIcon(AIcons.clock, size: 12, color: Color(0xFFFFFFFF)),
                           const SizedBox(width: 4),
-                          Text('${_time(r)} ${tr('recipes_deq_780a5c', 'dəq')}', style: px(10, color: const Color(0xFFFFFFFF))),
+                          Text('${_time(r)} ${tr('recipes_deq_780a5c', 'dəq')}', style: px(11, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
                         ]),
                       ),
                     ),
@@ -285,31 +286,27 @@ class _RecipesState extends ConsumerState<Recipes> {
                       selected: fav,
                       onTap: () => _toggleFavorite(id),
                       child: Container(
-                        width: 28,
-                        height: 28,
+                        width: 32,
+                        height: 32,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(
-                          color: Color(0xE6FFFFFF),
-                          shape: BoxShape.circle,
-                          boxShadow: [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -1)],
-                        ),
-                        child: fav ? LucideFilled(AIcons.heart, size: 14, color: a.pink2) : AIcon(AIcons.heart, size: 14, color: a.inkFaint),
+                        decoration: const BoxDecoration(color: Color(0xE6FFFFFF), shape: BoxShape.circle),
+                        child: fav ? LucideFilled(AIcons.heart, size: 15, color: V4.primary) : const AIcon(AIcons.heart, size: 15, strokeWidth: 1.8, color: V4.soft),
                       ),
                     ),
                   ),
                 ]),
               ),
               Padding(
-                padding: const EdgeInsets.all(12),
+                padding: const EdgeInsets.fromLTRB(14, 12, 14, 14),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Text('${r['title'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w700, color: a.ink, height: 20 / 14)),
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Text('${r['title'] ?? ''}', maxLines: 2, overflow: TextOverflow.ellipsis, style: px(15, weight: FontWeight.w600, color: a.ink, height: 1.35)),
                   ),
                   Row(children: [
                     Flexible(
                       child: APill(catName(r['category'], r['categoryLabel'] as String?),
-                          background: a.surfaceSoft, color: a.inkSoft, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), weight: FontWeight.w600),
+                          background: a.peach1, color: a.accentInk, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), weight: FontWeight.w600),
                     ),
                     const Spacer(),
                     if (!free.contains(id)) ...[AIcon(AIcons.crown, size: 12, color: a.yellow2), const SizedBox(width: 6)],
@@ -317,7 +314,7 @@ class _RecipesState extends ConsumerState<Recipes> {
                       Row(mainAxisSize: MainAxisSize.min, children: [
                         AIcon(AIcons.users, size: 12, color: a.inkSoft),
                         const SizedBox(width: 2),
-                        Text('$servings', style: px(10, color: a.inkSoft)),
+                        Text('$servings', style: px(12, color: a.inkSoft)),
                       ]),
                   ]),
                 ]),
@@ -331,18 +328,14 @@ class _RecipesState extends ConsumerState<Recipes> {
                   Center(
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
                       Container(
-                        width: 40,
-                        height: 40,
+                        width: 44,
+                        height: 44,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          gradient: a.gradYellow,
-                          shape: BoxShape.circle,
-                          boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3)],
-                        ),
-                        child: AIcon(AIcons.lock, size: 20, color: a.warnInk),
+                        decoration: BoxDecoration(color: a.yellow1, shape: BoxShape.circle),
+                        child: AIcon(AIcons.lock, size: 20, strokeWidth: 1.8, color: a.warnInk),
                       ),
-                      const SizedBox(height: 4),
-                      Text('Premium', style: px(12, weight: FontWeight.w700, color: a.yellowInk, height: 16 / 12)),
+                      const SizedBox(height: 6),
+                      Text('Premium', style: px(12, weight: FontWeight.w600, color: a.yellowInk, height: 1.3)),
                     ]),
                   ),
                 ]),
@@ -364,22 +357,29 @@ class _RecipesState extends ConsumerState<Recipes> {
     final ingredients = r['ingredients'] is List ? [for (final i in r['ingredients'] as List) '$i'] : const <String>[];
     final instructions = r['instructions'] is List ? [for (final i in r['instructions'] as List) '$i'] : const <String>[];
     Widget chip(Color bg, Color ink, AIconData icon, String text) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
+          height: 40,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(20)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            AIcon(icon, size: 16, color: ink),
+            AIcon(icon, size: 16, strokeWidth: 1.8, color: ink),
             const SizedBox(width: 6),
-            Text(text, style: px(14, weight: FontWeight.w700, color: ink, height: 20 / 14)),
+            Text(text, style: px(14, weight: FontWeight.w600, color: ink, height: 1.2)),
           ]),
         );
-    Widget sectionHead(Gradient grad, Color ink, String emoji, String title, String count) => Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(gradient: grad),
+    // v4 card head: emoji in a tinted 44px tile, 17px w600 title, tinted count pill.
+    Widget sectionHead(Color tint, Color ink, String emoji, String title, String count) => Padding(
+          padding: const EdgeInsets.fromLTRB(16, 16, 16, 4),
           child: Row(children: [
-            Text(emoji, style: const TextStyle(fontSize: 18, height: 28 / 18)),
-            const SizedBox(width: 8),
-            Expanded(child: Text(title, style: AStyles.heading(context, 16, color: ink))),
-            APill(count, background: const Color(0x73FFFFFF), color: ink, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2), fontSize: 12, weight: FontWeight.w700),
+            Container(
+              width: 44,
+              height: 44,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(14)),
+              child: Text(emoji, style: const TextStyle(fontSize: 20, height: 1.2)),
+            ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(title, style: AStyles.heading(context, 17, color: a.ink))),
+            APill(count, background: tint, color: ink, padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4), fontSize: 12, weight: FontWeight.w600),
           ]),
         );
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -402,7 +402,7 @@ class _RecipesState extends ConsumerState<Recipes> {
             FadeRise(
               child: Container(
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(26), boxShadow: a.cardShadow),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
                 child: _image(context, r, (r['image_url'] is String && (r['image_url'] as String).isNotEmpty) ? 192 : 160, 72),
               ),
             ),
@@ -421,7 +421,7 @@ class _RecipesState extends ConsumerState<Recipes> {
                 delay: const Duration(milliseconds: 150),
                 child: ACard(
                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    AListIconBox(size: 34, radius: 11, gradient: a.gradYellow, child: AIcon(AIcons.sparkles, size: 15, strokeWidth: 2.2, color: a.warnInk)),
+                    AListIconBox(background: a.yellow1, child: AIcon(AIcons.sparkles, size: 20, strokeWidth: 1.8, color: a.warnInk)),
                     const SizedBox(width: 12),
                     Expanded(child: Text(description, style: AStyles.ctaText(context))),
                   ]),
@@ -435,7 +435,7 @@ class _RecipesState extends ConsumerState<Recipes> {
                 child: ACard(
                   variant: ACardVariant.list,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    sectionHead(a.gradGreen, a.greenInk, '🥗', tr('recipes_i_nqrediyentler_4c0854', 'İnqrediyentlər'), '${ingredients.length}'),
+                    sectionHead(a.green1, a.greenInk, '🥗', tr('recipes_i_nqrediyentler_4c0854', 'İnqrediyentlər'), '${ingredients.length}'),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: vgap(8, [
@@ -445,14 +445,14 @@ class _RecipesState extends ConsumerState<Recipes> {
                             decoration: BoxDecoration(border: i < ingredients.length - 1 ? Border(bottom: BorderSide(color: a.line)) : null),
                             child: Row(children: [
                               Container(
-                                width: 24,
-                                height: 24,
+                                width: 26,
+                                height: 26,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(color: a.green1, shape: BoxShape.circle),
-                                child: Text('${i + 1}', style: px(12, weight: FontWeight.w700, color: a.greenInk, height: 16 / 12)),
+                                child: Text('${i + 1}', style: px(12, weight: FontWeight.w600, color: a.greenInk, height: 1.2)),
                               ),
                               const SizedBox(width: 12),
-                              Expanded(child: Text(ingredients[i], style: px(14, color: a.ink, height: 20 / 14))),
+                              Expanded(child: Text(ingredients[i], style: px(14, color: a.bodyText, height: 1.45))),
                             ]),
                           ),
                       ]),
@@ -467,7 +467,7 @@ class _RecipesState extends ConsumerState<Recipes> {
                 child: ACard(
                   variant: ACardVariant.list,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    sectionHead(a.gradPeach, a.accentInk, '👩‍🍳', tr('recipes_hazirlanma_13bf8d', 'Hazırlanma'), '${instructions.length} ${tr('recipes_addim_74e240', 'addım')}'),
+                    sectionHead(a.peach1, a.accentInk, '👩‍🍳', tr('recipes_hazirlanma_13bf8d', 'Hazırlanma'), '${instructions.length} ${tr('recipes_addim_74e240', 'addım')}'),
                     Padding(
                       padding: const EdgeInsets.all(16),
                       child: vgap(16, [
@@ -479,12 +479,8 @@ class _RecipesState extends ConsumerState<Recipes> {
                                   width: 28,
                                   height: 28,
                                   alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    gradient: a.gradPeach,
-                                    shape: BoxShape.circle,
-                                    boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -1)],
-                                  ),
-                                  child: Text('${i + 1}', style: px(12, weight: FontWeight.w700, color: a.accentInk, height: 16 / 12)),
+                                  decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
+                                  child: Text('${i + 1}', style: px(12, weight: FontWeight.w600, color: a.onCoral, height: 1.2)),
                                 ),
                                 if (i < instructions.length - 1)
                                   Expanded(
@@ -494,7 +490,7 @@ class _RecipesState extends ConsumerState<Recipes> {
                                         width: 2,
                                         margin: const EdgeInsets.only(top: 8),
                                         constraints: const BoxConstraints(minHeight: 20),
-                                        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [a.peach2, a.peach2.withValues(alpha: 0)])),
+                                        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [a.coral, a.coral.withValues(alpha: 0)])),
                                       ),
                                     ),
                                   ),
@@ -504,9 +500,9 @@ class _RecipesState extends ConsumerState<Recipes> {
                                 child: Padding(
                                   padding: const EdgeInsets.only(bottom: 8),
                                   child: Container(
-                                    padding: const EdgeInsets.all(12),
-                                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
-                                    child: Text(instructions[i], style: px(14, color: a.ink, height: 1.625)),
+                                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
+                                    child: Text(instructions[i], style: px(14, color: a.bodyText, height: 1.55)),
                                   ),
                                 ),
                               ),
@@ -521,12 +517,12 @@ class _RecipesState extends ConsumerState<Recipes> {
               dy: 10,
               delay: const Duration(milliseconds: 400),
               child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(16)),
+                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(24)),
                 child: Text(
                   tr('recipes_allergiya_xeberdarligi_bal_ciy_7e75e8', '⚠️ Allergiya Xəbərdarlığı: Bal, çiyələk və ya fıstıq kimi qidalara allergiyanız varsa, həkiminizlə məsləhətləşin.'),
                   textAlign: TextAlign.center,
-                  style: px(12, color: a.alertInk, height: 16 / 12),
+                  style: px(13, color: a.alertInk, height: 1.45),
                 ),
               ),
             ),

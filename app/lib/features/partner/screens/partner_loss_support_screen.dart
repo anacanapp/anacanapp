@@ -72,7 +72,7 @@ class PartnerLossCard extends ConsumerWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t.s('p_card_title'), style: pText(15, weight: FontWeight.w900, color: l.accentInk)),
+                Text(t.s('p_card_title'), style: pText(15, weight: FontWeight.w600, color: l.accentInk)),
                 Padding(
                   padding: const EdgeInsets.only(top: 2),
                   child: Opacity(
@@ -106,7 +106,7 @@ class _Card extends StatelessWidget {
             child: Row(children: [
               LossRowIcon(icon: icon, size: 30, radius: 10),
               const SizedBox(width: 8),
-              Expanded(child: Text(title, style: pText(14, weight: FontWeight.w900, color: context.a.ink))),
+              Expanded(child: Text(title, style: pText(14, weight: FontWeight.w600, color: context.a.ink))),
             ]),
           ),
           ...children,
@@ -176,7 +176,7 @@ class _PartnerLossSupportScreenState extends ConsumerState<PartnerLossSupportScr
               padding: padding ?? const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
               alignment: padding == null ? null : Alignment.center,
               decoration: BoxDecoration(color: on ? l.accent : (offColor ?? a.surface), borderRadius: BorderRadius.circular(999)),
-              child: Text(label, textAlign: TextAlign.center, style: pText(12, weight: FontWeight.w800, color: on ? const Color(0xFFFFFFFF) : a.ink)),
+              child: Text(label, textAlign: TextAlign.center, style: pText(12, weight: FontWeight.w600, color: on ? const Color(0xFFFFFFFF) : a.ink)),
             ),
           ),
         );
@@ -202,9 +202,9 @@ class _PartnerLossSupportScreenState extends ConsumerState<PartnerLossSupportScr
           lossStack([
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(gradient: _lossHero(context), borderRadius: BorderRadius.circular(a.radiusMd)),
+              decoration: BoxDecoration(gradient: _lossHero(context), borderRadius: BorderRadius.circular(24)),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(t.s('p_intro_title'), style: pText(16, weight: FontWeight.w900, color: l.accentInk))),
+                Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(t.s('p_intro_title'), style: pText(16, weight: FontWeight.w600, color: l.accentInk))),
                 Text(t.s('p_intro_body'), style: body),
               ]),
             ),
@@ -262,7 +262,7 @@ class _PartnerLossSupportScreenState extends ConsumerState<PartnerLossSupportScr
                   child: Row(children: [
                     AIcon(AIcons.thumbsUp, size: 14, color: a.greenInk),
                     const SizedBox(width: 6),
-                    Expanded(child: Text(t.s('p_say_title'), style: pText(13.5, weight: FontWeight.w900, color: a.greenInk))),
+                    Expanded(child: Text(t.s('p_say_title'), style: pText(13.5, weight: FontWeight.w600, color: a.greenInk))),
                   ]),
                 ),
                 for (final (i, s) in p.list('say').indexed) ...[
@@ -280,7 +280,7 @@ class _PartnerLossSupportScreenState extends ConsumerState<PartnerLossSupportScr
                   child: Row(children: [
                     AIcon(AIcons.thumbsDown, size: 14, color: a.alertInk),
                     const SizedBox(width: 6),
-                    Expanded(child: Text(t.s('p_avoid_title'), style: pText(13.5, weight: FontWeight.w900, color: a.alertInk))),
+                    Expanded(child: Text(t.s('p_avoid_title'), style: pText(13.5, weight: FontWeight.w600, color: a.alertInk))),
                   ]),
                 ),
                 for (final (i, s) in p.list('avoid').indexed) ...[

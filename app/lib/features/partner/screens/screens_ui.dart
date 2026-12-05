@@ -64,7 +64,7 @@ class PartnerPageLoader extends StatelessWidget {
     final a = context.a;
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Center(child: PartnerSpin(child: AIcon(icon, size: size, color: color ?? a.blue2))),
       ),
     );
@@ -171,7 +171,7 @@ class PartnerPillButton extends StatelessWidget {
         data: IconThemeData(color: fg),
         child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
           if (icon != null) ...[icon!, const SizedBox(width: 6)],
-          Flexible(child: Text(label, style: pText(fontSize, weight: FontWeight.w700, color: fg))),
+          Flexible(child: Text(label, style: pText(fontSize, weight: FontWeight.w600, color: fg))),
         ]),
       ),
     );
@@ -244,7 +244,7 @@ Widget partnerPlainCard(BuildContext context, {required Widget child, EdgeInsets
   final a = context.a;
   return Container(
     padding: padding,
-    decoration: BoxDecoration(color: color ?? a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow, border: border),
+    decoration: BoxDecoration(color: color ?? a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow, border: border),
     child: child,
   );
 }

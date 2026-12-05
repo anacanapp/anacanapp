@@ -191,7 +191,7 @@ class _PromoCodeDialogState extends ConsumerState<PromoCodeDialog> {
           expand: true,
           height: 48,
           onPressed: _busy || _value.text.isEmpty ? null : () => unawaited(_apply()),
-          child: Text(_busy ? text('loading') : text('apply'), style: const TextStyle(fontWeight: FontWeight.w700)),
+          child: Text(_busy ? text('loading') : text('apply'), style: const TextStyle(fontWeight: FontWeight.w600)),
         ),
       ],
     );

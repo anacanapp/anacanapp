@@ -141,33 +141,35 @@ class _VitaminTrackerState extends ConsumerState<VitaminTracker> {
             title: tr('vitamintracker_vitamin_izleyicisi_049643', 'Vitamin İzləyicisi'),
             actions: [
               AIconBtn(
+                size: 46,
                 semanticLabel: tr('a11y_add', 'Əlavə et'),
-                background: a.peach2,
-                foreground: const Color(0xFFFFFFFF),
+                background: a.coral,
+                foreground: a.onCoral,
                 border: false,
                 onTap: () => _openAdd(presets, language),
-                icon: const AIcon(AIcons.plus, size: 17, strokeWidth: 2.4, color: Color(0xFFFFFFFF)),
+                icon: AIcon(AIcons.plus, size: 20, strokeWidth: 2, color: a.onCoral),
               ),
             ],
           ),
           const MedicalDisclaimer(variant: MedicalDisclaimerVariant.compact),
           const SizedBox(height: 12),
           Container(
-            padding: const EdgeInsets.fromLTRB(20, 20, 20, 22),
-            decoration: BoxDecoration(gradient: a.gradGreen, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+            padding: const EdgeInsets.all(20),
+            // v4 tinted summary card: green tint, radius 28, no border / gradient.
+            decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(28)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
                   decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(999)),
-                  child: Text('💊 ${tr('vitamintracker_bugunku_qebul_ae152d', 'Bugünkü qəbul')}', style: px(11, weight: FontWeight.w800, color: a.greenInk, ls: 0.03)),
+                  child: Text('💊 ${tr('vitamintracker_bugunku_qebul_ae152d', 'Bugünkü qəbul')}', style: px(12, weight: FontWeight.w600, color: a.greenInk, height: 1.3)),
                 ),
                 Container(
-                  width: 42,
-                  height: 42,
+                  width: 44,
+                  height: 44,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(14)),
-                  child: AIcon(AIcons.pill, size: 18, color: a.greenInk),
+                  child: AIcon(AIcons.pill, size: 20, strokeWidth: 1.7, color: a.greenInk),
                 ),
               ]),
               Padding(
@@ -203,7 +205,7 @@ class _VitaminTrackerState extends ConsumerState<VitaminTracker> {
             vgap(10, [for (var i = 0; i < 3; i++) APulse(child: SizedBox(height: 76, child: ACard(child: const SizedBox.expand())))])
           else if (active.isEmpty)
             ToolEmpty(
-              icon: AIcon(AIcons.pill, size: 26, color: a.peach2),
+              icon: AIcon(AIcons.pill, size: 26, color: a.coral),
               title: tr('vitamintracker_vitamin_elave_edin_3a46b1', 'Vitamin əlavə edin'),
               text: tr('vitamintracker_gundelik_vitamin_qebulunuzu_izleyin_f8d5c5', 'Gündəlik vitamin qəbulunuzu izləyin'),
               action: APillButton(label: tr('vitamintracker_vitamin_elave_et_287d28', '+ Vitamin əlavə et'), onTap: () => _openAdd(presets, language)),
@@ -232,18 +234,17 @@ class _VitaminTrackerState extends ConsumerState<VitaminTracker> {
           selected: isTaken,
           onTap: () => _toggleTaken(s, todayLogs, name),
           child: Container(
-            width: 42,
-            height: 42,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
+            // v4 icon tile: radius 14; taken = solid green with a white check.
             decoration: BoxDecoration(
-              color: isTaken ? a.green2 : a.surfaceSoft,
-              borderRadius: BorderRadius.circular(13),
-              border: isTaken ? null : Border.all(color: a.lineStrong, width: 2),
-              // 0 8px 16px -8px rgba(99, 189, 139, 0.8) (VitaminTracker.tsx literal)
-              boxShadow: isTaken ? [BoxShadow(color: const Color(0xCC63BD8B), offset: const Offset(0, 8), blurRadius: cssBlur(16), spreadRadius: -8)] : null,
+              color: isTaken ? a.greenInk : a.surfaceSoft,
+              borderRadius: BorderRadius.circular(14),
+              border: isTaken ? null : Border.all(color: a.lineStrong, width: 1.5),
             ),
             child: isTaken
-                ? const AIcon(AIcons.check, size: 18, strokeWidth: 2.5, color: Color(0xFFFFFFFF))
+                ? AIcon(AIcons.check, size: 20, strokeWidth: 2.2, color: a.surface)
                 : Text('${s['icon_emoji'] ?? ''}', style: const TextStyle(fontSize: 20, height: 1.4)),
           ),
         ),
@@ -258,7 +259,7 @@ class _VitaminTrackerState extends ConsumerState<VitaminTracker> {
                 AIcon(AIcons.clock, size: 11, color: a.inkSoft),
                 const SizedBox(width: 5),
                 Text(time.length >= 2 ? '${time[0]}:${time[1]}' : time.first, style: AStyles.listSub(context)),
-                if (notify) ...[const SizedBox(width: 5), AIcon(AIcons.bell, size: 11, color: a.peach2)],
+                if (notify) ...[const SizedBox(width: 5), AIcon(AIcons.bell, size: 11, color: a.coralText)],
               ]),
             ),
           ]),
@@ -267,15 +268,15 @@ class _VitaminTrackerState extends ConsumerState<VitaminTracker> {
           Semantics(
             toggled: notify,
             child: AIconBtn(
-              size: 30,
+              size: 36,
               semanticLabel: tr('vitamintracker_xatirlatma_bildirisi_8da2b8', 'Xatırlatma bildirişi'),
               onTap: () => ref.read(vitaminActionsProvider).updateSchedule('${s['id']}', {'notification_enabled': !notify}).catchError((Object _) {}),
-              icon: notify ? AIcon(AIcons.bell, size: 13, color: a.peach2) : const AIcon(AIcons.bellOff, size: 13),
+              icon: notify ? AIcon(AIcons.bell, size: 16, strokeWidth: 1.8, color: a.coralText) : AIcon(AIcons.bellOff, size: 16, strokeWidth: 1.8, color: a.inkSoft),
             ),
           ),
           const SizedBox(width: 6),
           AIconBtn(
-            size: 30,
+            size: 36,
             semanticLabel: tr('common_sil', 'Sil'),
             background: a.pink1,
             foreground: a.pinkInk,
@@ -287,7 +288,7 @@ class _VitaminTrackerState extends ConsumerState<VitaminTracker> {
                 toasts.success(tr('vitamintracker_vitamin_deleted', 'Vitamin silindi'));
               } catch (_) {}
             },
-            icon: AIcon(AIcons.trash2, size: 13, color: a.pinkInk),
+            icon: AIcon(AIcons.trash2, size: 16, strokeWidth: 1.8, color: a.pinkInk),
           ),
         ]),
       ],
@@ -377,11 +378,16 @@ class _VitaminTrackerState extends ConsumerState<VitaminTracker> {
               if (picked != null) update(() => _time = '${picked.hour.toString().padLeft(2, '0')}:${picked.minute.toString().padLeft(2, '0')}');
             },
             child: Container(
-              constraints: const BoxConstraints(maxWidth: 140, minHeight: 42),
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+              constraints: const BoxConstraints(maxWidth: 150, minHeight: 48),
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
               alignment: AlignmentDirectional.centerStart,
-              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.lineStrong)),
-              child: Text(_time, style: px(13, color: a.ink)),
+              // v4 time field inside a card: soft pill with a 1px line border, leading clock.
+              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(24), border: Border.all(color: a.line)),
+              child: Row(mainAxisSize: MainAxisSize.min, children: [
+                AIcon(AIcons.clock, size: 16, strokeWidth: 1.7, color: a.inkSoft),
+                const SizedBox(width: 8),
+                Text(_time, style: px(14, color: a.ink)),
+              ]),
             ),
           ),
         ]),
@@ -393,23 +399,23 @@ class _VitaminTrackerState extends ConsumerState<VitaminTracker> {
                 behavior: HitTestBehavior.opaque,
                 onTap: () => update(() => _days = _days.contains(i) ? _days.where((d) => d != i).toList() : ([..._days, i]..sort())),
                 child: Container(
-                  width: 34,
-                  height: 34,
+                  width: 36,
+                  height: 36,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(shape: BoxShape.circle, color: _days.contains(i) ? a.peach2 : a.surfaceSoft),
-                  child: Text(labels[i], style: px(10, weight: FontWeight.w700, color: _days.contains(i) ? const Color(0xFFFFFFFF) : a.inkSoft)),
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: _days.contains(i) ? a.coral : a.surfaceSoft),
+                  child: Text(labels[i], style: px(11, weight: FontWeight.w600, color: _days.contains(i) ? a.onCoral : a.coralText)),
                 ),
               ),
           ]),
         ]),
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
             child: Row(children: [
-              AIcon(AIcons.bell, size: 15, color: a.peach2),
-              const SizedBox(width: 8),
-              Expanded(child: Text(tr('vitamintracker_xatirlatma_bildirisi_8da2b8', 'Xatırlatma bildirişi'), style: AStyles.listTitle(context, size: 12.5))),
+              AIcon(AIcons.bell, size: 16, strokeWidth: 1.8, color: a.coralText),
+              const SizedBox(width: 10),
+              Expanded(child: Text(tr('vitamintracker_xatirlatma_bildirisi_8da2b8', 'Xatırlatma bildirişi'), style: AStyles.listTitle(context, size: 14))),
               Semantics(
                 toggled: _notification,
                 button: true,
@@ -418,20 +424,20 @@ class _VitaminTrackerState extends ConsumerState<VitaminTracker> {
                   onTap: () => update(() => _notification = !_notification),
                   child: AnimatedContainer(
                     duration: const Duration(milliseconds: 150),
-                    width: 44,
-                    height: 25,
-                    decoration: BoxDecoration(color: _notification ? a.peach2 : a.lineStrong, borderRadius: BorderRadius.circular(999)),
+                    width: 46,
+                    height: 28,
+                    decoration: BoxDecoration(color: _notification ? a.coral : a.lineStrong, borderRadius: BorderRadius.circular(999)),
                     child: AnimatedAlign(
                       duration: const Duration(milliseconds: 150),
                       alignment: _notification ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
                       child: Container(
-                        width: 19,
-                        height: 19,
+                        width: 22,
+                        height: 22,
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         decoration: const BoxDecoration(
                           color: Color(0xFFFFFFFF),
                           shape: BoxShape.circle,
-                          boxShadow: [BoxShadow(color: Color(0x33000000), offset: Offset(0, 2), blurRadius: 4)],
+                          boxShadow: [BoxShadow(color: Color(0x1F000000), offset: Offset(0, 1), blurRadius: 3)],
                         ),
                       ),
                     ),

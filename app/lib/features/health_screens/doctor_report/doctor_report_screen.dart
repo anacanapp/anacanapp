@@ -193,7 +193,7 @@ class _DoctorReportScreenState extends ConsumerState<DoctorReportScreen> {
                 decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(item.label, style: px(12, color: a.inkSoft, height: 16 / 12))),
-                  Text(item.value, style: px(14, weight: FontWeight.w700, color: a.ink, height: 20 / 14)),
+                  Text(item.value, style: px(14, weight: FontWeight.w600, color: a.ink, height: 20 / 14)),
                 ]),
               ),
           ]);
@@ -204,12 +204,12 @@ class _DoctorReportScreenState extends ConsumerState<DoctorReportScreen> {
           decoration: BoxDecoration(
             color: color ?? a.surface,
             border: border ?? Border.all(color: a.line),
-            borderRadius: BorderRadius.circular(a.radiusLg),
-            boxShadow: a.cardShadow,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: V4.cardShadow,
           ),
           child: child,
         );
-    Widget title(String text, [double bottom = 12]) => Padding(padding: EdgeInsets.only(bottom: bottom), child: Text(text, style: px(14.5, weight: FontWeight.w700, color: a.ink)));
+    Widget title(String text, [double bottom = 12]) => Padding(padding: EdgeInsets.only(bottom: bottom), child: Text(text, style: px(14.5, weight: FontWeight.w600, color: a.ink)));
     Widget exportButton({required bool solid, required String label, required Widget icon, required VoidCallback onTap}) => AButton(
           variant: solid ? AButtonVariant.pillSolid : AButtonVariant.pillSoft,
           block: true,
@@ -229,7 +229,7 @@ class _DoctorReportScreenState extends ConsumerState<DoctorReportScreen> {
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(userName, style: px(18, weight: FontWeight.w800, color: a.ink, height: 28 / 18)),
+                  Text(userName, style: px(18, weight: FontWeight.w600, color: a.ink, height: 28 / 18)),
                   Text(stageTitle, style: px(14, color: a.inkSoft, height: 20 / 14)),
                 ]),
               ),
@@ -298,7 +298,7 @@ class _DoctorReportScreenState extends ConsumerState<DoctorReportScreen> {
             child: Text.rich(
               TextSpan(children: [
                 TextSpan(text: tr('report_export_hint', 'PDF-ni yükləyin və ya paylaşım menyusu ilə həkiminizə göndərin.')),
-                if (!isPremium) const TextSpan(text: ' Premium', style: TextStyle(fontWeight: FontWeight.w700)),
+                if (!isPremium) const TextSpan(text: ' Premium', style: TextStyle(fontWeight: FontWeight.w600)),
               ]),
               style: px(12, color: a.inkSoft, height: 1.625),
             ),
@@ -358,7 +358,7 @@ class _DoctorReportScreenState extends ConsumerState<DoctorReportScreen> {
                   Text(presentation.trends[i].label, style: px(12, color: a.inkSoft, height: 16 / 12)),
                   const SizedBox(height: 4),
                   Wrap(alignment: WrapAlignment.spaceBetween, spacing: 8, runSpacing: 8, children: [
-                    Text(presentation.trends[i].value, style: px(14, weight: FontWeight.w700, color: a.ink, height: 20 / 14)),
+                    Text(presentation.trends[i].value, style: px(14, weight: FontWeight.w600, color: a.ink, height: 20 / 14)),
                     Text(presentation.trends[i].trend, style: px(12, color: a.inkSoft, height: 16 / 12)),
                   ]),
                 ]),
@@ -387,7 +387,7 @@ class _DoctorReportScreenState extends ConsumerState<DoctorReportScreen> {
               color: a.pink1,
               border: Border.all(color: a.pinkInk, width: 1.5),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                for (final s in presentation.sections!.where((s) => s.flag != null)) Text(s.flag!, style: px(14, weight: FontWeight.w700, color: a.pinkInk, height: 20 / 14)),
+                for (final s in presentation.sections!.where((s) => s.flag != null)) Text(s.flag!, style: px(14, weight: FontWeight.w600, color: a.pinkInk, height: 20 / 14)),
               ]),
             ),
           ),
@@ -468,7 +468,7 @@ class _DoctorReportScreenState extends ConsumerState<DoctorReportScreen> {
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 112),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

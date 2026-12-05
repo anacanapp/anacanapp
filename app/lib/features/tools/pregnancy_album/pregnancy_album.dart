@@ -229,12 +229,12 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
           if (currentWeek != null) _progressCard(context, months, currentMonth, currentWeek),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),
-            child: Text(tr('pregnancyalbum_xatireleriniz_3e880f', 'Xatirələriniz'), style: x.aSectionTitle.copyWith(fontSize: 15)),
+            child: Text(tr('pregnancyalbum_xatireleriniz_3e880f', 'Xatirələriniz'), style: x.aSectionTitle),
           ),
           GridView.count(
             crossAxisCount: 3,
-            crossAxisSpacing: 8,
-            mainAxisSpacing: 8,
+            crossAxisSpacing: 10,
+            mainAxisSpacing: 10,
             shrinkWrap: true,
             physics: const NeverScrollableScrollPhysics(),
             padding: EdgeInsets.zero,
@@ -244,7 +244,7 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
             padding: const EdgeInsets.only(top: 16),
             child: ACard(
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                PListIcon(gradient: a.gradPink, child: AIcon(AIcons.heart, size: 17, strokeWidth: 2.2, color: a.alertInk)),
+                PListIcon(background: a.pink1, child: AIcon(AIcons.heart, size: 18, strokeWidth: 1.8, color: a.berryInk)),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -270,9 +270,9 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
             child: Center(
               child: Container(
                 padding: const EdgeInsets.all(24),
-                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(26)),
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28)),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
-                  SizedBox(width: 48, height: 48, child: CircularProgressIndicator(strokeWidth: 4, color: a.peach2)),
+                  SizedBox(width: 48, height: 48, child: CircularProgressIndicator(strokeWidth: 4, color: a.coral)),
                   const SizedBox(height: 12),
                   Text(tr('pregnancyalbum_sekil_yuklenir_babf92', 'Şəkil yüklənir...'), style: x.aListTitle),
                 ]),
@@ -286,38 +286,39 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
   Widget _progressCard(BuildContext context, List<({int month, String weeks, String label, String emoji})> months, int currentMonth, int currentWeek) {
     final a = context.a;
     final m = months[currentMonth - 1];
-    final small = px(12, weight: FontWeight.w600, color: a.alertInk.withValues(alpha: 0.75));
+    final small = px(13, weight: FontWeight.w500, color: a.inkSoft);
+    final v4 = context.tokens.isV4;
+    // v4 hero card: 150deg white → #FFE6E6 → #F8B9BD, radius 28, hero shadow (dark keeps its pink gradient token).
     return Container(
-      margin: const EdgeInsets.only(bottom: 16),
-      padding: const EdgeInsets.all(18),
-      decoration: BoxDecoration(gradient: a.gradPink, borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+      margin: const EdgeInsets.only(bottom: 18),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(
+        gradient: v4 ? V4.heroGradient : a.gradPink,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: v4 ? V4.heroShadow : a.cardShadow,
+      ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(tr('pregnancyalbum_hal_hazirda_b78349', 'Hal-hazırda'), style: small),
-              Text(m.label, style: context.aText.heading(px(20, color: a.alertInk))),
+              Text(m.label, style: context.aText.heading(px(24, weight: FontWeight.w700, color: a.ink, ls: -0.02))),
               Text(weekOrdinal(currentWeek), style: small),
             ]),
           ),
-          Text(m.emoji, style: const TextStyle(fontSize: 36)),
-        ]),
-        const SizedBox(height: 12),
-        Row(children: [
-          Expanded(
-            child: ClipRRect(
-              borderRadius: BorderRadius.circular(999),
-              child: Container(
-                height: 8,
-                // `rgba(255,255,255,0.45)` / `#fff` (PregnancyAlbum.tsx literals)
-                color: const Color(0x73FFFFFF),
-                alignment: AlignmentDirectional.centerStart,
-                child: FractionallySizedBox(widthFactor: currentMonth / 9, heightFactor: 1, child: const ColoredBox(color: Color(0xFFFFFFFF))),
-              ),
-            ),
+          Container(
+            width: 56,
+            height: 56,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(18)),
+            child: Text(m.emoji, style: const TextStyle(fontSize: 30, height: 1.2)),
           ),
-          const SizedBox(width: 8),
-          Text('${jsRoundInt(currentMonth / 9 * 100)}%', style: px(12, weight: FontWeight.w700, color: a.alertInk)),
+        ]),
+        const SizedBox(height: 14),
+        Row(children: [
+          Expanded(child: V4Progress(value: currentMonth / 9, track: a.chipOverlay)),
+          const SizedBox(width: 10),
+          Text('${jsRoundInt(currentMonth / 9 * 100)}%', style: px(13, weight: FontWeight.w600, color: a.coralText)),
         ]),
       ]),
     );
@@ -345,27 +346,27 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
           child: Align(
             alignment: AlignmentDirectional.centerStart,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(999)),
-              child: Text(m.label, style: px(10, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+              child: Text(m.label, style: px(11, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
             ),
           ),
         ),
       ]);
     } else {
       body = DashedBorderBox(
-        color: isCurrent ? a.peach2 : a.lineStrong,
+        color: isCurrent ? a.coral : a.lineStrong,
         fill: isCurrent ? a.peach1 : a.surface,
         child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
           Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(m.emoji, style: const TextStyle(fontSize: 24))),
           if (isCurrent) ...[
-            Padding(padding: const EdgeInsets.only(bottom: 4), child: AIcon(AIcons.imagePlus, size: 20, color: a.accentInk)),
-            Text(tr('pregnancyalbum_elave_et_6e1b9b', 'Əlavə et'), style: px(10, weight: FontWeight.w700, color: a.accentInk)),
+            Padding(padding: const EdgeInsets.only(bottom: 4), child: AIcon(AIcons.imagePlus, size: 20, strokeWidth: 1.8, color: a.coralText)),
+            Text(tr('pregnancyalbum_elave_et_6e1b9b', 'Əlavə et'), style: px(12, weight: FontWeight.w600, color: a.coralText)),
           ] else if (isPast) ...[
             Padding(padding: const EdgeInsets.only(bottom: 4), child: AIcon(AIcons.imagePlus, size: 16, color: a.inkSoft)),
-            Text(m.label, style: px(10, weight: FontWeight.w600, color: a.inkSoft)),
+            Text(m.label, style: px(11, weight: FontWeight.w600, color: a.inkSoft)),
           ] else
-            Text(m.label, style: px(10, weight: FontWeight.w600, color: a.inkSoft)),
+            Text(m.label, style: px(11, weight: FontWeight.w600, color: a.inkSoft)),
         ]),
       );
     }
@@ -382,7 +383,7 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
                   unawaited(_pickAndUpload(m.month));
                 }
               },
-        child: ClipRRect(borderRadius: BorderRadius.circular(16), child: body),
+        child: ClipRRect(borderRadius: BorderRadius.circular(22), child: body),
       ),
     );
   }
@@ -392,17 +393,17 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
     final x = context.aText;
     Widget cell(String label, String value) => Expanded(
           child: Container(
-            padding: const EdgeInsets.all(8),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
+            decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(16)),
             child: Column(children: [
-              Text(label, style: px(10, color: a.inkSoft)),
-              Text(value, style: px(13, weight: FontWeight.w700, color: a.ink)),
+              Text(label, style: px(11, weight: FontWeight.w500, color: a.inkSoft)),
+              Text(value, style: px(14, weight: FontWeight.w600, color: a.ink)),
             ]),
           ),
         );
     return PCta(
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        PListIcon(gradient: a.gradCta, border: Border.all(color: a.btnBorder), child: AIcon(AIcons.heart, size: 17, strokeWidth: 2.2, color: a.accentInk)),
+        PListIcon(background: a.surface, child: AIcon(AIcons.heart, size: 18, strokeWidth: 1.8, color: a.coralText)),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -430,7 +431,7 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
             ),
             PCtaButton(
               key: const ValueKey('album-order'),
-              height: 44,
+              height: 52,
               leading: AIcons.shoppingBag,
               onTap: () => setState(() => _showOrder = true),
               child: Text(tr('pregnancyalbum_fiziki_albom_sifaris_et_26f86e', 'Fiziki Albom Sifariş Et')),
@@ -446,7 +447,7 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
     final x = context.aText;
     return ACard(
       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        PListIcon(background: a.surfaceSoft, child: AIcon(AIcons.shoppingBag, size: 17, strokeWidth: 2.2, color: a.inkSoft)),
+        PListIcon(background: a.peach1, child: AIcon(AIcons.shoppingBag, size: 18, strokeWidth: 1.8, color: a.coralText)),
         const SizedBox(width: 12),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -459,9 +460,9 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
               ),
             ),
             Row(children: [
-              Expanded(child: PProgressBar(percent: (currentMonth / 6 * 100).clamp(0, 100).toDouble(), height: 6, fill: a.gradPeach)),
-              const SizedBox(width: 8),
-              Text('$currentMonth/6 ${tr('pregnancyalbum_ay_suffix_3c7a2d', 'ay')}', style: px(11, weight: FontWeight.w700, color: a.inkSoft)),
+              Expanded(child: PProgressBar(percent: (currentMonth / 6 * 100).clamp(0, 100).toDouble(), height: 8, fill: V4.progressGradient)),
+              const SizedBox(width: 10),
+              Text('$currentMonth/6 ${tr('pregnancyalbum_ay_suffix_3c7a2d', 'ay')}', style: px(12, weight: FontWeight.w600, color: a.inkSoft)),
             ]),
           ]),
         ),
@@ -524,12 +525,12 @@ class _ActionSheet extends StatelessWidget {
             key: ValueKey('album-action-$key'),
             onTap: () => Navigator.of(context).pop(key),
             child: Container(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.symmetric(vertical: 14),
+              decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
               child: Column(children: [
-                AIcon(icon, size: 20, color: ink),
+                AIcon(icon, size: 20, strokeWidth: 1.8, color: ink),
                 const SizedBox(height: 6),
-                Text(text, style: px(12, weight: FontWeight.w700, color: ink)),
+                Text(text, style: px(13, weight: FontWeight.w600, color: ink)),
               ]),
             ),
           ),
@@ -539,7 +540,7 @@ class _ActionSheet extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(maxWidth: 448),
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(26))),
+        decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Container(
             padding: const EdgeInsets.all(16),
@@ -710,10 +711,10 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                             }
                           },
                           child: Container(
-                            width: 42,
-                            height: 42,
+                            width: 44,
+                            height: 44,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+                            decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
                             child: const AIcon(AIcons.save, size: 16, color: white),
                           ),
                         ),

@@ -143,11 +143,11 @@ class _FairyTaleGeneratorState extends ConsumerState<FairyTaleGenerator> {
     final plays = tales.fold<num>(0, (s, t) => s + ((t['play_count'] as num?) ?? 0));
 
     Widget stat(Color bg, Color valueInk, Color labelInk, double labelOpacity, String value, String label) => Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
+      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 14),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
       child: Column(
         children: [
-          Text(value, style: AStyles.heading(context, 22, color: valueInk)),
+          Text(value, style: V4.t(24, weight: FontWeight.w700, ls: -0.02, color: valueInk, height: 1.2)),
           Opacity(
             opacity: labelOpacity,
             child: Text(
@@ -174,9 +174,14 @@ class _FairyTaleGeneratorState extends ConsumerState<FairyTaleGenerator> {
               onTap: _openCreate,
               child: Container(
                 key: const ValueKey('tale-create-hero'),
-                padding: const EdgeInsets.all(24),
+                padding: const EdgeInsets.all(20),
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(gradient: a.gradLav, borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+                // v4 hero card (light): 150deg white → lavender; dark keeps the lavender token gradient.
+                decoration: BoxDecoration(
+                  gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEFE9FD), Color(0xFFDCCFF8)], const [0, 0.6, 1]),
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: V4.heroShadow,
+                ),
                 child: Stack(
                   children: [
                     for (var i = 0; i < 8; i++)
@@ -189,9 +194,11 @@ class _FairyTaleGeneratorState extends ConsumerState<FairyTaleGenerator> {
                     Row(
                       children: [
                         Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(color: const Color(0x59FFFFFF), borderRadius: BorderRadius.circular(16)), // rgba(255,255,255,0.35)
-                          child: AIcon(AIcons.sparkles, size: 40, color: a.lavInk),
+                          width: 64,
+                          height: 64,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: context.tokens.isDark ? a.surface : a.lav1, borderRadius: BorderRadius.circular(20)),
+                          child: AIcon(AIcons.sparkles, size: 30, color: a.lavInk),
                         ),
                         const SizedBox(width: 16),
                         Expanded(
@@ -202,14 +209,14 @@ class _FairyTaleGeneratorState extends ConsumerState<FairyTaleGenerator> {
                                 padding: const EdgeInsets.only(bottom: 4),
                                 child: Text(
                                   tr('fairytalegenerator_yeni_nagil_yarat_081219', 'Yeni Nağıl Yarat'),
-                                  style: AStyles.heading(context, 24, color: a.lavInk),
+                                  style: V4.t(20, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.25),
                                 ),
                               ),
                               Opacity(
-                                opacity: 0.8,
+                                opacity: 1,
                                 child: Text(
                                   tr('fairytalegenerator_usaginizin_adi_ile_sehrli_bir_hekaye_7896ac', 'Uşağınızın adı ilə sehrli bir hekayə'),
-                                  style: px(14, color: a.lavInk),
+                                  style: V4.t(13.5, color: a.bodyText, height: 1.45),
                                 ),
                               ),
                             ],
@@ -227,7 +234,7 @@ class _FairyTaleGeneratorState extends ConsumerState<FairyTaleGenerator> {
               padding: const EdgeInsets.only(bottom: 16),
               child: AGridCols(
                 columns: 3,
-                gap: 12,
+                gap: 10,
                 children: [
                   stat(a.lav1, a.lavInk, a.lavInk, 0.8, '${tales.length}', tr('fairytalegenerator_nagil_1f5665', 'Nağıl')),
                   stat(a.pink1, a.alertInk, a.berryInk, 0.9, '${favorites.length}', tr('fairytalegenerator_sevimli_3c7a2d', 'Sevimli')),
@@ -237,8 +244,9 @@ class _FairyTaleGeneratorState extends ConsumerState<FairyTaleGenerator> {
             ),
           Container(
             margin: const EdgeInsets.only(bottom: 16),
-            padding: const EdgeInsets.all(3),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+            height: 52,
+            padding: const EdgeInsets.all(4),
+            decoration: BoxDecoration(color: a.surface.withValues(alpha: 0.7), borderRadius: BorderRadius.circular(26)),
             child: Row(
               children: [
                 Expanded(
@@ -257,7 +265,7 @@ class _FairyTaleGeneratorState extends ConsumerState<FairyTaleGenerator> {
                     Row(
                       mainAxisSize: MainAxisSize.min,
                       children: [
-                        AIcon(AIcons.heart, size: 14, color: _favoritesTab ? a.lavInk : a.inkSoft),
+                        AIcon(AIcons.heart, size: 14, color: _favoritesTab ? a.coralText : a.inkSoft),
                         const SizedBox(width: 4),
                         Text('(${favorites.length})'),
                       ],
@@ -284,11 +292,10 @@ class _FairyTaleGeneratorState extends ConsumerState<FairyTaleGenerator> {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(vertical: 6),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: on ? a.lav1 : null, borderRadius: BorderRadius.circular(999)),
+          decoration: BoxDecoration(color: on ? a.surface : null, borderRadius: BorderRadius.circular(22), boxShadow: on ? a.cardShadow : null),
           child: DefaultTextStyle.merge(
-            style: px(11.5, weight: FontWeight.w700, color: on ? a.lavInk : a.inkSoft),
+            style: V4.t(14, weight: FontWeight.w600, color: on ? a.coralText : a.inkSoft),
             child: child,
           ),
         ),
@@ -342,7 +349,7 @@ class _FairyTaleGeneratorState extends ConsumerState<FairyTaleGenerator> {
                 buttonKey: const ValueKey('tale-create'),
                 label: tr('fairytalegenerator_nagil_yarat_11707d', 'Nağıl Yarat'),
                 icon: const AIcon(AIcons.sparkles, size: 15, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-                background: a.lav2,
+                background: a.coral,
                 onTap: _openCreate,
               ),
             ],
@@ -540,15 +547,19 @@ class _CreateTaleDialogState extends ConsumerState<_CreateTaleDialog> {
     }
   }
 
-  BoxDecoration _pill(BuildContext context, bool on) =>
-      BoxDecoration(color: on ? context.a.lav2 : context.a.surfaceSoft, borderRadius: BorderRadius.circular(12));
+  // v4 choice tile: soft when off; lavender tint with a 1.5px lavender border when chosen.
+  BoxDecoration _pill(BuildContext context, bool on) => BoxDecoration(
+    color: on ? context.a.lav1 : context.a.surfaceSoft,
+    borderRadius: BorderRadius.circular(18),
+    border: Border.all(color: on ? context.a.lav2 : context.a.surfaceSoft, width: 1.5),
+  );
   Color _pillInk(BuildContext context, bool on) => on ? context.a.lavInk : context.a.inkSoft;
 
   Widget _fieldLabel(BuildContext context, String text, {AIconData? icon}) => Row(
     children: [
       if (icon != null) ...[AIcon(icon, size: 16, color: context.a.ink), const SizedBox(width: 8)],
       Flexible(
-        child: Text(text, style: AStyles.heading(context, 14, color: context.a.ink)),
+        child: Text(text, style: AStyles.heading(context, 14.5, color: context.a.ink, weight: FontWeight.w600)),
       ),
     ],
   );
@@ -603,9 +614,9 @@ class _CreateTaleDialogState extends ConsumerState<_CreateTaleDialog> {
         buttonKey: key,
         label: label,
         icon: loading ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : null,
-        height: height,
+        height: height < 52 ? 52 : height,
         expand: true,
-        background: context.a.lav2,
+        background: context.a.coral,
         disabledOpacity: disabledOpacity,
         onTap: onTap,
       );
@@ -614,9 +625,9 @@ class _CreateTaleDialogState extends ConsumerState<_CreateTaleDialog> {
     buttonKey: const ValueKey('tale-generate'),
     label: _pending ? tr('fairytalegenerator_sehr_hazirlanir_04519a', 'Nağıl hazırlanır...') : tr('fairytalegenerator_nagil_yarat_11707d', 'Nağıl Yarat'),
     icon: _pending ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : const AIcon(AIcons.sparkles, size: 15, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-    height: height,
+    height: height < 52 ? 52 : height,
     expand: true,
-    background: context.a.lav2,
+    background: context.a.coral,
     disabledOpacity: disabledOpacity,
     onTap: enabled && !_pending ? () => unawaited(_generate()) : null,
   );
@@ -624,8 +635,8 @@ class _CreateTaleDialogState extends ConsumerState<_CreateTaleDialog> {
   Widget _back(BuildContext context, int to) => APillButton(
     kind: APillKind.soft,
     label: tr('common_geri', 'Geri'),
-    height: 44,
-    padding: const EdgeInsets.symmetric(horizontal: 18),
+    height: 52,
+    padding: const EdgeInsets.symmetric(horizontal: 20),
     onTap: () => setState(() => _step = to),
   );
 
@@ -817,7 +828,7 @@ class _CreateTaleDialogState extends ConsumerState<_CreateTaleDialog> {
                         key: ValueKey('tale-theme-${theme['id']}'),
                         padding: const EdgeInsets.all(16),
                         decoration: _theme == theme['name']
-                            ? BoxDecoration(gradient: a.gradLav, borderRadius: BorderRadius.circular(12), boxShadow: a.cardShadow)
+                            ? _pill(context, true)
                             : _pill(context, false),
                         child: Column(
                           children: [
@@ -903,7 +914,7 @@ class _CreateTaleDialogState extends ConsumerState<_CreateTaleDialog> {
                       onTap: () => setState(() => _moral = m.value),
                       child: Container(
                         padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(color: _moral == m.value ? a.lav2 : a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+                        decoration: _pill(context, _moral == m.value),
                         child: Text(
                           '${m.emoji} ${m.label}',
                           style: px(14, weight: FontWeight.w600, color: _pillInk(context, _moral == m.value)),
@@ -938,13 +949,13 @@ class _CreateTaleDialogState extends ConsumerState<_CreateTaleDialog> {
         step = vgap(16, [
           Container(
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 Padding(
                   padding: const EdgeInsets.only(bottom: 12),
-                  child: Text(tr('fairytalegenerator_nagil_xulasesi_07d402', '📋 Nağıl xülasəsi'), style: AStyles.heading(context, 14, color: a.ink)),
+                  child: Text(tr('fairytalegenerator_nagil_xulasesi_07d402', '📋 Nağıl xülasəsi'), style: AStyles.heading(context, 15, color: a.ink, weight: FontWeight.w600)),
                 ),
                 AGridCols(
                   columns: 2,
@@ -997,7 +1008,7 @@ class _CreateTaleDialogState extends ConsumerState<_CreateTaleDialog> {
               widthFactor: _step / 5,
               heightFactor: 1,
               child: DecoratedBox(
-                decoration: BoxDecoration(gradient: a.gradLav, borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(gradient: context.tokens.isDark ? a.gradLav : V4.progressGradient, borderRadius: BorderRadius.circular(999)),
               ),
             ),
           ),
@@ -1017,8 +1028,12 @@ class _CreateTaleDialogState extends ConsumerState<_CreateTaleDialog> {
   Widget _chip(BuildContext context, String text, bool on, VoidCallback onTap) => GestureDetector(
     onTap: onTap,
     child: Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-      decoration: BoxDecoration(color: on ? context.a.lav2 : context.a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+      decoration: BoxDecoration(
+        color: on ? context.a.lav1 : context.a.surfaceSoft,
+        borderRadius: BorderRadius.circular(999),
+        border: Border.all(color: on ? context.a.lav2 : context.a.surfaceSoft, width: 1.5),
+      ),
       child: Text(
         text,
         style: px(14, weight: FontWeight.w600, color: _pillInk(context, on)),
@@ -1054,7 +1069,9 @@ class _TaleReaderState extends ConsumerState<_TaleReader> {
       children: [
         Container(
           padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(gradient: a.gradLav),
+          decoration: BoxDecoration(
+            gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEFE9FD), Color(0xFFDCCFF8)], const [0, 0.6, 1]),
+          ),
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -1071,7 +1088,7 @@ class _TaleReaderState extends ConsumerState<_TaleReader> {
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,
                             children: [
-                              Text('${_tale['title'] ?? ''}', style: AStyles.heading(context, 18, color: a.lavInk)),
+                              Text('${_tale['title'] ?? ''}', style: AStyles.heading(context, 19, color: a.lavInk, weight: FontWeight.w600)),
                               Opacity(
                                 opacity: 0.8,
                                 child: Text('${_tale['child_name'] ?? ''} ${tr('fairytalegenerator_ucun_0b2db5', 'üçün')}', style: px(14, color: a.lavInk)),
@@ -1206,8 +1223,7 @@ Future<void> _showReaderDialog(BuildContext context, Widget child) => showGenera
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
                   color: a.surface,
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: a.line),
+                  borderRadius: BorderRadius.circular(28),
                 ),
                 child: SingleChildScrollView(child: child),
               ),

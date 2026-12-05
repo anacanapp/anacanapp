@@ -128,7 +128,7 @@ class _ChatGroupsPanelState extends ConsumerState<ChatGroupsPanel> {
         Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(groupTr('chat_groups', 'Qruplar'), style: px(15, weight: FontWeight.w700, color: s.foreground)),
+              Text(groupTr('chat_groups', 'Qruplar'), style: px(15, weight: FontWeight.w600, color: s.foreground)),
               Text('${groupTr('group_public')} · ${groupTr('group_private')}', style: px(12, color: s.mutedForeground, height: 16 / 12)),
             ]),
           ),
@@ -171,11 +171,11 @@ class _GroupCard extends StatelessWidget {
     final description = group['description'] as String?;
     final emoji = group['icon_emoji'] is String && (group['icon_emoji'] as String).isNotEmpty ? group['icon_emoji'] as String : '💬';
     final status = group['is_owner'] == true
-        ? Text(groupTr('group_owner'), style: px(10, weight: FontWeight.w600, color: s.primary, height: 1.4))
+        ? Text(groupTr('group_owner'), style: px(11, weight: FontWeight.w600, color: s.primary, height: 1.4))
         : group['access_state'] == 'invited'
-            ? Text(groupTr('group_invites'), style: px(10, weight: FontWeight.w600, color: s.primary, height: 1.4))
+            ? Text(groupTr('group_invites'), style: px(11, weight: FontWeight.w600, color: s.primary, height: 1.4))
             : group['access_state'] == 'requested'
-                ? Text(groupTr('group_pending'), style: px(10, color: s.mutedForeground, height: 1.4))
+                ? Text(groupTr('group_pending'), style: px(11, color: s.mutedForeground, height: 1.4))
                 : null;
     return Semantics(
       button: true,
@@ -195,7 +195,7 @@ class _GroupCard extends StatelessWidget {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('${group['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w700, color: s.foreground, height: 20 / 14)),
+                Text('${group['name'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w600, color: s.foreground, height: 20 / 14)),
                 const SizedBox(height: 4),
                 Row(children: [
                   AIcon(public ? AIcons.globe : AIcons.lockKeyhole, size: 11, color: s.mutedForeground),

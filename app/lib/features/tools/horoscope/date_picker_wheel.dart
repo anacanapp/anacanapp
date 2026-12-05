@@ -49,7 +49,7 @@ class DatePickerWheel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final a = context.a;
     final value = this.value;
     return GestureDetector(
       key: fieldKey,
@@ -64,16 +64,13 @@ class DatePickerWheel extends StatelessWidget {
             _DatePopup(value: value, onChanged: onChanged, minYear: minYear, maxYear: maxYear ?? DateTime.now().year, disabled: disabled),
       ),
       child: Container(
+        // v4 date field: soft pill (inside a white card), 56 high, tinted calendar tile.
         height: 56,
-        padding: const EdgeInsets.symmetric(horizontal: 16),
+        padding: const EdgeInsetsDirectional.only(start: 8, end: 16),
         decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: s.input, width: 2),
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [s.muted.withValues(alpha: 0.3), s.muted.withValues(alpha: 0.5)],
-          ),
+          color: a.surfaceSoft,
+          borderRadius: BorderRadius.circular(28),
+          border: Border.all(color: a.line),
         ),
         child: Row(
           children: [
@@ -81,15 +78,8 @@ class DatePickerWheel extends StatelessWidget {
               width: 40,
               height: 40,
               alignment: Alignment.center,
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(12),
-                gradient: LinearGradient(
-                  begin: Alignment.topLeft,
-                  end: Alignment.bottomRight,
-                  colors: [s.primary.withValues(alpha: 0.2), s.primary.withValues(alpha: 0.1)],
-                ),
-              ),
-              child: AIcon(AIcons.calendar, size: 20, color: s.primary),
+              decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
+              child: AIcon(AIcons.calendar, size: 18, color: a.coralText),
             ),
             const SizedBox(width: 12),
             Expanded(
@@ -97,12 +87,12 @@ class DatePickerWheel extends StatelessWidget {
                 mainAxisAlignment: MainAxisAlignment.center,
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
-                  Text(tr('date-picker-wheel_dogum_tarixi_d96907', 'Doğum tarixi'), style: px(12, color: s.mutedForeground)),
+                  Text(tr('date-picker-wheel_dogum_tarixi_d96907', 'Doğum tarixi'), style: px(12, color: a.inkSoft)),
                   Text(
                     value != null ? formatDatePattern(value, 'd MMMM yyyy') : (placeholder ?? tr('datepickerwheel_tarix_secin_3377b4', 'Tarix seçin')),
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: px(14, weight: FontWeight.w500, color: value != null ? s.foreground : s.mutedForeground),
+                    style: px(14, weight: FontWeight.w500, color: value != null ? a.ink : a.onBgFaint),
                   ),
                 ],
               ),
@@ -112,8 +102,8 @@ class DatePickerWheel extends StatelessWidget {
                 width: 24,
                 height: 24,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(color: Color(0x3322C55E), shape: BoxShape.circle), // bg-green-500/20
-                child: const AIcon(AIcons.check, size: 16, color: Color(0xFF16A34A)), // text-green-600
+                decoration: BoxDecoration(color: a.green1, shape: BoxShape.circle),
+                child: AIcon(AIcons.check, size: 15, strokeWidth: 2.2, color: a.greenInk),
               ),
           ],
         ),
@@ -206,11 +196,8 @@ class _DatePopupState extends State<_DatePopup> {
   }
 
   BoxDecoration _selectedDeco(BuildContext context) {
-    final p = context.tokens.shadcn.primary;
-    return BoxDecoration(
-      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [p, p.withValues(alpha: 0.8)]),
-      boxShadow: [BoxShadow(color: p.withValues(alpha: 0.3), offset: const Offset(0, 10), blurRadius: 15, spreadRadius: -3)],
-    );
+    // v4: solid coral, no gradient.
+    return BoxDecoration(color: context.a.coral);
   }
 
   Widget _calendar(BuildContext context) {
@@ -232,11 +219,7 @@ class _DatePopupState extends State<_DatePopup> {
             decoration: selected
                 ? _selectedDeco(context).copyWith(shape: BoxShape.circle)
                 : today
-                ? BoxDecoration(
-                    shape: BoxShape.circle,
-                    color: s.primary.withValues(alpha: 0.1),
-                    border: Border.all(color: s.primary.withValues(alpha: 0.5), width: 2),
-                  )
+                ? BoxDecoration(shape: BoxShape.circle, color: context.a.coralSoft)
                 : const BoxDecoration(shape: BoxShape.circle),
             child: Text(
               '$d',
@@ -344,8 +327,8 @@ class _DatePopupState extends State<_DatePopup> {
                 padding: const EdgeInsets.symmetric(vertical: 12),
                 alignment: Alignment.center,
                 decoration: y == _year
-                    ? _selectedDeco(context).copyWith(borderRadius: BorderRadius.circular(12))
-                    : BoxDecoration(color: s.muted.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(12)),
+                    ? _selectedDeco(context).copyWith(borderRadius: BorderRadius.circular(22))
+                    : BoxDecoration(color: context.a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
                 child: Text(
                   '$y',
                   style: px(14, weight: FontWeight.w500, color: y == _year ? s.primaryForeground : s.foreground),
@@ -381,8 +364,8 @@ class _DatePopupState extends State<_DatePopup> {
                   padding: const EdgeInsets.symmetric(vertical: 16),
                   alignment: Alignment.center,
                   decoration: on
-                      ? _selectedDeco(context).copyWith(borderRadius: BorderRadius.circular(12))
-                      : BoxDecoration(color: s.muted.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(12)),
+                      ? _selectedDeco(context).copyWith(borderRadius: BorderRadius.circular(24))
+                      : BoxDecoration(color: context.a.surfaceSoft, borderRadius: BorderRadius.circular(24)),
                   child: Text(
                     months[i],
                     style: px(14, weight: FontWeight.w500, color: on ? s.primaryForeground : s.foreground),
@@ -397,7 +380,6 @@ class _DatePopupState extends State<_DatePopup> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
     return SafeArea(
       child: Center(
         child: Padding(
@@ -409,10 +391,9 @@ class _DatePopupState extends State<_DatePopup> {
               child: Container(
                 clipBehavior: Clip.antiAlias,
                 decoration: BoxDecoration(
-                  color: s.background,
-                  borderRadius: BorderRadius.circular(24),
-                  border: Border.all(color: s.border),
-                  boxShadow: const [BoxShadow(color: Color(0x40000000), offset: Offset(0, 25), blurRadius: 50, spreadRadius: -12)],
+                  color: context.a.surface,
+                  borderRadius: BorderRadius.circular(28),
+                  boxShadow: const [BoxShadow(color: Color(0x33000000), offset: Offset(0, 20), blurRadius: 40, spreadRadius: -12)],
                 ),
                 child: SingleChildScrollView(
                   child: Column(
@@ -420,27 +401,15 @@ class _DatePopupState extends State<_DatePopup> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          border: Border(bottom: BorderSide(color: s.border)),
-                          gradient: LinearGradient(
-                            colors: [s.primary.withValues(alpha: 0.1), s.primary.withValues(alpha: 0.05), s.primary.withValues(alpha: 0)],
-                          ),
-                        ),
+                        padding: const EdgeInsets.fromLTRB(18, 18, 14, 6),
                         child: Row(
                           children: [
-                            Container(
-                              width: 32,
-                              height: 32,
-                              alignment: Alignment.center,
-                              decoration: BoxDecoration(color: s.primary.withValues(alpha: 0.2), borderRadius: BorderRadius.circular(8)),
-                              child: AIcon(AIcons.calendar, size: 16, color: s.primary),
-                            ),
-                            const SizedBox(width: 8),
+                            V4IconTile(icon: AIcons.calendar, size: 40, radius: 14, iconSize: 18, tint: context.a.coralSoft, ink: context.a.coralText),
+                            const SizedBox(width: 12),
                             Expanded(
                               child: Text(
                                 tr('date-picker-wheel_tarix_secin_3377b4', 'Tarix seçin'),
-                                style: px(16, weight: FontWeight.w600, color: s.foreground),
+                                style: V4.t(17, weight: FontWeight.w600, ls: -0.01, color: context.a.ink),
                               ),
                             ),
                             _ghostIcon(AIcons.x, _close, size: 32),
@@ -456,11 +425,7 @@ class _DatePopupState extends State<_DatePopup> {
                         },
                       ),
                       Container(
-                        padding: const EdgeInsets.all(16),
-                        decoration: BoxDecoration(
-                          color: s.muted.withValues(alpha: 0.3),
-                          border: Border(top: BorderSide(color: s.border)),
-                        ),
+                        padding: const EdgeInsets.fromLTRB(16, 4, 16, 18),
                         child: Row(
                           children: [
                             Expanded(
@@ -473,14 +438,10 @@ class _DatePopupState extends State<_DatePopup> {
                                 child: Container(
                                   height: 44,
                                   alignment: Alignment.center,
-                                  decoration: BoxDecoration(
-                                    color: s.background,
-                                    borderRadius: BorderRadius.circular(12),
-                                    border: Border.all(color: s.input),
-                                  ),
+                                  decoration: BoxDecoration(color: context.a.coralSoft, borderRadius: BorderRadius.circular(22)),
                                   child: Text(
                                     tr('datepickerwheel_temizle_1c3651', 'Təmizlə'),
-                                    style: px(14, weight: FontWeight.w500, color: s.foreground),
+                                    style: V4.t(14, weight: FontWeight.w600, color: context.a.coralText),
                                   ),
                                 ),
                               ),
@@ -499,7 +460,7 @@ class _DatePopupState extends State<_DatePopup> {
                                   alignment: Alignment.center,
                                   child: Text(
                                     tr('datepickerwheel_bu_gun_786fd4', 'Bu gün'),
-                                    style: px(14, weight: FontWeight.w500, color: s.primary),
+                                    style: V4.t(14, weight: FontWeight.w600, color: context.a.coralText),
                                   ),
                                 ),
                               ),

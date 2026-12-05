@@ -83,7 +83,7 @@ class _ParentingIntroState extends ConsumerState<ParentingIntro> {
         bottom: 0,
         child: Container(
           key: const ValueKey('parenting-intro'),
-          decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+          decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
           child: AScope(
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               Container(
@@ -96,7 +96,7 @@ class _ParentingIntroState extends ConsumerState<ParentingIntro> {
                 padding: EdgeInsets.fromLTRB(20, 8, 20, 24 + MediaQuery.paddingOf(context).bottom),
                 child: Gap(gap: 12, crossAxisAlignment: CrossAxisAlignment.center, children: [
                   Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-                    Text(pf('par_intro_step', {'n': _step + 1, 'total': total}), style: css(12, weight: FontWeight.w700, color: a.inkSoft)),
+                    Text(pf('par_intro_step', {'n': _step + 1, 'total': total}), style: css(12, weight: FontWeight.w600, color: a.inkSoft)),
                     Tap(
                       key: const ValueKey('par-intro-skip'),
                       label: pt('par_intro_skip'),
@@ -105,7 +105,7 @@ class _ParentingIntroState extends ConsumerState<ParentingIntro> {
                         constraints: const BoxConstraints(minHeight: 40),
                         padding: const EdgeInsets.symmetric(horizontal: 12),
                         alignment: Alignment.center,
-                        child: Text(pt('par_intro_skip'), style: css(13, weight: FontWeight.w800, color: a.inkSoft)),
+                        child: Text(pt('par_intro_skip'), style: css(13, weight: FontWeight.w600, color: a.inkSoft)),
                       ),
                     ),
                   ]),
@@ -113,10 +113,10 @@ class _ParentingIntroState extends ConsumerState<ParentingIntro> {
                     width: 72,
                     height: 72,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(24)),
+                    decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(22)),
                     child: Text(info?.emoji ?? '🧒', style: css(36, height: 1.2)),
                   ),
-                  Text(pt(info?.title ?? 'par_intro_band_title'), textAlign: TextAlign.center, style: css(20, weight: FontWeight.w800, em: -0.02, color: a.ink)),
+                  Text(pt(info?.title ?? 'par_intro_band_title'), textAlign: TextAlign.center, style: css(20, weight: FontWeight.w600, em: -0.01, color: a.ink)),
                   ConstrainedBox(
                     constraints: const BoxConstraints(maxWidth: 340),
                     child: Text(pt(info?.text ?? 'par_intro_band_text'), textAlign: TextAlign.center, style: css(14, height: 1.45, color: a.inkSoft)),
@@ -134,12 +134,8 @@ class _ParentingIntroState extends ConsumerState<ParentingIntro> {
                             child: Container(
                               constraints: const BoxConstraints(minHeight: 48),
                               alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                color: a.surface,
-                                borderRadius: BorderRadius.circular(16),
-                                border: Border.all(color: a.lineStrong, width: 1.5),
-                              ),
-                              child: Text(pt(bandKey(b)), style: css(14, weight: FontWeight.w800, color: a.ink)),
+                              decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(24)),
+                              child: Text(pt(bandKey(b)), style: css(14, weight: FontWeight.w600, color: a.coralText)),
                             ),
                           ),
                       ]),
@@ -163,10 +159,10 @@ class _ParentingIntroState extends ConsumerState<ParentingIntro> {
                       excludeSemantics: true,
                       onTap: () => last ? widget.onDone(null) : setState(() => _step += 1),
                       child: Container(
-                        constraints: const BoxConstraints(minHeight: 48),
+                        constraints: const BoxConstraints(minHeight: 52),
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999), boxShadow: a.coralShadow),
-                        child: Text(pt(last ? 'par_intro_start' : 'par_intro_next'), style: css(15, weight: FontWeight.w800, color: a.onCoral)),
+                        decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
+                        child: Text(pt(last ? 'par_intro_start' : 'par_intro_next'), style: css(15, weight: FontWeight.w600, color: a.onCoral)),
                       ),
                     ),
                 ]),

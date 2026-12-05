@@ -40,11 +40,11 @@ class SponsorEntry extends ConsumerWidget {
           child: Row(
             mainAxisSize: MainAxisSize.min,
             children: [
-              AIcon(AIcons.users, size: 14, color: a.accentInk),
+              AIcon(AIcons.users, size: 14, color: a.coralText),
               const SizedBox(width: 6),
               Text(
                 t['entry'] ?? '',
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: a.accentInk),
+                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: a.coralText),
               ),
             ],
           ),
@@ -181,7 +181,7 @@ class _SponsorSheetState extends ConsumerState<SponsorSheet> {
               children: [
                 Text(
                   _t['privacy_title'] ?? '',
-                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: a.ink),
+                  style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: a.ink),
                 ),
                 Text(_t['privacy_body'] ?? '', style: TextStyle(fontSize: 12, color: a.inkSoft)),
               ],
@@ -210,8 +210,8 @@ class _SponsorSheetState extends ConsumerState<SponsorSheet> {
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: a.surface,
-          borderRadius: BorderRadius.circular(18),
+          color: AV4.fieldFill(context, inCard: true),
+          borderRadius: BorderRadius.circular(22),
           border: Border.all(color: a.line),
         ),
         child: Row(
@@ -230,7 +230,7 @@ class _SponsorSheetState extends ConsumerState<SponsorSheet> {
                 children: [
                   Text(
                     title,
-                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: a.ink),
+                    style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: a.ink),
                   ),
                   Text(sub, style: TextStyle(fontSize: 12.5, color: a.inkSoft)),
                 ],
@@ -259,8 +259,8 @@ class _SponsorSheetState extends ConsumerState<SponsorSheet> {
               child: Container(
                 padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                 decoration: BoxDecoration(
-                  color: a.surface,
-                  borderRadius: BorderRadius.circular(16),
+                  color: AV4.fieldFill(context, inCard: true),
+                  borderRadius: BorderRadius.circular(22),
                   border: Border.all(color: a.line),
                 ),
                 child: Row(
@@ -268,7 +268,7 @@ class _SponsorSheetState extends ConsumerState<SponsorSheet> {
                     Expanded(
                       child: Text(
                         t['rel_$rel'] ?? rel,
-                        style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: a.ink),
+                        style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: a.ink),
                       ),
                     ),
                     AIcon(AIcons.chevronRight, size: 18, color: a.inkFaint, mirrorInRtl: true),
@@ -299,7 +299,7 @@ class _SponsorSheetState extends ConsumerState<SponsorSheet> {
                         children: [
                           Text(
                             t['partner_toggle'] ?? '',
-                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w700, color: a.ink),
+                            style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: a.ink),
                           ),
                           Text(t['partner_toggle_sub'] ?? '', style: TextStyle(fontSize: 11.5, color: a.inkSoft)),
                         ],
@@ -311,11 +311,11 @@ class _SponsorSheetState extends ConsumerState<SponsorSheet> {
                       height: 20,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: _partnerOffer ? a.peach2 : a.surface,
-                        borderRadius: BorderRadius.circular(4),
-                        border: Border.all(color: _partnerOffer ? a.peach2 : a.lineStrong, width: 1.5),
+                        color: _partnerOffer ? a.coral : a.surface,
+                        borderRadius: BorderRadius.circular(6),
+                        border: Border.all(color: _partnerOffer ? a.coral : a.lineStrong, width: 1.5),
                       ),
-                      child: _partnerOffer ? const AIcon(AIcons.check, size: 14, color: Color(0xFFFFFFFF)) : null,
+                      child: _partnerOffer ? AIcon(AIcons.check, size: 14, color: a.onCoral) : null,
                     ),
                   ],
                 ),
@@ -347,19 +347,19 @@ class _SponsorSheetState extends ConsumerState<SponsorSheet> {
               children: [
                 Text(
                   t['link_label'] ?? '',
-                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: a.inkSoft),
+                  style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, color: a.inkSoft),
                 ),
                 gap(6),
                 Row(
                   children: [
                     Expanded(
                       child: Container(
-                        height: 44,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
+                        height: 48,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
                         alignment: AlignmentDirectional.centerStart,
                         decoration: BoxDecoration(
-                          color: a.surface,
-                          borderRadius: BorderRadius.circular(12),
+                          color: AV4.fieldFill(context, inCard: true),
+                          borderRadius: BorderRadius.circular(24),
                           border: Border.all(color: a.line),
                         ),
                         child: Text(

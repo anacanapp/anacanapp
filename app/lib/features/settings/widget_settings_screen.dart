@@ -94,30 +94,29 @@ class _WidgetSettingsScreenState extends ConsumerState<WidgetSettingsScreen> {
     BoxDecoration cxCard({Gradient? grad}) => BoxDecoration(
           color: grad == null ? a.surface : null,
           gradient: grad,
-          border: Border.all(color: a.line),
-          borderRadius: BorderRadius.circular(a.radiusLg),
-          boxShadow: a.cardShadow,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: V4.cardShadow,
         );
     Widget row(String icon, Color bg, String title, String sub, String key, {bool premium = false}) => Padding(
           padding: const EdgeInsets.symmetric(vertical: 12),
           child: Row(children: <Widget>[
-            Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)), child: Text(icon, style: const TextStyle(fontSize: 20))),
-            const SizedBox(width: 12),
+            Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)), child: Text(icon, style: const TextStyle(fontSize: 20))),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                 Wrap(crossAxisAlignment: WrapCrossAlignment.center, children: <Widget>[
-                  Text(title, style: px(14, weight: FontWeight.w700, color: a.ink)),
+                  Text(title, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
                   if (premium && !isPremium)
                     Padding(
                       padding: const EdgeInsetsDirectional.only(start: 6),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                        decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
-                        child: Text('👑 ${t('premium_badge')}', style: px(12, weight: FontWeight.w800, color: a.accentInk)),
+                        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                        decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
+                        child: Text('👑 ${t('premium_badge')}', style: AV4.text(11, weight: FontWeight.w600, color: a.coralText)),
                       ),
                     ),
                 ]),
-                Padding(padding: const EdgeInsets.only(top: 1), child: Text(sub, style: px(12, color: a.inkSoft))),
+                Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub, style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context), height: 1.35))),
               ]),
             ),
             const SizedBox(width: 12),
@@ -125,29 +124,28 @@ class _WidgetSettingsScreenState extends ConsumerState<WidgetSettingsScreen> {
               key: ValueKey<String>('widget-$key'),
               semanticLabel: title,
               checked: _settings[key],
-              checkedColor: a.peach2,
+              checkedColor: a.coral,
               onChanged: (v) => _update(_settings.withValue(key, v)),
             ),
           ]),
         );
     final sizes = ['small', 'medium', 'large', 'lock'];
     final rows = [
-      row('🍼', a.peach1, t('show_feed'), t('show_feed_sub'), 'showFeed', premium: true),
+      row('🍼', a.coralSoft, t('show_feed'), t('show_feed_sub'), 'showFeed', premium: true),
       row('🌙', a.lav1, t('show_nap'), t('show_nap_sub'), 'showNap', premium: true),
       row('⚡', a.green1, t('show_actions'), t('show_actions_sub'), 'showActions', premium: true),
       row('🔒', a.blue1, t('privacy'), t('privacy_sub'), 'privacy'),
     ];
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Stack(children: <Widget>[
-          const Positioned(top: 0, left: 0, right: 0, child: ASky(clouds: 2)),
           SingleChildScrollView(
             child: Center(
               child: ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 448),
                 child: Padding(
-                  padding: const EdgeInsets.fromLTRB(18, 0, 18, 110),
+                  padding: const EdgeInsets.fromLTRB(20, 0, 20, 110),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                     V4TopBar(
                       title: t('settings_title'),
@@ -157,10 +155,10 @@ class _WidgetSettingsScreenState extends ConsumerState<WidgetSettingsScreen> {
                     ),
                     if (platform == 'web') Padding(padding: const EdgeInsets.only(bottom: 12), child: _CxWarn(t('native_only'))),
                     Container(
-                      padding: const EdgeInsets.all(16),
-                      decoration: cxCard(grad: LinearGradient(begin: const Alignment(-0.34, -0.94), end: const Alignment(0.34, 0.94), colors: <Color>[a.surface, a.surfaceSoft])),
+                      padding: const EdgeInsets.all(18),
+                      decoration: cxCard(),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-                        Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(cssUpper(t('preview')), style: px(11, weight: FontWeight.w800, color: a.inkSoft, ls: 0.07))),
+                        Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(cssUpper(t('preview')), style: AV4.text(11, weight: FontWeight.w600, color: a.inkSoft, ls: 0.06))),
                         FadeRise(
                           key: ValueKey<String>(_size),
                           dy: 0,
@@ -170,7 +168,7 @@ class _WidgetSettingsScreenState extends ConsumerState<WidgetSettingsScreen> {
                         const SizedBox(height: 14),
                         Container(
                           padding: const EdgeInsets.all(4),
-                          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+                          decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(26), border: Border.all(color: a.line)),
                           child: Row(children: <Widget>[
                             for (var i = 0; i < sizes.length; i++) ...<Widget>[
                               if (i > 0) const SizedBox(width: 4),
@@ -179,15 +177,15 @@ class _WidgetSettingsScreenState extends ConsumerState<WidgetSettingsScreen> {
                                   key: ValueKey<String>('widget-size-${sizes[i]}'),
                                   onTap: () => setState(() => _size = sizes[i]),
                                   child: Container(
-                                    constraints: const BoxConstraints(minHeight: 38),
+                                    constraints: const BoxConstraints(minHeight: 42),
                                     alignment: Alignment.center,
                                     padding: const EdgeInsets.symmetric(horizontal: 4),
                                     decoration: BoxDecoration(
                                       color: _size == sizes[i] ? a.surface : null,
-                                      borderRadius: BorderRadius.circular(12),
-                                      boxShadow: _size == sizes[i] ? const <BoxShadow>[BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8)] : null,
+                                      borderRadius: BorderRadius.circular(21),
+                                      boxShadow: _size == sizes[i] ? V4.cardShadow : null,
                                     ),
-                                    child: Text(t('sizes.${sizes[i]}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: px(13, weight: FontWeight.w700, color: _size == sizes[i] ? a.ink : a.inkSoft)),
+                                    child: Text(t('sizes.${sizes[i]}'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(13.5, weight: FontWeight.w600, color: _size == sizes[i] ? a.coralText : AV4.soft2(context))),
                                   ),
                                 ),
                               ),
@@ -197,8 +195,8 @@ class _WidgetSettingsScreenState extends ConsumerState<WidgetSettingsScreen> {
                       ]),
                     ),
                     Padding(
-                      padding: const EdgeInsets.fromLTRB(4, 22, 4, 8),
-                      child: Text(cssUpper(t('show_title')), style: px(12, weight: FontWeight.w800, color: a.inkSoft, ls: 0.05)),
+                      padding: const EdgeInsets.fromLTRB(2, 24, 2, 12),
+                      child: Semantics(header: true, child: Text(t('show_title'), style: AV4.text(18, weight: FontWeight.w600, color: a.onBg, ls: -0.01))),
                     ),
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
@@ -217,19 +215,22 @@ class _WidgetSettingsScreenState extends ConsumerState<WidgetSettingsScreen> {
                           child: Container(
                             padding: const EdgeInsets.all(16),
                             decoration: BoxDecoration(
-                              gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[a.peach1, a.surface]),
-                              borderRadius: BorderRadius.circular(a.radiusLg),
-                              boxShadow: a.cardShadow,
+                              color: AV4.dark(context) ? a.surface : null,
+                              gradient: AV4.dark(context) ? null : V4.heroGradient,
+                              borderRadius: BorderRadius.circular(28),
+                              boxShadow: V4.heroShadow,
                             ),
                             child: Row(children: <Widget>[
-                              Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(14)), child: AIcon(AIcons.crown, size: 18, color: a.accentInk)),
-                              const SizedBox(width: 12),
+                              Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: AV4.dark(context) ? a.coralSoft : a.surface, borderRadius: BorderRadius.circular(14)), child: AIcon(AIcons.crown, size: 20, color: a.coralText)),
+                              const SizedBox(width: 14),
                               Expanded(
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                                  Text(t('premium_title'), style: px(14, weight: FontWeight.w700, color: a.ink)),
-                                  Text(t('premium_note'), style: px(13, color: a.inkSoft, height: 1.45)),
+                                  Text(t('premium_title'), style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                                  Padding(padding: const EdgeInsets.only(top: 2), child: Text(t('premium_note'), style: AV4.text(13, color: AV4.soft2(context), height: 1.45))),
                                 ]),
                               ),
+                              const SizedBox(width: 8),
+                              AIcon(AIcons.chevronRight, size: 18, color: a.coralText, mirrorInRtl: true),
                             ]),
                           ),
                         ),
@@ -237,21 +238,21 @@ class _WidgetSettingsScreenState extends ConsumerState<WidgetSettingsScreen> {
                     Padding(
                       padding: const EdgeInsets.only(top: 12),
                       child: Container(
-                        padding: const EdgeInsets.all(16),
+                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                         decoration: cxCard(),
                         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                           Row(children: <Widget>[
-                            Container(width: 42, height: 42, alignment: Alignment.center, decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(14)), child: const Text('💡', style: TextStyle(fontSize: 20))),
-                            const SizedBox(width: 12),
-                            Expanded(child: Text(t('how_title'), style: px(14, weight: FontWeight.w700, color: a.ink))),
+                            Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(14)), child: const Text('💡', style: TextStyle(fontSize: 20))),
+                            const SizedBox(width: 14),
+                            Expanded(child: Text(t('how_title'), style: AV4.text(15, weight: FontWeight.w600, color: a.ink))),
                             AButton(key: const ValueKey<String>('widget-how'), variant: AButtonVariant.ghost, size: AButtonSize.sm, onPressed: () => setState(() => _how = !_how), child: Text(t('show'))),
                           ]),
                           if (_how)
                             Padding(
                               padding: const EdgeInsetsDirectional.fromSTEB(20, 10, 0, 0),
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                                Text('1. ${platform == 'android' ? t('how_android') : t('how_ios')}', style: px(13.5, color: a.ink, height: 1.45)),
-                                if (platform != 'android') Padding(padding: const EdgeInsets.only(top: 6), child: Text('2. ${t('how_lock')}', style: px(13.5, color: a.ink, height: 1.45))),
+                                Text('1. ${platform == 'android' ? t('how_android') : t('how_ios')}', style: AV4.text(13.5, color: a.bodyText, height: 1.5)),
+                                if (platform != 'android') Padding(padding: const EdgeInsets.only(top: 6), child: Text('2. ${t('how_lock')}', style: AV4.text(13.5, color: a.bodyText, height: 1.5))),
                               ]),
                             ),
                         ]),
@@ -274,8 +275,8 @@ class _CxWarn extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(color: context.a.yellow1, borderRadius: BorderRadius.circular(18)),
-        child: Text(text, style: px(12.5, color: context.a.warnInk, height: 1.45)),
+        decoration: BoxDecoration(color: context.a.yellow1, borderRadius: BorderRadius.circular(24)),
+        child: Text(text, style: AV4.text(13, weight: FontWeight.w500, color: context.a.warnInk, height: 1.45)),
       );
 }
 
@@ -312,7 +313,7 @@ class WidgetPreview extends StatelessWidget {
           gradient: const LinearGradient(begin: Alignment(-0.17, -1), end: Alignment(0.17, 1), colors: <Color>[Color(0xFFF7A99B), Color(0xFFD58FBD), Color(0xFF7D74C9)], stops: <double>[0, 0.55, 1]),
         ),
         child: Column(children: <Widget>[
-          Text('14:10', style: st(54, w: FontWeight.w700, color: _white, h: 1)),
+          Text('14:10', style: st(54, w: FontWeight.w600, color: _white, h: 1)),
           const SizedBox(height: 12),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
             Container(width: 62, height: 62, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0x40FFFFFF), shape: BoxShape.circle), child: Text(bump ? '🌽' : '🌙', style: const TextStyle(fontSize: 24))),
@@ -324,15 +325,15 @@ class WidgetPreview extends StatelessWidget {
               child: DefaultTextStyle.merge(
                 style: st(12, color: _white, h: 1.3),
                 child: settings.privacy
-                    ? Text('Anacan', style: st(12, w: FontWeight.w700, color: _white, h: 1.3))
+                    ? Text('Anacan', style: st(12, w: FontWeight.w600, color: _white, h: 1.3))
                     : premium && !bump
                         ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                            Text('🍼 1:40', style: st(12, w: FontWeight.w700, color: _white, h: 1.3)),
+                            Text('🍼 1:40', style: st(12, w: FontWeight.w600, color: _white, h: 1.3)),
                             Text(t('sides.left')),
                             Text('${t('next_nap')} 14:35'),
                           ])
                         : Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                            Text(title, style: st(12, w: FontWeight.w700, color: _white, h: 1.3)),
+                            Text(title, style: st(12, w: FontWeight.w600, color: _white, h: 1.3)),
                             Text(bump ? t('baby_size').replaceAll('{fruit}', '🌽') : ''),
                           ]),
               ),
@@ -350,8 +351,8 @@ class WidgetPreview extends StatelessWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
           Text(bump ? '🌽' : '👶', style: const TextStyle(fontSize: 34)),
           const Spacer(),
-          Text(bump ? t('trimester').replaceAll('{n}', '2').toUpperCase() : trInline('WidgetSettingsScreen.tsx', 'MURAD'), style: st(10, w: FontWeight.w800, color: _berry)),
-          Text(title, style: st(18, w: FontWeight.w800, h: 1.15)),
+          Text(bump ? t('trimester').replaceAll('{n}', '2').toUpperCase() : trInline('WidgetSettingsScreen.tsx', 'MURAD'), style: st(10, w: FontWeight.w600, color: _berry)),
+          Text(title, style: st(18, w: FontWeight.w600, h: 1.15)),
         ]),
       );
     }
@@ -360,8 +361,8 @@ class WidgetPreview extends StatelessWidget {
             padding: const EdgeInsets.all(10),
             decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(16)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-              Text(label, style: st(9.5, w: FontWeight.w800, color: fg)),
-              Text(value, style: st(17, w: FontWeight.w700)),
+              Text(label, style: st(9.5, w: FontWeight.w600, color: fg)),
+              Text(value, style: st(17, w: FontWeight.w600)),
               Text(sub, style: st(11, color: _muted)),
             ]),
           ),
@@ -371,7 +372,7 @@ class WidgetPreview extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 9),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
-            child: Text(text, style: st(12, w: FontWeight.w800, color: fg)),
+            child: Text(text, style: st(12, w: FontWeight.w600, color: fg)),
           ),
         );
     return Container(
@@ -384,15 +385,15 @@ class WidgetPreview extends StatelessWidget {
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-              Text(trInline('WidgetSettingsScreen.tsx', settings.privacy ? 'ANACAN' : 'NURAY'), style: st(10, w: FontWeight.w800, color: _berry)),
-              Text(settings.privacy ? '' : t('baby_months').replaceAll('{m}', '3').replaceAll('{d}', '12'), style: st(16, w: FontWeight.w700)),
+              Text(trInline('WidgetSettingsScreen.tsx', settings.privacy ? 'ANACAN' : 'NURAY'), style: st(10, w: FontWeight.w600, color: _berry)),
+              Text(settings.privacy ? '' : t('baby_months').replaceAll('{m}', '3').replaceAll('{d}', '12'), style: st(16, w: FontWeight.w600)),
             ]),
           ),
           if (!premium)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
               decoration: BoxDecoration(color: _coral, borderRadius: BorderRadius.circular(999)),
-              child: Text('🔒 ${t('premium_badge').toUpperCase()}', style: st(9, w: FontWeight.w800, color: _white)),
+              child: Text('🔒 ${t('premium_badge').toUpperCase()}', style: st(9, w: FontWeight.w600, color: _white)),
             ),
         ]),
         Row(children: <Widget>[
@@ -405,8 +406,8 @@ class WidgetPreview extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
             decoration: BoxDecoration(color: _white, borderRadius: BorderRadius.circular(14)),
             child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: <Widget>[
-              Text(t('today').toUpperCase(), style: st(12, w: FontWeight.w700, color: _muted)),
-              Text('🍼 6 · 😴 9:20 · 🧷 5', style: st(12, w: FontWeight.w700)),
+              Text(t('today').toUpperCase(), style: st(12, w: FontWeight.w600, color: _muted)),
+              Text('🍼 6 · 😴 9:20 · 🧷 5', style: st(12, w: FontWeight.w600)),
             ]),
           ),
         if (!premium)
@@ -414,7 +415,7 @@ class WidgetPreview extends StatelessWidget {
             padding: const EdgeInsets.symmetric(vertical: 11),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: _coral, borderRadius: BorderRadius.circular(14)),
-            child: Text('🔒 ${t('premium_locked_title')}', style: st(13, w: FontWeight.w800, color: _white)),
+            child: Text('🔒 ${t('premium_locked_title')}', style: st(13, w: FontWeight.w600, color: _white)),
           )
         else if (settings.showActions)
           Row(children: <Widget>[

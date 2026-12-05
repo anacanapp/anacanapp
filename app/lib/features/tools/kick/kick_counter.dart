@@ -282,15 +282,16 @@ class _KickCounterState extends ConsumerState<KickCounter> {
             const SizedBox(height: 8),
             PTap(
               onTap: () => ref.read(safetyCallLauncherProvider)(Uri(scheme: 'tel', path: emergency)),
+              // v4 soft pill: coral tint, #C4262E 13px w600, height 40.
               child: Container(
-                height: 34,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(20)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  AIcon(AIcons.phone, size: 13, strokeWidth: 2.2, color: a.accentInk),
-                  const SizedBox(width: 6),
+                  AIcon(AIcons.phone, size: 15, strokeWidth: 1.8, color: a.coralText),
+                  const SizedBox(width: 8),
                   Text(formatTr('weaning_call_emergency', 'Təcili yardım: {emergency}', {'emergency': emergency}),
-                      style: px(11.5, weight: FontWeight.w700, color: a.accentInk)),
+                      style: px(13, weight: FontWeight.w600, color: a.coralText, height: 1.2)),
                 ]),
               ),
             ),
@@ -312,15 +313,12 @@ class _KickCounterState extends ConsumerState<KickCounter> {
             setState(() => _selectedPosition = value);
             _syncPosition();
           },
+          // v4 big choice button: height 48, pill, selected #D93A40 / white, else soft bg / #C4262E.
           child: Container(
-            height: 40,
+            height: 48,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              color: on ? a.peach1 : a.surface,
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: on ? a.peach2 : a.lineStrong, width: on ? 2 : 1),
-            ),
-            child: Text(label, style: px(13, weight: FontWeight.w700, color: on ? a.accentInk : a.inkSoft)),
+            decoration: BoxDecoration(color: on ? a.coral : a.surfaceSoft, borderRadius: BorderRadius.circular(24)),
+            child: Text(label, style: px(14, weight: FontWeight.w600, color: on ? a.onCoral : a.coralText, height: 1.2)),
           ),
         ),
       );
@@ -338,20 +336,22 @@ class _KickCounterState extends ConsumerState<KickCounter> {
             _syncPosition();
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+            height: 36,
+            padding: const EdgeInsets.symmetric(horizontal: 14),
+            decoration: BoxDecoration(color: _trackPosition ? a.peach1 : a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Container(
-                width: 12,
-                height: 12,
+                width: 14,
+                height: 14,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: _trackPosition ? a.peach2 : null,
-                  border: Border.all(color: _trackPosition ? a.peach2 : a.inkFaint),
+                  color: _trackPosition ? a.coral : null,
+                  border: Border.all(color: _trackPosition ? a.coral : a.lineStrong, width: 1.5),
                 ),
               ),
-              const SizedBox(width: 6),
-              Text(tr('kickcounter_position_toggle_label', 'Mövqeyə görə qeyd et'), style: px(11.5, weight: FontWeight.w600, color: a.inkSoft)),
+              const SizedBox(width: 8),
+              Text(tr('kickcounter_position_toggle_label', 'Mövqeyə görə qeyd et'),
+                  style: px(13, weight: FontWeight.w600, color: _trackPosition ? a.coralText : a.inkSoft, height: 1.2)),
             ]),
           ),
         ),
@@ -489,14 +489,14 @@ class _KickButtonState extends State<_KickButton> with SingleTickerProviderState
         onTap: widget.onTap,
         child: Container(
           key: const ValueKey('kick-button'),
-          width: 144,
-          height: 144,
+          width: 150,
+          height: 150,
           clipBehavior: Clip.antiAlias,
+          // v4: coral-tint circle with a 10px pink ring, no gradient.
           decoration: BoxDecoration(
             shape: BoxShape.circle,
-            gradient: a.gradPeach,
-            // `boxShadow: '0 18px 32px -14px rgba(255, 157, 99, 0.7)'` (KickCounter.tsx inline literal)
-            boxShadow: const [BoxShadow(color: Color(0xB3FF9D63), offset: Offset(0, 18), blurRadius: 32, spreadRadius: -14)],
+            color: a.peach1,
+            border: Border.all(color: a.pink1, width: 10, strokeAlign: BorderSide.strokeAlignInside),
           ),
           child: Stack(alignment: Alignment.center, children: [
             if (widget.active)
@@ -506,16 +506,15 @@ class _KickButtonState extends State<_KickButton> with SingleTickerProviderState
                   scale: 1 + _ping.value,
                   child: Opacity(
                     opacity: 1 - _ping.value,
-                    // `background: rgba(255,255,255,0.3)` (inline literal)
-                    child: Container(decoration: const BoxDecoration(shape: BoxShape.circle, color: Color(0x4DFFFFFF))),
+                    child: Container(decoration: BoxDecoration(shape: BoxShape.circle, color: a.coral.withValues(alpha: 0.12))),
                   ),
                 ),
               ),
             Column(mainAxisSize: MainAxisSize.min, children: [
-              Padding(padding: const EdgeInsets.only(bottom: 2), child: AIcon(AIcons.footprints, size: 44, strokeWidth: 1.8, color: a.accentInk)),
+              Padding(padding: const EdgeInsets.only(bottom: 2), child: AIcon(AIcons.footprints, size: 36, strokeWidth: 1.7, color: a.coralText)),
               Text('${widget.kicks}',
                   key: const ValueKey('kick-count'),
-                  style: context.aText.heading(px(44, weight: FontWeight.w800, color: a.accentInk, height: 1.1))),
+                  style: context.aText.heading(px(44, weight: FontWeight.w700, color: a.accentInk, height: 1.1, ls: -0.02))),
             ]),
           ]),
         ),

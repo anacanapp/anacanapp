@@ -70,13 +70,13 @@ class PartnerFlowStatusCard extends ConsumerWidget {
                     Row(children: [
                       Text(phase.emoji, style: const TextStyle(fontSize: 24, height: 32 / 24)),
                       const SizedBox(width: 8),
-                      Flexible(child: Text(phase.label, style: t(20, weight: FontWeight.w700, height: 28 / 20))),
+                      Flexible(child: Text(phase.label, style: t(20, weight: FontWeight.w600, height: 28 / 20))),
                     ]),
                   ]),
                 ),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
                   Text(tr('partnerflowstatuscard_tsikl_gunu_b9e250', 'Tsikl günü'), style: t(10, alpha: 0.7)),
-                  Text('${info.dayInCycle}', style: t(30, weight: FontWeight.w700, height: 36 / 30)),
+                  Text('${info.dayInCycle}', style: t(30, weight: FontWeight.w600, height: 36 / 30)),
                 ]),
               ]),
               const SizedBox(height: 12),
@@ -85,7 +85,7 @@ class PartnerFlowStatusCard extends ConsumerWidget {
                   child: box(Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     const AIcon(AIcons.calendar, size: 16, color: white),
                     const SizedBox(height: 4),
-                    Text('$days', style: t(16, weight: FontWeight.w700, height: 24 / 16)),
+                    Text('$days', style: t(16, weight: FontWeight.w600, height: 24 / 16)),
                     Text(tr('partnerflowstatuscard_novbeti_perioda_94038c', 'növbəti perioda'), style: t(10, alpha: 0.7)),
                   ])),
                 ),
@@ -95,7 +95,7 @@ class PartnerFlowStatusCard extends ConsumerWidget {
                     AIcon(info.isFertileDay ? AIcons.sparkles : AIcons.heart, size: 16, color: white),
                     const SizedBox(height: 4),
                     Text(info.isFertileDay ? tr('partnerflowstatuscard_fertil_f123bc', 'Fertil') : tr('common_normal', 'Normal'),
-                        style: t(16, weight: FontWeight.w700, height: 24 / 16)),
+                        style: t(16, weight: FontWeight.w600, height: 24 / 16)),
                     Text(info.isFertileDay ? tr('partnerflowstatuscard_reproduktiv_dovr_15efae', 'reproduktiv dövr') : tr('partnerflowstatuscard_gun_54e78d', 'gün'),
                         style: t(10, alpha: 0.7)),
                   ])),

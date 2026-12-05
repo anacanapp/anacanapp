@@ -109,13 +109,13 @@ class _ParentingHomeCardState extends ConsumerState<ParentingHomeCard> {
     }
 
     final a = context.a;
-    BoxDecoration card() => BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow);
+    BoxDecoration card() => BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow);
     Widget icon(String emoji) => Container(
-          width: 30,
-          height: 30,
+          width: 36,
+          height: 36,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(10)),
-          child: Text(emoji, style: css(16, height: 1.2)),
+          decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(12)),
+          child: Text(emoji, style: css(18, height: 1.2)),
         );
     return Padding(
       key: const ValueKey('parenting-home-card'),
@@ -131,20 +131,20 @@ class _ParentingHomeCardState extends ConsumerState<ParentingHomeCard> {
                 scale: 0.98,
                 onTap: openProgramme,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: card(),
                   child: Row(children: [
                     icon(running.programme.emoji),
                     const SizedBox(width: 10),
                     Expanded(
                       child: Gap(gap: 1, crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(pf('par_home_continue', {'title': running.programme.title}), style: css(13.5, weight: FontWeight.w800, height: 1.3, color: a.ink)),
+                        Text(pf('par_home_continue', {'title': running.programme.title}), style: css(13.5, weight: FontWeight.w600, height: 1.3, color: a.ink)),
                         Text(
                           pf('par_home_day', {
                             'n': (running.progress.done.length + 1).clamp(0, running.programme.days.length),
                             'total': running.programme.days.length,
                           }),
-                          style: css(12, weight: FontWeight.w700, color: a.coralText),
+                          style: css(12, weight: FontWeight.w600, color: a.coralText),
                         ),
                       ]),
                     ),
@@ -172,31 +172,31 @@ class _ParentingHomeCardState extends ConsumerState<ParentingHomeCard> {
                   child: Opacity(opacity: 0.7, child: Container(width: 108, height: 108, decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle))),
                 ),
                 Padding(
-                  padding: const EdgeInsets.fromLTRB(16, 14, 16, 13),
+                  padding: const EdgeInsets.all(18),
                   child: Gap(gap: 6, crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Row(children: [
                       icon('🤝'),
                       const SizedBox(width: 8),
                       Expanded(
                         child: Text(tr('dash_parenting_eyebrow', 'Tərbiyə · Günün məsləhəti').toUpperCase(),
-                            style: css(11.5, weight: FontWeight.w800, height: 1.25, em: 0.03, color: a.coralText)),
+                            style: css(11.5, weight: FontWeight.w600, height: 1.25, em: 0.06, color: a.coralText)),
                       ),
                       const SizedBox(width: 8),
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-                        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.line)),
-                        child: Text(pt(bandKey(today.band)), style: css(10.5, weight: FontWeight.w800, color: a.inkSoft)),
+                        decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
+                        child: Text(pt(bandKey(today.band)), style: css(11, weight: FontWeight.w600, color: a.inkSoft)),
                       ),
                     ]),
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(today.tip.title, style: css(15, weight: FontWeight.w800, height: 1.3, em: -0.01, color: a.ink)),
+                      child: Text(today.tip.title, style: css(17, weight: FontWeight.w600, height: 1.3, em: -0.01, color: a.ink)),
                     ),
                     Text(today.tip.text, maxLines: 2, overflow: TextOverflow.ellipsis, style: css(12.5, height: 1.45, color: a.inkSoft)),
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text(pt('par_see_all'), style: css(12.5, weight: FontWeight.w800, color: a.coralText)),
+                        Text(pt('par_see_all'), style: css(12.5, weight: FontWeight.w600, color: a.coralText)),
                         const SizedBox(width: 2),
                         AIcon(AIcons.chevronRight, size: 14, color: a.coralText, mirrorInRtl: true),
                       ]),

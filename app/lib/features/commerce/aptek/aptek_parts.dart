@@ -58,7 +58,7 @@ class QtyStepper extends StatelessWidget {
             child: Text(
               '$value',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: small ? 13.5 : 15, fontWeight: FontWeight.w700, color: a.ink, fontFeatures: tabularFigures),
+              style: TextStyle(fontSize: small ? 13.5 : 15, fontWeight: FontWeight.w600, color: a.ink, fontFeatures: tabularFigures),
             ),
           ),
           const SizedBox(width: 2),
@@ -94,7 +94,7 @@ class AptekProductCard extends StatelessWidget {
             : null);
     final card = Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: a.cardShadow),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: V4.cardShadow),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -162,7 +162,7 @@ class AptekProductCard extends StatelessWidget {
                               formatAzn(product.price),
                               style: TextStyle(
                                 fontSize: 16,
-                                fontWeight: FontWeight.w800,
+                                fontWeight: FontWeight.w600,
                                 letterSpacing: -0.32,
                                 height: 1.15,
                                 color: a.ink,
@@ -234,7 +234,7 @@ class _OffBadge extends StatelessWidget {
       decoration: BoxDecoration(color: a.coralStrong, borderRadius: BorderRadius.circular(8)),
       child: Text(
         '−$off%',
-        style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w700, color: a.onCoral, fontFeatures: tabularFigures),
+        style: TextStyle(fontSize: fontSize, fontWeight: FontWeight.w600, color: a.onCoral, fontFeatures: tabularFigures),
       ),
     );
   }
@@ -314,7 +314,7 @@ class AptekBundleCard extends StatelessWidget {
     final (bg, _) = toneColors(context, bundle.tone ?? 'c-peach');
     final card = Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: a.cardShadow),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: V4.cardShadow),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -349,7 +349,7 @@ class AptekBundleCard extends StatelessWidget {
           const SizedBox(height: 4),
           Text(
             title.startsWith('bundle_') ? bundle.id : title,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, color: a.ink),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: a.ink),
           ),
           const SizedBox(height: 4),
           Text(ap('bundle_${bundle.id}_d'), style: context.aText.a3Meta),
@@ -360,7 +360,7 @@ class AptekBundleCard extends StatelessWidget {
             children: [
               Text(
                 formatAzn((sum * (100 - pct)).round() / 100),
-                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w800, color: a.ink, fontFeatures: tabularFigures),
+                style: TextStyle(fontSize: 17, fontWeight: FontWeight.w600, color: a.ink, fontFeatures: tabularFigures),
               ),
               Text(
                 formatAzn(sum),
@@ -418,7 +418,7 @@ class AptekOfferCard extends StatelessWidget {
           color: a.surface,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: a.green2),
-          boxShadow: a.cardShadow,
+          boxShadow: V4.cardShadow,
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -440,7 +440,7 @@ class AptekOfferCard extends StatelessWidget {
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(
                           title,
-                          style: TextStyle(fontWeight: FontWeight.w700, color: a.ink),
+                          style: TextStyle(fontWeight: FontWeight.w600, color: a.ink),
                         ),
                       ),
                       Padding(

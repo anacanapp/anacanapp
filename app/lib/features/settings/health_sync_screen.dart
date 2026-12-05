@@ -221,13 +221,13 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
               key: key,
               onTap: onTap,
               child: Container(
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 14),
-                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.lineStrong)),
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 16),
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: V4.cardShadow),
                 child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                  spin ? ALoader(size: 14, color: a.ink) : AIcon(icon, size: 14, color: a.ink),
+                  spin ? ALoader(size: 14, color: a.coralText) : AIcon(icon, size: 15, color: a.coralText),
                   const SizedBox(width: 6),
-                  Flexible(child: ExcludeSemantics(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(13, weight: FontWeight.w700, color: a.ink)))),
+                  Flexible(child: ExcludeSemantics(child: Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(13, weight: FontWeight.w600, color: a.coralText)))),
                 ]),
               ),
             ),
@@ -236,21 +236,21 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
     Widget hint(String title, String body, List<Widget> actions) => Container(
           width: double.infinity,
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(a.radiusMd)),
+          decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(24)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title, style: px(14, weight: FontWeight.w700, color: a.warnInk))),
-            Text(body, style: px(13, color: a.warnSoft, height: 1.45)),
+            Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title, style: AV4.text(15, weight: FontWeight.w600, color: a.warnInk))),
+            Text(body, style: AV4.text(13, color: a.warnSoft, height: 1.45)),
             const SizedBox(height: 12),
             Wrap(spacing: 8, runSpacing: 8, children: actions),
           ]),
         );
     Widget sectionTitle(String text) => Padding(
-          padding: const EdgeInsets.fromLTRB(4, 22, 4, 8),
-          child: Text(cssUpper(text), style: px(12, weight: FontWeight.w800, color: a.inkSoft, ls: 0.05)),
+          padding: const EdgeInsets.fromLTRB(2, 24, 2, 12),
+          child: Semantics(header: true, child: Text(text, style: AV4.text(18, weight: FontWeight.w600, color: a.onBg, ls: -0.01, height: 1.25))),
         );
-    Widget listIcon(AIconData icon, Color bg, Color ink, {double size = 17}) => AListIcon(background: bg, foreground: ink, child: AIcon(icon, size: size));
-    Widget cta(String text, AIconData icon, VoidCallback? onTap, {double height = 48, Key? key}) => Opacity(
-          opacity: onTap == null ? 0.6 : 1,
+    Widget listIcon(AIconData icon, Color bg, Color ink, {double size = 20}) => AListIcon(background: bg, foreground: ink, child: AIcon(icon, size: size));
+    Widget cta(String text, AIconData icon, VoidCallback? onTap, {double height = 52, Key? key}) => Opacity(
+          opacity: onTap == null ? 0.45 : 1,
           child: Semantics(
             button: true,
             label: text,
@@ -259,11 +259,11 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
               onTap: onTap,
               child: Container(
                 height: height,
-                decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(height / 2)),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-                  AIcon(icon, size: 16, strokeWidth: 2.2, color: const Color(0xFFFFFFFF)),
-                  const SizedBox(width: 6),
-                  ExcludeSemantics(child: Text(text, style: x.aCtaBtn)),
+                  AIcon(icon, size: 17, strokeWidth: 2, color: a.onCoral),
+                  const SizedBox(width: 8),
+                  ExcludeSemantics(child: Text(text, style: AV4.text(15, weight: FontWeight.w600, color: a.onCoral, height: 1))),
                 ]),
               ),
             ),
@@ -275,16 +275,16 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
       content.add(ACard(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 28),
         child: Column(children: <Widget>[
-          Padding(padding: const EdgeInsets.only(bottom: 10), child: AIcon(AIcons.heartPulse, size: 34, color: a.inkFaint)),
-          Text(t('web_title'), textAlign: TextAlign.center, style: x.aListTitle.copyWith(fontSize: 15)),
-          Padding(padding: const EdgeInsets.only(top: 4), child: Text(t('web_desc'), textAlign: TextAlign.center, style: x.aListSub)),
+          Padding(padding: const EdgeInsets.only(bottom: 12), child: V4IconTile(icon: AIcons.heartPulse, size: 56, radius: 18, iconSize: 26, tint: a.green1, ink: a.greenInk)),
+          Text(t('web_title'), textAlign: TextAlign.center, style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
+          Padding(padding: const EdgeInsets.only(top: 4), child: Text(t('web_desc'), textAlign: TextAlign.center, style: AV4.text(13, color: AV4.soft2(context), height: 1.45))),
         ]),
       ));
     } else {
       if (hcMissing) {
         content.add(enter(ACard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-            Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(t('install_desc'), style: x.aListSub)),
+            Padding(padding: const EdgeInsets.only(bottom: 12), child: Text(t('install_desc'), style: AV4.text(13, color: AV4.soft2(context), height: 1.45))),
             cta(t('install_btn'), AIcons.download, () => unawaited(s.installHealthConnect()), key: const ValueKey<String>('health-install')),
           ]),
         )));
@@ -298,13 +298,13 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
                 height: 56,
                 margin: const EdgeInsets.only(bottom: 12),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: a.gradGreen, borderRadius: BorderRadius.circular(18)),
+                decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(18)),
                 child: AIcon(AIcons.heartPulse, size: 26, color: a.greenInk),
               ),
             ),
-            Text(t('intro'), textAlign: TextAlign.center, style: x.aListSub),
+            Text(t('intro'), textAlign: TextAlign.center, style: AV4.text(13, color: AV4.soft2(context), height: 1.45)),
             _Directions(t: t, platformName: _platformName, mindful: s.mindfulnessSupported()),
-            cta(_connecting ? t('connecting') : fill(t('connect_btn'), {'platform': _platformName}), AIcons.link2, _connecting ? null : _connect, height: 50, key: const ValueKey<String>('health-connect')),
+            cta(_connecting ? t('connecting') : fill(t('connect_btn'), {'platform': _platformName}), AIcons.link2, _connecting ? null : _connect, height: 52, key: const ValueKey<String>('health-connect')),
           ]),
         )));
       } else if (noAccess) {
@@ -322,30 +322,32 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
                 loading: daily.isLoading,
                 child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
                   AIcon(AIcons.footprints, size: 14, color: a.greenInk),
-                  Text(daily.isLoading ? '…' : number(todaySteps), style: px(22, weight: FontWeight.w800, color: a.ink, ls: -0.02, height: 1.1)),
-                  Text(t('steps'), style: px(11.5, color: a.inkSoft)),
+                  Text(daily.isLoading ? '…' : number(todaySteps), style: AV4.text(24, weight: FontWeight.w700, color: a.ink, ls: -0.02, height: 1.1)),
+                  Text(t('steps'), style: AV4.text(12, weight: FontWeight.w500, color: a.inkSoft)),
                 ]),
               ),
               const SizedBox(width: 18),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                  Text(cssUpper(t('today')), style: px(12, weight: FontWeight.w700, color: a.inkFaint, ls: 0.04)),
+                  Text(cssUpper(t('today')), style: AV4.text(11, weight: FontWeight.w600, color: a.inkSoft, ls: 0.06)),
                   Padding(
                     padding: const EdgeInsets.only(top: 4),
                     child: todaySteps >= kStepGoal
-                        ? Text(t('goal_done'), style: px(13.5, weight: FontWeight.w700, color: a.greenInk, height: 1.4))
-                        : Text(fill(t('goal'), {'goal': number(kStepGoal)}), style: px(13.5, color: a.inkSoft, height: 1.4)),
+                        ? Text(t('goal_done'), style: AV4.text(14, weight: FontWeight.w600, color: a.greenInk, height: 1.4))
+                        : Text(fill(t('goal'), {'goal': number(kStepGoal)}), style: AV4.text(14, color: a.bodyText, height: 1.4)),
                   ),
                 ]),
               ),
             ]),
             const SizedBox(height: 14),
             Row(children: <Widget>[
-              _Stat(value: number(avgSteps), label: t('avg7')),
-              const SizedBox(width: 8),
-              _Stat(value: '${workouts.length}', label: t('workouts7')),
-              const SizedBox(width: 8),
-              s.mindfulnessSupported() ? _Stat(value: '$weekMindful', label: t('mindful7')) : _Stat(value: '$activeMinutes', label: t('active7')),
+              _Stat(value: number(avgSteps), label: t('avg7'), tint: a.green1, ink: a.greenInk),
+              const SizedBox(width: 10),
+              _Stat(value: '${workouts.length}', label: t('workouts7'), tint: a.blue1, ink: a.blueInk),
+              const SizedBox(width: 10),
+              s.mindfulnessSupported()
+                  ? _Stat(value: '$weekMindful', label: t('mindful7'), tint: a.lav1, ink: a.lavInk)
+                  : _Stat(value: '$activeMinutes', label: t('active7'), tint: a.lav1, ink: a.lavInk),
             ]),
           ]),
         )));
@@ -370,7 +372,7 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
                     child: Row(children: <Widget>[
-                      Expanded(child: Text(t('week_title'), style: x.heading(x.aCardTitle))),
+                      Expanded(child: Text(t('week_title'), style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01))),
                       AIconBtn(size: 34, semanticLabel: t('refresh'), onTap: _refresh, icon: daily.isFetching ? ALoader(size: 15, color: a.ink) : const AIcon(AIcons.refreshCw, size: 15)),
                     ]),
                   ),
@@ -385,7 +387,7 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
                           textAlign: TextAlign.center,
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: px(10, weight: steps[i].date == today ? FontWeight.w800 : FontWeight.w400, color: steps[i].date == today ? a.ink : a.inkFaint),
+                          style: AV4.text(11, weight: steps[i].date == today ? FontWeight.w600 : FontWeight.w500, color: steps[i].date == today ? a.coralText : a.onBgFaint),
                         ),
                       ),
                     ],
@@ -424,7 +426,7 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
           child: Column(children: <Widget>[
             _SwitchRow(
               first: true,
-              icon: listIcon(AIcons.scale, a.blue1, a.blueInk, size: 16),
+              icon: listIcon(AIcons.scale, a.blue1, a.blueInk),
               title: t('vitals_title'),
               desc: t('vitals_desc'),
               switchKey: 'health-vitals',
@@ -444,7 +446,7 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
               ),
             if (showCycle)
               _SwitchRow(
-                icon: listIcon(AIcons.droplet, a.pink1, a.pinkInk, size: 16),
+                icon: listIcon(AIcons.droplet, a.pink1, a.pinkInk),
                 title: t('cycle_title'),
                 desc: t('cycle_desc'),
                 switchKey: 'health-cycle',
@@ -477,8 +479,8 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
                   decoration: BoxDecoration(border: Border(top: BorderSide(color: a.line))),
                   child: Row(children: <Widget>[
                     listIcon(AIcons.link2, a.pink1, a.pinkInk),
-                    const SizedBox(width: 13),
-                    Text(t('disconnect'), style: x.aListTitle.copyWith(fontSize: 14, color: a.pinkInk)),
+                    const SizedBox(width: 14),
+                    Text(t('disconnect'), style: AV4.text(15, weight: FontWeight.w600, color: a.bad)),
                   ]),
                 ),
               ),
@@ -494,7 +496,7 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
               Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.shieldCheck, size: 15, color: a.inkSoft)),
               const SizedBox(width: 8),
-              Expanded(child: Text(t('privacy'), style: px(12, color: a.inkSoft, height: 1.55))),
+              Expanded(child: Text(t('privacy'), style: AV4.text(12.5, color: AV4.soft2(context), height: 1.5))),
             ]),
           ),
         ),
@@ -503,9 +505,8 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Stack(children: <Widget>[
-          const Positioned(top: 0, left: 0, right: 0, child: ASky()),
           SingleChildScrollView(
             padding: const EdgeInsets.only(bottom: 96),
             child: Center(
@@ -570,12 +571,13 @@ class _Status extends StatelessWidget {
     };
     return Container(
       key: const ValueKey<String>('health-status'),
-      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
+      height: 28,
+      padding: const EdgeInsets.symmetric(horizontal: 12),
       decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
         Container(width: 8, height: 8, decoration: BoxDecoration(color: dot, shape: BoxShape.circle)),
         const SizedBox(width: 6),
-        Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(12, weight: FontWeight.w700, color: fg))),
+        Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(12, weight: FontWeight.w600, color: fg))),
       ]),
     );
   }
@@ -591,14 +593,14 @@ class _Directions extends StatelessWidget {
     final a = context.a;
     Widget dir(AIconData icon, Color bg, Color fg, String title, String body) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
+          decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: a.line)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)), child: AIcon(icon, size: 17, color: fg)),
-            const SizedBox(width: 12),
+            Container(width: 44, height: 44, alignment: Alignment.center, decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)), child: AIcon(icon, size: 20, color: fg)),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                Text(title, style: px(13.5, weight: FontWeight.w700, color: a.ink)),
-                Padding(padding: const EdgeInsets.only(top: 2), child: Text(body, style: px(12.5, color: a.inkSoft, height: 1.4))),
+                Text(title, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                Padding(padding: const EdgeInsets.only(top: 2), child: Text(body, style: AV4.text(12.5, color: AV4.soft2(context), height: 1.4))),
               ]),
             ),
           ]),
@@ -607,7 +609,7 @@ class _Directions extends StatelessWidget {
       padding: const EdgeInsets.fromLTRB(0, 14, 0, 16),
       child: VGap(gap: 10, children: <Widget>[
         dir(AIcons.arrowDownToLine, a.green1, a.greenInk, fill(t('dir_in_title'), {'platform': platformName}), mindful ? t('dir_in_ios') : t('dir_in_android')),
-        dir(AIcons.arrowUpFromLine, a.peach1, a.accentInk, fill(t('dir_out_title'), {'platform': platformName}), t('dir_out_desc')),
+        dir(AIcons.arrowUpFromLine, a.coralSoft, a.coralText, fill(t('dir_out_title'), {'platform': platformName}), t('dir_out_desc')),
       ]),
     );
   }
@@ -664,20 +666,22 @@ class _RingPainter extends CustomPainter {
   bool shouldRepaint(_RingPainter old) => old.progress != progress || old.fill != fill || old.track != track;
 }
 
+/// v4 stat tile: radius 22, tinted background, 22px w700 number, 12px w600 label in the tint ink.
 class _Stat extends StatelessWidget {
-  const _Stat({required this.value, required this.label});
+  const _Stat({required this.value, required this.label, required this.tint, required this.ink});
   final String value;
   final String label;
+  final Color tint;
+  final Color ink;
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     return Expanded(
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
-        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
-        child: Column(children: <Widget>[
-          Text(value, textAlign: TextAlign.center, style: px(17, weight: FontWeight.w800, color: a.ink)),
-          Padding(padding: const EdgeInsets.only(top: 2), child: Text(label, textAlign: TextAlign.center, style: px(11, color: a.inkSoft, height: 1.25))),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 12),
+        decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(22)),
+        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
+          Text(value, style: AV4.text(22, weight: FontWeight.w700, color: ink, ls: -0.02, height: 1.15)),
+          Padding(padding: const EdgeInsets.only(top: 4), child: Text(label, style: AV4.text(12, weight: FontWeight.w600, color: ink, height: 1.25))),
         ]),
       ),
     );
@@ -713,7 +717,7 @@ class _StepBars extends StatelessWidget {
                       constraints: const BoxConstraints(maxWidth: 30),
                       decoration: BoxDecoration(
                         color: steps[i].value >= kStepGoal ? a.green2 : a.green1,
-                        borderRadius: const BorderRadius.vertical(top: Radius.circular(8), bottom: Radius.circular(4)),
+                        borderRadius: BorderRadius.circular(8),
                         border: steps[i].date == today ? Border.all(color: a.green2, width: 2) : null,
                       ),
                       child: Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: <Widget>[
@@ -727,7 +731,7 @@ class _StepBars extends StatelessWidget {
                               steps[i].value >= 1000 ? '${(steps[i].value / 1000).toStringAsFixed(1)}k' : '${steps[i].value}',
                               softWrap: false,
                               overflow: TextOverflow.visible,
-                              style: px(9.5, weight: FontWeight.w700, color: a.inkSoft, height: 1.2),
+                              style: AV4.text(10, weight: FontWeight.w600, color: a.inkSoft, height: 1.2),
                             ),
                           ),
                       ]),
@@ -756,21 +760,20 @@ class _SwitchRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: a.line))),
       child: Row(children: <Widget>[
         icon,
-        const SizedBox(width: 12),
+        const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-            Text(title, style: x.aListTitle.copyWith(fontSize: 14)),
-            Padding(padding: const EdgeInsets.only(top: 2), child: Text(desc, style: x.aListSub)),
+            Text(title, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+            Padding(padding: const EdgeInsets.only(top: 2), child: Text(desc, style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context), height: 1.35))),
           ]),
         ),
         const SizedBox(width: 12),
-        ShadSwitch(key: ValueKey<String>(switchKey), semanticLabel: title, checked: checked, checkedColor: a.peach2, disabled: disabled, onChanged: onChanged),
+        ShadSwitch(key: ValueKey<String>(switchKey), semanticLabel: title, checked: checked, checkedColor: a.coral, disabled: disabled, onChanged: onChanged),
       ]),
     );
   }

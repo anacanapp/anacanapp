@@ -68,11 +68,11 @@ class PoopAnalysis {
 
 /// `concernStyles[level] || concernStyles.normal`.
 ({Gradient grad, Color soft, Color solid, Color ink, Color onSolid}) poopConcernStyle(ATokens a, String level) => switch (level) {
-  'urgent' => (grad: a.gradPink, soft: a.pink1, solid: a.pink2, ink: a.alertInk, onSolid: const Color(0xFFFFFFFF)),
-  'warning' => (grad: a.gradPeach, soft: a.peach1, solid: a.peach2, ink: a.accentInk, onSolid: const Color(0xFFFFFFFF)),
+  'urgent' => (grad: a.gradPink, soft: a.pink1, solid: a.coral, ink: a.alertInk, onSolid: const Color(0xFFFFFFFF)),
+  'warning' => (grad: a.gradPeach, soft: a.peach1, solid: a.coral, ink: a.accentInk, onSolid: const Color(0xFFFFFFFF)),
   // #5a3d00 (PoopScanner.tsx literal)
-  'attention' => (grad: a.gradYellow, soft: a.yellow1, solid: a.yellow2, ink: a.warnInk, onSolid: const Color(0xFF5A3D00)),
-  _ => (grad: a.gradGreen, soft: a.green1, solid: a.green2, ink: a.greenInk, onSolid: const Color(0xFFFFFFFF)),
+  'attention' => (grad: a.gradYellow, soft: a.yellow1, solid: a.yellow2, ink: a.yellowInk, onSolid: const Color(0xFF5A3D00)),
+  _ => (grad: a.gradGreen, soft: a.green1, solid: a.greenInk, ink: a.greenInk, onSolid: const Color(0xFFFFFFFF)),
 };
 
 String poopConcernLabel(String level) => switch (level) {
@@ -269,22 +269,19 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
           vgap(12, [
             const MedicalDisclaimer(variant: MedicalDisclaimerVariant.anacan),
             ACard(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
               child: Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
+                crossAxisAlignment: CrossAxisAlignment.center,
                 children: [
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: AIcon(AIcons.info, size: 16, color: a.peach2),
-                  ),
-                  const SizedBox(width: 8),
+                  V4IconTile(icon: AIcons.info, iconSize: 20, tint: a.coralSoft, ink: a.coralText),
+                  const SizedBox(width: 14),
                   Expanded(
                     child: Text(
                       tr(
                         'poopscanner_korpenizin_bezinin_seklini_cek_498c04',
                         'Körpənizin bezinin şəklini çəkin və ya yükləyin. AI rəng və konsistensiyaya əsasən analiz edəcək.',
                       ),
-                      style: AStyles.ctaText(context),
+                      style: V4.t(13.5, color: a.bodyText, height: 1.5),
                     ),
                   ),
                 ],
@@ -301,28 +298,21 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
 
   Widget _pickers(BuildContext context) {
     final a = context.a;
-    Widget tile(String key, Gradient grad, AIconData icon, Color ink, String label, MediaImageSource source) => ATap(
+    Widget tile(String key, Color tint, AIconData icon, Color ink, String label, MediaImageSource source) => ATap(
       scale: 0.96,
       onTap: () => _capture(source),
       child: Container(
         key: ValueKey(key),
-        height: 112,
-        decoration: BoxDecoration(
-          color: a.surfaceSoft,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: a.lineStrong),
-        ),
+        height: 120,
+        decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(22)),
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
-            AListIconBox(
-              gradient: grad,
-              child: AIcon(icon, size: 18, strokeWidth: 2.2, color: ink),
-            ),
-            const SizedBox(height: 8),
+            V4IconTile(icon: icon, iconSize: 22, tint: a.surface, ink: ink),
+            const SizedBox(height: 10),
             Text(
               label,
-              style: px(14, weight: FontWeight.w700, color: a.ink),
+              style: V4.t(14, weight: FontWeight.w600, color: ink, height: 1.3),
             ),
           ],
         ),
@@ -330,10 +320,10 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
     );
     return AGridCols(
       columns: 2,
-      gap: 12,
+      gap: 10,
       children: [
-        tile('poop-camera', a.gradPeach, AIcons.camera, a.accentInk, tr('untranslated_kamera_qucuxi', 'Kamera'), MediaImageSource.camera),
-        tile('poop-gallery', a.gradBlue, AIcons.upload, a.blueInk, tr('untranslated_qalereyadan_w37f0m', 'Qalereyadan'), MediaImageSource.gallery),
+        tile('poop-camera', a.coralSoft, AIcons.camera, a.coralText, tr('untranslated_kamera_qucuxi', 'Kamera'), MediaImageSource.camera),
+        tile('poop-gallery', a.blue1, AIcons.upload, a.blueInk, tr('untranslated_qalereyadan_w37f0m', 'Qalereyadan'), MediaImageSource.gallery),
       ],
     );
   }
@@ -344,7 +334,7 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
       AspectRatio(
         aspectRatio: 1,
         child: ClipRRect(
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(22),
           child: Stack(
             fit: StackFit.expand,
             children: [
@@ -379,7 +369,7 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
             child: APillButton(
               kind: APillKind.soft,
               label: tr('poopscanner_yeniden_sec_c56bbc', 'Yenidən seç'),
-              height: 44,
+              height: 52,
               expand: true,
               onTap: () => setState(() {
                 _selected = null;
@@ -393,7 +383,7 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
               buttonKey: const ValueKey('poop-analyze'),
               label: _isAnalyzing ? tr('common_analiz_loading', 'Analiz...') : tr('poopscanner_analiz_et', 'Analiz et'),
               icon: _isAnalyzing ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : null,
-              height: 44,
+              height: 52,
               expand: true,
               opacity: _isAnalyzing ? 0.7 : 1,
               onTap: _isAnalyzing ? null : () => unawaited(_analyzeImage()),
@@ -414,13 +404,12 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Container(height: 8, decoration: BoxDecoration(gradient: style.grad)),
           Padding(
-            padding: const EdgeInsets.all(16),
-            child: vgap(16, [
+            padding: const EdgeInsets.all(18),
+            child: vgap(14, [
               Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: style.soft, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: style.soft, borderRadius: BorderRadius.circular(22)),
                 child: Row(
                   children: [
                     Text(color.emoji, style: const TextStyle(fontSize: 36, height: 40 / 36)),
@@ -434,7 +423,7 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
                             runSpacing: 4,
                             crossAxisAlignment: WrapCrossAlignment.center,
                             children: [
-                              Text(color.label, style: AStyles.heading(context, 19, color: style.ink)),
+                              Text(color.label, style: V4.t(19, weight: FontWeight.w600, ls: -0.01, color: style.ink, height: 1.25)),
                               ARankTagBox(
                                 analysis.isNormal ? tr('common_normal', 'Normal') : tr('poopscanner_diqqet_764567', 'Diqqət'),
                                 background: analysis.isNormal ? a.green1 : a.pink1,
@@ -454,51 +443,49 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
                     ),
                     const SizedBox(width: 16),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                      decoration: BoxDecoration(color: style.solid, borderRadius: BorderRadius.circular(999)),
+                      height: 30,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: style.solid, borderRadius: BorderRadius.circular(15)),
                       child: Text(
                         poopConcernLabel(analysis.concernLevel),
-                        style: px(14, weight: FontWeight.w700, color: style.onSolid),
+                        style: V4.t(13, weight: FontWeight.w600, color: style.onSolid, height: 1.2),
                       ),
                     ),
                   ],
                 ),
               ),
-              Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
-                child: Text(analysis.explanation, style: AStyles.ctaText(context)),
-              ),
+              Text(analysis.explanation, style: V4.t(14, color: a.bodyText, height: 1.55)),
               vgap(8, [
                 Row(
                   children: [
-                    AIcon(AIcons.circleCheck, size: 16, color: a.green2),
+                    AIcon(AIcons.circleCheck, size: 18, color: a.greenInk),
                     const SizedBox(width: 8),
                     Text(
                       tr('poopscanner_tovsiyeler_17a8f7', 'Tövsiyələr'),
-                      style: px(14, weight: FontWeight.w700, color: a.ink),
+                      style: V4.t(16, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.3),
                     ),
                   ],
                 ),
                 for (var i = 0; i < analysis.recommendations.length; i++)
                   Container(
-                    padding: const EdgeInsets.all(10),
-                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
                     child: Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
                         Container(
-                          width: 20,
-                          height: 20,
+                          width: 24,
+                          height: 24,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle),
+                          decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
                           child: Text(
                             '${i + 1}',
-                            style: px(12, weight: FontWeight.w700, color: a.accentInk, height: 1),
+                            style: V4.t(12, weight: FontWeight.w700, color: a.coralText, height: 1),
                           ),
                         ),
-                        const SizedBox(width: 8),
-                        Expanded(child: Text(analysis.recommendations[i], style: AStyles.ctaText(context))),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(analysis.recommendations[i], style: V4.t(13.5, color: a.bodyText, height: 1.5))),
                       ],
                     ),
                   ),
@@ -507,9 +494,8 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    gradient: immediate ? a.alertBg : null,
-                    color: immediate ? null : a.peach1,
-                    borderRadius: BorderRadius.circular(16),
+                    color: immediate ? a.pink1 : a.coralSoft,
+                    borderRadius: BorderRadius.circular(22),
                   ),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -527,7 +513,7 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
                                   immediate
                                       ? tr('poopscanner_teci_li_heki_me_muraci_et_edi__dc0cac', 'TƏCİLİ HƏKİMƏ MÜRACİƏT EDİN!')
                                       : tr('poopscanner_hekime_muraciet_edin_9504e2', 'Həkimə müraciət edin'),
-                                  style: px(16, weight: FontWeight.w700, color: immediate ? a.alertInk : a.accentInk),
+                                  style: V4.t(16, weight: FontWeight.w600, color: immediate ? a.alertInk : a.accentInk, height: 1.3),
                                 ),
                                 Padding(
                                   padding: const EdgeInsets.only(top: 4),
@@ -539,7 +525,7 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
                                           : analysis.doctorUrgency == 'today'
                                           ? tr('poopscanner_bu_gun_hekimle_meslehetlesin_284d77', 'Bu gün həkimlə məsləhətləşin.')
                                           : tr('poopscanner_yaxin_vaxtda_hekime_muraciet_e_cb6380', 'Yaxın vaxtda həkimə müraciət edin.'),
-                                      style: px(14, color: immediate ? a.alertSoft : a.accentInk),
+                                      style: V4.t(13.5, color: immediate ? a.alertSoft : a.accentInk, height: 1.45),
                                     ),
                                   ),
                                 ),
@@ -554,10 +540,10 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
                           child: APillButton(
                             buttonKey: const ValueKey('poop-emergency'),
                             label: fillEmergencyNumber(tr('poopscanner_tecili_yardim_103_176a98', 'Təcili yardım - {emergency}'), emergency),
-                            icon: const AIcon(AIcons.phone, size: 15, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-                            height: 44,
+                            icon: const AIcon(AIcons.phone, size: 17, strokeWidth: 2, color: Color(0xFFFFFFFF)),
+                            height: 52,
                             expand: true,
-                            background: a.pink2,
+                            background: a.coral,
                             onTap: () => ref.read(safetyCallLauncherProvider)(Uri(scheme: 'tel', path: emergency)),
                           ),
                         ),
@@ -565,14 +551,14 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
                   ),
                 ),
               Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
                 child: Row(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Padding(
-                      padding: const EdgeInsets.only(top: 2),
-                      child: AIcon(AIcons.circleAlert, size: 16, color: a.inkSoft),
+                      padding: const EdgeInsets.only(top: 1),
+                      child: AIcon(AIcons.shield, size: 16, color: a.inkSoft),
                     ),
                     const SizedBox(width: 8),
                     Expanded(
@@ -582,7 +568,7 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
                           'poopscanner_bu_analiz_yalniz_melumat_meqse_ea8e7e',
                           'Bu analiz yalnız məlumat məqsədi daşıyır və tibbi diaqnoz deyil. \n                      Narahatlıq yaranarsa həkimə müraciət edin.',
                         ).replaceAll(RegExp(r'\s+'), ' '),
-                        style: px(12, color: a.inkSoft),
+                        style: V4.t(12.5, color: a.inkSoft, height: 1.45),
                       ),
                     ),
                   ],
@@ -605,9 +591,9 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
             padding: const EdgeInsets.only(bottom: 12),
             child: Row(
               children: [
-                AIcon(AIcons.history, size: 16, color: a.peach2),
+                AIcon(AIcons.history, size: 18, color: a.coralText),
                 const SizedBox(width: 8),
-                Text(tr('poopscanner_son_analizler_76b144', 'Son analizlər'), style: AStyles.cardTitle(context)),
+                Text(tr('poopscanner_son_analizler_76b144', 'Son analizlər'), style: AStyles.cardTitle(context, size: 17)),
               ],
             ),
           ),
@@ -618,11 +604,11 @@ class _PoopScannerState extends ConsumerState<PoopScanner> {
                 final created = DateTime.tryParse('${item['created_at']}')?.toLocal();
                 final normal = item['is_normal'] == true;
                 return Container(
-                  padding: const EdgeInsets.all(10),
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
                   child: Row(
                     children: [
-                      Text(info.emoji, style: const TextStyle(fontSize: 20)),
+                      V4IconTile(tint: a.surface, ink: a.ink, child: Text(info.emoji, style: const TextStyle(fontSize: 20))),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(

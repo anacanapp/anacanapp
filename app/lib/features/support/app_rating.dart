@@ -182,7 +182,7 @@ class _AppRatingPromptState extends ConsumerState<AppRatingPrompt> {
   Widget build(BuildContext context) {
     final show = ref.watch(appRatingProvider);
     if (!show) return const SizedBox.shrink();
-    final s = context.tokens.shadcn;
+    final a = context.a;
     const amber = Color(0xFFFBBF24); // amber-400
     return SizedBox.expand(
       child: GestureDetector(
@@ -204,25 +204,25 @@ class _AppRatingPromptState extends ConsumerState<AppRatingPrompt> {
                       type: MaterialType.transparency,
                       child: Container(
                         constraints: const BoxConstraints(maxWidth: 384),
-                        padding: const EdgeInsets.all(24),
+                        padding: const EdgeInsets.all(22),
+                        // v4 dialog: white radius-28 card with the hero shadow, no border.
                         decoration: BoxDecoration(
-                          color: s.card,
-                          borderRadius: BorderRadius.circular(24),
-                          border: Border.all(color: s.border.withValues(alpha: 0.5)),
-                          boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x40000000), offset: Offset(0, 25), blurRadius: 50, spreadRadius: -12)],
+                          color: a.surface,
+                          borderRadius: BorderRadius.circular(28),
+                          boxShadow: V4.heroShadow,
                         ),
                         child: Stack(clipBehavior: Clip.none, children: <Widget>[
                           Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                             Padding(
                               padding: const EdgeInsets.only(top: 8, bottom: 8),
-                              child: Text(tr('appratingprompt_anacan_i_beyendiniz_34b6fc', 'Anacan-ı bəyəndiniz?'), textAlign: TextAlign.center, style: px(20, weight: FontWeight.w700, color: s.foreground, height: 1.4)),
+                              child: Text(tr('appratingprompt_anacan_i_beyendiniz_34b6fc', 'Anacan-ı bəyəndiniz?'), textAlign: TextAlign.center, style: AV4.text(20, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.35)),
                             ),
                             Padding(
                               padding: const EdgeInsets.only(bottom: 20),
                               child: Text(
                                 tr('appratingprompt_tetbiqimizi_deyerlendirerek_di_885a35', 'Tətbiqimizi dəyərləndirərək digər analara kömək edə bilərsiniz. \n              Rəyiniz bizim üçün çox dəyərlidir! 💕').replaceAll(RegExp(r'\s+'), ' '),
                                 textAlign: TextAlign.center,
-                                style: Tw.sm.copyWith(color: s.mutedForeground),
+                                style: AV4.text(13.5, color: AV4.soft2(context), height: 1.5),
                               ),
                             ),
                             Padding(
@@ -238,7 +238,7 @@ class _AppRatingPromptState extends ConsumerState<AppRatingPrompt> {
                                     },
                                     child: Padding(
                                       padding: const EdgeInsets.all(4),
-                                      child: AIcon(AIcons.star, size: 40, color: i <= _stars ? amber : s.mutedForeground.withValues(alpha: 0.3)),
+                                      child: AIcon(AIcons.star, size: 40, color: i <= _stars ? amber : a.lineStrong),
                                     ),
                                   ),
                                 ],
@@ -251,15 +251,11 @@ class _AppRatingPromptState extends ConsumerState<AppRatingPrompt> {
                                   key: const ValueKey<String>('rating-submit'),
                                   onTap: _submit,
                                   child: Container(
-                                    height: 48,
+                                    height: 52,
                                     alignment: Alignment.center,
-                                    decoration: BoxDecoration(
-                                      gradient: const LinearGradient(colors: <Color>[Color(0xFFF59E0B), Color(0xFFF97316)]), // amber-500 → orange-500
-                                      borderRadius: BorderRadius.circular(12),
-                                      boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x4DF59E0B), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3)],
-                                    ),
+                                    decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
                                     child: Text(_stars == 5 ? tr('appratingprompt_deyerlendirin_8f0efc', '⭐ Dəyərləndirin') : tr('appratingprompt_gonder_3f11bd', 'Göndər'),
-                                        style: Tw.sm.copyWith(fontWeight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
+                                        style: AV4.text(15, weight: FontWeight.w600, color: a.onCoral)),
                                   ),
                                 ),
                               ),
@@ -269,9 +265,9 @@ class _AppRatingPromptState extends ConsumerState<AppRatingPrompt> {
                               child: SizedBox(
                                 height: 40,
                                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-                                  AIcon(AIcons.clock, size: 16, color: s.mutedForeground),
+                                  AIcon(AIcons.clock, size: 16, color: a.coralText),
                                   const SizedBox(width: 8),
-                                  Text(tr('appratingprompt_daha_sonra', 'Daha sonra'), style: Tw.sm.copyWith(fontWeight: FontWeight.w500, color: s.mutedForeground)),
+                                  Text(tr('appratingprompt_daha_sonra', 'Daha sonra'), style: AV4.text(14, weight: FontWeight.w600, color: a.coralText)),
                                 ]),
                               ),
                             ),
@@ -282,7 +278,7 @@ class _AppRatingPromptState extends ConsumerState<AppRatingPrompt> {
                                 padding: const EdgeInsets.only(top: 8),
                                 child: SizedBox(
                                   height: 32,
-                                  child: Center(child: Text(tr('appratingprompt_bir_daha_gosterme_7beb65', 'Bir daha göstərmə'), style: Tw.xs.copyWith(color: s.mutedForeground.withValues(alpha: 0.6)))),
+                                  child: Center(child: Text(tr('appratingprompt_bir_daha_gosterme_7beb65', 'Bir daha göstərmə'), style: AV4.text(12, color: AV4.placeholder(context)))),
                                 ),
                               ),
                             ),
@@ -293,11 +289,11 @@ class _AppRatingPromptState extends ConsumerState<AppRatingPrompt> {
                             child: GestureDetector(
                               onTap: _later,
                               child: Container(
-                                width: 32,
-                                height: 32,
+                                width: 36,
+                                height: 36,
                                 alignment: Alignment.center,
-                                decoration: BoxDecoration(color: s.muted.withValues(alpha: 0.5), shape: BoxShape.circle),
-                                child: AIcon(AIcons.x, size: 16, color: s.mutedForeground),
+                                decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), shape: BoxShape.circle),
+                                child: AIcon(AIcons.x, size: 16, color: a.inkSoft),
                               ),
                             ),
                           ),

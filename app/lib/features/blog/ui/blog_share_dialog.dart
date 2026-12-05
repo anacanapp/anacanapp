@@ -67,14 +67,14 @@ class _BlogShareDialogState extends ConsumerState<BlogShareDialog> {
             child: Container(
               padding: const EdgeInsets.all(12),
               decoration: BoxDecoration(
-                color: on ? a.peach1 : a.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: on ? a.accentInk : a.line),
+                color: on ? a.coralSoft : a.surface,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: on ? a.coral : a.line, width: on ? 1.5 : 1),
               ),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 AIcon(value == 'website' ? AIcons.globe : AIcons.smartphone, size: 20, color: a.ink),
                 const SizedBox(height: 8),
-                Text(t(value == 'website' ? 'share_website' : 'share_app'), style: Tw.sm.copyWith(fontWeight: FontWeight.w700, color: a.ink)),
+                Text(t(value == 'website' ? 'share_website' : 'share_app'), style: Tw.sm.copyWith(fontWeight: FontWeight.w600, color: a.ink)),
                 const SizedBox(height: 4),
                 Text(t(value == 'website' ? 'share_website_description' : 'share_app_description'), style: Tw.xs.copyWith(color: a.ink)),
               ]),

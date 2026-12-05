@@ -102,7 +102,7 @@ class _NameVotingScreenState extends ConsumerState<NameVotingScreen> {
       margin: const EdgeInsetsDirectional.only(start: 4),
       padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
       decoration: BoxDecoration(color: a.pink2, borderRadius: BorderRadius.circular(999)),
-      child: Text('${matches.length}', style: pText(10, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+      child: Text('${matches.length}', style: pText(10, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
     );
 
     Widget emptyCard(AIconData icon, List<Widget> text) => PartnerCard(
@@ -129,7 +129,7 @@ class _NameVotingScreenState extends ConsumerState<NameVotingScreen> {
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               const AIcon(AIcons.sparkles, size: 12, color: Color(0xFFFFFFFF)),
               const SizedBox(width: 4),
-              Text('${matches.length}', style: pText(12, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+              Text('${matches.length}', style: pText(12, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
             ]),
           ),
       ],
@@ -199,7 +199,7 @@ class _NameVotingScreenState extends ConsumerState<NameVotingScreen> {
           if (matches.isEmpty)
             emptyCard(AIcons.users, [
               Text(tr('namevotingscreen_hele_match_yoxdur_ad5fb8', 'Hələ match yoxdur'),
-                  textAlign: TextAlign.center, style: pText(13.5, weight: FontWeight.w700, color: a.ink)),
+                  textAlign: TextAlign.center, style: pText(13.5, weight: FontWeight.w600, color: a.ink)),
               const SizedBox(height: 4),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 320),
@@ -228,7 +228,7 @@ class _SearchField extends StatelessWidget {
       child: Container(
         height: 44,
         padding: const EdgeInsetsDirectional.only(start: 16, end: 16),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), boxShadow: V4.cardShadow),
         child: Row(children: [
           AIcon(AIcons.search, size: 16, color: a.inkFaint),
           const SizedBox(width: 12),
@@ -289,7 +289,7 @@ class _NameRow extends StatelessWidget {
             Row(children: [
               Flexible(
                 child: Text(n.name,
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(13.5, weight: FontWeight.w700, color: isMatch ? a.alertInk : a.ink)),
+                    maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(13.5, weight: FontWeight.w600, color: isMatch ? a.alertInk : a.ink)),
               ),
               if (isMatch) ...[
                 const SizedBox(width: 8),
@@ -299,7 +299,7 @@ class _NameRow extends StatelessWidget {
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
                     const AIcon(AIcons.sparkles, size: 10, color: Color(0xFFFFFFFF)),
                     const SizedBox(width: 2),
-                    Text(trInline('NameVotingScreen.tsx', 'Match'), style: pText(9.5, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+                    Text(trInline('NameVotingScreen.tsx', 'Match'), style: pText(9.5, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
                   ]),
                 ),
               ],

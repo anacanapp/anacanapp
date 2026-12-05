@@ -379,43 +379,45 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       _ctl('baby_name').text = selected.name;
     });
     final user = ref.watch(authUserProvider);
-    final label = px(12.5, weight: FontWeight.w600, color: a.inkSoft);
+    final label = AV4.text(14, weight: FontWeight.w500, color: a.ink);
     final stage = _form['life_stage'] as String;
     Widget field(String text, Widget input) => VGap(gap: 8, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[Text(text, style: label), input]);
     Widget input(String key, {String? placeholder, TextInputType? type, ValueChanged<String>? onChanged}) => ShadInput(
           fieldKey: ValueKey<String>('edit-$key'),
           controller: _ctl(key),
           placeholder: placeholder,
-          height: 44,
-          radius: 12,
-          background: a.surface,
-          borderColor: a.lineStrong,
+          height: 52,
+          radius: 26,
+          background: AV4.fieldFill(context, inCard: true),
+          borderColor: a.line,
           textColor: a.ink,
           keyboardType: type,
           onChanged: onChanged ?? (v) => _set(key, v),
         );
     Widget date(String key) => DateFieldBox(
           fieldKey: ValueKey<String>('edit-$key'),
+          height: 52,
           value: _form[key] as String,
-          background: a.surface,
-          borderColor: a.lineStrong,
+          background: AV4.fieldFill(context, inCard: true),
+          borderColor: a.line,
           textColor: a.ink,
           onChanged: (v) => _set(key, v),
         );
     ShadSelect<String> select(String key, List<(String, String)> opts, {String? placeholder, String? value}) => ShadSelect<String>(
           fieldKey: ValueKey<String>('edit-$key-select'),
+          height: 52,
           value: value ?? ((_form[key] as String).isEmpty ? null : _form[key] as String),
           placeholder: placeholder,
-          background: a.surface,
-          borderColor: a.lineStrong,
+          background: AV4.fieldFill(context, inCard: true),
+          borderColor: a.line,
           textColor: a.ink,
           options: [for (final o in opts) (o.$1, Text(o.$2))],
           onChanged: (v) => _set(key, v),
         );
     Widget cardTitle(AIconData icon, String text) => Row(children: <Widget>[
-          AIcon(icon, size: 15, color: a.accentInk),
+          AIcon(icon, size: 18, color: a.coralText),
           const SizedBox(width: 8),
-          Text(text, style: context.aText.aCardTitle),
+          Text(text, style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
         ]);
 
     final calc = _calculated();
@@ -425,7 +427,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Column(children: <Widget>[
           Padding(
             padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -455,7 +457,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 448),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
+                    padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
                     child: VGap(gap: 16, children: <Widget>[
                       Column(children: <Widget>[
                         Stack(clipBehavior: Clip.none, children: <Widget>[
@@ -464,10 +466,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                             height: 112,
                             clipBehavior: Clip.antiAlias,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle, border: Border.all(color: a.peach1, width: 4)),
+                            decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle, border: Border.all(color: a.surface, width: 4), boxShadow: V4.heroShadow),
                             child: avatarUrl.isNotEmpty
                                 ? SizedBox.expand(child: avatar(avatarUrl))
-                                : Text(name.isNotEmpty ? name.characters.first : tr('common_initial_i', 'İ'), style: px(30, weight: FontWeight.w800, color: a.accentInk)),
+                                : Text(name.isNotEmpty ? name.characters.first : tr('common_initial_i', 'İ'), style: AV4.text(36, weight: FontWeight.w600, color: a.coralText)),
                           ),
                           PositionedDirectional(
                             bottom: 0,
@@ -482,10 +484,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                                 height: 40,
                                 alignment: Alignment.center,
                                 decoration: BoxDecoration(
-                                  color: a.peach2,
+                                  color: a.coral,
                                   shape: BoxShape.circle,
                                   border: Border.all(color: a.surface, width: 3),
-                                  boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x8CD96C4A), offset: Offset(0, 10), blurRadius: 20, spreadRadius: -8)],
+                                  boxShadow: V4.fabShadow,
                                 ),
                                 child: _uploading ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : const AIcon(AIcons.camera, size: 16, color: Color(0xFFFFFFFF)),
                               ),
@@ -493,7 +495,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                           ),
                         ]),
                         const SizedBox(height: 8),
-                        Text(tr('profileeditscreen_profil_seklini_deyis_7dbfc6', 'Profil şəklini dəyiş'), style: px(12.5, color: a.inkSoft)),
+                        Text(tr('profileeditscreen_profil_seklini_deyis_7dbfc6', 'Profil şəklini dəyiş'), style: AV4.text(13, weight: FontWeight.w600, color: a.coralText)),
                       ]),
                       ACard(
                         child: VGap(gap: 16, children: <Widget>[
@@ -503,10 +505,11 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                             tr('authscreen_olke', 'Ölkə'),
                             ShadSelect<String>(
                               fieldKey: const ValueKey<String>('edit-country'),
+                              height: 52,
                               value: (_form['country_code'] as String).isEmpty ? null : _form['country_code'] as String,
                               placeholder: tr('authscreen_olke_secin', 'Ölkə seçin'),
-                              background: a.surface,
-                              borderColor: a.lineStrong,
+                              background: AV4.fieldFill(context, inCard: true),
+                              borderColor: a.line,
                               textColor: a.ink,
                               options: [
                                 for (final c in kCountries)
@@ -531,9 +534,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                               fieldKey: const ValueKey<String>('edit-bio'),
                               controller: _ctl('bio'),
                               maxLines: null,
-                              radius: 12,
-                              background: a.surface,
-                              borderColor: a.lineStrong,
+                              radius: 24,
+                              background: AV4.fieldFill(context, inCard: true),
+                              borderColor: a.line,
                               textColor: a.ink,
                               placeholder: tr('profileeditscreen_ozunuz_haqqinda_qisa_melumat_1a283c', 'Özünüz haqqında qısa məlumat...'),
                               onChanged: (v) => _set('bio', v),
@@ -544,10 +547,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                             ShadInput(
                               controller: TextEditingController(text: user?.email ?? ''),
                               enabled: false,
-                              height: 44,
-                              radius: 12,
+                              height: 52,
+                              radius: 26,
                               background: a.surfaceSoft,
-                              borderColor: a.lineStrong,
+                              borderColor: a.line,
                               textColor: a.ink,
                             ),
                           ),
@@ -582,12 +585,12 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                                 dy: 10,
                                 child: Container(
                                   padding: const EdgeInsets.all(16),
-                                  decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(16)),
+                                  decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
                                   child: VGap(gap: 8, crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                                     Row(children: <Widget>[
-                                      AIcon(AIcons.sparkles, size: 16, color: a.accentInk),
+                                      AIcon(AIcons.sparkles, size: 16, color: a.coralText),
                                       const SizedBox(width: 8),
-                                      Text(tr('profileeditscreen_hesablanmis_melumatlar_b5a420', 'Hesablanmış məlumatlar'), style: px(13, weight: FontWeight.w700, color: a.accentInk)),
+                                      Text(tr('profileeditscreen_hesablanmis_melumatlar_b5a420', 'Hesablanmış məlumatlar'), style: AV4.text(14, weight: FontWeight.w600, color: a.coralText)),
                                     ]),
                                     if (calc.due != null) _calcLine(tr('profileeditscreen_texmini_dogus_tarixi_011e51', '🎯 Təxmini doğuş tarixi:'), formatLongDate(calc.due)),
                                     if (calc.lmp != null) _calcLine(tr('profileeditscreen_son_menstruasiya_tarixi_7c9f8a', '📅 Son menstruasiya tarixi:'), formatLongDate(calc.lmp)),
@@ -607,9 +610,10 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                               tr('profile_multiples_label', 'Neçə körpə gözləyirsiniz?'),
                               ShadSelect<String>(
                                 fieldKey: const ValueKey<String>('edit-multiples'),
+                                height: 52,
                                 value: _form['multiples_type'] as String,
-                                background: a.surface,
-                                borderColor: a.lineStrong,
+                                background: AV4.fieldFill(context, inCard: true),
+                                borderColor: a.line,
                                 textColor: a.ink,
                                 options: [
                                   ('single', Text('👶 ${tr('profile_multiples_single', 'Tək körpə')}')),
@@ -637,7 +641,7 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
                                     placeholder: tr('chorionicity_placeholder', 'Seçin (USM-də məlum olur)'),
                                   ),
                                   const SizedBox(height: 8),
-                                  Text(_chorionHelp(_form['chorionicity'] as String), style: Tw.xs.copyWith(color: a.inkFaint, height: 1.5)),
+                                  Text(_chorionHelp(_form['chorionicity'] as String), style: AV4.text(12.5, color: AV4.soft2(context), height: 1.5)),
                                 ]),
                               ),
                           ],
@@ -682,9 +686,9 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
   Widget _calcLine(String label, String value) => Text.rich(
         TextSpan(children: <InlineSpan>[
           TextSpan(text: '$label '),
-          TextSpan(text: value, style: const TextStyle(fontWeight: FontWeight.w700)),
+          TextSpan(text: value, style: const TextStyle(fontWeight: FontWeight.w600)),
         ]),
-        style: px(13, color: context.a.accentInk),
+        style: AV4.text(13, color: context.a.peachInk, height: 1.45),
       );
 
   ({DateTime? due, DateTime? lmp, int week, int day}) _calculated() {
@@ -710,12 +714,17 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
         behavior: HitTestBehavior.opaque,
         onTap: () => setState(() => _mode = mode),
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-          decoration: BoxDecoration(color: on ? a.peach1 : null, borderRadius: BorderRadius.circular(12), border: Border.all(color: on ? a.peach2 : a.lineStrong)),
+          constraints: const BoxConstraints(minHeight: 48),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
+          decoration: BoxDecoration(
+            color: on ? a.coralSoft : AV4.fieldFill(context, inCard: true),
+            borderRadius: BorderRadius.circular(24),
+            border: Border.all(color: on ? a.coral : a.line, width: 1.5),
+          ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-            AIcon(icon, size: 16, color: on ? a.accentInk : a.ink),
+            AIcon(icon, size: 16, color: on ? a.coralText : a.ink),
             const SizedBox(width: 8),
-            Flexible(child: Text(text, style: Tw.sm.copyWith(fontWeight: FontWeight.w500, color: on ? a.accentInk : a.ink))),
+            Flexible(child: Text(text, style: AV4.text(13.5, weight: FontWeight.w600, color: on ? a.coralText : a.ink))),
           ]),
         ),
       ),

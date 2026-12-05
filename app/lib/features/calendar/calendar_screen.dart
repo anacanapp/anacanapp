@@ -78,7 +78,6 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
     final preg = user.getPregnancyData();
     final lastPeriodDate = cycleData?.lastPeriodDate ?? today;
     final t = context.a;
-    final x = context.aText;
     final open = ref.read(appointmentSheetOpenerProvider);
 
     List<CalendarDayEvent> eventsOf(DateTime day) {
@@ -132,17 +131,19 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
     final selectedEvents = selected == null ? const <CalendarDayEvent>[] : eventsOf(selected);
     final selectedAppointments = selected == null ? const <Appointment>[] : appointments.where((a) => a.eventDate == localDateKey(selected)).toList();
 
-    Widget iconBtn(AIconData icon, VoidCallback onTap, String label, {double scale = 0.95, Key? key}) => AIconBtn(
+    // v4 round button: 46px white circle with the card shadow.
+    Widget iconBtn(AIconData icon, VoidCallback onTap, String label, {double scale = 0.95, Key? key}) => V4RoundButton(
       key: key,
       semanticLabel: label,
-      tapScale: scale,
       onTap: onTap,
-      child: AIcon(icon, size: 16, mirrorInRtl: icon == AIcons.arrowLeft || icon == AIcons.chevronLeft || icon == AIcons.chevronRight),
+      color: t.surface,
+      shadow: V4.cardShadow,
+      child: AIcon(icon, size: 20, color: t.ink, mirrorInRtl: icon == AIcons.arrowLeft || icon == AIcons.chevronLeft || icon == AIcons.chevronRight),
     );
 
     final stats = [
       (icon: AIcons.droplets, value: periodLength, label: tr('calendarscreen_gun_period_957849', 'gün period'), bg: t.pink1, ink: t.pinkInk),
-      (icon: AIcons.calendar, value: cycleLength, label: tr('calendarscreen_gun_tsikl_bb0ab6', 'gün tsikl'), bg: t.peach1, ink: t.accentInk),
+      (icon: AIcons.calendar, value: cycleLength, label: tr('calendarscreen_gun_tsikl_bb0ab6', 'gün tsikl'), bg: t.lav1, ink: t.lavInk),
       (
         icon: AIcons.sparkles,
         value: cycleLength - 14,
@@ -205,8 +206,8 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                 final st = styleOf(day);
                 final isToday = _sameDay(day, today);
                 final isSel = selected != null && _sameDay(day, selected);
-                final bg = isSel ? t.peach2 : (st.bg ?? (isToday ? t.peach1 : const Color(0x00000000)));
-                final fg = isSel ? const Color(0xFFFFFFFF) : (st.ink ?? (isToday ? t.accentInk : t.ink));
+                final bg = isSel ? t.coral : (st.bg ?? (isToday ? t.coralSoft : const Color(0x00000000)));
+                final fg = isSel ? t.onCoral : (st.ink ?? (isToday ? t.coralText : t.ink));
                 return GestureDetector(
                   key: ValueKey('calendar-day-$d'),
                   onTap: () => selectDate(day),
@@ -216,16 +217,16 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                       height: cell,
                       decoration: BoxDecoration(
                         color: bg,
-                        borderRadius: BorderRadius.circular(12),
-                        border: isSel ? null : Border.all(color: isToday ? t.peach2 : const Color(0x00000000), width: 2),
-                        boxShadow: isSel ? [BoxShadow(color: t.surface, spreadRadius: 2), BoxShadow(color: t.peach2, spreadRadius: 4)] : null,
+                        borderRadius: BorderRadius.circular(cell / 2),
+                        border: isSel ? null : Border.all(color: isToday ? t.coral : const Color(0x00000000), width: 1.5),
+                        boxShadow: isSel ? <BoxShadow>[v4Shadow(4, 12, const Color(0x40D93A40))] : null,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,
                         children: [
                           Text(
                             '$d',
-                            style: TextStyle(fontSize: 13, fontWeight: isToday || isSel ? FontWeight.w800 : FontWeight.w500, color: fg, height: 1.5),
+                            style: AV4.text(14, weight: isToday || isSel ? FontWeight.w600 : FontWeight.w500, color: fg, height: 1.3),
                           ),
                           if (events.isNotEmpty)
                             Padding(
@@ -268,26 +269,24 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                   if (i > 0) const SizedBox(width: 10),
                   Expanded(
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-                      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(18), boxShadow: t.cardShadow),
+                      // v4 stat tile: radius 22, tint background, icon + 24px number + 12px label in the tint ink.
+                      padding: const EdgeInsets.fromLTRB(14, 14, 10, 14),
+                      decoration: BoxDecoration(color: stats[i].bg, borderRadius: BorderRadius.circular(22)),
                       child: Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
                         children: [
-                          Container(
-                            width: 30,
-                            height: 30,
-                            margin: const EdgeInsets.only(bottom: 6),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(color: stats[i].bg, borderRadius: BorderRadius.circular(10)),
-                            child: AIcon(stats[i].icon, size: 14, color: stats[i].ink),
-                          ),
+                          AIcon(stats[i].icon, size: 19, color: stats[i].ink),
+                          const SizedBox(height: 10),
                           Text(
                             '${stats[i].value}',
-                            style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: t.ink, height: 1.5),
+                            style: AV4.text(24, weight: FontWeight.w700, color: stats[i].ink, ls: -0.02, height: 1.1),
                           ),
+                          const SizedBox(height: 4),
                           Text(
                             stats[i].label,
-                            textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 9.5, fontWeight: FontWeight.w600, color: t.inkSoft, height: 1.5),
+                            maxLines: 2,
+                            overflow: TextOverflow.ellipsis,
+                            style: AV4.text(12, weight: FontWeight.w600, color: stats[i].ink, height: 1.25),
                           ),
                         ],
                       ),
@@ -320,7 +319,7 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                       Text(
                         _capitalize(formatDatePattern(_month, 'MMMM yyyy')),
                         key: const ValueKey('calendar-month'),
-                        style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, letterSpacing: -0.16, color: t.ink, height: 1.5),
+                        style: AV4.text(17, weight: FontWeight.w600, color: t.ink, ls: -0.01, height: 1.3),
                       ),
                       iconBtn(
                         AIcons.chevronRight,
@@ -343,7 +342,7 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                             child: Text(
                               weekdays[i],
                               textAlign: TextAlign.center,
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: t.inkSoft, height: 1.5),
+                              style: AV4.text(12, weight: FontWeight.w600, color: t.inkSoft, height: 1.3),
                             ),
                           ),
                         ),
@@ -370,7 +369,7 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                 children: [
                   Padding(
                     padding: const EdgeInsets.only(bottom: 12),
-                    child: Text(tr('calendarscreen_isareler_c13095', 'İşarələr'), style: x.aCardTitle),
+                    child: Text(tr('calendarscreen_isareler_c13095', 'İşarələr'), style: AV4.text(17, weight: FontWeight.w600, color: t.ink, ls: -0.01)),
                   ),
                   LayoutBuilder(
                     builder: (context, c) {
@@ -382,8 +381,9 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                           for (final l in legend)
                             Container(
                               width: w,
-                              padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-                              decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                              height: 40,
+                              padding: const EdgeInsets.symmetric(horizontal: 14),
+                              decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(20), border: Border.all(color: t.line)),
                               child: Row(
                                 children: [
                                   Container(
@@ -395,7 +395,9 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                                   Flexible(
                                     child: Text(
                                       l.label,
-                                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: t.inkSoft, height: 1.5),
+                                      maxLines: 1,
+                                      overflow: TextOverflow.ellipsis,
+                                      style: AV4.text(12.5, weight: FontWeight.w600, color: AV4.soft2(context), height: 1.3),
                                     ),
                                   ),
                                 ],
@@ -435,14 +437,14 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                               children: [
                                 Text(
                                   dateFnsFormat(selected, 'd MMMM, EEEE'),
-                                  style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w800, color: t.ink, height: 1.5),
+                                  style: AV4.text(17, weight: FontWeight.w600, color: t.ink, ls: -0.01, height: 1.35),
                                 ),
                                 if (lifeStage == 'flow' && cycleData != null)
                                   Padding(
                                     padding: const EdgeInsets.only(top: 2),
                                     child: Text(
                                       '${tr('calendarscreen_tsikl_gunu_51cdf3', 'Tsikl günü:')} ${getCycleDayForDate(selected, lastPeriodDate, cycleLength)}',
-                                      style: TextStyle(fontSize: 11, color: t.inkSoft, height: 1.5),
+                                      style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context), height: 1.4),
                                     ),
                                   ),
                               ],
@@ -465,11 +467,11 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                           children: [
                             Padding(
                               padding: const EdgeInsets.only(bottom: 8),
-                              child: AIcon(AIcons.calendar, size: 36, color: t.inkFaint),
+                              child: V4IconTile(icon: AIcons.calendar, size: 56, radius: 18, iconSize: 26, tint: t.coralSoft, ink: t.coralText),
                             ),
                             Text(
                               tr('calendarscreen_bu_gun_ucun_hadise_yoxdur_a394c8', 'Bu gün üçün hadisə yoxdur'),
-                              style: TextStyle(fontSize: 13, color: t.inkSoft, height: 1.5),
+                              style: AV4.text(13.5, color: AV4.soft2(context), height: 1.45),
                             ),
                           ],
                         ),
@@ -479,8 +481,8 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-                            decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(14)),
+                            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                            decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: t.line)),
                             child: Row(
                               children: [
                                 Container(
@@ -492,7 +494,7 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                                 Expanded(
                                   child: Text(
                                     e.label,
-                                    style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.ink, height: 1.5),
+                                    style: AV4.text(14, weight: FontWeight.w600, color: t.ink, height: 1.35),
                                   ),
                                 ),
                               ],
@@ -506,8 +508,8 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                             key: ValueKey('calendar-appt-${a.id}'),
                             onTap: () => open(context, appointment: a),
                             child: Container(
-                              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
-                              decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(14)),
+                              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                              decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: t.line)),
                               child: Row(
                                 children: [
                                   Container(
@@ -521,7 +523,7 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                                       a.title,
                                       maxLines: 1,
                                       overflow: TextOverflow.ellipsis,
-                                      style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: t.ink, height: 1.5),
+                                      style: AV4.text(14, weight: FontWeight.w600, color: t.ink, height: 1.35),
                                     ),
                                   ),
                                   const SizedBox(width: 12),
@@ -556,7 +558,7 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
 
     return AScope(
       child: ColoredBox(
-        color: t.bg,
+        color: AV4.dark(context) ? t.bg : const Color(0x00000000),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: CustomScrollView(key: const ValueKey('calendar-scroll'), slivers: slivers),

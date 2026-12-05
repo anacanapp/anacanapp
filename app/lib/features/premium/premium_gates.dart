@@ -41,7 +41,7 @@ class PremiumGate extends ConsumerWidget {
       child: Container(
         clipBehavior: Clip.antiAlias,
         padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(t.radiusLg), boxShadow: t.cardShadow),
+        decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
         child: Stack(
           clipBehavior: Clip.none,
           children: [
@@ -66,7 +66,7 @@ class PremiumGate extends ConsumerWidget {
                 Container(
                   width: 44,
                   height: 44,
-                  decoration: BoxDecoration(gradient: t.gradPeach, borderRadius: BorderRadius.circular(14)),
+                  decoration: BoxDecoration(color: t.coralSoft, borderRadius: BorderRadius.circular(14)),
                   alignment: Alignment.center,
                   child: Text(emoji, style: const TextStyle(fontSize: 20)),
                 ),
@@ -89,15 +89,15 @@ class PremiumGate extends ConsumerWidget {
                 const SizedBox(width: 12),
                 Container(
                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                  decoration: BoxDecoration(gradient: t.gradPeach, borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: t.coral, borderRadius: BorderRadius.circular(999)),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
-                      AIcon(AIcons.crown, size: 11, strokeWidth: 2.4, color: t.accentInk),
+                      AIcon(AIcons.crown, size: 11, strokeWidth: 2.4, color: t.onCoral),
                       const SizedBox(width: 4),
                       Text(
                         tr('pgate_unlock', 'Aç'),
-                        style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: t.accentInk),
+                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: t.onCoral),
                       ),
                     ],
                   ),
@@ -226,7 +226,7 @@ class PremiumBlurGate extends ConsumerWidget {
                           textAlign: TextAlign.center,
                           style: TextStyle(
                             fontSize: 15,
-                            fontWeight: FontWeight.w800,
+                            fontWeight: FontWeight.w600,
                             color: t.ink,
                             shadows: [Shadow(color: t.surface.withValues(alpha: 0.8), blurRadius: 6, offset: const Offset(0, 1))],
                           ),
@@ -247,26 +247,23 @@ class PremiumBlurGate extends ConsumerWidget {
                           scale: 0.95,
                           enabled: !(AnacanTokens.of(context).lite || animationsDisabled(context)),
                           child: Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 9),
+                            height: 44,
+                            padding: const EdgeInsets.symmetric(horizontal: 22),
+                            // v4 solid coral pill CTA.
                             decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(999),
-                              // `linear-gradient(135deg, #FF7A7E, #FF5A5F)`, shadow rgba(217,58,64,.35) (PremiumBlurGate.tsx).
-                              gradient: const LinearGradient(
-                                begin: Alignment.topLeft,
-                                end: Alignment.bottomRight,
-                                colors: [Color(0xFFFF7A7E), Color(0xFFFF5A5F)],
-                              ),
-                              boxShadow: const [BoxShadow(color: Color.fromRGBO(217, 58, 64, 0.35), offset: Offset(0, 6), blurRadius: 16)],
+                              borderRadius: BorderRadius.circular(22),
+                              color: t.coral,
+                              boxShadow: V4.fabShadow,
                             ),
                             child: Row(
                               mainAxisSize: MainAxisSize.min,
                               children: [
-                                const AIcon(AIcons.crown, size: 14, strokeWidth: 2.5, color: Color(0xFFFFFFFF)),
-                                const SizedBox(width: 6),
+                                AIcon(AIcons.crown, size: 15, strokeWidth: 2.2, color: t.onCoral),
+                                const SizedBox(width: 8),
                                 Flexible(
                                   child: Text(
                                     cta ?? tr('usepaywallconfig_premium_a_kec_2e8b0e', 'Premium-a Keç'),
-                                    style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFFFFFFF)),
+                                    style: AV4.text(14, weight: FontWeight.w600, color: t.onCoral),
                                   ),
                                 ),
                               ],
@@ -298,7 +295,7 @@ class PremiumBlurGate extends ConsumerWidget {
                     const SizedBox(width: 4),
                     Text(
                       trInline('PremiumBlurGate.tsx', 'PREMIUM'),
-                      style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, letterSpacing: em(0.06, 10), color: t.warnInk),
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: em(0.06, 10), color: t.warnInk),
                     ),
                   ],
                 ),

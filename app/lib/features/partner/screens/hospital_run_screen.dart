@@ -69,7 +69,7 @@ class _HospitalRunScreenState extends ConsumerState<HospitalRunScreen> {
                 padding: const EdgeInsets.all(16),
                 decoration: BoxDecoration(
                   color: a.blue2,
-                  borderRadius: BorderRadius.circular(a.radiusMd),
+                  borderRadius: BorderRadius.circular(24),
                   // 0 14px 28px -12px rgba(99, 172, 223, 0.6) (HospitalRunScreen.tsx:70)
                   boxShadow: const [BoxShadow(color: Color(0x9963ACDF), offset: Offset(0, 14), blurRadius: 28, spreadRadius: -12)],
                 ),
@@ -84,7 +84,7 @@ class _HospitalRunScreenState extends ConsumerState<HospitalRunScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('partnerv2_onun_yeri', 'Onun yeri'), style: pText(14.5, weight: FontWeight.w800, color: white)),
+                      Text(tr('partnerv2_onun_yeri', 'Onun yeri'), style: pText(14.5, weight: FontWeight.w600, color: white)),
                       Text(tr('partnerv2_xeritede_ac', 'Xəritədə aç və yola düş'), style: pText(11.5, color: const Color(0xD9FFFFFF))),
                     ]),
                   ),
@@ -116,11 +116,11 @@ class _HospitalRunScreenState extends ConsumerState<HospitalRunScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('syncedfeaturesgrid_xestexana_cantasi_045078', 'Xəstəxana Çantası'), style: pText(14, weight: FontWeight.w800, color: a.ink)),
+                      Text(tr('syncedfeaturesgrid_xestexana_cantasi_045078', 'Xəstəxana Çantası'), style: pText(14, weight: FontWeight.w600, color: a.ink)),
                       Text('${bag.checkedCount}/${bag.totalCount} ${tr('partner_ready', 'hazır')}', style: pText(11.5, color: a.inkSoft)),
                     ]),
                   ),
-                  Text('${bag.progress.toStringAsFixed(0)}%', style: pText(16, weight: FontWeight.w900, color: a.accentInk)),
+                  Text('${bag.progress.toStringAsFixed(0)}%', style: pText(16, weight: FontWeight.w600, color: a.accentInk)),
                 ]),
                 const SizedBox(height: 10),
                 PartnerProgressBar(progress: bag.progress),
@@ -139,7 +139,7 @@ class _HospitalRunScreenState extends ConsumerState<HospitalRunScreen> {
               onTap: widget.onOpenContractions,
               child: Container(
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(a.radiusMd)),
+                decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(24)),
                 child: Row(children: [
                   Container(
                     width: 44,
@@ -151,7 +151,7 @@ class _HospitalRunScreenState extends ConsumerState<HospitalRunScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('partnerv2_canli_sancilar', 'Canlı sancılar'), style: pText(14, weight: FontWeight.w800, color: a.alertInk)),
+                      Text(tr('partnerv2_canli_sancilar', 'Canlı sancılar'), style: pText(14, weight: FontWeight.w600, color: a.alertInk)),
                       Text(tr('partnerv2_interval_ve_muddet', 'İnterval və müddəti izlə'), style: pText(11.5, color: a.berryInk)),
                     ]),
                   ),
@@ -203,7 +203,7 @@ class _HospitalRunScreenState extends ConsumerState<HospitalRunScreen> {
         const SizedBox(height: 14),
         Container(
           padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(color: a.disclaimerBg, border: Border.all(color: a.disclaimerBorder), borderRadius: BorderRadius.circular(16)),
+          decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
           child: Text(
             tr('partnerv2_hr_sakit_qeyd', 'İlk doğuşlar adətən saatlarla çəkir — tələsik amma təmkinli ol. Sən onun ən böyük dayağısan. 💪'),
             textAlign: TextAlign.center,

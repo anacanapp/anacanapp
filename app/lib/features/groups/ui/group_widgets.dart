@@ -64,8 +64,9 @@ class GroupTextField extends StatelessWidget {
       label: label,
       textField: true,
       child: Container(
-        padding: placeholder ? const EdgeInsets.symmetric(horizontal: 12, vertical: 10) : const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: s.background, border: Border.all(color: s.border), borderRadius: BorderRadius.circular(12)),
+        // v4 in-card field: soft fill, 1px line, radius 22.
+        padding: placeholder ? const EdgeInsets.symmetric(horizontal: 18, vertical: 14) : const EdgeInsets.symmetric(horizontal: 18, vertical: 15),
+        decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), border: Border.all(color: context.a.line), borderRadius: BorderRadius.circular(multiline ? 22 : 26)),
         child: Material(
           type: MaterialType.transparency,
           child: TextField(
@@ -111,18 +112,18 @@ class GroupVisibilityOption extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(12),
+          padding: const EdgeInsets.all(14),
           decoration: BoxDecoration(
-            color: selected ? s.primary.withValues(alpha: 0.1) : null,
-            border: Border.all(color: selected ? s.primary : s.border),
-            borderRadius: BorderRadius.circular(12),
+            color: selected ? context.a.coralSoft : AV4.fieldFill(context, inCard: true),
+            border: Border.all(color: selected ? context.a.coral : context.a.line, width: selected ? 1.5 : 1),
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Column(crossAxisAlignment: note ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: [
             if (note)
               Row(children: [
                 AIcon(public ? AIcons.globe : AIcons.lockKeyhole, size: 16, color: s.foreground),
                 const SizedBox(width: 8),
-                Flexible(child: Text(label, style: px(14, weight: FontWeight.w700, color: s.foreground, height: 20 / 14))),
+                Flexible(child: Text(label, style: px(14, weight: FontWeight.w600, color: s.foreground, height: 20 / 14))),
               ])
             else
               Text(label, style: px(14, color: s.foreground, height: 20 / 14)),

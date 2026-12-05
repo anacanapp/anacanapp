@@ -84,16 +84,16 @@ class _ProviderReviewsState extends ConsumerState<ProviderReviews> {
           Padding(
             padding: const EdgeInsets.only(bottom: 16),
             child: Row(children: [
-              AIcon(AIcons.messageSquare, size: 16, color: a.peach2),
+              AIcon(AIcons.messageSquare, size: 18, strokeWidth: 1.8, color: a.coralText),
               const SizedBox(width: 8),
               Expanded(child: Text('${tr('providerreviews_reyler_8be233', 'Rəylər (')}${reviews.length})', style: AStyles.cardTitle(context))),
               if (isAuthenticated && !_expanded)
                 APillButton(
                   kind: APillKind.soft,
                   label: userReview != null ? tr('providerreviews_reyi_redakte_et_12797e', 'Rəyi redaktə et') : tr('providerreviews_rey_yaz_7b3aab', 'Rəy yaz'),
-                  height: 32,
-                  padding: const EdgeInsets.symmetric(horizontal: 12),
-                  fontSize: 11,
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  fontSize: 13,
                   onTap: () => setState(() => _expanded = true),
                 ),
             ]),
@@ -144,9 +144,9 @@ class _ProviderReviewsState extends ConsumerState<ProviderReviews> {
                     APillButton(
                       kind: APillKind.soft,
                       label: tr('providerreviews_legv_et_b5e49c', 'Ləğv et'),
-                      height: 34,
-                      padding: const EdgeInsets.symmetric(horizontal: 12),
-                      fontSize: 11,
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      fontSize: 13,
                       onTap: () => setState(() {
                         _expanded = false;
                         _rating = (userReview?['rating'] as num?)?.toInt() ?? 0;
@@ -159,9 +159,9 @@ class _ProviderReviewsState extends ConsumerState<ProviderReviews> {
                         kind: APillKind.soft,
                         label: tr('untranslated_sil_zwa7lz', 'Sil'),
                         icon: const AIcon(AIcons.trash2, size: 13, strokeWidth: 2.2),
-                        height: 34,
-                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                        fontSize: 11,
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 16),
+                        fontSize: 13,
                         background: a.pink1,
                         foreground: a.pinkInk,
                         onTap: _delete,
@@ -171,9 +171,9 @@ class _ProviderReviewsState extends ConsumerState<ProviderReviews> {
                     APillButton(
                       label: userReview != null ? tr('providerreviews_yenile_570ce2', 'Yenilə') : tr('providerreviews_gonder_3f11bd', 'Göndər'),
                       icon: const AIcon(AIcons.send, size: 13, strokeWidth: 2.2),
-                      height: 36,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      fontSize: 11.5,
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      fontSize: 14,
                       onTap: _rating == 0 || _submitting ? null : _submit,
                     ),
                   ]),
@@ -184,7 +184,7 @@ class _ProviderReviewsState extends ConsumerState<ProviderReviews> {
             Container(
               margin: const EdgeInsets.only(bottom: 16),
               padding: const EdgeInsets.symmetric(vertical: 16),
-              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
               child: Text(tr('providerreviews_rey_yazmaq_ucun_hesabiniza_dax_d75d40', 'Rəy yazmaq üçün hesabınıza daxil olun'), textAlign: TextAlign.center, style: AStyles.listSub(context)),
             ),
           if (reviewsQ.isLoading)
@@ -204,7 +204,7 @@ class _ProviderReviewsState extends ConsumerState<ProviderReviews> {
               child: Column(children: [
                 Padding(padding: const EdgeInsets.only(bottom: 8), child: AIcon(AIcons.star, size: 32, color: a.inkFaint)),
                 Text(tr('providerreviews_hele_hec_bir_rey_yoxdur_410969', 'Hələ heç bir rəy yoxdur'), style: AStyles.listSub(context)),
-                Text(tr('providerreviews_ilk_reyi_siz_yazin_cc6119', 'İlk rəyi siz yazın!'), style: px(12, color: a.inkFaint, height: 16 / 12)),
+                Text(tr('providerreviews_ilk_reyi_siz_yazin_cc6119', 'İlk rəyi siz yazın!'), style: px(13, color: a.inkSoft, height: 1.35)),
               ]),
             )
           else
@@ -224,14 +224,14 @@ class _ProviderReviewsState extends ConsumerState<ProviderReviews> {
     final comment = r['comment'];
     return Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Container(
-        width: 40,
-        height: 40,
+        width: 44,
+        height: 44,
         clipBehavior: Clip.antiAlias,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle),
         child: avatar is String && avatar.isNotEmpty
-            ? Image.network(avatar, width: 40, height: 40, fit: BoxFit.cover, errorBuilder: (_, _, _) => AIcon(AIcons.user, size: 20, color: a.accentInk))
-            : AIcon(AIcons.user, size: 20, color: a.accentInk),
+            ? Image.network(avatar, width: 44, height: 44, fit: BoxFit.cover, errorBuilder: (_, _, _) => AIcon(AIcons.user, size: 20, color: a.coralText))
+            : AIcon(AIcons.user, size: 20, strokeWidth: 1.7, color: a.coralText),
       ),
       const SizedBox(width: 12),
       Expanded(

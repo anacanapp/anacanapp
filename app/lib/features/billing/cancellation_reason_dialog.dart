@@ -14,7 +14,7 @@ import '../../core/i18n/i18n.dart';
 import '../../design/design.dart';
 import '../../native/purchases/purchases_providers.dart' show analyticsSinkProvider;
 import '../../native/purchases/subscription.dart';
-import '../settings/ui/settings_ui.dart' show ALoader, px;
+import '../settings/ui/settings_ui.dart' show ALoader;
 
 class _Reason {
   const _Reason(this.code, this.labelKey, this.labelDefault);
@@ -116,13 +116,8 @@ class _CancellationReasonDialogState extends ConsumerState<CancellationReasonDia
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
             color: a.surface,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: s.border),
-            boxShadow: const <BoxShadow>[
-              // shadow-lg
-              BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3),
-              BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -4),
-            ],
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: V4.heroShadow,
           ),
           child: Stack(clipBehavior: Clip.none, children: <Widget>[
             Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: <Widget>[
@@ -138,7 +133,7 @@ class _CancellationReasonDialogState extends ConsumerState<CancellationReasonDia
                       height: 44,
                       margin: const EdgeInsets.only(bottom: 4),
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(14)),
                       child: AIcon(AIcons.frown, size: 20, color: a.warnInk),
                     ),
                   ),
@@ -146,13 +141,13 @@ class _CancellationReasonDialogState extends ConsumerState<CancellationReasonDia
                   Text(
                     tr('cancelreason_title', 'Getməzdən əvvəl bir sualımız var'),
                     textAlign: width >= 640 ? TextAlign.start : TextAlign.center,
-                    style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, height: 1, letterSpacing: -0.025 * 18, color: a.ink),
+                    style: AV4.text(18, weight: FontWeight.w600, height: 1.25, ls: -0.01, color: a.ink),
                   ),
                   const SizedBox(height: 6),
                   Text(
                     tr('cancelreason_subtitle', 'Ayrıldığınız üçün üzgünük. Səbəbini bilmək Anacan-ı sizin üçün daha yaxşı etməyə kömək edir.'),
                     textAlign: width >= 640 ? TextAlign.start : TextAlign.center,
-                    style: TextStyle(fontSize: 14, height: 20 / 14, color: a.inkSoft),
+                    style: AV4.text(13.5, height: 20 / 13.5, color: AV4.soft2(context)),
                   ),
                 ],
               ),
@@ -177,9 +172,10 @@ class _CancellationReasonDialogState extends ConsumerState<CancellationReasonDia
                     key: const ValueKey<String>('cancel-reason-skip'),
                     behavior: HitTestBehavior.opaque,
                     onTap: _skip,
-                    child: SizedBox(
-                      height: 44,
-                      child: Center(child: Text(tr('cancelreason_skip', 'Keç'), style: px(14, weight: FontWeight.w700, color: a.inkSoft, height: 20 / 14))),
+                    child: Container(
+                      height: 52,
+                      decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(26)),
+                      child: Center(child: Text(tr('cancelreason_skip', 'Keç'), style: AV4.text(15, weight: FontWeight.w600, color: a.ink, height: 20 / 15))),
                     ),
                   ),
                 ),
@@ -195,13 +191,15 @@ class _CancellationReasonDialogState extends ConsumerState<CancellationReasonDia
                       child: Opacity(
                         opacity: canSubmit ? 1 : 0.5,
                         child: Container(
-                          height: 44,
+                          height: 52,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+                          padding: const EdgeInsets.symmetric(horizontal: 10),
+                          decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
                           child: _pending
-                              ? const ALoader(size: 16, color: Color(0xFFFFFFFF))
+                              ? ALoader(size: 16, color: a.onCoral)
                               : Text(tr('cancelreason_continue', 'Göndər və davam et'),
-                                  style: px(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF), height: 20 / 14)),
+                                  maxLines: 2, textAlign: TextAlign.center,
+                                  style: AV4.text(15, weight: FontWeight.w600, color: a.onCoral, height: 20 / 15)),
                         ),
                       ),
                     ),
@@ -248,24 +246,24 @@ class _ReasonButton extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: active ? a.peach1 : a.surfaceSoft,
-            borderRadius: BorderRadius.circular(14),
-            border: Border.all(color: active ? a.peach2 : a.line, width: 1.5),
+            color: active ? a.coralSoft : AV4.fieldFill(context, inCard: true),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: active ? a.coral : a.line, width: 1.5),
           ),
           child: Row(children: <Widget>[
             AnimatedContainer(
               duration: const Duration(milliseconds: 150),
-              width: 16,
-              height: 16,
+              width: 20,
+              height: 20,
               decoration: BoxDecoration(
                 shape: BoxShape.circle,
-                border: Border.all(color: active ? a.peach2 : a.inkFaint, width: active ? 5 : 1.5),
+                border: Border.all(color: active ? a.coral : a.lineStrong, width: active ? 6 : 1.5),
               ),
             ),
             const SizedBox(width: 12),
-            Expanded(child: Text(label, style: px(13, weight: FontWeight.w600, color: a.ink))),
+            Expanded(child: Text(label, style: AV4.text(14.5, weight: FontWeight.w600, color: a.ink))),
           ]),
         ),
       ),
@@ -285,8 +283,8 @@ class _OtherTextField extends StatelessWidget {
     return ConstrainedBox(
       constraints: const BoxConstraints(maxHeight: 100),
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: a.lineStrong)),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+        decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: a.line)),
         child: TextField(
           key: const ValueKey<String>('cancel-reason-other'),
           controller: controller,
@@ -294,7 +292,7 @@ class _OtherTextField extends StatelessWidget {
           minLines: 1,
           maxLines: null,
           style: style,
-          cursorColor: a.peach2,
+          cursorColor: a.coral,
           decoration: InputDecoration(
             isCollapsed: true,
             border: InputBorder.none,

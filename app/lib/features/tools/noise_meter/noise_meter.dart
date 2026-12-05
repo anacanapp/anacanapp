@@ -15,7 +15,7 @@ import '../../../core/data/data.dart' show mapRowsTranslation;
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../state/user_store.dart';
-import '../../settings/ui/settings_ui.dart' show FadeRise, px;
+import '../../settings/ui/settings_ui.dart' show FadeRise;
 import '../health_common/health_db.dart' show HQuery, eqF;
 import '../health_common/health_ui.dart';
 import '../kit/kit.dart';
@@ -288,11 +288,11 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                           children: [
                             Text(
                               '$_currentDb',
-                              style: context.aText.heading(px(48, weight: FontWeight.w700, color: level.color, height: 1)),
+                              style: V4.t(48, weight: FontWeight.w700, ls: -0.02, color: level.color, height: 1),
                             ),
                             Text(
                               'dB',
-                              style: px(18, color: a.inkSoft, height: 28 / 18),
+                              style: V4.t(16, weight: FontWeight.w500, color: a.inkSoft, height: 1.6),
                             ),
                           ],
                         ),
@@ -301,11 +301,11 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                   ),
                   const SizedBox(height: 16),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                    decoration: BoxDecoration(color: _hasMeasurement ? level.soft : a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 9),
+                    decoration: BoxDecoration(color: _hasMeasurement ? level.soft : a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
                     child: Text(
                       _hasMeasurement ? level.label : tr('noisemeter_olcum_basladilmayib_46107a', 'Ölçüm başladılmayıb'),
-                      style: px(16, weight: FontWeight.w700, color: _hasMeasurement ? level.color : a.inkSoft),
+                      style: V4.t(14, weight: FontWeight.w600, color: _hasMeasurement ? level.color : a.inkSoft, height: 1.2),
                     ),
                   ),
                   const SizedBox(height: 24),
@@ -315,27 +315,22 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                     onTap: _isListening ? () => unawaited(_stopListening()) : () => unawaited(_startListening()),
                     child: Container(
                       key: const ValueKey('noise-control'),
-                      width: 128,
-                      height: 128,
+                      width: 112,
+                      height: 112,
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
                         shape: BoxShape.circle,
-                        color: _isListening ? a.pink2 : null,
-                        gradient: _isListening ? null : a.gradCta,
-                        border: _isListening ? null : Border.all(color: a.btnBorder),
-                        // 0 14px 30px -12px rgba(255, 138, 164, 0.7) (NoiseMeter.tsx literal)
-                        boxShadow: _isListening
-                            ? [BoxShadow(color: const Color(0xB3FF8AA4), offset: const Offset(0, 14), blurRadius: cssBlur(30), spreadRadius: -12)]
-                            : a.cardShadow,
+                        color: _isListening ? a.coral : a.coralSoft,
+                        boxShadow: _isListening ? a.coralShadow : null,
                       ),
-                      child: AIcon(_isListening ? AIcons.micOff : AIcons.mic, size: 48, color: _isListening ? const Color(0xFFFFFFFF) : a.accentInk),
+                      child: AIcon(_isListening ? AIcons.micOff : AIcons.mic, size: 44, color: _isListening ? const Color(0xFFFFFFFF) : a.coralText),
                     ),
                   ),
                   Padding(
-                    padding: const EdgeInsets.only(top: 8),
+                    padding: const EdgeInsets.only(top: 12),
                     child: Text(
                       _isListening ? stopLabel : startLabel,
-                      style: px(14, weight: FontWeight.w600, color: a.inkSoft),
+                      style: V4.t(14, weight: FontWeight.w600, color: a.bodyText),
                     ),
                   ),
                   if (_hasMeasurement)
@@ -360,7 +355,7 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                                 ),
                               AGridCols(
                                 columns: 2,
-                                gap: 16,
+                                gap: 10,
                                 children: [
                                   _stat(context, tr('untranslated_orta_yslkg0', 'Orta'), '$_avgDb dB'),
                                   _stat(context, tr('untranslated_maks_6z8ju8', 'Maks'), '$_maxDb dB'),
@@ -377,19 +372,19 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
             if (_showWhiteNoisePrompt && _isListening)
               FadeRise(
                 child: ACard(
-                  color: a.peach1,
+                  color: a.coralSoft,
                   child: Row(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
-                      AIcon(AIcons.triangleAlert, size: 24, color: a.accentInk),
-                      const SizedBox(width: 12),
+                      V4IconTile(icon: AIcons.triangleAlert, iconSize: 20, tint: a.surface, ink: a.coralText),
+                      const SizedBox(width: 14),
                       Expanded(
                         child: Column(
                           crossAxisAlignment: CrossAxisAlignment.start,
                           children: [
                             Text(
                               tr('noisemeter_ses_seviyyesi_yuksekdir_f91956', 'Səs səviyyəsi yüksəkdir'),
-                              style: px(16, weight: FontWeight.w700, color: a.accentInk),
+                              style: V4.t(16, weight: FontWeight.w600, color: a.accentInk, height: 1.3),
                             ),
                             Padding(
                               padding: const EdgeInsets.only(top: 4),
@@ -397,7 +392,7 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                                 opacity: 0.85,
                                 child: Text(
                                   tr('noisemeter_bu_seviyye_derin_yuxu_ucun_cox_b27a60', 'Bu səviyyə dərin yuxu üçün çox yüksəkdir. Ağ səs açım?'),
-                                  style: px(14, color: a.accentInk),
+                                  style: V4.t(13.5, color: a.accentInk, height: 1.45),
                                 ),
                               ),
                             ),
@@ -408,18 +403,19 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                               children: [
                                 APillButton(
                                   label: tr('noisemeter_ag_ses_ac_06be65', 'Ağ səs aç'),
-                                  icon: const AIcon(AIcons.volume2, size: 13, strokeWidth: 2.2, color: Color(0xFFFFFFFF)),
-                                  height: 38,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                  fontSize: 11.5,
+                                  icon: const AIcon(AIcons.volume2, size: 16, strokeWidth: 2, color: Color(0xFFFFFFFF)),
+                                  height: 44,
+                                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                                  fontSize: 14,
                                   onTap: _navigateToWhiteNoise,
                                 ),
                                 APillButton(
                                   kind: APillKind.soft,
                                   label: tr('untranslated_sonra_1f3m9s', 'Sonra'),
-                                  height: 38,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16),
-                                  fontSize: 11.5,
+                                  height: 44,
+                                  padding: const EdgeInsets.symmetric(horizontal: 18),
+                                  fontSize: 14,
+                                  background: a.surface,
                                   onTap: () => setState(() => _showWhiteNoisePrompt = false),
                                 ),
                               ],
@@ -439,18 +435,18 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                     padding: const EdgeInsets.only(bottom: 12),
                     child: Row(
                       children: [
-                        AIcon(AIcons.moon, size: 16, color: a.lav2),
-                        const SizedBox(width: 8),
+                        V4IconTile(icon: AIcons.moon, iconSize: 20, tint: a.lav1, ink: a.lavInk),
+                        const SizedBox(width: 12),
                         Expanded(
                           child: Text(
                             tr('noisemeter_korpe_yuxusu_ucun_ses_seviyyel_d8f4f9', 'Körpə yuxusu üçün səs səviyyələri'),
-                            style: AStyles.cardTitle(context),
+                            style: AStyles.cardTitle(context, size: 17),
                           ),
                         ),
                       ],
                     ),
                   ),
-                  vgap(8, [
+                  vgap(0, [
                     for (final row in [
                       (a.green2, '0-40 dB', tr('noisemeter_mukemmel_ae2244', 'Mükəmməl')),
                       (const Color(0xFF8FD19E), '40-50 dB', tr('noisemeter_yaxsi_9d8595', 'Yaxşı')), // NoiseMeter.tsx literal
@@ -458,22 +454,26 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                       (a.peach2, '60-70 dB', tr('noisemeter_yuksek_492584', 'Yüksək')),
                       (a.pink2, '70+ dB', tr('noisemeter_cox_yuksek_c4d475', 'Çox yüksək')),
                     ])
-                      Row(
-                        children: [
-                          Container(
-                            width: 12,
-                            height: 12,
-                            decoration: BoxDecoration(color: row.$1, shape: BoxShape.circle),
-                          ),
-                          const SizedBox(width: 12),
-                          Expanded(
-                            child: Text(
-                              row.$2,
-                              style: px(14, weight: FontWeight.w600, color: a.ink),
+                      Container(
+                        padding: const EdgeInsets.symmetric(vertical: 11),
+                        decoration: BoxDecoration(border: row.$2 == '0-40 dB' ? null : Border(top: BorderSide(color: a.line))),
+                        child: Row(
+                          children: [
+                            Container(
+                              width: 12,
+                              height: 12,
+                              decoration: BoxDecoration(color: row.$1, shape: BoxShape.circle),
                             ),
-                          ),
-                          Text(row.$3, style: px(12, color: a.inkSoft)),
-                        ],
+                            const SizedBox(width: 12),
+                            Expanded(
+                              child: Text(
+                                row.$2,
+                                style: V4.t(14, weight: FontWeight.w600, color: a.ink, height: 1.3),
+                              ),
+                            ),
+                            Text(row.$3, style: V4.t(13, color: a.inkSoft, height: 1.3)),
+                          ],
+                        ),
                       ),
                   ]),
                 ],
@@ -488,17 +488,17 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Row(
                         children: [
-                          AIcon(AIcons.history, size: 16, color: a.peach2),
+                          AIcon(AIcons.history, size: 18, color: a.coralText),
                           const SizedBox(width: 8),
-                          Expanded(child: Text(tr('noisemeter_son_olcmeler_b024cf', 'Son ölçmələr'), style: AStyles.cardTitle(context))),
+                          Expanded(child: Text(tr('noisemeter_son_olcmeler_b024cf', 'Son ölçmələr'), style: AStyles.cardTitle(context, size: 17))),
                         ],
                       ),
                     ),
                     vgap(8, [
                       for (final item in _history.reversed)
                         Container(
-                          padding: const EdgeInsets.all(10),
-                          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
                           child: Row(
                             children: [
                               Container(
@@ -509,7 +509,7 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                               const SizedBox(width: 12),
                               Text('${item.db} dB', style: AStyles.listTitle(context)),
                               const Spacer(),
-                              Text(localeTimeString(item.time), style: AStyles.listTime(context)),
+                              Text(localeTimeString(item.time), style: V4.t(12.5, color: a.inkSoft)),
                             ],
                           ),
                         ),
@@ -524,12 +524,13 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
   }
 
   Widget _stat(BuildContext context, String label, String value) => Container(
-    padding: const EdgeInsets.all(12),
-    decoration: BoxDecoration(color: context.a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+    padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+    decoration: BoxDecoration(color: context.a.blue1, borderRadius: BorderRadius.circular(22)),
     child: Column(
       children: [
-        Text(label, style: AStyles.listSub(context)),
-        Text(value, style: AStyles.heading(context, 20)),
+        Text(value, style: V4.t(22, weight: FontWeight.w700, ls: -0.02, color: context.a.ink, height: 1.15)),
+        const SizedBox(height: 4),
+        Text(label, style: V4.t(12, weight: FontWeight.w600, color: context.a.blueInk, height: 1.3)),
       ],
     ),
   );

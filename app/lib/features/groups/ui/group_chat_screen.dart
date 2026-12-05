@@ -223,7 +223,7 @@ class _NotMemberScreenState extends ConsumerState<_NotMemberScreen> {
         ),
         if (!blocked) ...(group['access_state'] == 'requested'
             ? [
-                Text(groupTr('group_pending'), style: const TextStyle(fontWeight: FontWeight.w700)),
+                Text(groupTr('group_pending'), style: const TextStyle(fontWeight: FontWeight.w600)),
                 button(groupTr('common_legv_et', 'Ləğv et'), managing ? null : () => unawaited(widget.onAct('cancel_request'))),
               ]
             : [
@@ -251,7 +251,7 @@ class _NotMemberScreenState extends ConsumerState<_NotMemberScreen> {
               child: Row(children: [
                 ChatIconButton(icon: AIcons.arrowLeft, label: tr('common_geri', 'Geri'), onTap: widget.onBack),
                 const SizedBox(width: 12),
-                Text(groupTr('chat_groups', 'Qruplar'), style: px(15, weight: FontWeight.w700, color: a.ink)),
+                Text(groupTr('chat_groups', 'Qruplar'), style: px(15, weight: FontWeight.w600, color: a.ink)),
               ]),
             ),
             Expanded(child: SingleChildScrollView(child: ChatEmpty(alert: group == null && !state.loading, children: body))),
@@ -436,7 +436,7 @@ class _DetailsDialog extends ConsumerWidget {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(name != null && name.isNotEmpty ? name : groupTr('chat_member', 'Üzv'),
               maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w600, color: s.foreground, height: 20 / 14)),
-          Text(role, style: px(10, color: s.primary, height: 1.4)),
+          Text(role, style: px(11, color: s.primary, height: 1.4)),
         ]),
       ),
       ...actions,

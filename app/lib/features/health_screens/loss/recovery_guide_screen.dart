@@ -62,7 +62,7 @@ class _RecoveryGuideScreenState extends ConsumerState<RecoveryGuideScreen> {
               child: Row(children: [
                 LossRowIcon(icon: icon, size: 30, radius: 10),
                 const SizedBox(width: 8),
-                Expanded(child: Text(title, style: px(14, weight: FontWeight.w900, color: a.ink))),
+                Expanded(child: Text(title, style: px(14, weight: FontWeight.w600, color: a.ink))),
               ]),
             ),
             child,
@@ -108,7 +108,7 @@ class _RecoveryGuideScreenState extends ConsumerState<RecoveryGuideScreen> {
                     ),
                     child: ExcludeSemantics(
                       child: Text('$n',
-                          style: px(13, weight: FontWeight.w900, color: week == n ? white : (n < current ? l.accentInk : a.inkSoft), height: 1)),
+                          style: px(13, weight: FontWeight.w600, color: week == n ? white : (n < current ? l.accentInk : a.inkSoft), height: 1)),
                     ),
                   ),
                 ),
@@ -120,7 +120,7 @@ class _RecoveryGuideScreenState extends ConsumerState<RecoveryGuideScreen> {
           padding: const EdgeInsets.fromLTRB(4, 4, 4, 0),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Text(t.s('week').replaceFirst('{n}', '$week'), style: lossTag(context)),
-            Text(w.s('title'), style: px(19, weight: FontWeight.w900, color: a.ink, ls: -0.01)),
+            Text(w.s('title'), style: px(19, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
           ]),
         ),
         section(AIcons.heartPulse, t.s('your_body'), Text(w.s('body'), style: lossBody(context))),
@@ -172,7 +172,7 @@ class _RecoveryGuideScreenState extends ConsumerState<RecoveryGuideScreen> {
     } else {
       final faq = text.items('faq');
       children.add(lossStack(gap: 8, [
-        Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 4), child: Text(t.s('faq_title'), style: px(18, weight: FontWeight.w900, color: a.ink))),
+        Padding(padding: const EdgeInsets.fromLTRB(4, 0, 4, 4), child: Text(t.s('faq_title'), style: px(18, weight: FontWeight.w600, color: a.ink))),
         for (var i = 0; i < faq.length; i++)
           LossCard(
             padding: EdgeInsets.zero,
@@ -186,7 +186,7 @@ class _RecoveryGuideScreenState extends ConsumerState<RecoveryGuideScreen> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                     child: Row(children: [
-                      Expanded(child: Text(faq[i].s('q'), style: px(14, weight: FontWeight.w800, color: a.ink))),
+                      Expanded(child: Text(faq[i].s('q'), style: px(14, weight: FontWeight.w600, color: a.ink))),
                       const SizedBox(width: 12),
                       AnimatedRotation(turns: _open == i ? 0.5 : 0, duration: const Duration(milliseconds: 200), child: AIcon(AIcons.chevronDown, size: 16, color: a.inkFaint)),
                     ]),

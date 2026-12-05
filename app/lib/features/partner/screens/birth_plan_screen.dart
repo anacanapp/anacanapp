@@ -120,8 +120,8 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
     final error = query.error;
     final noFamily = error != null && (error is PostgrestException ? error.message : '$error').contains('BIRTH_PLAN_NO_FAMILY');
 
-    BoxDecoration card() => BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow);
-    TextStyle h() => pText(13.5, weight: FontWeight.w900, color: a.ink);
+    BoxDecoration card() => BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow);
+    TextStyle h() => pText(13.5, weight: FontWeight.w600, color: a.ink);
     final updatedAt = state?.updatedAt == null ? null : DateTime.tryParse(state!.updatedAt!)?.toLocal();
 
     Widget chip(bool on, String label, VoidCallback onTap, Key key) => PartnerTap(
@@ -134,7 +134,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
               decoration: BoxDecoration(color: on ? a.lavInk : a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (on) ...[AIcon(AIcons.check, size: 13, color: a.surface), const SizedBox(width: 4)],
-                Text(label, style: pText(12.5, weight: FontWeight.w700, color: on ? a.surface : a.ink)),
+                Text(label, style: pText(12.5, weight: FontWeight.w600, color: on ? a.surface : a.ink)),
               ]),
             ),
           ),
@@ -286,7 +286,7 @@ class _NotesField extends StatelessWidget {
       child: Container(
         constraints: const BoxConstraints(minHeight: 96),
         padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.lineStrong)),
+        decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: a.line)),
         child: TextField(
           key: const ValueKey('bp-notes'),
           controller: controller,

@@ -141,23 +141,24 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
           actions: [PTag(background: a.peach1, color: a.accentInk, child: Text('$checkedCount/$totalCount', key: const ValueKey('bag-count')))],
         ),
         Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+          margin: const EdgeInsets.only(bottom: 14),
+          padding: const EdgeInsets.all(18),
+          // v4 white card: radius 28, card shadow, no border.
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            PProgressBar(percent: progress.clamp(2, 100).toDouble()),
-            const SizedBox(height: 8),
+            PProgressBar(percent: progress.clamp(2, 100).toDouble(), fill: V4.progressGradient),
+            const SizedBox(height: 10),
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Flexible(child: Text(eyebrow, style: px(10, weight: FontWeight.w600, color: a.inkSoft))),
-              Text('${progress.toStringAsFixed(0)}%', style: px(10, weight: FontWeight.w700, color: a.accentInk)),
+              Flexible(child: Text(eyebrow, style: px(12, weight: FontWeight.w500, color: a.inkSoft))),
+              Text('${progress.toStringAsFixed(0)}%', style: px(13, weight: FontWeight.w600, color: a.coralText)),
             ]),
           ]),
         ),
         if (isMultiple)
           Container(
-            margin: const EdgeInsets.only(bottom: 12),
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-            decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+            margin: const EdgeInsets.only(bottom: 14),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(24)),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
               const Text('👶👶', style: TextStyle(fontSize: 18)),
               const SizedBox(width: 10),
@@ -165,7 +166,7 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
                 child: Text(
                   tr('hospitalbag_ekiz_banner', "Əkiz/çoxdöllü gözləyirsiniz — 'Körpə üçün' bölməsindəki geyim, bez və s. əşyalarını {n} dəst götürməyi unutmayın.")
                       .replaceFirst('{n}', '$babyCount'),
-                  style: px(12, weight: FontWeight.w600, color: a.blueInk, height: 1.625),
+                  style: px(13, weight: FontWeight.w500, color: a.blueInk, height: 1.5),
                 ),
               ),
             ]),
@@ -175,7 +176,7 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
           padding: const EdgeInsets.only(bottom: 12),
           child: Row(children: [
             for (final cat in categories) ...[
-              if (cat.id != 'all') const SizedBox(width: 6),
+              if (cat.id != 'all') const SizedBox(width: 8),
               _Pill(
                 key: ValueKey('bag-cat-${cat.id}'),
                 on: _activeCategory == cat.id,
@@ -200,7 +201,7 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
           padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
           child: Wrap(spacing: 12, children: [
             for (final p in [1, 2, 3])
-              Text('${_priority(p).dot} ${_priority(p).label}', style: px(10, weight: FontWeight.w600, color: a.onBgSoft)),
+              Text('${_priority(p).dot} ${_priority(p).label}', style: px(12, weight: FontWeight.w500, color: a.onBgSoft)),
           ]),
         ),
         if (_activeCategory == 'all') ...[
@@ -213,11 +214,12 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
         if (progress == 100)
           Container(
             margin: const EdgeInsets.only(top: 16),
-            padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(gradient: a.gradGreen, borderRadius: BorderRadius.circular(26), boxShadow: a.cardShadow),
+            padding: const EdgeInsets.all(20),
+            // v4 tinted card: green tint, radius 28, no gradient.
+            decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(28)),
             child: Column(children: [
               const Padding(padding: EdgeInsets.only(bottom: 8), child: Text('🎉', style: TextStyle(fontSize: 36))),
-              Text(tr('hospitalbag_tebrik_edirik_ba71c0', 'Təbrik edirik!'), style: context.aText.heading(px(18, weight: FontWeight.w700, color: a.greenInk))),
+              Text(tr('hospitalbag_tebrik_edirik_ba71c0', 'Təbrik edirik!'), style: context.aText.heading(px(18, weight: FontWeight.w600, color: a.greenInk, ls: -0.01))),
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Opacity(
@@ -235,6 +237,7 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
   }
 
   Widget _section(BuildContext context, String key, List<BagItem> list) {
+    final a = context.a;
     final x = context.aText;
     final cfg = _categoryConfig(key);
     final checked = list.where((i) => i.isChecked).length;
@@ -246,9 +249,15 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Flexible(
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                Text(cfg.emoji, style: const TextStyle(fontSize: 16)),
-                const SizedBox(width: 6),
-                Flexible(child: Text(cfg.label, style: x.aSectionTitle.copyWith(fontSize: 14))),
+                Container(
+                  width: 32,
+                  height: 32,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(11)),
+                  child: Text(cfg.emoji, style: const TextStyle(fontSize: 16, height: 1.2)),
+                ),
+                const SizedBox(width: 10),
+                Flexible(child: Text(cfg.label, style: x.aSectionTitle.copyWith(fontSize: 17))),
               ]),
             ),
             Text('$checked/${list.length}', style: x.aSectionLink),
@@ -260,7 +269,7 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
   }
 
   Widget _itemList(List<BagItem> list) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        for (var i = 0; i < list.length; i++) ...[if (i > 0) const SizedBox(height: 6), _item(list[i])],
+        for (var i = 0; i < list.length; i++) ...[if (i > 0) const SizedBox(height: 10), _item(list[i])],
       ]);
 
   Widget _item(BagItem item) {
@@ -272,9 +281,9 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
       key: ValueKey('bag-item-${item.itemId}'),
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
+        // v4 list card: radius 24, card shadow, no border; checked = green tint.
         color: item.isChecked ? a.green1 : a.surface,
-        borderRadius: BorderRadius.circular(16),
-        border: Border.all(color: item.isChecked ? const Color(0x00000000) : a.line),
+        borderRadius: BorderRadius.circular(24),
         boxShadow: item.isChecked ? null : a.cardShadow,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -288,7 +297,7 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
             }
           },
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.fromLTRB(16, 14, 10, 14),
             child: Row(children: [
               PTap(
                 scale: 0.85,
@@ -297,15 +306,15 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
                 onTap: () => unawaited(_bag.toggleItem(item.itemId)),
                 child: Container(
                   key: ValueKey('bag-check-${item.itemId}'),
-                  width: 24,
-                  height: 24,
+                  width: 26,
+                  height: 26,
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: item.isChecked ? a.green2 : null,
-                    borderRadius: BorderRadius.circular(8),
-                    border: item.isChecked ? null : Border.all(color: a.lineStrong, width: 2),
+                    color: item.isChecked ? a.greenInk : null,
+                    borderRadius: BorderRadius.circular(9),
+                    border: item.isChecked ? null : Border.all(color: a.lineStrong, width: 1.5),
                   ),
-                  child: item.isChecked ? const AIcon(AIcons.check, size: 14, color: Color(0xFFFFFFFF)) : null,
+                  child: item.isChecked ? AIcon(AIcons.check, size: 15, strokeWidth: 2.2, color: a.surface) : null,
                 ),
               ),
               const SizedBox(width: 12),
@@ -313,36 +322,33 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(
                     item.itemName,
-                    style: px(14, weight: FontWeight.w600, color: item.isChecked ? a.greenInk : a.ink, height: 1.43)
+                    style: px(15, weight: FontWeight.w600, color: item.isChecked ? a.greenInk : a.ink, height: 1.4)
                         .copyWith(decoration: item.isChecked ? TextDecoration.lineThrough : null, decorationColor: a.greenInk),
                   ),
                   if (hasNotes && !isExpanded)
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Opacity(
-                        opacity: 0.8,
-                        child: Text(item.notes!, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(12, color: a.inkSoft, height: 1.33)),
-                      ),
+                      child: Text(item.notes!, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(13, color: a.inkSoft, height: 1.35)),
                     ),
                   if (item.custom && item.addedBy == 'partner')
                     Padding(
                       padding: const EdgeInsets.only(top: 2),
-                      child: Text(tr('p3b_bag_added_by_partner', 'Partnyor əlavə edib'), style: px(10, weight: FontWeight.w600, color: a.inkFaint)),
+                      child: Text(tr('p3b_bag_added_by_partner', 'Partnyor əlavə edib'), style: px(12, weight: FontWeight.w500, color: a.inkSoft)),
                     ),
                 ]),
               ),
               const SizedBox(width: 6),
               Container(
-                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
+                padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
                 decoration: BoxDecoration(color: item.isChecked ? a.chipOverlay : p.bg, borderRadius: BorderRadius.circular(999)),
-                child: Text(p.dot, style: px(10, weight: FontWeight.w600, color: p.ink)),
+                child: Text(p.dot, style: px(11, weight: FontWeight.w600, color: p.ink)),
               ),
               if (hasNotes) ...[
                 const SizedBox(width: 6),
                 AnimatedRotation(
                   turns: isExpanded ? 0.5 : 0,
                   duration: const Duration(milliseconds: 200),
-                  child: AIcon(AIcons.chevronDown, size: 14, color: a.inkFaint),
+                  child: AIcon(AIcons.chevronDown, size: 16, color: a.inkSoft),
                 ),
               ],
               const SizedBox(width: 6),
@@ -354,9 +360,9 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
                   behavior: HitTestBehavior.opaque,
                   onTap: () => item.custom ? unawaited(_removeItem(item)) : unawaited(_hideItem(item.itemId, true)),
                   child: SizedBox(
-                    width: 28,
-                    height: 28,
-                    child: Center(child: AIcon(item.custom ? AIcons.trash2 : AIcons.eyeOff, size: 14, color: a.inkFaint)),
+                    width: 36,
+                    height: 36,
+                    child: Center(child: AIcon(item.custom ? AIcons.trash2 : AIcons.eyeOff, size: 16, strokeWidth: 1.8, color: a.inkSoft)),
                   ),
                 ),
               ),
@@ -365,18 +371,18 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
         ),
         if (isExpanded && hasNotes)
           Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            padding: const EdgeInsets.fromLTRB(14, 0, 14, 14),
             child: Container(
-              padding: const EdgeInsets.all(10),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 // `rgba(255,255,255,0.5)` when checked (HospitalBag.tsx literal)
                 color: item.isChecked ? const Color(0x80FFFFFF) : a.surfaceSoft,
-                borderRadius: BorderRadius.circular(12),
+                borderRadius: BorderRadius.circular(18),
               ),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.info, size: 14, color: a.peach2)),
+                Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.info, size: 15, color: a.coralText)),
                 const SizedBox(width: 8),
-                Expanded(child: Text(item.notes!, style: px(12, color: a.inkSoft, height: 1.625))),
+                Expanded(child: Text(item.notes!, style: px(13, color: a.bodyText, height: 1.5))),
               ]),
             ),
           ),
@@ -399,16 +405,19 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
     // `.a-input` (13px) loses to keyboard.css's phone rule (16px).
     final style = phoneInputStyle(context, px(13, color: a.ink));
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Text(tr('p3b_bag_new_item', 'Öz əşyanız'), style: px(12, weight: FontWeight.w700, color: a.inkSoft)),
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(tr('p3b_bag_new_item', 'Öz əşyanız'), style: px(15, weight: FontWeight.w500, color: a.ink)),
         ),
+        // v4 input inside a card: soft bg, 1px line border, pill.
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.lineStrong)),
+          constraints: const BoxConstraints(minHeight: 52),
+          alignment: AlignmentDirectional.centerStart,
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(26), border: Border.all(color: a.line)),
           child: Material(
             type: MaterialType.transparency,
             child: TextField(
@@ -419,7 +428,7 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
               onChanged: (_) => setState(() {}),
               onSubmitted: (_) => unawaited(_submitAdd()),
               style: style,
-              cursorColor: a.peach2,
+              cursorColor: a.coral,
               decoration: InputDecoration(
                 isCollapsed: true,
                 border: InputBorder.none,
@@ -430,13 +439,14 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 10),
+          padding: const EdgeInsets.only(top: 12),
           child: Semantics(
             label: tr('p3b_bag_category', 'Kateqoriya'),
-            child: Wrap(spacing: 6, runSpacing: 6, children: [
+            child: Wrap(spacing: 8, runSpacing: 8, children: [
               for (final cat in _categoryOrder)
                 _Pill(
                   key: ValueKey('bag-new-cat-$cat'),
+                  inCard: true,
                   on: _newCategory == cat,
                   onTap: () => setState(() => _newCategory = cat),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [Text(_categoryConfig(cat).emoji), const SizedBox(width: 4), Text(_categoryConfig(cat).label)]),
@@ -445,10 +455,10 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
           ),
         ),
         Padding(
-          padding: const EdgeInsets.only(top: 12),
+          padding: const EdgeInsets.only(top: 14),
           child: Row(children: [
             Opacity(
-              opacity: canSave ? 1 : 0.6,
+              opacity: canSave ? 1 : 0.45,
               child: AButton(
                 key: const ValueKey('bag-add-submit'),
                 variant: AButtonVariant.pillSolid,
@@ -489,7 +499,7 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
               child: Row(children: [
                 AIcon(AIcons.eyeOff, size: 14, color: a.onBgSoft),
                 const SizedBox(width: 6),
-                Text(formatTr('p3b_bag_hidden_n', 'Gizlədilənlər ({n})', {'n': hidden.length}), style: px(12, weight: FontWeight.w700, color: a.onBgSoft)),
+                Text(formatTr('p3b_bag_hidden_n', 'Gizlədilənlər ({n})', {'n': hidden.length}), style: px(13, weight: FontWeight.w600, color: a.onBgSoft)),
                 const SizedBox(width: 6),
                 Transform.rotate(angle: _showHidden ? 3.14159265 : 0, child: AIcon(AIcons.chevronDown, size: 14, color: a.onBgSoft)),
               ]),
@@ -501,10 +511,10 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
             padding: const EdgeInsets.only(top: 8),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               for (var i = 0; i < hidden.length; i++) ...[
-                if (i > 0) const SizedBox(height: 6),
+                if (i > 0) const SizedBox(height: 8),
                 Container(
-                  padding: const EdgeInsets.all(12),
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: a.line)),
+                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                  decoration: BoxDecoration(color: a.disclaimerBg, borderRadius: BorderRadius.circular(24)),
                   child: Row(children: [
                     Expanded(child: Text(hidden[i].itemName, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w600, color: a.inkSoft))),
                     const SizedBox(width: 12),
@@ -512,10 +522,11 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
                       key: ValueKey('bag-show-${hidden[i].itemId}'),
                       onTap: () => unawaited(_hideItem(hidden[i].itemId, false)),
                       child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                        decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
+                        height: 36,
+                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                        decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(18)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          AIcon(AIcons.eye, size: 14, color: a.accentInk),
+                          AIcon(AIcons.eye, size: 15, color: a.accentInk),
                           const SizedBox(width: 6),
                           Text(tr('p3b_bag_show', 'Göstər'), style: context.aText.aPillBtn.copyWith(color: a.accentInk)),
                         ]),
@@ -531,10 +542,11 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
   }
 }
 
-/// Category pill (`rounded-full px-3 py-1.5 text-xs font-bold`, peach when on, surface + line when off).
+/// v4 chip (height 44, radius 22, 13px w600): #D93A40 + white when on, white (soft inside a card) + ink when off.
 class _Pill extends StatelessWidget {
-  const _Pill({super.key, required this.on, required this.onTap, required this.child});
+  const _Pill({super.key, required this.on, required this.onTap, required this.child, this.inCard = false});
   final bool on;
+  final bool inCard;
   final VoidCallback onTap;
   final Widget child;
 
@@ -545,13 +557,14 @@ class _Pill extends StatelessWidget {
       onTap: onTap,
       child: AnimatedContainer(
         duration: const Duration(milliseconds: 150),
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+        height: 44,
+        padding: const EdgeInsets.symmetric(horizontal: 16),
+        alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: on ? a.peach1 : a.surface,
-          borderRadius: BorderRadius.circular(999),
-          border: Border.all(color: on ? const Color(0x00000000) : a.line),
+          color: on ? a.coral : (inCard ? a.surfaceSoft : a.surface),
+          borderRadius: BorderRadius.circular(22),
         ),
-        child: DefaultTextStyle.merge(style: px(12, weight: FontWeight.w700, color: on ? a.accentInk : a.inkSoft, height: 1.33), child: child),
+        child: DefaultTextStyle.merge(style: px(13, weight: FontWeight.w600, color: on ? a.onCoral : a.ink, height: 1.2), child: child),
       ),
     );
   }

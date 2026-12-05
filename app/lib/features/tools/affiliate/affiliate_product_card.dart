@@ -90,7 +90,7 @@ class AffiliateProductCard extends ConsumerWidget {
               height: box,
               alignment: Alignment.center,
               // `rgba(255,255,255,0.92)` (AffiliateProductCard.tsx literal)
-              decoration: BoxDecoration(color: isSaved ? a.pink2 : const Color(0xEBFFFFFF), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: isSaved ? a.coral : const Color(0xEBFFFFFF), shape: BoxShape.circle),
               child: isSaved ? LucideFilled(AIcons.heart, size: icon, color: const Color(0xFFFFFFFF)) : AIcon(AIcons.heart, size: icon, color: a.inkFaint),
             ),
           ),
@@ -98,7 +98,7 @@ class AffiliateProductCard extends ConsumerWidget {
     Widget badge(String text, Color bg, Color ink, double size, EdgeInsets pad) => Container(
           padding: pad,
           decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(999)),
-          child: Text(text, maxLines: 1, style: px(size, weight: FontWeight.w700, color: ink, height: 1.5)),
+          child: Text(text, maxLines: 1, style: px(size, weight: FontWeight.w600, color: ink, height: 1.5)),
         );
 
     if (featured) {
@@ -115,23 +115,23 @@ class AffiliateProductCard extends ConsumerWidget {
             child: Container(
               width: 256,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                 SizedBox(
                   height: 144,
                   child: Stack(fit: StackFit.expand, children: [
                     DecoratedBox(decoration: BoxDecoration(gradient: a.illusGrad), child: affiliateImage(p['image_url'] as String?, emojiSize: 36, semanticLabel: affiliateName(p))),
-                    PositionedDirectional(top: 8, start: 8, child: badge(store, pBg, pInk, 10, const EdgeInsets.symmetric(horizontal: 8, vertical: 2))),
-                    if (discount != null) PositionedDirectional(top: 8, end: 40, child: badge('-$discount%', a.pink2, const Color(0xFFFFFFFF), 10, const EdgeInsets.symmetric(horizontal: 8, vertical: 2))),
-                    PositionedDirectional(top: 8, end: 8, child: heart(28, 16)),
+                    PositionedDirectional(top: 10, start: 10, child: badge(store, pBg, pInk, 11, const EdgeInsets.symmetric(horizontal: 9, vertical: 2))),
+                    if (discount != null) PositionedDirectional(top: 10, end: 48, child: badge('-$discount%', a.coral, const Color(0xFFFFFFFF), 11, const EdgeInsets.symmetric(horizontal: 9, vertical: 2))),
+                    PositionedDirectional(top: 8, end: 8, child: heart(32, 16)),
                   ]),
                 ),
                 Padding(
-                  padding: const EdgeInsets.all(12),
+                  padding: const EdgeInsets.all(16),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
-                      child: Text(affiliateName(p), maxLines: 2, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w700, color: a.ink, height: 20 / 14)),
+                      child: Text(affiliateName(p), maxLines: 2, overflow: TextOverflow.ellipsis, style: px(14.5, weight: FontWeight.w600, color: a.ink, height: 20 / 14.5)),
                     ),
                     if (rating > 0)
                       Padding(
@@ -148,7 +148,7 @@ class AffiliateProductCard extends ConsumerWidget {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                           if (price != null && price != 0)
                             Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, children: [
-                              Text('${affiliateNum(price)} $currency', style: px(18, weight: FontWeight.w700, color: a.accentInk, height: 28 / 18)),
+                              Text('${affiliateNum(price)} $currency', style: V4.t(18, weight: FontWeight.w700, ls: -0.01, color: a.coralText, height: 28 / 18)),
                               if (hasOriginal)
                                 Text('${affiliateNum(original)} $currency',
                                     style: px(12, color: a.inkFaint, height: 16 / 12).copyWith(decoration: TextDecoration.lineThrough)),
@@ -187,48 +187,48 @@ class AffiliateProductCard extends ConsumerWidget {
           onTap: () => onSelect(p),
           child: Container(
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               AspectRatio(
                 aspectRatio: 1,
                 child: Stack(fit: StackFit.expand, children: [
                   DecoratedBox(decoration: BoxDecoration(gradient: a.illusGrad), child: affiliateImage(p['image_url'] as String?, emojiSize: 30, semanticLabel: affiliateName(p))),
-                  PositionedDirectional(top: 6, start: 6, child: badge(store, pBg, pInk, 8, const EdgeInsets.symmetric(horizontal: 6, vertical: 2))),
+                  PositionedDirectional(top: 8, start: 8, child: badge(store, pBg, pInk, 10, const EdgeInsets.symmetric(horizontal: 8, vertical: 1))),
                   if (discount != null)
-                    PositionedDirectional(bottom: 6, start: 6, child: badge('-$discount%', a.pink2, const Color(0xFFFFFFFF), 8, const EdgeInsets.symmetric(horizontal: 6, vertical: 2))),
-                  PositionedDirectional(top: 6, end: 6, child: heart(24, 12)),
+                    PositionedDirectional(bottom: 8, start: 8, child: badge('-$discount%', a.coral, const Color(0xFFFFFFFF), 10, const EdgeInsets.symmetric(horizontal: 8, vertical: 1))),
+                  PositionedDirectional(top: 6, end: 6, child: heart(30, 14)),
                 ]),
               ),
               Padding(
-                padding: const EdgeInsets.all(10),
+                padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                   Padding(
                     padding: const EdgeInsets.only(bottom: 4),
                     child: ConstrainedBox(
-                      constraints: const BoxConstraints(minHeight: 32),
-                      child: Text(affiliateName(p), maxLines: 2, overflow: TextOverflow.ellipsis, style: px(12, weight: FontWeight.w600, color: a.ink, height: 16 / 12)),
+                      constraints: const BoxConstraints(minHeight: 34),
+                      child: Text(affiliateName(p), maxLines: 2, overflow: TextOverflow.ellipsis, style: px(13, weight: FontWeight.w600, color: a.ink, height: 17 / 13)),
                     ),
                   ),
                   if (rating > 0)
                     Padding(
                       padding: const EdgeInsets.only(bottom: 4),
                       child: Row(children: [
-                        LucideFilled(AIcons.star, size: 10, color: a.yellow2),
+                        LucideFilled(AIcons.star, size: 11, color: a.yellow2),
                         const SizedBox(width: 4),
-                        Text(rating.toStringAsFixed(1), style: px(10, color: a.ink, height: 15 / 10)),
+                        Text(rating.toStringAsFixed(1), style: px(11, weight: FontWeight.w500, color: a.ink, height: 15 / 11)),
                       ]),
                     ),
                   if (price != null && price != 0)
                     Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Text('${affiliateNum(price)} $currency', style: px(14, weight: FontWeight.w700, color: a.accentInk, height: 20 / 14)),
+                      Text('${affiliateNum(price)} $currency', style: V4.t(15, weight: FontWeight.w700, color: a.coralText, height: 20 / 15)),
                       if (hasOriginal)
                         Text('${affiliateNum(original)} $currency', style: px(10, color: a.inkFaint, height: 15 / 10).copyWith(decoration: TextDecoration.lineThrough)),
                     ])
                   else
                     Row(children: [
-                      Text(tr('affiliateproductcard_etrafli_b3a8e8', 'Ətraflı'), style: px(10, color: a.accentInk, height: 15 / 10)),
+                      Text(tr('affiliateproductcard_etrafli_b3a8e8', 'Ətraflı'), style: px(12, weight: FontWeight.w600, color: a.coralText, height: 15 / 12)),
                       const SizedBox(width: 4),
-                      AIcon(AIcons.externalLink, size: 10, color: a.accentInk),
+                      AIcon(AIcons.externalLink, size: 11, color: a.coralText),
                     ]),
                 ]),
               ),

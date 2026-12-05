@@ -14,7 +14,7 @@ import '../../../domain/dates/local_date.dart';
 import '../../baby/hooks/use_children.dart';
 import '../../baby/widgets/child_selector.dart';
 import '../../settings/ui/settings_ui.dart' show DateFieldBox, FadeRise, ShadInput, showShadDialog;
-import '../baby_tracker/bt_ui.dart' show ACtaButton, ARankTag;
+import '../baby_tracker/bt_ui.dart' show ACtaButton, ARankTag, BtV4EmojiTile, BtV4Seg, BtV4Text;
 import '../kit/kit.dart';
 import 'teething_data.dart';
 
@@ -64,7 +64,6 @@ class TeethingTracker extends ConsumerWidget {
     if (view.loading) return const ToolLoading();
     final age = selectedChild == null ? null : getChildAge(selectedChild);
     final a = context.a;
-    final x = context.aText;
 
     final upper = view.teeth.where((t) => t['position'] == 'upper').toList();
     final lower = view.teeth.where((t) => t['position'] == 'lower').toList();
@@ -78,7 +77,7 @@ class TeethingTracker extends ConsumerWidget {
         crossAxisAlignment: position == 'lower' ? CrossAxisAlignment.start : CrossAxisAlignment.end,
         children: [
           for (var i = 0; i < list.length; i++) ...[
-            if (i > 0) const SizedBox(width: 4),
+            if (i > 0) const SizedBox(width: 2),
             _Tooth(
               tooth: list[i],
               position: position,
@@ -106,45 +105,30 @@ class TeethingTracker extends ConsumerWidget {
           child: ACard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
               Row(children: [
-                AListIcon(
-                  background: const Color(0x00000000),
-                  child: Container(
-                    width: 40,
-                    height: 40,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(gradient: a.gradPink, borderRadius: BorderRadius.circular(13)),
-                    child: AIcon(AIcons.sparkles, size: 17, strokeWidth: 2.2, color: a.alertInk),
-                  ),
-                ),
-                const SizedBox(width: 12),
+                V4IconTile(icon: AIcons.sparkles, tint: a.coralSoft, ink: a.coralText, iconSize: 20),
+                const SizedBox(width: 14),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('teethingtracker_cixan_disler_ab71e7', 'Çıxan Dişlər'), style: x.aListSub),
+                    Text(tr('teethingtracker_cixan_disler_ab71e7', 'Çıxan Dişlər'), style: BtV4Text.sub(context)),
+                    const SizedBox(height: 2),
                     Text.rich(
                       TextSpan(children: [
                         TextSpan(text: '${view.emergedCount} '),
-                        TextSpan(text: '/ ${view.totalTeeth}', style: TextStyle(fontSize: 13, color: a.inkSoft)),
+                        TextSpan(text: '/ ${view.totalTeeth}', style: V4.t(14, weight: FontWeight.w500, color: a.inkSoft)),
                       ]),
                       key: const ValueKey('teeth-count'),
-                      style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: em(-0.02, 20), color: a.ink, height: 1.5),
+                      style: BtV4Text.number(context),
                     ),
                   ]),
                 ),
                 Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                  Text('${view.progress.round()}%', style: TextStyle(fontSize: 20, fontWeight: FontWeight.w700, letterSpacing: em(-0.02, 20), color: a.berryInk, height: 1.5)),
-                  Text(tr('teethingtracker_tamamlandi_d6728f', 'tamamlandı'), style: x.aListSub),
+                  Text('${view.progress.round()}%', style: BtV4Text.number(context, color: a.coralText)),
+                  const SizedBox(height: 2),
+                  Text(tr('teethingtracker_tamamlandi_d6728f', 'tamamlandı'), style: BtV4Text.sub(context, size: 12)),
                 ]),
               ]),
-              const SizedBox(height: 12),
-              Container(
-                height: 8,
-                decoration: BoxDecoration(color: a.lineStrong, borderRadius: BorderRadius.circular(999)),
-                alignment: AlignmentDirectional.centerStart,
-                child: FractionallySizedBox(
-                  widthFactor: view.progress.clamp(2, 100) / 100,
-                  child: Container(decoration: BoxDecoration(gradient: a.gradPink, borderRadius: BorderRadius.circular(999))),
-                ),
-              ),
+              const SizedBox(height: 14),
+              V4Progress(value: view.progress.clamp(2, 100) / 100, track: a.lineStrong),
             ]),
           ),
         ),
@@ -157,21 +141,21 @@ class TeethingTracker extends ConsumerWidget {
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Row(children: [
-                  AIcon(AIcons.heart, size: 14, color: a.pink2),
-                  const SizedBox(width: 6),
-                  Text(tr('teethingtracker_dis_diaqrami_a219c2', 'Diş Diaqramı'), style: x.heading(x.aCardTitle)),
+                  AIcon(AIcons.heart, size: 18, color: a.coralText),
+                  const SizedBox(width: 8),
+                  Text(tr('teethingtracker_dis_diaqrami_a219c2', 'Diş Diaqramı'), style: BtV4Text.cardTitle(context)),
                 ]),
               ),
               Padding(
-                padding: const EdgeInsets.only(bottom: 10),
-                child: Text(tr('teethingtracker_dise_toxunaraq_qeyd_edin_65aadb', 'Dişə toxunaraq qeyd edin'), style: x.aListSub),
+                padding: const EdgeInsets.only(bottom: 14),
+                child: Text(tr('teethingtracker_dise_toxunaraq_qeyd_edin_65aadb', 'Dişə toxunaraq qeyd edin'), style: BtV4Text.sub(context)),
               ),
               Padding(
                 padding: const EdgeInsets.only(bottom: 4),
                 child: Text(cssUpperAz(tr('teethingtracker_yuxari_cene_589483', 'Yuxarı Çənə')), textAlign: TextAlign.center, style: _eyebrow(context)),
               ),
               Container(
-                padding: const EdgeInsets.fromLTRB(12, 20, 12, 12),
+                padding: const EdgeInsets.fromLTRB(4, 20, 4, 12),
                 decoration: BoxDecoration(
                   borderRadius: const BorderRadius.vertical(top: Radius.circular(80)),
                   gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: [a.pink1, a.pink1.withValues(alpha: 0)]),
@@ -189,15 +173,15 @@ class TeethingTracker extends ConsumerWidget {
                     ),
                   ),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 2),
-                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.pink1)),
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(999)),
                     child: Text(tr('teethingtracker_dis_eti_xetti_22266e', 'Diş əti xətti'),
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: a.pinkInk, height: 1.5)),
+                        style: V4.t(11, weight: FontWeight.w600, color: a.pinkInk, height: 1.3)),
                   ),
                 ]),
               ),
               Container(
-                padding: const EdgeInsets.fromLTRB(12, 12, 12, 20),
+                padding: const EdgeInsets.fromLTRB(4, 12, 4, 20),
                 decoration: BoxDecoration(
                   borderRadius: const BorderRadius.vertical(bottom: Radius.circular(80)),
                   gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [a.pink1, a.pink1.withValues(alpha: 0)]),
@@ -209,8 +193,8 @@ class TeethingTracker extends ConsumerWidget {
                 child: Text(cssUpperAz(tr('teethingtracker_asagi_cene_78719d', 'Aşağı Çənə')), textAlign: TextAlign.center, style: _eyebrow(context)),
               ),
               Container(
-                margin: const EdgeInsets.only(top: 8),
-                padding: const EdgeInsets.only(top: 12),
+                margin: const EdgeInsets.only(top: 12),
+                padding: const EdgeInsets.only(top: 14),
                 decoration: BoxDecoration(border: Border(top: BorderSide(color: a.line))),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   _legend(context, true, tr('teethingtracker_cixib_f2099b', 'Çıxıb')),
@@ -221,7 +205,7 @@ class TeethingTracker extends ConsumerWidget {
             ]),
           ),
         ),
-        const SizedBox(height: 12),
+        const SizedBox(height: 20),
         _TipsTabs(view: view, categoryLabel: _categoryLabel),
         SafetyStrip(signs: tr('safety_teething_signs', 'Zəng edin: 38°C+ hərarət (6 aydan kiçik), maye içməmə, səpgi. Diş yüksək hərarət vermir')),
       ]),
@@ -229,7 +213,7 @@ class TeethingTracker extends ConsumerWidget {
   }
 
   static TextStyle _eyebrow(BuildContext context) =>
-      TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: context.a.onBgSoft, height: 1.5);
+      V4.t(11, weight: FontWeight.w600, ls: 0.06, color: context.a.inkSoft, height: 1.4);
 
   Widget _legend(BuildContext context, bool emerged, String label) {
     final a = context.a;
@@ -248,7 +232,7 @@ class TeethingTracker extends ConsumerWidget {
         ),
       ),
       const SizedBox(width: 6),
-      Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.ink, height: 1.5)),
+      Text(label, style: V4.t(12, weight: FontWeight.w600, color: a.bodyText, height: 1.3)),
     ]);
   }
 }
@@ -370,44 +354,17 @@ class _TipsTabsState extends State<_TipsTabs> {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
-    Widget trigger(String id, String label) => Expanded(
-          child: Semantics(
-            selected: _tab == id,
-            button: true,
-            child: GestureDetector(
-              key: ValueKey('teeth-tab-$id'),
-              behavior: HitTestBehavior.opaque,
-              onTap: () => setState(() => _tab = id),
-              child: Container(
-                padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 12),
-                alignment: Alignment.center,
-                decoration: BoxDecoration(color: _tab == id ? a.peach1 : null, borderRadius: BorderRadius.circular(999)),
-                child: Text(label,
-                    maxLines: 1,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, height: 1.5, color: _tab == id ? a.accentInk : a.inkSoft)),
-              ),
-            ),
-          ),
-        );
-    Widget card({required Gradient iconBg, required String emoji, required String title, required Widget tag, required List<Widget> body}) => FadeRise(
+    Widget card({required Color iconBg, required String emoji, required String title, required Widget tag, required List<Widget> body}) => FadeRise(
           dy: 10,
           child: ACard(
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: iconBg, borderRadius: BorderRadius.circular(13)),
-                child: Text(emoji, style: const TextStyle(fontSize: 18)),
-              ),
-              const SizedBox(width: 12),
+              BtV4EmojiTile(emoji, tint: iconBg),
+              const SizedBox(width: 14),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                   Padding(
-                    padding: const EdgeInsets.only(bottom: 4),
-                    child: Wrap(spacing: 8, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [Text(title, style: x.aListTitle), tag]),
+                    padding: const EdgeInsets.only(bottom: 6),
+                    child: Wrap(spacing: 8, runSpacing: 6, crossAxisAlignment: WrapCrossAlignment.center, children: [Text(title, style: BtV4Text.title(context)), tag]),
                   ),
                   ...body,
                 ]),
@@ -419,11 +376,11 @@ class _TipsTabsState extends State<_TipsTabs> {
         ? [
             for (final tip in widget.view.tips)
               card(
-                iconBg: a.gradPeach,
+                iconBg: a.peach1,
                 emoji: (tip['emoji'] as String?)?.isNotEmpty == true ? tip['emoji'] as String : '💡',
                 title: '${tip['title'] ?? ''}',
                 tag: ARankTag(text: widget.categoryLabel('${tip['category']}'), background: a.peach1, color: a.accentInk),
-                body: [Text('${tip['content'] ?? ''}', style: x.aCtaText)],
+                body: [Text('${tip['content'] ?? ''}', style: BtV4Text.body(context))],
               ),
           ]
         : [
@@ -432,7 +389,7 @@ class _TipsTabsState extends State<_TipsTabs> {
                 final sev = _severity(a, s['severity']);
                 final tips = s['relief_tips'];
                 return card(
-                  iconBg: a.gradYellow,
+                  iconBg: a.yellow1,
                   emoji: (s['emoji'] as String?)?.isNotEmpty == true ? s['emoji'] as String : '⚠️',
                   title: '${s['name'] ?? ''}',
                   tag: ARankTag(
@@ -445,9 +402,9 @@ class _TipsTabsState extends State<_TipsTabs> {
                     color: sev.fg,
                   ),
                   body: [
-                    Padding(padding: const EdgeInsets.only(bottom: 8), child: Text('${s['description'] ?? ''}', style: x.aCtaText)),
+                    Padding(padding: const EdgeInsets.only(bottom: 10), child: Text('${s['description'] ?? ''}', style: BtV4Text.body(context))),
                     if (tips is List && tips.isNotEmpty)
-                      Wrap(spacing: 4, runSpacing: 4, children: [
+                      Wrap(spacing: 6, runSpacing: 6, children: [
                         for (final t in tips) ARankTag(text: '$t', background: a.surfaceSoft, color: a.inkSoft),
                       ]),
                   ],
@@ -455,16 +412,14 @@ class _TipsTabsState extends State<_TipsTabs> {
               }(),
           ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Container(
-        padding: const EdgeInsets.all(3),
-        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-        child: Row(children: [
-          trigger('tips', tr('teethingtracker_qulluq_meslehetleri_1be08c', 'Qulluq Məsləhətləri')),
-          trigger('symptoms', tr('untranslated_simptomlar_xhm7bx', 'Simptomlar')),
-        ]),
+      BtV4Seg(
+        labels: [tr('teethingtracker_qulluq_meslehetleri_1be08c', 'Qulluq Məsləhətləri'), tr('untranslated_simptomlar_xhm7bx', 'Simptomlar')],
+        keys: const [ValueKey('teeth-tab-tips'), ValueKey('teeth-tab-symptoms')],
+        selected: _tab == 'tips' ? 0 : 1,
+        onSelect: (i) => setState(() => _tab = i == 0 ? 'tips' : 'symptoms'),
       ),
       const SizedBox(height: 16),
-      for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 12), items[i]],
+      for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 10), items[i]],
     ]);
   }
 }
@@ -500,17 +455,16 @@ class _ToothDialogState extends ConsumerState<_ToothDialog> {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     final tooth = widget.tooth;
     final emerged = ref.watch(teethingProvider).isToothEmerged('${tooth['id']}');
     final type = tooth['tooth_type'];
     Widget info(String label, String value) => Expanded(
           child: Container(
-            padding: const EdgeInsets.all(12),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
             child: Column(children: [
-              Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(label, textAlign: TextAlign.center, style: x.aListSub)),
-              Text(value, textAlign: TextAlign.center, style: x.aListTitle),
+              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(label, textAlign: TextAlign.center, style: BtV4Text.sub(context, size: 12))),
+              Text(value, textAlign: TextAlign.center, style: BtV4Text.title(context)),
             ]),
           ),
         );
@@ -519,7 +473,7 @@ class _ToothDialogState extends ConsumerState<_ToothDialog> {
           child: Row(children: [
             AIcon(icon, size: 16, color: a.inkSoft),
             const SizedBox(width: 8),
-            Flexible(child: Text(text, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink, height: 1.43))),
+            Flexible(child: Text(text, style: V4.t(14, weight: FontWeight.w500, color: a.ink, height: 1.3))),
           ]),
         );
     return AScope(
@@ -528,27 +482,13 @@ class _ToothDialogState extends ConsumerState<_ToothDialog> {
         child: Container(
           constraints: const BoxConstraints(maxWidth: 384),
           margin: const EdgeInsets.symmetric(horizontal: 16),
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: a.surface,
-            borderRadius: BorderRadius.circular(26),
-            border: Border.all(color: a.line),
-            boxShadow: const [
-              BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3),
-              BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -4),
-            ],
-          ),
+          padding: const EdgeInsets.all(22),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.liftShadow),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
             Row(children: [
-              Container(
-                width: 34,
-                height: 34,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(gradient: a.gradPink, borderRadius: BorderRadius.circular(11)),
-                child: AIcon(AIcons.sparkles, size: 15, strokeWidth: 2.2, color: a.alertInk),
-              ),
-              const SizedBox(width: 8),
-              Expanded(child: Text(_toothName(tooth), style: TextStyle(fontSize: 18, fontWeight: FontWeight.w700, letterSpacing: em(-0.02, 18), color: a.ink))),
+              V4IconTile(icon: AIcons.sparkles, tint: a.coralSoft, ink: a.coralText, iconSize: 20),
+              const SizedBox(width: 12),
+              Expanded(child: Text(_toothName(tooth), style: BtV4Text.cardTitle(context, size: 18))),
             ]),
             const SizedBox(height: 16),
             Row(children: [
@@ -566,15 +506,15 @@ class _ToothDialogState extends ConsumerState<_ToothDialog> {
             ]),
             const SizedBox(height: 16),
             Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: emerged ? a.green1 : a.yellow1, borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(color: emerged ? a.green1 : a.yellow1, borderRadius: BorderRadius.circular(22)),
               child: Row(children: [
                 AIcon(emerged ? AIcons.check : AIcons.circleAlert, size: 16, color: emerged ? a.greenInk : a.warnInk),
                 const SizedBox(width: 8),
                 Flexible(
                   child: Text(
                     emerged ? tr('teethingtracker_bu_dis_cixib_543f0e', 'Bu diş çıxıb') : tr('teethingtracker_bu_dis_hele_cixmayib_df0465', 'Bu diş hələ çıxmayıb'),
-                    style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: emerged ? a.greenInk : a.warnInk, height: 1.43),
+                    style: V4.t(14, weight: FontWeight.w600, color: emerged ? a.greenInk : a.yellowInk, height: 1.35),
                   ),
                 ),
               ]),
@@ -585,10 +525,10 @@ class _ToothDialogState extends ConsumerState<_ToothDialog> {
               fieldKey: const ValueKey('tooth-date'),
               value: _date,
               max: DateTime.now(),
-              height: 48,
-              radius: 12,
-              background: a.surface,
-              borderColor: a.lineStrong,
+              height: 52,
+              radius: 26,
+              background: a.surfaceSoft,
+              borderColor: a.line,
               textColor: a.ink,
               onChanged: (v) => setState(() => _date = v),
             ),
@@ -598,18 +538,18 @@ class _ToothDialogState extends ConsumerState<_ToothDialog> {
               fieldKey: const ValueKey('tooth-notes'),
               controller: _notes,
               maxLines: 2,
-              radius: 12,
-              background: a.surface,
-              borderColor: a.lineStrong,
+              radius: 22,
+              background: a.surfaceSoft,
+              borderColor: a.line,
               textColor: a.ink,
-              style: const TextStyle(fontSize: 13),
+              style: const TextStyle(fontSize: 14),
               placeholder: tr('teethingtracker_her_hansi_qeyd_elave_edin_9c35e2', 'Hər hansı qeyd əlavə edin...'),
             ),
             const SizedBox(height: 16),
             ACtaButton(
               key: const ValueKey('tooth-toggle'),
-              height: 46,
-              background: emerged ? a.pink2 : a.green2,
+              soft: emerged,
+              height: 52,
               icon: emerged ? AIcons.x : AIcons.check,
               onPressed: () => unawaited(_toggle()),
               label: emerged

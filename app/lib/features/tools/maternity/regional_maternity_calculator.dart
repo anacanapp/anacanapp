@@ -154,15 +154,16 @@ class _RegionalMaternityCalculatorState extends ConsumerState<RegionalMaternityC
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Container(
-                  width: 16,
-                  height: 16,
+                  width: 20,
+                  height: 20,
                   alignment: Alignment.center,
+                  // v4 checkbox: coral fill when on, 1.5px line border when off.
                   decoration: BoxDecoration(
-                    color: value ? context.tokens.shadcn.primary : null,
-                    borderRadius: BorderRadius.circular(3),
-                    border: Border.all(color: value ? context.tokens.shadcn.primary : a.inkSoft),
+                    color: value ? a.coral : null,
+                    borderRadius: BorderRadius.circular(7),
+                    border: Border.all(color: value ? a.coral : a.lineStrong, width: 1.5),
                   ),
-                  child: value ? const AIcon(AIcons.check, size: 12, color: Color(0xFFFFFFFF)) : null,
+                  child: value ? AIcon(AIcons.check, size: 13, strokeWidth: 2.2, color: a.onCoral) : null,
                 ),
               ),
               const SizedBox(width: 12),
@@ -389,8 +390,11 @@ class _NumberInputState extends State<_NumberInput> {
     // `.a-input` (13px) loses to keyboard.css's phone rule (16px).
     final style = phoneInputStyle(context, px(13, color: a.ink));
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.lineStrong)),
+      constraints: const BoxConstraints(minHeight: 52),
+      alignment: AlignmentDirectional.centerStart,
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+      // v4 input inside a card: soft bg, 1px line border, pill.
+      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(26), border: Border.all(color: a.line)),
       child: Material(
         type: MaterialType.transparency,
         child: TextField(
@@ -399,7 +403,7 @@ class _NumberInputState extends State<_NumberInput> {
           inputFormatters: [FilteringTextInputFormatter.allow(RegExp(r'[0-9.eE+-]'))],
           onChanged: widget.onChanged,
           style: style,
-          cursorColor: a.peach2,
+          cursorColor: a.coral,
           decoration: const InputDecoration(isCollapsed: true, border: InputBorder.none),
         ),
       ),

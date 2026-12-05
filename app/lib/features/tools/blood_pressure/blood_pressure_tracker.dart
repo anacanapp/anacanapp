@@ -177,8 +177,8 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
           if (showWarning)
             Container(
               key: const ValueKey('bp-warning'),
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(16)),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(24)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.info, size: 16, color: a.warnInk)),
                 const SizedBox(width: 10),
@@ -190,7 +190,7 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
                         : isPregnant
                             ? tr('bp_warning_preeclampsia', 'Son ölçmə ≥140/90 — hamiləlikdə bu, preeklampsiya əlaməti ola bilər. Bu gün həkiminizlə əlaqə saxlayın.')
                             : tr('bp_warning_stage2', 'Son ölçməniz yüksəkdir. Bu gün həkiminizlə əlaqə saxlamağı tövsiyə edirik.'),
-                    style: px(12.5, weight: FontWeight.w600, color: a.warnInk),
+                    style: px(13, weight: FontWeight.w500, color: a.warnInk),
                   ),
                 ),
               ]),
@@ -211,20 +211,16 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
                 semanticLabel: tr('bp_save_btn', 'Qeyd et'),
                 onTap: canSave ? () => _save(isPregnant) : null,
                 child: Opacity(
-                  opacity: canSave ? 1 : 0.5,
+                  opacity: canSave ? 1 : 0.45,
+                  // v4 primary pill: solid #D93A40, height 52, white 15px w600.
                   child: Container(
-                    height: 50,
+                    height: 52,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: a.peach2,
-                      borderRadius: BorderRadius.circular(999),
-                      // 0 14px 28px -12px rgba(217, 108, 74, 0.55) (BloodPressureTracker.tsx literal)
-                      boxShadow: [BoxShadow(color: const Color(0x8CD96C4A), offset: const Offset(0, 14), blurRadius: cssBlur(28), spreadRadius: -12)],
-                    ),
+                    decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      const AIcon(AIcons.plus, size: 17, color: Color(0xFFFFFFFF)),
+                      AIcon(AIcons.plus, size: 18, strokeWidth: 2, color: a.onCoral),
                       const SizedBox(width: 8),
-                      Text(tr('bp_save_btn', 'Qeyd et'), style: px(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+                      Text(tr('bp_save_btn', 'Qeyd et'), style: px(15, weight: FontWeight.w600, color: a.onCoral, height: 1.2)),
                     ]),
                   ),
                 ),
@@ -261,14 +257,15 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
 
   Widget _input(BuildContext context, TextEditingController c, String placeholder, String label, String hint, Key key) {
     final a = context.a;
-    final style = px(26, weight: FontWeight.w800, color: a.ink, height: 1.2);
+    final style = px(26, weight: FontWeight.w700, color: a.ink, height: 1.2, ls: -0.02);
     return Column(children: [
       Material(
         type: MaterialType.transparency,
         child: Container(
-          height: 62,
+          height: 64,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: const Color(0x00000000), width: 2)),
+          // v4 input inside a card: soft bg, 1px line border, radius 22.
+          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22), border: Border.all(color: a.line)),
           child: TextField(
             key: key,
             controller: c,
@@ -276,7 +273,7 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
             inputFormatters: [FilteringTextInputFormatter.digitsOnly],
             textAlign: TextAlign.center,
             style: style,
-            cursorColor: a.peach2,
+            cursorColor: a.coral,
             decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
           ),
         ),
@@ -286,7 +283,7 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
         child: Text.rich(
           TextSpan(children: [TextSpan(text: '$label '), TextSpan(text: hint, style: const TextStyle(fontWeight: FontWeight.w500))]),
           textAlign: TextAlign.center,
-          style: px(10.5, weight: FontWeight.w700, color: a.inkSoft),
+          style: px(12, weight: FontWeight.w600, color: a.inkSoft, height: 1.35),
         ),
       ),
     ]);
@@ -301,31 +298,31 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
           Container(
-            width: 48,
-            height: 48,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: paint.color, gradient: paint.gradient, borderRadius: BorderRadius.circular(16)),
-            child: Text(la.emoji, style: const TextStyle(fontSize: 24, height: 1.2)),
+            decoration: BoxDecoration(color: paint.color, gradient: paint.gradient, borderRadius: BorderRadius.circular(14)),
+            child: Text(la.emoji, style: const TextStyle(fontSize: 22, height: 1.2)),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Wrap(crossAxisAlignment: WrapCrossAlignment.end, spacing: 8, children: [
-                Text('${_n(latest['systolic'])}/${_n(latest['diastolic'])}', style: px(22, weight: FontWeight.w900, color: a.ink, ls: -0.02, height: 1.2)),
-                Text('mmHg', style: px(11, color: a.inkSoft)),
+                Text('${_n(latest['systolic'])}/${_n(latest['diastolic'])}', style: px(24, weight: FontWeight.w700, color: a.ink, ls: -0.02, height: 1.2)),
+                Text('mmHg', style: px(12, color: a.inkSoft)),
                 if (pulse is num && pulse != 0)
                   Row(mainAxisSize: MainAxisSize.min, children: [
                     AIcon(AIcons.activity, size: 11, color: a.inkSoft),
                     const SizedBox(width: 4),
-                    Text(_n(pulse), style: px(11.5, color: a.inkSoft)),
+                    Text(_n(pulse), style: px(12, color: a.inkSoft)),
                   ]),
               ]),
               Padding(
                 padding: const EdgeInsets.only(top: 4),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                   decoration: BoxDecoration(color: paint.color, gradient: paint.gradient, borderRadius: BorderRadius.circular(999)),
-                  child: Text(la.label, style: px(11, weight: FontWeight.w800, color: bpInk(a, la.ink))),
+                  child: Text(la.label, style: px(12, weight: FontWeight.w600, color: bpInk(a, la.ink), height: 1.3)),
                 ),
               ),
             ]),
@@ -333,7 +330,7 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
         ]),
         Padding(
           padding: const EdgeInsets.only(top: 12),
-          child: Text(fillEmergencyNumber(la.guidance, emergency), style: px(12.5, color: a.bodyText, height: 1.625)),
+          child: Text(fillEmergencyNumber(la.guidance, emergency), style: px(13, color: a.bodyText, height: 1.55)),
         ),
       ]),
     );
@@ -346,7 +343,7 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
     final ink = bpInk(a, la.ink);
     final pulse = log['pulse'];
     return Container(
-      padding: const EdgeInsets.symmetric(vertical: 10),
+      padding: const EdgeInsets.symmetric(vertical: 12),
       decoration: BoxDecoration(border: Border(bottom: BorderSide(color: a.line))),
       child: Row(children: [
         Container(width: 10, height: 10, decoration: BoxDecoration(color: ink, shape: BoxShape.circle)),
@@ -357,18 +354,18 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
               TextSpan(children: [
                 TextSpan(text: '${_n(log['systolic'])}/${_n(log['diastolic'])}'),
                 if (pulse is num && pulse != 0)
-                  TextSpan(text: ' · ${_n(pulse)} ${tr('bp_bpm', 'vur/dəq')}', style: px(11, weight: FontWeight.w500, color: a.inkSoft)),
+                  TextSpan(text: ' · ${_n(pulse)} ${tr('bp_bpm', 'vur/dəq')}', style: px(12, weight: FontWeight.w500, color: a.inkSoft)),
               ]),
-              style: px(14, weight: FontWeight.w800, color: a.ink),
+              style: px(15, weight: FontWeight.w600, color: a.ink),
             ),
-            Text(_formatDate(log['measured_at']), style: px(10.5, color: a.inkFaint)),
+            Text(_formatDate(log['measured_at']), style: px(12, color: a.inkSoft)),
           ]),
         ),
         const SizedBox(width: 12),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 2),
+          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
           decoration: BoxDecoration(color: paint.color, gradient: paint.gradient, borderRadius: BorderRadius.circular(999)),
-          child: Text(la.label, style: px(9.5, weight: FontWeight.w800, color: ink)),
+          child: Text(la.label, style: px(11, weight: FontWeight.w600, color: ink, height: 1.3)),
         ),
         const SizedBox(width: 12),
         Semantics(
@@ -377,7 +374,7 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
           child: GestureDetector(
             behavior: HitTestBehavior.opaque,
             onTap: () => ref.read(bpActionsProvider).delete('${log['id']}').catchError((Object _) {}),
-            child: Padding(padding: const EdgeInsets.all(6), child: AIcon(AIcons.trash2, size: 14, color: a.inkFaint)),
+            child: Padding(padding: const EdgeInsets.all(8), child: AIcon(AIcons.trash2, size: 16, strokeWidth: 1.8, color: a.inkSoft)),
           ),
         ),
       ]),
@@ -387,19 +384,20 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
   Widget _thresholds(BuildContext context, bool isPregnant, bool isPostpartum, String emergency) {
     final a = context.a;
     final crisis = fillEmergencyNumber(tr('bp_th_crisis', 'dərhal {emergency}'), emergency);
-    final line = px(11, color: a.disclaimerInk, height: 1.6);
+    final line = px(12, color: a.bodyText, height: 1.55);
     final suffix = isPostpartum
         ? ' — ${tr('safety_bp_th_postpartum', 'doğuşdan sonra preeklampsiya riski, həkimə bildirin')}'
         : isPregnant
             ? ' — ${tr('bp_th_preeclampsia', 'hamiləlikdə preeklampsiya riski, həkimə bildirin')}'
             : '';
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: a.disclaimerBg, border: Border.all(color: a.disclaimerBorder), borderRadius: BorderRadius.circular(a.radiusMd)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      // v4 info block: radius 24, translucent white, no border.
+      decoration: BoxDecoration(color: a.disclaimerBg, borderRadius: BorderRadius.circular(24)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
-          child: Text(tr('bp_thresholds_title', '📋 İstinad hədləri'), style: px(11.5, weight: FontWeight.w800, color: a.disclaimerStrong)),
+          child: Text(tr('bp_thresholds_title', '📋 İstinad hədləri'), style: px(14, weight: FontWeight.w600, color: a.ink)),
         ),
         vgap(4, [
           Text('💚 ${tr('bp_th_normal', 'Normal')}: ${isPregnant ? '90–129 / 60–84' : '90–119 / 60–79'}', style: line),
@@ -411,7 +409,7 @@ class _BloodPressureTrackerState extends ConsumerState<BloodPressureTracker> {
         ], cross: CrossAxisAlignment.start),
         Padding(
           padding: const EdgeInsets.only(top: 8),
-          child: Opacity(opacity: 0.8, child: Text(tr('bp_disclaimer', 'Bu alət həkim müayinəsini əvəz etmir.'), style: px(10, color: a.disclaimerInk))),
+          child: Text(tr('bp_disclaimer', 'Bu alət həkim müayinəsini əvəz etmir.'), style: px(12, color: a.inkSoft)),
         ),
       ]),
     );

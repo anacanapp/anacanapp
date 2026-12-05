@@ -60,20 +60,21 @@ class BlogTag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final color = on ? a.accentInk : a.inkSoft;
+    final color = on ? a.onCoral : a.coralText;
     final body = AnimatedContainer(
       duration: const Duration(milliseconds: 150),
       curve: ACurves.cssEase,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      // v4 chip: selected solid coral, unselected white pill.
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
       decoration: BoxDecoration(
-        color: on ? a.tagOnBg : a.surfaceSoft,
+        color: on ? a.coral : a.surface,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: on ? a.peach2 : const Color(0x00000000)),
+        boxShadow: on ? null : V4.cardShadow,
       ),
       child: IconTheme.merge(
         data: IconThemeData(color: color, size: 12),
         child: DefaultTextStyle.merge(
-          style: px(11.5, weight: FontWeight.w600, color: color),
+          style: px(12.5, weight: FontWeight.w600, color: color),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 6), children[i]],
           ]),
@@ -130,7 +131,7 @@ class BlogMeta extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final style = px(10.5, weight: FontWeight.w600, color: a.inkSoft);
+    final style = px(11, weight: FontWeight.w600, color: a.inkSoft);
     return Padding(
       padding: EdgeInsets.only(top: top),
       child: Row(children: [
@@ -159,7 +160,7 @@ class BlogSearchField extends StatelessWidget {
     final style = phoneInputStyle(context, px(13, color: a.ink));
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), boxShadow: V4.cardShadow),
       child: Row(children: [
         AIcon(AIcons.search, size: 15, color: a.inkFaint),
         const SizedBox(width: 10),
@@ -171,7 +172,7 @@ class BlogSearchField extends StatelessWidget {
               controller: controller,
               onChanged: onChanged,
               style: style,
-              cursorColor: a.peach2,
+              cursorColor: a.coral,
               decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
             ),
           ),
@@ -198,8 +199,8 @@ class BlogTextArea extends StatelessWidget {
     final style = px(fontSize, color: a.ink);
     Widget box = Container(
       constraints: BoxConstraints(minHeight: minHeight),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.lineStrong)),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+      decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: a.line)),
       child: Material(
         type: MaterialType.transparency,
         child: TextField(
@@ -210,7 +211,7 @@ class BlogTextArea extends StatelessWidget {
           minLines: 1,
           maxLines: null,
           style: style,
-          cursorColor: a.peach2,
+          cursorColor: a.coral,
           decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
         ),
       ),
@@ -242,7 +243,7 @@ class BlogSendButton extends StatelessWidget {
               width: size,
               height: size,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: context.a.peach2, borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(color: context.a.coral, borderRadius: BorderRadius.circular(999)),
               child: const AIcon(AIcons.send, size: 16, color: Color(0xFFFFFFFF)),
             ),
           ),

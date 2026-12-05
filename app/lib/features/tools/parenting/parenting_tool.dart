@@ -250,7 +250,7 @@ class _ParentingToolViewState extends ConsumerState<ParentingToolView> {
           Semantics(
             liveRegion: true,
             child: Gap(gap: 12, children: loading
-                ? [skel(128, 24), skel(64, 18), skel(64, 18), Text(pt('par_loading'), style: css(11.5, height: 1.45, color: a.inkSoft))]
+                ? [skel(128, 28), skel(64, 24), skel(64, 24), Text(pt('par_loading'), style: css(11.5, height: 1.45, color: a.inkSoft))]
                 : [
                     Text(pt('par_load_failed'), style: css(14.5, weight: FontWeight.w600, height: 1.55, color: a.ink)),
                     ParBtn(
@@ -432,17 +432,17 @@ class _ChildSwitch extends StatelessWidget {
                 },
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Text(name(k), style: css(15, weight: k.id == value ? FontWeight.w800 : FontWeight.w600, color: sheet.a.ink)),
+                  child: Text(name(k), style: css(15, weight: k.id == value ? FontWeight.w600 : FontWeight.w500, color: sheet.a.ink)),
                 ),
               ),
           ],
         )),
         child: Container(
-          constraints: const BoxConstraints(minHeight: 36, maxWidth: 132),
-          padding: const EdgeInsetsDirectional.fromSTEB(12, 6, 10, 6),
-          decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(999), boxShadow: a.cardShadow),
+          constraints: const BoxConstraints(minHeight: 40, maxWidth: 140),
+          padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 12, 6),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), boxShadow: a.cardShadow),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            Flexible(child: Text(name(current), maxLines: 1, overflow: TextOverflow.ellipsis, style: css(13, weight: FontWeight.w800, color: a.ink))),
+            Flexible(child: Text(name(current), maxLines: 1, overflow: TextOverflow.ellipsis, style: css(13, weight: FontWeight.w600, color: a.ink))),
             const SizedBox(width: 6),
             AIcon(AIcons.chevronDown, size: 10, strokeWidth: 1.6, color: a.inkFaint),
           ]),

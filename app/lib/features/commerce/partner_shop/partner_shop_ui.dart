@@ -102,7 +102,7 @@ class _PartnerMark extends StatelessWidget {
               ? CommerceImage(p.iconUrl!, width: size, height: size)
               : Text(
                   p.name.isEmpty ? '' : p.name.substring(0, 1),
-                  style: TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: _hex(p.brandColor)),
+                  style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: _hex(p.brandColor)),
                 ),
         ),
       ),
@@ -135,7 +135,7 @@ class ByPartner extends StatelessWidget {
         else
           Text(
             p.name,
-            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: _hex(p.brandColor)),
+            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _hex(p.brandColor)),
           ),
       ],
     );
@@ -161,7 +161,7 @@ class _Price extends StatelessWidget {
             ),
         ],
       ),
-      style: TextStyle(fontSize: big ? 20 : 14, fontWeight: FontWeight.w900, color: s.foreground, fontFeatures: tabularFigures),
+      style: TextStyle(fontSize: big ? 20 : 14, fontWeight: FontWeight.w600, color: s.foreground, fontFeatures: tabularFigures),
     );
   }
 }
@@ -222,7 +222,7 @@ class _QtyControl extends ConsumerWidget {
             child: Text(
               '$q',
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: s.foreground, fontFeatures: tabularFigures),
+              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: s.foreground, fontFeatures: tabularFigures),
             ),
           ),
           Semantics(
@@ -303,7 +303,7 @@ class _ProductCard extends StatelessWidget {
                         p.name,
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, height: 1.25, color: s.foreground),
+                        style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, height: 1.25, color: s.foreground),
                       ),
                     ),
                     const SizedBox(height: 2),
@@ -315,14 +315,14 @@ class _ProductCard extends StatelessWidget {
                             if (p.campaign != null)
                               TextSpan(
                                 text: '${p.campaign!.title} · ',
-                                style: TextStyle(fontWeight: FontWeight.w700, color: s.primary),
+                                style: TextStyle(fontWeight: FontWeight.w600, color: s.primary),
                               ),
                             TextSpan(text: why),
                           ],
                         ),
                         maxLines: 2,
                         overflow: TextOverflow.ellipsis,
-                        style: TextStyle(fontSize: 10.5, height: 1.35, color: s.mutedForeground),
+                        style: TextStyle(fontSize: 11, height: 1.35, color: s.mutedForeground),
                       ),
                     ),
                   ],
@@ -348,7 +348,7 @@ class _ProductCard extends StatelessWidget {
                 decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(6)),
                 child: Text(
                   '-$off%',
-                  style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w900, color: Color(0xFFFFFFFF)),
+                  style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFFFFFFF)),
                 ),
               ),
             ),
@@ -485,7 +485,7 @@ class _ProductSheet extends ConsumerWidget {
                   decoration: BoxDecoration(color: s.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(999)),
                   child: Text(
                     '-$off%',
-                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: s.primary),
+                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: s.primary),
                   ),
                 ),
             ],
@@ -495,7 +495,7 @@ class _ProductSheet extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 8),
           child: Text(
             p.name,
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, height: 1.375, color: s.foreground),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, height: 1.375, color: s.foreground),
           ),
         ),
         if (p.campaign != null)
@@ -516,7 +516,7 @@ class _ProductSheet extends ConsumerWidget {
                       children: [
                         TextSpan(
                           text: p.campaign!.title,
-                          style: const TextStyle(fontWeight: FontWeight.w700),
+                          style: const TextStyle(fontWeight: FontWeight.w600),
                         ),
                         TextSpan(text: ' · ${formatTr('partnershop_until', '{date} tarixinə qədər', {'date': _fmtDay(p.campaign!.endsAt)})}'),
                       ],
@@ -537,7 +537,7 @@ class _ProductSheet extends ConsumerWidget {
                 children: [
                   TextSpan(
                     text: '${tr('partnershop_why_for_you', 'Niyə sənə:')} ',
-                    style: TextStyle(fontWeight: FontWeight.w700, color: s.primary),
+                    style: TextStyle(fontWeight: FontWeight.w600, color: s.primary),
                   ),
                   TextSpan(text: why),
                 ],
@@ -554,14 +554,14 @@ class _ProductSheet extends ConsumerWidget {
             Navigator.of(context).pop();
           },
           child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 12),
+            padding: const EdgeInsets.symmetric(vertical: 16),
             alignment: Alignment.center,
-            decoration: BoxDecoration(gradient: s.gradientPrimary, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(26)),
             child: Text(
               q != 0
                   ? formatTr('partnershop_in_basket_add_one', 'Səbətdə {count} ədəd · bir dənə də at', {'count': q})
                   : tr('partnershop_add_to_basket', 'Səbətə at'),
-              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: white),
+              style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: white),
             ),
           ),
         ),
@@ -574,8 +574,8 @@ class _ProductSheet extends ConsumerWidget {
             padding: const EdgeInsets.symmetric(vertical: 12),
             decoration: BoxDecoration(
               color: s.card,
-              borderRadius: BorderRadius.circular(16),
-              border: Border.all(color: s.border),
+              borderRadius: BorderRadius.circular(24),
+              boxShadow: V4.cardShadow,
             ),
             child: Row(
               mainAxisAlignment: MainAxisAlignment.center,
@@ -584,7 +584,7 @@ class _ProductSheet extends ConsumerWidget {
                   partner != null
                       ? formatTr('partnershop_view_on_partner_site', '{partner} saytında bax', {'partner': partner!.name})
                       : tr('partnershop_view_on_site', 'Saytda bax'),
-                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: s.foreground),
+                  style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: s.foreground),
                 ),
                 const SizedBox(width: 8),
                 AIcon(AIcons.externalLink, size: 16, color: s.foreground),
@@ -632,7 +632,7 @@ class _BasketSheet extends ConsumerWidget {
           padding: const EdgeInsets.only(bottom: 12),
           child: Text(
             tr('partnershop_basket', 'Səbət'),
-            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w900, color: s.foreground),
+            style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, color: s.foreground),
           ),
         ),
         if (lines.isEmpty)
@@ -675,7 +675,7 @@ class _BasketSheet extends ConsumerWidget {
                             l.p.name,
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: s.foreground),
+                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: s.foreground),
                           ),
                           GestureDetector(
                             onTap: () => ref.read(partnerExternalOpenerProvider)(ref.read(shopTrackerProvider).visitLink(l.p.id, l.p.url, 'basket', 'basket')),
@@ -685,7 +685,7 @@ class _BasketSheet extends ConsumerWidget {
                                 Flexible(
                                   child: Text(
                                     '${formatManat(l.p.price)} · ${formatTr('partnershop_buy_on_partner_site', '{partner} saytında al', {'partner': partners[id]?.name ?? tr('partnershop_partner_cap', 'Partnyor')})}',
-                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: s.primary),
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: s.primary),
                                   ),
                                 ),
                                 const SizedBox(width: 4),
@@ -727,11 +727,11 @@ class _BasketSheet extends ConsumerWidget {
                   children: [
                     Text(
                       tr('partnershop_total', 'Cəmi'),
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: s.foreground),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: s.foreground),
                     ),
                     Text(
                       formatManat(total),
-                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: s.foreground, fontFeatures: tabularFigures),
+                      style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: s.foreground, fontFeatures: tabularFigures),
                     ),
                   ],
                 ),
@@ -751,12 +751,12 @@ class _BasketSheet extends ConsumerWidget {
               alignment: Alignment.center,
               decoration: BoxDecoration(
                 color: s.card,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: s.border),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: V4.cardShadow,
               ),
               child: Text(
                 tr('partnershop_clear_basket', 'Səbəti boşalt'),
-                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: s.foreground),
+                style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: s.foreground),
               ),
             ),
           ),
@@ -957,7 +957,7 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                                 partnerList.length == 1
                                     ? formatTr('partnershop_with_partner', '{partner} ilə', {'partner': partnerList.first.name})
                                     : tr('partnershop_partner_shops', 'Partnyor mağazaları'),
-                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: s.foreground),
+                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: s.foreground),
                               ),
                             ],
                           ),
@@ -969,7 +969,7 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                             decoration: BoxDecoration(color: const Color(0x26F59E0B), borderRadius: BorderRadius.circular(999)),
                             child: Text(
                               tr('partnershop_preview_admin', 'Önizləmə · yalnız admin'),
-                              style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFB45309)),
                             ),
                           ),
                       ],
@@ -1012,7 +1012,7 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                                   decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(999)),
                                   child: Text(
                                     '${basket.count}',
-                                    style: const TextStyle(fontSize: 9, fontWeight: FontWeight.w900, color: white),
+                                    style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: white),
                                   ),
                                 ),
                               ),
@@ -1058,7 +1058,7 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
               Container(
                 margin: const EdgeInsets.only(bottom: 12),
                 padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(gradient: s.gradientPrimary, borderRadius: BorderRadius.circular(16)),
+                decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(28)),
                 child: DefaultTextStyle.merge(
                   style: const TextStyle(color: white),
                   child: Column(
@@ -1066,10 +1066,10 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                     children: [
                       Opacity(
                         opacity: 0.9,
-                        child: Text(cssUpperText(plan.hero.eyebrow), style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 0.5)),
+                        child: Text(cssUpperText(plan.hero.eyebrow), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.5)),
                       ),
                       const SizedBox(height: 4),
-                      Text(plan.hero.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w900, height: 1.25)),
+                      Text(plan.hero.title, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600, height: 1.25)),
                       const SizedBox(height: 4),
                       ConstrainedBox(
                         constraints: const BoxConstraints(maxWidth: 220),
@@ -1097,7 +1097,7 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                         children: [
                           Text(
                             formatTr('partnershop_product_count', '{count} məhsul', {'count': heroItems.length}),
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700),
+                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
                           ),
                           if (plan.hero.collection == 'bag')
                             GestureDetector(
@@ -1156,7 +1156,7 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                                   ),
                                   child: Text(
                                     c == 'for' ? tr('partnershop_for_you', 'Sənin üçün') : shopCollectionLabel[c]!,
-                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: _col == c ? white : s.mutedForeground),
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: _col == c ? white : s.mutedForeground),
                                   ),
                                 ),
                               ),
@@ -1181,7 +1181,7 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                             children: [
                               Text(
                                 shopCollectionLabel[c]!,
-                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: s.foreground),
+                                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: s.foreground),
                               ),
                               GestureDetector(
                                 onTap: () => setState(() => _col = c),
@@ -1190,7 +1190,7 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                                   children: [
                                     Text(
                                       tr('partnershop_all', 'Hamısı'),
-                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: s.primary),
+                                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: s.primary),
                                     ),
                                     AIcon(AIcons.chevronRight, size: 12, color: s.primary, mirrorInRtl: true),
                                   ],
@@ -1209,7 +1209,7 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
             const SizedBox(height: 12),
             Text(
               tr('partnershop_prices_note', 'Qiymətləri partnyorlar idarə edir və dəyişə bilər. Sifariş partnyorun saytında tamamlanır.'),
-              style: TextStyle(fontSize: 10.5, color: s.mutedForeground),
+              style: TextStyle(fontSize: 11, color: s.mutedForeground),
             ),
           ],
         ),
@@ -1228,7 +1228,7 @@ class _HeroButton extends StatelessWidget {
     decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(999)),
     child: Text(
       label,
-      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: context.tokens.shadcn.primary),
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.tokens.shadcn.primary),
     ),
   );
 }
@@ -1295,8 +1295,8 @@ class PartnerHomeCard extends ConsumerWidget {
               padding: const EdgeInsets.all(14),
               decoration: BoxDecoration(
                 color: s.card,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: s.border.withValues(alpha: 0.6)),
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: V4.cardShadow,
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1318,7 +1318,7 @@ class PartnerHomeCard extends ConsumerWidget {
                                 ),
                                 maxLines: 1,
                                 overflow: TextOverflow.ellipsis,
-                                style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w900, letterSpacing: 0.5, color: s.primary),
+                                style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: 0.5, color: s.primary),
                               ),
                             ),
                           ],
@@ -1330,7 +1330,7 @@ class PartnerHomeCard extends ConsumerWidget {
                           decoration: BoxDecoration(color: const Color(0x26F59E0B), borderRadius: BorderRadius.circular(999)),
                           child: Text(
                             tr('partnershop_preview', 'Önizləmə'),
-                            style: const TextStyle(fontSize: 9.5, fontWeight: FontWeight.w700, color: Color(0xFFB45309)),
+                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFFB45309)),
                           ),
                         ),
                     ],
@@ -1338,7 +1338,7 @@ class PartnerHomeCard extends ConsumerWidget {
                   const SizedBox(height: 10),
                   Text(
                     plan.hero.title,
-                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, height: 1.375, color: s.foreground),
+                    style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, height: 1.375, color: s.foreground),
                   ),
                   const SizedBox(height: 2),
                   Text(plan.hero.text, style: TextStyle(fontSize: 12, color: s.mutedForeground)),
@@ -1380,7 +1380,7 @@ class PartnerHomeCard extends ConsumerWidget {
                                     formatTr('partnershop_from_price', '{price}-dan', {'price': formatManat(minPrice)}),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w900, color: s.primary),
+                                    style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: s.primary),
                                   ),
                                 ),
                                 const SizedBox(width: 4),

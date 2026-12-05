@@ -93,21 +93,22 @@ class _EntryRow extends StatelessWidget {
         enabled: enabled,
         onTap: enabled ? onTap : null,
         child: Container(
-          padding: const EdgeInsets.all(16),
-          decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
           child: Row(children: [
             Container(
-              width: 42,
-              height: 42,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(14)),
               child: Text('🌱', style: css(iconFont, height: 1.2)),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: css(titleSize, weight: FontWeight.w700, color: a.ink)),
-                Text(sub, style: css(13, height: 1.45, color: a.inkSoft)),
+                Text(title, style: V4.t(titleSize, weight: FontWeight.w600, color: a.ink, height: 1.35)),
+                const SizedBox(height: 2),
+                Text(sub, style: V4.t(13, height: 1.45, color: a.inkSoft)),
               ]),
             ),
             const SizedBox(width: 12),
@@ -168,7 +169,7 @@ class _WeaningHomeCardState extends ConsumerState<WeaningHomeCard> with _Weaning
           titleSize: 14.5,
           iconFont: 22,
           onTap: openWeaningTool,
-          trailing: AIcon(AIcons.chevronRight, size: 18, color: a.inkFaint, mirrorInRtl: true),
+          trailing: AIcon(AIcons.chevronRight, size: 18, color: a.coralText, mirrorInRtl: true),
         ),
       ));
     }
@@ -188,25 +189,25 @@ class _WeaningHomeCardState extends ConsumerState<WeaningHomeCard> with _Weaning
           key: key,
           onTap: onTap,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 40),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            constraints: const BoxConstraints(minHeight: 44),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: solid ? a.peach2 : a.peach1, borderRadius: BorderRadius.circular(999)),
-            child: Text(label, style: css(12, weight: FontWeight.w700, color: solid ? const Color(0xFFFFFFFF) : a.accentInk)),
+            decoration: BoxDecoration(color: solid ? a.coral : a.coralSoft, borderRadius: BorderRadius.circular(999)),
+            child: Text(label, style: V4.t(13.5, weight: FontWeight.w600, color: solid ? a.onCoral : a.coralText)),
           ),
         );
 
     return _section(Container(
       key: const ValueKey('weaning-home-intro'),
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+      padding: const EdgeInsets.all(20),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
       child: Gap(gap: 8, crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
           // `.a-tag.on`
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
-            child: Text('🌱 ${wt('weaning_home_badge')}', style: css(11.5, weight: FontWeight.w700, color: a.accentInk)),
+            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+            decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(999)),
+            child: Text('🌱 ${wt('weaning_home_badge')}', style: V4.t(12, weight: FontWeight.w600, color: a.greenInk)),
           ),
           Tap(
             key: const ValueKey('weaning-home-dismiss'),
@@ -214,16 +215,16 @@ class _WeaningHomeCardState extends ConsumerState<WeaningHomeCard> with _Weaning
             onTap: dismiss,
             excludeSemantics: true,
             child: Container(
-              width: 28,
-              height: 28,
+              width: 36,
+              height: 36,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(10)),
-              child: AIcon(AIcons.x, size: 14, color: a.inkSoft),
+              decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
+              child: AIcon(AIcons.x, size: 16, color: a.inkSoft),
             ),
           ),
         ]),
-        Text(wt('weaning_home_title'), style: css(15, weight: FontWeight.w700, height: 1.3, color: a.ink)),
-        Text(wt('weaning_home_text'), style: css(13, height: 1.45, color: a.inkSoft)),
+        Text(wt('weaning_home_title'), style: V4.t(17, weight: FontWeight.w600, height: 1.3, color: a.ink)),
+        Text(wt('weaning_home_text'), style: V4.t(13.5, height: 1.5, color: a.bodyText)),
         Padding(
           padding: const EdgeInsets.only(top: 2),
           child: WrapRow(gap: 8, children: [
@@ -286,7 +287,7 @@ class _WeaningFeedingLinkState extends ConsumerState<WeaningFeedingLink> with _W
         sub: wt('weaning_feed_link_text'),
         enabled: !_busy,
         onTap: () => unawaited(_open(inputs)),
-        trailing: Text(wt('weaning_feed_link_cta'), style: css(12.5, weight: FontWeight.w700, color: a.coralText)),
+        trailing: Text(wt('weaning_feed_link_cta'), style: V4.t(13, weight: FontWeight.w600, color: a.coralText)),
       ),
     );
   }
@@ -317,7 +318,7 @@ class _WeaningAiCardState extends ConsumerState<WeaningAiCard> with _WeaningEntr
           title: wt(running ? 'weaning_ai_title_active' : 'weaning_ai_title'),
           sub: wt('weaning_ai_text'),
           onTap: openWeaningTool,
-          trailing: AIcon(AIcons.chevronRight, size: 18, color: context.a.inkFaint, mirrorInRtl: true),
+          trailing: AIcon(AIcons.chevronRight, size: 18, color: context.a.coralText, mirrorInRtl: true),
         ),
       ),
     );

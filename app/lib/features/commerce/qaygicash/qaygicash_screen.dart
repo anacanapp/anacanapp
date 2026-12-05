@@ -45,7 +45,7 @@ class _QaygiCashScreenState extends ConsumerState<QaygiCashScreen> {
     final a = context.a;
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 32),
           child: Column(
@@ -214,7 +214,7 @@ String _faqAnswer(String key, QcWallet wallet, String language) {
 /// `.qc-card` background: radial c3 at the top end over a c1 → c2 diagonal.
 BoxDecoration _cardDecoration(QcColors qc, {double radius = 26}) => BoxDecoration(
   borderRadius: BorderRadius.circular(radius),
-  boxShadow: qc.cardShadow,
+  boxShadow: V4.cardShadow,
   gradient: LinearGradient(begin: const Alignment(-0.8, -1), end: const Alignment(0.8, 1), colors: [qc.c1, qc.c2]),
 );
 
@@ -262,7 +262,7 @@ class QcBalanceCard extends StatelessWidget {
               decoration: BoxDecoration(color: const Color(0x24000000), borderRadius: BorderRadius.circular(999)),
               child: Text(
                 '${wallet.country} · ${wallet.currency}',
-                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800, color: white),
+                style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: white),
               ),
             ),
           ),
@@ -277,7 +277,7 @@ class QcBalanceCard extends StatelessWidget {
                     children: [
                       QcCoin(),
                       SizedBox(width: 8),
-                      Text(qcBrand, style: TextStyle(fontWeight: FontWeight.w900, fontSize: 14)),
+                      Text(qcBrand, style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14)),
                     ],
                   ),
                   SizedBox(height: compact ? 10 : 14),
@@ -285,7 +285,7 @@ class QcBalanceCard extends StatelessWidget {
                     formatQc(wallet.availableMinor, language),
                     key: compact ? null : const ValueKey('qc-available'),
                     style: TextStyle(
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       fontSize: compact ? 32 : 44,
                       letterSpacing: -0.03 * (compact ? 32 : 44),
                       height: 1,
@@ -295,7 +295,7 @@ class QcBalanceCard extends StatelessWidget {
                   SizedBox(height: compact ? 2 : 4),
                   Opacity(
                     opacity: 0.92,
-                    child: Text(qt('qc_balance_ready'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700)),
+                    child: Text(qt('qc_balance_ready'), style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600)),
                   ),
                   ...children,
                 ],
@@ -346,7 +346,7 @@ class _WalletCard extends StatelessWidget {
           if (icon != null) ...[AIcon(icon, size: 13, color: const Color(0xFFFFFFFF)), const SizedBox(width: 6)],
           Text(
             text,
-            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFFFFFFFF), fontFeatures: tabularFigures),
+            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFFFFFFF), fontFeatures: tabularFigures),
           ),
         ],
       ),
@@ -363,7 +363,7 @@ class _WalletCard extends StatelessWidget {
             // .qc-pill.solid { color: #d93a40 } (qaygicash.css literal)
             child: Text(
               qt('qc_spend'),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFFD93A40)),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFD93A40)),
             ),
           ),
         ),
@@ -392,7 +392,7 @@ class _Stat extends StatelessWidget {
     final a = context.a;
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), boxShadow: V4.cardShadow),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
@@ -400,11 +400,11 @@ class _Stat extends StatelessWidget {
             value,
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
-            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w900, color: color, fontFeatures: tabularFigures),
+            style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: color, fontFeatures: tabularFigures),
           ),
           Text(
             label,
-            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: a.inkSoft),
+            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.inkSoft),
           ),
         ],
       ),
@@ -425,7 +425,7 @@ class _QcNote extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
       decoration: BoxDecoration(color: info ? a.surface : qc.amber, borderRadius: BorderRadius.circular(16), boxShadow: info ? a.cardShadow : null),
       child: DefaultTextStyle.merge(
-        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, height: 1.45, color: info ? a.inkSoft : qc.amberInk),
+        style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w600, height: 1.45, color: info ? a.inkSoft : qc.amberInk),
         child: child,
       ),
     );
@@ -454,7 +454,7 @@ class _Rates extends StatelessWidget {
             flex: 125,
             child: Text(
               label,
-              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w700, color: a.ink),
+              style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: a.ink),
             ),
           ),
           const SizedBox(width: 10),
@@ -485,8 +485,8 @@ class _Rates extends StatelessWidget {
               value,
               textAlign: TextAlign.end,
               style: none
-                  ? TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: a.inkSoft)
-                  : TextStyle(fontWeight: FontWeight.w900, color: a.ink, fontFeatures: tabularFigures),
+                  ? TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: a.inkSoft)
+                  : TextStyle(fontWeight: FontWeight.w600, color: a.ink, fontFeatures: tabularFigures),
             ),
           ),
         ],
@@ -558,7 +558,7 @@ class _HistoryRow extends StatelessWidget {
                 decoration: BoxDecoration(color: icBg, borderRadius: BorderRadius.circular(13)),
                 child: Text(
                   earn ? '+' : '−',
-                  style: TextStyle(fontWeight: FontWeight.w900, fontSize: 16, color: icFg),
+                  style: TextStyle(fontWeight: FontWeight.w600, fontSize: 16, color: icFg),
                 ),
               ),
               const SizedBox(width: 12),
@@ -570,7 +570,7 @@ class _HistoryRow extends StatelessWidget {
                       qk(historyTitleKey(type: item.type, channel: item.channel, sourceType: item.sourceType)),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: a.ink),
+                      style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: a.ink),
                     ),
                     Text(
                       meta,
@@ -586,7 +586,7 @@ class _HistoryRow extends StatelessWidget {
                   Text(
                     formatQcSigned(earn ? item.amountMinor : -item.amountMinor, language),
                     style: TextStyle(
-                      fontWeight: FontWeight.w900,
+                      fontWeight: FontWeight.w600,
                       fontSize: 14,
                       color: valFg,
                       fontFeatures: tabularFigures,
@@ -596,7 +596,7 @@ class _HistoryRow extends StatelessWidget {
                   ),
                   Text(
                     status,
-                    style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: valFg),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: valFg),
                   ),
                 ],
               ),
@@ -638,7 +638,7 @@ class _FaqItemState extends State<_FaqItem> {
               onTap: () => setState(() => _open = !_open),
               child: Text(
                 '${_open ? '▾' : '▸'} ${widget.question}',
-                style: TextStyle(fontWeight: FontWeight.w800, fontSize: 14, color: a.ink),
+                style: TextStyle(fontWeight: FontWeight.w600, fontSize: 14, color: a.ink),
               ),
             ),
           ),

@@ -229,11 +229,11 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
     final emoji = inv?['emoji'] is String ? inv!['emoji'] as String : '';
     final name = inv != null && '${inv['name'] ?? ''}'.isNotEmpty ? '${inv['name']}' : item;
     return Container(
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: md ? 6 : 4),
+      padding: EdgeInsets.symmetric(horizontal: 12, vertical: md ? 7 : 5),
       decoration: BoxDecoration(color: has ? a.green1 : a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (has) ...[AIcon(AIcons.check, size: 12, color: a.greenInk), const SizedBox(width: 4)],
-        Flexible(child: Text('$emoji $name'.trimLeft(), style: px(14, weight: FontWeight.w600, color: has ? a.greenInk : a.inkSoft, height: 20 / 14))),
+        Flexible(child: Text('$emoji $name'.trimLeft(), style: px(13, weight: FontWeight.w600, color: has ? a.greenInk : a.inkSoft, height: 20 / 13))),
       ]),
     );
   }
@@ -284,7 +284,7 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
                     width: 20,
                     height: 20,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: a.lav2, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle, border: Border.all(color: a.surface, width: 2)),
                     child: Text('${userInventory.length}', style: px(10, weight: FontWeight.w700, color: lavWhite, height: 1)),
                   ),
                 ),
@@ -297,9 +297,9 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
             // `.a-card` with `background: var(--a-lav-1); border: none`.
             child: Container(
               padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+              decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(28)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                AListIconBox(gradient: a.gradLav, child: AIcon(AIcons.package, size: 17, strokeWidth: 2.2, color: a.lavInk)),
+                V4IconTile(icon: AIcons.package, size: 44, radius: 14, iconSize: 20, tint: a.surface, ink: a.lavInk),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -313,10 +313,10 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
                     const SizedBox(height: 12),
                     APillButton(
                       buttonKey: const ValueKey('smartplay-setup'),
-                      height: 38,
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      fontSize: 11.5,
-                      background: a.lav2,
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 18),
+                      fontSize: 13.5,
+                      background: a.coral,
                       foreground: lavWhite,
                       label: tr('smartplaybox_esyalari_sec_67bfb1', 'Əşyaları seç'),
                       onTap: _openInventory,
@@ -337,14 +337,14 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                 Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(gradient: a.gradLav),
+                  decoration: BoxDecoration(gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEFE9FD), Color(0xFFDCCFF8)], const [0, 0.6, 1])),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
                       child: Row(children: [
                         AIcon(AIcons.trophy, size: 20, color: a.lavInk),
                         const SizedBox(width: 8),
-                        Text(tr('smartplaybox_bugunku_tovsiye_ec6c3a', 'Bugünkü Tövsiyə'), style: x.heading(px(16, weight: FontWeight.w700, color: a.lavInk))),
+                        Text(tr('smartplaybox_bugunku_tovsiye_ec6c3a', 'Bugünkü Tövsiyə'), style: px(12, weight: FontWeight.w600, color: a.lavInk, ls: 0.06)),
                       ]),
                     ),
                     Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -354,9 +354,9 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                           Padding(
                             padding: const EdgeInsets.only(bottom: 4),
-                            child: Text('${today['title'] ?? ''}', style: x.heading(px(20, weight: FontWeight.w700, color: a.lavInk, height: 28 / 20))),
+                            child: Text('${today['title'] ?? ''}', style: V4.t(19, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.3)),
                           ),
-                          Opacity(opacity: 0.85, child: Text('${today['description'] ?? ''}', style: px(14, color: a.lavInk, height: 20 / 14))),
+                          Text('${today['description'] ?? ''}', style: px(13.5, color: a.bodyText, height: 1.45)),
                         ]),
                       ),
                     ]),
@@ -393,9 +393,9 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
                       ),
                     APillButton(
                       buttonKey: const ValueKey('smartplay-start'),
-                      height: 46,
+                      height: 52,
                       expand: true,
-                      background: a.lav2,
+                      background: a.coral,
                       foreground: lavWhite,
                       icon: const AIcon(AIcons.play, size: 15, strokeWidth: 2.2),
                       label: tr('smartplaybox_oyuna_basla_fe4574', 'Oyuna Başla'),
@@ -410,18 +410,18 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
         ],
         ACard(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(tr('smartplaybox_bacariq_saheleri_d5133c', 'Bacarıq Sahələri'), style: AStyles.cardTitle(context))),
+            Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(tr('smartplaybox_bacariq_saheleri_d5133c', 'Bacarıq Sahələri'), style: AStyles.cardTitle(context, size: 17))),
             AGridCols(columns: 5, gap: 8, children: [
               for (final e in _skillIcons.entries)
                 Container(
-                  padding: const EdgeInsets.symmetric(vertical: 8),
-                  decoration: BoxDecoration(color: _skillStyle(a, e.key)?.$1 ?? a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+                  padding: const EdgeInsets.symmetric(vertical: 10),
+                  decoration: BoxDecoration(color: _skillStyle(a, e.key)?.$1 ?? a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
                     Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(e.value, style: px(24, height: 32 / 24))),
                     Text(
                       '${rec.filtered.where((act) => activitySkills(act).contains(e.key)).length}',
                       key: ValueKey('smartplay-skill-${e.key}'),
-                      style: px(12, weight: FontWeight.w700, color: _skillStyle(a, e.key)?.$2 ?? a.inkSoft, height: 16 / 12),
+                      style: px(13, weight: FontWeight.w700, color: _skillStyle(a, e.key)?.$2 ?? a.inkSoft, height: 16 / 13),
                     ),
                   ]),
                 ),
@@ -493,7 +493,6 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
 
   Widget _detailContent(BuildContext context, _Activity act) {
     final a = context.a;
-    final x = context.aText;
     final skills = activitySkills(act);
     final items = activityItems(act);
     final d = _difficulty(a, act['difficulty_level']);
@@ -501,13 +500,13 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Container(
         padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(gradient: a.gradLav),
+        decoration: BoxDecoration(gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEFE9FD), Color(0xFFDCCFF8)], const [0, 0.6, 1])),
         child: Row(children: [
           Text(_activityEmoji(skills), style: const TextStyle(fontSize: 48, height: 1)),
           const SizedBox(width: 16),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-              Text('${act['title'] ?? ''}', style: x.heading(px(20, weight: FontWeight.w700, color: a.lavInk, height: 28 / 20))),
+              Text('${act['title'] ?? ''}', style: V4.t(20, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.3)),
               const SizedBox(height: 4),
               Opacity(
                 opacity: 0.8,
@@ -532,24 +531,24 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
           ]),
           if (items.isNotEmpty) ...[
             const SizedBox(height: 20),
-            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('smartplaybox_lazim_olan_esyalar_8e1429', '📦 Lazım olan əşyalar'), style: px(16, weight: FontWeight.w700, color: a.ink))),
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('smartplaybox_lazim_olan_esyalar_8e1429', '📦 Lazım olan əşyalar'), style: px(16, weight: FontWeight.w600, color: a.ink))),
             Wrap(spacing: 8, runSpacing: 8, children: [for (final i in items) _itemChip(context, i, md: true)]),
           ],
           if (instructions.isNotEmpty) ...[
             const SizedBox(height: 20),
-            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('smartplaybox_nece_oynamali_6cadac', '📝 Necə oynamalı'), style: px(16, weight: FontWeight.w700, color: a.ink))),
+            Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(tr('smartplaybox_nece_oynamali_6cadac', '📝 Necə oynamalı'), style: px(16, weight: FontWeight.w600, color: a.ink))),
             Container(
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
               child: Text(instructions, style: px(14, color: a.bodyText, height: 1.625)),
             ),
           ],
           const SizedBox(height: 20),
           APillButton(
             buttonKey: const ValueKey('smartplay-complete-open'),
-            height: 46,
+            height: 52,
             expand: true,
-            background: a.lav2,
+            background: a.coral,
             foreground: const Color(0xFFFFFFFF),
             icon: const AIcon(AIcons.check, size: 15, strokeWidth: 2.2),
             label: tr('smartplaybox_oyunu_tamamladim_51cdab', 'Oyunu Tamamladım!'),
@@ -588,9 +587,9 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
       Builder(
         builder: (dialogContext) => APillButton(
           buttonKey: const ValueKey('smartplay-log'),
-          height: 46,
+          height: 52,
           expand: true,
-          background: a.lav2,
+          background: a.coral,
           foreground: const Color(0xFFFFFFFF),
           opacity: _logging ? 0.7 : 1,
           icon: _logging ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : null,
@@ -617,14 +616,14 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
       if (userInventory.isNotEmpty) ...[
         const SizedBox(height: 16),
         Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(16)),
-          child: Text('✓ ${userInventory.length} ${tr('smartplaybox_esya_secilib_cfd789', 'əşya seçilib')}', style: px(14, weight: FontWeight.w700, color: a.lavInk, height: 20 / 14)),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(22)),
+          child: Text('✓ ${userInventory.length} ${tr('smartplaybox_esya_secilib_cfd789', 'əşya seçilib')}', style: px(14, weight: FontWeight.w600, color: a.lavInk, height: 20 / 14)),
         ),
       ],
       const SizedBox(height: 16),
       for (final e in groups.entries) ...[
-        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_categoryLabel(e.key) ?? e.key, style: px(14, weight: FontWeight.w700, color: a.ink, height: 20 / 14))),
+        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_categoryLabel(e.key) ?? e.key, style: px(14, weight: FontWeight.w600, color: a.ink, height: 20 / 14))),
         Wrap(spacing: 8, runSpacing: 8, children: [
           for (final item in e.value)
             () {
@@ -634,10 +633,9 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
                 selected: on,
                 onTap: _toggling ? null : () => _toggleItem(item),
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-                background: on ? a.lav2 : a.surfaceSoft,
+                // v4 chip: solid coral when chosen.
+                background: on ? a.coral : a.surfaceSoft,
                 color: on ? const Color(0xFFFFFFFF) : a.inkSoft,
-                // `0 6px 14px -6px rgba(171, 132, 238, 0.6)` (SmartPlayBox.tsx literal)
-                shadow: on ? const [BoxShadow(color: Color(0x99AB84EE), offset: Offset(0, 6), blurRadius: 14, spreadRadius: -6)] : null,
                 children: [Text('${item['emoji'] ?? ''}'), Text('${item['name'] ?? ''}'), if (on) const AIcon(AIcons.check, size: 12)],
               );
             }(),

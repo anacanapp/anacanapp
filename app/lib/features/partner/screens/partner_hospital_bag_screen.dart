@@ -115,7 +115,7 @@ class _PartnerHospitalBagScreenState extends ConsumerState<PartnerHospitalBagScr
         PartnerCard(
           child: Column(children: [
             Row(children: [
-              Expanded(child: Text(tr('partnerhospitalbagscreen_hazirliq_23905c', 'Hazırlıq'), style: pText(13, weight: FontWeight.w700, color: a.ink))),
+              Expanded(child: Text(tr('partnerhospitalbagscreen_hazirliq_23905c', 'Hazırlıq'), style: pText(13, weight: FontWeight.w600, color: a.ink))),
               Text('${bag.checkedCount} / ${bag.totalCount}', style: pText(12.5, color: a.inkSoft)),
             ]),
             const SizedBox(height: 12),
@@ -189,7 +189,7 @@ class _PartnerHospitalBagScreenState extends ConsumerState<PartnerHospitalBagScr
                     AIcon(AIcons.eyeOff, size: 14, color: a.onBgSoft),
                     const SizedBox(width: 6),
                     Text(formatTr('p3b_bag_hidden_n', 'Gizlədilənlər ({n})', {'n': hidden.length}),
-                        style: pText(12, weight: FontWeight.w700, color: a.onBgSoft, height: 16 / 12)),
+                        style: pText(12, weight: FontWeight.w600, color: a.onBgSoft, height: 16 / 12)),
                     const SizedBox(width: 6),
                     Transform.rotate(angle: _showHidden ? 3.14159265 : 0, child: AIcon(AIcons.chevronDown, size: 14, color: a.onBgSoft)),
                   ]),
@@ -204,7 +204,7 @@ class _PartnerHospitalBagScreenState extends ConsumerState<PartnerHospitalBagScr
               Container(
                 key: ValueKey('bag-hidden-${item.item.id}'),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16), border: Border.all(color: a.line)),
+                decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: a.line)),
                 child: Row(children: [
                   Expanded(
                     child: Text(item.item.itemName,
@@ -249,7 +249,7 @@ class _ProgressBar extends StatelessWidget {
           builder: (context, v, _) => FractionallySizedBox(
             widthFactor: v,
             heightFactor: 1,
-            child: DecoratedBox(decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(999))),
+            child: DecoratedBox(decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999))),
           ),
         ),
       ),
@@ -317,7 +317,7 @@ class _BagRow extends StatelessWidget {
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
                         AIcon(AIcons.user, size: 12, color: a.blueInk),
                         const SizedBox(width: 4),
-                        Text(tr('partnerhospitalbagscreen_sen_0580e7', 'Sən'), style: pText(10.5, weight: FontWeight.w700, color: a.blueInk)),
+                        Text(tr('partnerhospitalbagscreen_sen_0580e7', 'Sən'), style: pText(10.5, weight: FontWeight.w600, color: a.blueInk)),
                       ]),
                     ),
                   ],

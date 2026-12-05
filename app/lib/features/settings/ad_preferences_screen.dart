@@ -93,23 +93,19 @@ class _AdPreferencesScreenState extends ConsumerState<AdPreferencesScreen> {
     final now = DateTime.now().millisecondsSinceEpoch;
     final paused = ads.pauseUntilMs > now;
     final minutes = ads.rewardPauseMinutes;
+    // v4: white radius-28 card with the card shadow, no border; 44px tinted icon tile, 17px w600 title, 13px body.
     Widget card(List<Widget> children) => Container(
-          padding: const EdgeInsets.fromLTRB(24, 20, 24, 24),
-          decoration: BoxDecoration(
-            color: s.card,
-            borderRadius: BorderRadius.circular(8),
-            border: Border.all(color: s.border),
-            boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x0D000000), offset: Offset(0, 1), blurRadius: 2)],
-          ),
+          padding: const EdgeInsets.all(18),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
           child: VGap(gap: 12, crossAxisAlignment: CrossAxisAlignment.start, children: children),
         );
-    final h2 = Tw.base.copyWith(fontWeight: FontWeight.w600, color: s.cardForeground);
-    final muted = Tw.sm.copyWith(color: s.mutedForeground);
-    final small = Tw.xs.copyWith(color: s.mutedForeground);
+    final h2 = AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.3);
+    final muted = AV4.text(13, color: AV4.soft2(context), height: 1.5);
+    final small = AV4.text(12, weight: FontWeight.w500, color: AV4.placeholder(context), height: 1.4);
     final canReward = !(_requesting || ads.busy || (!decision.allowed && decision.reason != 'consent'));
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 16 + MediaQuery.paddingOf(context).top * 0, 20, 96),
           child: VGap(gap: 20, children: <Widget>[
@@ -117,10 +113,18 @@ class _AdPreferencesScreenState extends ConsumerState<AdPreferencesScreen> {
               title: tr('ads_preferences_title', 'Reklam seçimləri'),
               onBack: widget.onBack,
               backLabel: tr('ads_back', 'Geri'),
-              actions: <Widget>[AIcon(AIcons.slidersHorizontal, size: 18, color: a.ink)],
+              actions: <Widget>[
+                Container(
+                  width: 46,
+                  height: 46,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: V4.cardShadow),
+                  child: AIcon(AIcons.slidersHorizontal, size: 18, color: a.ink),
+                ),
+              ],
             ),
             card(<Widget>[
-              AIcon(AIcons.shieldCheck, size: 28, color: s.primary),
+              V4IconTile(icon: AIcons.shieldCheck, tint: a.coralSoft, ink: a.coralText),
               Text(
                 premium ? tr('ads_premium_free', 'Premium ilə reklamsız istifadə') : paused ? tr('ads_pause_active', 'Reklamsız fasilə aktivdir') : tr('ads_your_choices', 'Seçim sizindir'),
                 style: h2,
@@ -136,15 +140,15 @@ class _AdPreferencesScreenState extends ConsumerState<AdPreferencesScreen> {
             ]),
             if (!premium)
               card(<Widget>[
-                const AIcon(AIcons.gift, size: 26, color: Color(0xFF8B5CF6)), // text-violet-500
+                V4IconTile(icon: AIcons.gift, tint: a.lav1, ink: a.lavInk),
                 Text('$minutes ${tr('ads_reward_title', 'dəqiqə reklamsız fasilə')}', style: h2),
                 Text(tr('ads_reward_description', 'İstəyə bağlı videonu tamamladıqdan sonra bu cihazda reklam fasiləsi açılır. Videonu bağlamaq kifayət etmir; Premium və ödənişli imkanlar bu mükafata daxil deyil.'), style: muted),
                 if (ads.previewEnabled)
                   Container(
                     width: double.infinity,
-                    padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: const Color(0xFFF5F3FF), borderRadius: BorderRadius.circular(8)), // bg-violet-50
-                    child: Text('DEMO · ${tr('ads_demo_reward_note', 'Bu sınaq yalnız demo reklamların fasiləsini dəyişir.')}', style: Tw.xs.copyWith(color: const Color(0xFF6D28D9))), // text-violet-700
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(18)),
+                    child: Text('DEMO · ${tr('ads_demo_reward_note', 'Bu sınaq yalnız demo reklamların fasiləsini dəyişir.')}', style: AV4.text(12, weight: FontWeight.w600, color: a.lavInk, height: 1.4)),
                   ),
                 SizedBox(
                   width: double.infinity,

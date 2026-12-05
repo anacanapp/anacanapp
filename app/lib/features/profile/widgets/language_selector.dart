@@ -44,31 +44,32 @@ class _LanguageSelectorState extends ConsumerState<LanguageSelector> {
     final language = ref.watch(userStoreProvider.select((s) => s.language));
     final langs = _langs(ref);
     final current = langs.where((l) => l.code == language).firstOrNull ?? langs.first;
-    final s = context.tokens.shadcn;
+    final a = context.a;
+    // v4 list card row: white radius 24, 44px tinted icon tile, 15px w600 title, soft sub.
     return Semantics(
       button: true,
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: () => _open(context),
         child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: s.card, borderRadius: BorderRadius.circular(16), border: Border.all(color: s.border)),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
           child: Row(children: <Widget>[
             Container(
-              width: 36,
-              height: 36,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: s.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(12)),
-              child: AIcon(AIcons.globe, size: 18, color: s.primary),
+              decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(14)),
+              child: AIcon(AIcons.globe, size: 20, color: a.coralText),
             ),
-            const SizedBox(width: 12),
+            const SizedBox(width: 14),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                Text(tr('untranslated_dil_language_7oaxzb', 'Dil / Language'), style: Tw.sm.copyWith(fontWeight: FontWeight.w600, color: s.foreground)),
-                Text(current.native, style: Tw.xs.copyWith(color: s.mutedForeground)),
+                Text(tr('untranslated_dil_language_7oaxzb', 'Dil / Language'), style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                Text(current.native, style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context))),
               ]),
             ),
-            Text(current.code.toUpperCase(), style: Tw.xs.copyWith(fontWeight: FontWeight.w600, color: s.primary)),
+            Text(current.code.toUpperCase(), style: AV4.text(13, weight: FontWeight.w600, color: a.coralText)),
           ]),
         ),
       ),
@@ -141,6 +142,7 @@ class _LanguagePickerModalState extends ConsumerState<LanguagePickerModal> {
         ? [for (final l in remote) (code: l.code, native: l.nativeName)]
         : [for (final l in kAppLanguages) (code: l.code, native: l.nativeName)];
     final s = context.tokens.shadcn;
+    final a = context.a;
     final maxH = MediaQuery.sizeOf(context).height * 0.85;
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -158,18 +160,17 @@ class _LanguagePickerModalState extends ConsumerState<LanguagePickerModal> {
                 type: MaterialType.transparency,
                 child: Container(
                   constraints: BoxConstraints(maxWidth: 384, maxHeight: maxH),
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(18),
                   decoration: BoxDecoration(
-                    color: s.card,
-                    borderRadius: BorderRadius.circular(24),
-                    // shadow-2xl: 0 25px 50px -12px rgb(0 0 0 / .25)
-                    boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x40000000), offset: Offset(0, 25), blurRadius: 50, spreadRadius: -12)],
+                    color: a.surface,
+                    borderRadius: BorderRadius.circular(28),
+                    boxShadow: V4.heroShadow,
                   ),
                   child: AScope(
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
                       Padding(
                         padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-                        child: Text(tr('untranslated_dil_language_7oaxzb', 'Dil / Language'), style: Tw.base.copyWith(fontWeight: FontWeight.w700, color: s.foreground)),
+                        child: Text(tr('untranslated_dil_language_7oaxzb', 'Dil / Language'), style: AV4.text(18, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
                       ),
                       if (_loadError)
                         Padding(
@@ -190,20 +191,27 @@ class _LanguagePickerModalState extends ConsumerState<LanguagePickerModal> {
                                 behavior: HitTestBehavior.opaque,
                                 onTap: _switching ? null : () => _change(l.code, language),
                                 child: Container(
-                                  padding: const EdgeInsets.all(12),
+                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
                                   decoration: BoxDecoration(
-                                    color: on ? s.primary.withValues(alpha: 0.1) : null,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(color: on ? s.primary : s.border),
+                                    color: on ? a.coralSoft : AV4.fieldFill(context, inCard: true),
+                                    borderRadius: BorderRadius.circular(22),
+                                    border: Border.all(color: on ? a.coral : a.line, width: 1.5),
                                   ),
                                   child: Row(children: <Widget>[
                                     Expanded(
                                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                                        Text(l.native, style: Tw.sm.copyWith(fontWeight: FontWeight.w600, color: s.foreground)),
-                                        Text(l.code.toUpperCase(), style: px(11, color: s.mutedForeground, height: 16 / 11)),
+                                        Text(l.native, style: AV4.text(15, weight: FontWeight.w600, color: on ? a.coralText : a.ink)),
+                                        Text(l.code.toUpperCase(), style: AV4.text(11.5, weight: FontWeight.w500, color: AV4.soft2(context))),
                                       ]),
                                     ),
-                                    if (on) AIcon(AIcons.check, size: 16, color: s.primary),
+                                    if (on)
+                                      Container(
+                                        width: 26,
+                                        height: 26,
+                                        alignment: Alignment.center,
+                                        decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
+                                        child: AIcon(AIcons.check, size: 14, strokeWidth: 2.4, color: a.onCoral),
+                                      ),
                                   ]),
                                 ),
                               ),
@@ -215,7 +223,7 @@ class _LanguagePickerModalState extends ConsumerState<LanguagePickerModal> {
                         padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
                         child: Text(
                           tr('languageselector_dili_deyisdikden_sonra_tetbiq__ad3607', 'Dili dəyişdikdən sonra tətbiq yenilənəcək. / The app will reload after changing language.'),
-                          style: px(11, color: s.mutedForeground.withValues(alpha: 0.7), height: 1.625),
+                          style: AV4.text(12, color: AV4.soft2(context), height: 1.55),
                         ),
                       ),
                     ]),

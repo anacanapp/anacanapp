@@ -249,7 +249,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
                     Text.rich(
                       TextSpan(children: [
                         TextSpan(text: '${_n(stats.totalCalories)} '),
-                        TextSpan(text: '/ ${_n(targets.calories)}', style: px(13, weight: FontWeight.w700, color: a.inkSoft)),
+                        TextSpan(text: '/ ${_n(targets.calories)}', style: px(14, weight: FontWeight.w600, color: a.inkSoft)),
                       ]),
                       style: AStyles.heading(context, 24),
                     ),
@@ -257,7 +257,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
                       Padding(
                         padding: const EdgeInsets.only(top: 2),
                         child: Text(tr('nutrition_ekiz_ucun_elave_kalori', '+{n} kkal əkiz/çoxdöllü üçün daxildir').replaceAll('{n}', '$extraKcal'),
-                            style: px(10, weight: FontWeight.w600, color: a.inkSoft)),
+                            style: px(12, weight: FontWeight.w500, color: a.inkSoft)),
                       ),
                   ]),
                 ),
@@ -265,7 +265,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
                   width: 48,
                   height: 48,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(16)),
                   child: const Text('🍽️', style: TextStyle(fontSize: 24, height: 1.2)),
                 ),
               ]),
@@ -273,7 +273,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
             Container(
               height: 8,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: a.lineStrong, borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(color: AV4.dark(context) ? a.lineStrong : V4.track, borderRadius: BorderRadius.circular(999)),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: TweenAnimationBuilder<double>(
@@ -282,7 +282,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
                   curve: Curves.easeOut,
                   builder: (context, v, _) => FractionallySizedBox(
                     widthFactor: v,
-                    child: Container(decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999))),
+                    child: Container(decoration: BoxDecoration(gradient: V4.progressGradient, borderRadius: BorderRadius.circular(999))),
                   ),
                 ),
               ),
@@ -290,7 +290,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
             Padding(
               padding: const EdgeInsets.only(top: 8),
               child: Text('${stats.totalMeals} ${tr('nutrition_yemek_qeyd_edildi_1d4996', 'yemək qeyd edildi')}',
-                  textAlign: TextAlign.center, style: px(12, weight: FontWeight.w600, color: a.inkSoft, height: 16 / 12)),
+                  textAlign: TextAlign.center, style: px(13, weight: FontWeight.w500, color: a.inkSoft, height: 1.3)),
             ),
           ]),
         ),
@@ -335,7 +335,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
           semanticLabel: title,
           onTap: () => ref.read(healthOpenToolProvider)('baby-tracker'),
           children: [
-            AListIconBox(gradient: a.gradPeach, child: const Text('🍼', style: TextStyle(fontSize: 18))),
+            AListIconBox(background: a.peach1, child: const Text('🍼', style: TextStyle(fontSize: 20))),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title, style: AStyles.listTitle(context)),
@@ -356,7 +356,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
           semanticLabel: meal.name,
           onTap: () => setState(() => _meal = meal.id),
           children: [
-            AListIconBox(gradient: a.gradPeach, child: Text(meal.emoji, style: const TextStyle(fontSize: 18))),
+            AListIconBox(background: a.peach1, child: Text(meal.emoji, style: const TextStyle(fontSize: 20))),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(meal.name, style: AStyles.listTitle(context)),
@@ -368,13 +368,19 @@ class _NutritionState extends ConsumerState<Nutrition> {
             ),
             logs.isNotEmpty
                 ? Container(
-                    width: 28,
-                    height: 28,
+                    width: 32,
+                    height: 32,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: a.green1, shape: BoxShape.circle),
-                    child: AIcon(AIcons.check, size: 14, color: a.greenInk),
+                    child: AIcon(AIcons.check, size: 16, strokeWidth: 2, color: a.greenInk),
                   )
-                : AIcon(AIcons.plus, size: 16, color: a.peach2),
+                : Container(
+                    width: 32,
+                    height: 32,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle),
+                    child: AIcon(AIcons.plus, size: 16, strokeWidth: 2, color: a.coralText),
+                  ),
           ],
         ),
       ));
@@ -391,7 +397,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
       Row(children: [
         AIcon(AIcons.star, size: 16, color: a.yellow2),
         const SizedBox(width: 8),
-        Text(tr('nutrition_tovsiye_olunan_qidalar_5d52f5', 'Tövsiyə olunan qidalar'), style: AStyles.heading(context, 14, color: a.onBg)),
+        Text(tr('nutrition_tovsiye_olunan_qidalar_5d52f5', 'Tövsiyə olunan qidalar'), style: AStyles.heading(context, 17, color: a.onBg)),
       ]),
       Text(
         lifeStage == 'bump'
@@ -399,7 +405,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
             : lifeStage == 'mommy'
                 ? tr('nutrition_emizdirme_dovrunde_faydali_qid_38d382', 'Əmizdirmə dövründə faydalı qidalar')
                 : tr('nutrition_saglam_qidalanma_ucun_tovsiyel_7cb135', 'Sağlam qidalanma üçün tövsiyələr'),
-        style: px(12, color: a.onBgSoft, height: 16 / 12),
+        style: px(13, color: a.onBgSoft, height: 1.4),
       ),
       if (tips.isEmpty)
         ACard(
@@ -410,7 +416,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
           ]),
         )
       else
-        AGridCols(columns: 2, gap: 8, children: [
+        AGridCols(columns: 2, gap: 10, children: [
           for (final t in tips)
             ACard(
               padding: const EdgeInsets.all(14),
@@ -418,9 +424,9 @@ class _NutritionState extends ConsumerState<Nutrition> {
                 Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(t['emoji'] is String ? t['emoji'] as String : '🍎', style: const TextStyle(fontSize: 24))),
                 Text('${t['title'] ?? ''}', style: AStyles.listTitle(context)),
                 Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('${t['calories'] ?? 0} kcal', style: AStyles.listSub(context))),
-                Wrap(spacing: 2, runSpacing: 2, children: [
+                Wrap(spacing: 4, runSpacing: 4, children: [
                   for (final b in (t['benefits'] is List ? t['benefits'] as List : const []).take(2))
-                    APill('$b', background: a.peach1, color: a.accentInk, padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2), fontSize: 8, weight: FontWeight.w600),
+                    APill('$b', background: a.peach1, color: a.accentInk, padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3), fontSize: 11, weight: FontWeight.w600),
                 ]),
               ]),
             ),
@@ -434,7 +440,10 @@ class _NutritionState extends ConsumerState<Nutrition> {
     return vgap(12, [
       ACard(
         child: Column(children: [
-          Padding(padding: const EdgeInsets.only(bottom: 12), child: AIcon(AIcons.droplets, size: 40, color: a.blue2)),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: V4IconTile(icon: AIcons.droplets, size: 56, radius: 18, iconSize: 28, tint: a.blue1, ink: a.blueInk),
+          ),
           Padding(padding: const EdgeInsets.only(bottom: 4), child: Text('$water / ${_n(target)}', style: AStyles.heading(context, 28))),
           Padding(padding: const EdgeInsets.only(bottom: 16), child: Text(tr('nutrition_stekan_su_icdiniz_a26973', 'stəkan su içdiniz'), style: AStyles.listSub(context))),
           Padding(
@@ -444,18 +453,14 @@ class _NutritionState extends ConsumerState<Nutrition> {
                 Opacity(
                   opacity: i < water ? 1 : 0.7,
                   child: Container(
-                    width: 36,
-                    height: 36,
+                    width: 40,
+                    height: 40,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      color: i < water ? a.blue2 : a.blue1,
-                      borderRadius: BorderRadius.circular(12),
-                      // 0 6px 14px -6px rgba(99, 172, 223, 0.7) (Nutrition.tsx literal)
-                      boxShadow: i < water ? [BoxShadow(color: const Color(0xB363ACDF), offset: const Offset(0, 6), blurRadius: cssBlur(14), spreadRadius: -6)] : null,
-                    ),
+                    // v4 tinted tile: blue tint, filled = blue ink.
+                    decoration: BoxDecoration(color: i < water ? a.blueInk : a.blue1, borderRadius: BorderRadius.circular(14)),
                     child: i < water
-                        ? const LucideFilled(AIcons.droplet, size: 20, color: Color(0xFFFFFFFF))
-                        : AIcon(AIcons.droplet, size: 20, color: a.blue2),
+                        ? LucideFilled(AIcons.droplet, size: 20, color: a.blue1)
+                        : AIcon(AIcons.droplet, size: 20, strokeWidth: 1.8, color: a.blueInk),
                   ),
                 ),
             ]),
@@ -463,7 +468,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
           APillButton(
             label: tr('nutrition_su_elave_et_6ae5c0', 'Su əlavə et'),
             icon: const AIcon(AIcons.plus, size: 15, strokeWidth: 2.2),
-            height: 46,
+            height: 52,
             expand: true,
             tapScale: 0.98,
             onTap: water >= 12 ? null : () => unawaited(ref.read(dailyLogsProvider.notifier).updateWaterIntake(1)),
@@ -471,17 +476,17 @@ class _NutritionState extends ConsumerState<Nutrition> {
         ]),
       ),
       Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(24)),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(tr('nutrition_meslehet_f594cf', '💡 Məsləhət'), style: px(14, weight: FontWeight.w700, color: a.blueInk, height: 20 / 14))),
+          Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(tr('nutrition_meslehet_f594cf', '💡 Məsləhət'), style: px(15, weight: FontWeight.w600, color: a.blueInk, height: 1.35))),
           Text(
             lifeStage == 'bump'
                 ? tr('nutrition_hamilelik_zamani_gunde_en_azi__d70ce9', 'Hamiləlik zamanı gündə ən azı 10 stəkan su içmək tövsiyə olunur. Yetərli su içmək körpənin inkişafına kömək edir.')
                 : lifeStage == 'mommy'
                     ? tr('nutrition_emizdirme_dovrunde_gunde_12_st_a765d7', 'Əmizdirmə dövründə gündə 12 stəkan su içmək tövsiyə olunur. Bu süd istehsalına kömək edir.')
                     : tr('nutrition_gunde_en_azi_8_stekan_su_icmek_c12741', 'Gündə ən azı 8 stəkan su içmək bədəni sağlam saxlayır.'),
-            style: px(12, color: a.blueInk, height: 16 / 12),
+            style: px(13, color: a.blueInk, height: 1.5),
           ),
         ]),
       ),
@@ -509,7 +514,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   AEyebrow(tr('nutrition_bu_yemek_be47dc', 'Bu yemək')),
                   Text.rich(
-                    TextSpan(children: [TextSpan(text: '${_n(mealCalories)} '), TextSpan(text: 'kcal', style: px(13, weight: FontWeight.w700))]),
+                    TextSpan(children: [TextSpan(text: '${_n(mealCalories)} '), TextSpan(text: 'kcal', style: px(14, weight: FontWeight.w600))]),
                     style: AStyles.heading(context, 24),
                   ),
                 ]),
@@ -524,8 +529,8 @@ class _NutritionState extends ConsumerState<Nutrition> {
                 vgap(6, [
                   for (final log in logs)
                     Container(
-                      padding: const EdgeInsets.all(10),
-                      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                      padding: const EdgeInsets.fromLTRB(16, 10, 10, 10),
+                      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(20)),
                       child: Row(children: [
                         Expanded(
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -538,11 +543,11 @@ class _NutritionState extends ConsumerState<Nutrition> {
                           semanticLabel: tr('common_sil', 'Sil'),
                           onTap: () => controller.deleteMealLog('${log['id']}'),
                           child: Container(
-                            width: 28,
-                            height: 28,
+                            width: 36,
+                            height: 36,
                             alignment: Alignment.center,
                             decoration: BoxDecoration(color: a.pink1, shape: BoxShape.circle),
-                            child: AIcon(AIcons.trash2, size: 14, color: a.pinkInk),
+                            child: AIcon(AIcons.trash2, size: 16, strokeWidth: 1.8, color: a.pinkInk),
                           ),
                         ),
                       ]),
@@ -553,19 +558,19 @@ class _NutritionState extends ConsumerState<Nutrition> {
           ACard(
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(padding: const EdgeInsets.only(bottom: 10), child: Text(tr('nutrition_tez_elave_et_5c2127', 'Tez əlavə et'), style: AStyles.cardTitle(context))),
-              AGridCols(columns: 4, gap: 6, children: [
+              AGridCols(columns: 4, gap: 8, children: [
                 for (final f in foods)
                   ATap(
                     scale: 0.95,
                     semanticLabel: f.name,
                     onTap: () => controller.addMealLog(mealType: meal, foodName: f.name, calories: f.calories),
                     child: Container(
-                      padding: const EdgeInsets.all(8),
-                      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.line)),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
+                      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
                       child: Column(children: [
-                        Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(f.emoji, style: const TextStyle(fontSize: 20, height: 28 / 20))),
-                        Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(9, weight: FontWeight.w600, color: a.ink)),
-                        Text(_n(f.calories), style: px(8, color: a.inkSoft)),
+                        Padding(padding: const EdgeInsets.only(bottom: 2), child: Text(f.emoji, style: const TextStyle(fontSize: 22, height: 28 / 22))),
+                        Text(f.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(11, weight: FontWeight.w600, color: a.ink)),
+                        Text(_n(f.calories), style: px(10, color: a.inkSoft)),
                       ]),
                     ),
                   ),
@@ -576,12 +581,14 @@ class _NutritionState extends ConsumerState<Nutrition> {
             onTap: _openCustomFood,
             semanticLabel: tr('nutrition_xususi_qida_elave_et_2a3838', 'Xüsusi qida əlavə et'),
             child: Container(
-              padding: const EdgeInsets.all(12),
-              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(16), border: Border.all(color: a.peach2, width: 1.5)),
+              height: 52,
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              // v4 secondary pill: white, #C4262E text, card shadow.
+              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(26), boxShadow: a.cardShadow),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                AIcon(AIcons.plus, size: 16, color: a.accentInk),
+                AIcon(AIcons.plus, size: 18, strokeWidth: 2, color: a.coralText),
                 const SizedBox(width: 8),
-                Text(tr('nutrition_xususi_qida_elave_et_2a3838', 'Xüsusi qida əlavə et'), style: px(14, weight: FontWeight.w700, color: a.accentInk, height: 20 / 14)),
+                Flexible(child: Text(tr('nutrition_xususi_qida_elave_et_2a3838', 'Xüsusi qida əlavə et'), maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w600, color: a.coralText, height: 1.2))),
               ]),
             ),
           ),
@@ -625,7 +632,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
     return Container(
       width: double.infinity,
       padding: EdgeInsets.fromLTRB(16, 16, 16, MediaQuery.paddingOf(context).bottom + 100),
-      decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(26))),
+      decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 16),
@@ -652,7 +659,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
                 Text(tr('untranslated_kalori_y6oaf2', 'Kalori'), style: AStyles.listSub(context)),
                 if (_aiLoading) ...[
                   const SizedBox(width: 6),
-                  Text('✨ ${tr('nutrition_ai_kalori_axtarir', 'AI təyin edir...')}', style: px(10.5, weight: FontWeight.w700, color: a.peach2)),
+                  Text('✨ ${tr('nutrition_ai_kalori_axtarir', 'AI təyin edir...')}', style: px(12, weight: FontWeight.w600, color: a.coralText)),
                 ],
               ]),
             ),
@@ -668,7 +675,7 @@ class _NutritionState extends ConsumerState<Nutrition> {
           APillButton(
             label: tr('nutrition_elave_et_6e1b9b', 'Əlavə et'),
             icon: const AIcon(AIcons.check, size: 15, strokeWidth: 2.2),
-            height: 46,
+            height: 52,
             expand: true,
             onTap: !ready
                 ? null

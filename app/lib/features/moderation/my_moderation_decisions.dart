@@ -91,7 +91,7 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
 
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
           // The shared v4 top bar inside the list's 16px gutter.
           Padding(
@@ -215,7 +215,7 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
     return ACard(
       key: ValueKey<String>('moderation-item-$id'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-        Text(moderatorReason(item['reason'] as String?, language), style: Tw.sm.copyWith(fontWeight: FontWeight.w700)),
+        Text(moderatorReason(item['reason'] as String?, language), style: Tw.sm.copyWith(fontWeight: FontWeight.w600)),
         const SizedBox(height: 12),
         Text(body, style: const TextStyle(fontSize: 14, height: 1.625)),
         const SizedBox(height: 12),

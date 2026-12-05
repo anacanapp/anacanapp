@@ -11,7 +11,6 @@ import '../../../core/net/backend_client.dart' show BootstrapOpened;
 import '../../../core/net/backend_providers.dart' show backendBootstrapProvider;
 import '../../../core/i18n/i18n.dart';
 import '../../../design/design.dart';
-import '../../settings/ui/settings_ui.dart' show ASky;
 
 /// `isAzureBackend()` of the opened backend (a backend that is not open yet counts as not Azure).
 final paymentAzureBackendProvider = Provider<bool>((ref) {
@@ -57,10 +56,9 @@ class _ResultFrame extends StatelessWidget {
     final a = context.a;
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: Stack(
           children: [
-            const Positioned(top: 0, left: 0, right: 0, child: ASky()),
             Center(
               child: Padding(
                 padding: const EdgeInsets.all(16),
@@ -69,7 +67,7 @@ class _ResultFrame extends StatelessWidget {
                   child: Container(
                     width: double.infinity,
                     padding: const EdgeInsets.all(32),
-                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
                     child: Column(
                       mainAxisSize: MainAxisSize.min,
                       children: [
@@ -80,7 +78,7 @@ class _ResultFrame extends StatelessWidget {
                           child: Text(
                             title,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w800, letterSpacing: -0.44, color: a.ink),
+                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.44, color: a.ink),
                           ),
                         ),
                         const SizedBox(height: 8),
@@ -114,19 +112,18 @@ Widget _button(
   bool mirror = false,
 }) {
   final a = context.a;
-  final fg = outline ? a.ink : const Color(0xFFFFFFFF);
+  final fg = outline ? a.coralText : a.onCoral;
   return PressScale.css(
     key: key,
     onTap: onTap,
     child: Container(
-      height: 40,
+      height: 52,
       alignment: Alignment.center,
+      // v4: solid coral primary pill; the outline variant is the white secondary pill.
       decoration: BoxDecoration(
-        color: outline ? a.surface : a.peach2,
+        color: outline ? a.surface : a.coral,
         borderRadius: BorderRadius.circular(999),
-        border: outline ? Border.all(color: a.lineStrong) : null,
-        // 0 14px 28px -12px rgba(217, 108, 74, 0.55) (PaymentSuccess/PaymentError literal)
-        boxShadow: outline ? null : const [BoxShadow(offset: Offset(0, 14), blurRadius: 28, spreadRadius: -12, color: Color.fromRGBO(217, 108, 74, 0.55))],
+        boxShadow: outline ? V4.cardShadow : V4.fabShadow,
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
