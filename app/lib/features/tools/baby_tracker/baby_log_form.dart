@@ -280,9 +280,9 @@ class _BabyLogFormState extends ConsumerState<BabyLogForm> {
 
     // Diaper state: Nəm (green), Çirkli (amber), Qarışıq (coral); the chosen one is tinted with its border.
     const diaperDefs = [
-      ('wet', Color(0xFFE7F4EA), Color(0xFF1F5C32), Color(0xFFB9D9C1)),
-      ('dirty', Color(0xFFFFF0DC), Color(0xFF7A4700), Color(0xFFF2D3A6)),
-      ('mixed', Color(0xFFFFE7E1), Color(0xFF9E2B2E), Color(0xFFF0C3C7)),
+      ('wet', V4Auto(0xFFE7F4EA), V4Auto(0xFF1F5C32), V4Auto(0xFFB9D9C1)),
+      ('dirty', V4Auto(0xFFFFF0DC), V4Auto(0xFF7A4700), V4Auto(0xFFF2D3A6)),
+      ('mixed', V4Auto(0xFFFFE7E1), V4Auto(0xFF9E2B2E), V4Auto(0xFFF0C3C7)),
     ];
     String diaperLabel(String k) => k == 'wet' ? trInline(_f, 'Nəm') : k == 'dirty' ? trInline(_f, 'Çirkli') : trInline(_f, 'Qarışıq');
 
@@ -378,11 +378,11 @@ class _BabyLogFormState extends ConsumerState<BabyLogForm> {
       type: MaterialType.transparency,
       child: DecoratedBox(
         decoration: const BoxDecoration(
-          color: Color(0xFFF8EEEC),
+          color: V4Auto(0xFFF8EEEC),
           gradient: LinearGradient(
             begin: Alignment.topCenter,
             end: Alignment.bottomCenter,
-            colors: [Color(0xFFF7C9CB), Color(0xFFFBE4E2), Color(0xFFF8EEEC)],
+            colors: [V4Auto(0xFFF7C9CB), V4Auto(0xFFFBE4E2), V4Auto(0xFFF8EEEC)],
             stops: [0, 220 / 844, 1],
           ),
         ),

@@ -108,11 +108,11 @@ List<_Section> _sections() => [
     ];
 
 // v4 artboard Preemie.dc.html: line icon + tint per item (the catalogue's emoji is the fallback).
-const _pe = (Color(0xFFFFF1DE), Color(0xFF9A5A00));
+const _pe = (V4Auto(0xFFFFF1DE), V4Auto(0xFF9A5A00));
 const _sk = (V4.blueTint, V4.blueInk);
 const _pk = (V4.pinkTint, V4.primaryText);
-const _lv = (Color(0xFFEFE9FD), V4.lavInk);
-const _mt = (Color(0xFFE6F5EA), V4.greenInk);
+const _lv = (V4Auto(0xFFEFE9FD), V4.lavInk);
+const _mt = (V4Auto(0xFFE6F5EA), V4.greenInk);
 const Map<String, String> _ic = {
   'calc': 'M6 2h12a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2zM8 6h8M8 10h.01M12 10h.01M16 10h.01M8 14h.01M12 14h.01M16 14h.01',
   'trend': 'M22 7l-8.5 8.5-5-5L2 17M16 7h6v6',
@@ -189,7 +189,7 @@ class _PreemieHubScreenState extends ConsumerState<PreemieHubScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(26),
-            gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEFE9FD)]),
+            gradient: V4.linear(150, const [V4.surface, V4Auto(0xFFEFE9FD)]),
             boxShadow: V4.cardShadow,
           ),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -272,7 +272,7 @@ class _PreemieHubScreenState extends ConsumerState<PreemieHubScreen> {
     Widget cell(String label, String value) => Expanded(
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-            decoration: BoxDecoration(color: const Color(0xD9FFFFFF), borderRadius: BorderRadius.circular(18)),
+            decoration: BoxDecoration(color: const V4Auto(0xD9FFFFFF), borderRadius: BorderRadius.circular(18)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label, style: V4.t(11, color: V4.soft, height: 1.3)),
               const SizedBox(height: 2),
@@ -285,7 +285,7 @@ class _PreemieHubScreenState extends ConsumerState<PreemieHubScreen> {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE7E1), Color(0xFFFBC4C9)], const [0, 0.6, 1]),
+        gradient: V4.linear(150, const [V4.surface, V4Auto(0xFFFFE7E1), V4Auto(0xFFFBC4C9)], const [0, 0.6, 1]),
         boxShadow: V4.heroShadow,
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

@@ -178,7 +178,7 @@ class _FairyTaleGeneratorState extends ConsumerState<FairyTaleGenerator> {
                 clipBehavior: Clip.antiAlias,
                 // v4 hero card (light): 150deg white → lavender; dark keeps the lavender token gradient.
                 decoration: BoxDecoration(
-                  gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEFE9FD), Color(0xFFDCCFF8)], const [0, 0.6, 1]),
+                  gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [V4.surface, V4Auto(0xFFEFE9FD), V4Auto(0xFFDCCFF8)], const [0, 0.6, 1]),
                   borderRadius: BorderRadius.circular(28),
                   boxShadow: V4.heroShadow,
                 ),
@@ -1070,7 +1070,7 @@ class _TaleReaderState extends ConsumerState<_TaleReader> {
         Container(
           padding: const EdgeInsets.all(24),
           decoration: BoxDecoration(
-            gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEFE9FD), Color(0xFFDCCFF8)], const [0, 0.6, 1]),
+            gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [V4.surface, V4Auto(0xFFEFE9FD), V4Auto(0xFFDCCFF8)], const [0, 0.6, 1]),
           ),
           child: Stack(
             clipBehavior: Clip.none,
@@ -1132,7 +1132,7 @@ class _TaleReaderState extends ConsumerState<_TaleReader> {
                       width: 32,
                       height: 32,
                       alignment: Alignment.center,
-                      decoration: const BoxDecoration(color: Color(0x59FFFFFF), shape: BoxShape.circle),
+                      decoration: const BoxDecoration(color: V4Auto(0x59FFFFFF), shape: BoxShape.circle),
                       child: AIcon(AIcons.x, size: 20, color: a.lavInk),
                     ),
                   ),

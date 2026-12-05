@@ -228,7 +228,7 @@ class MommyHeroCard extends StatelessWidget {
               child: Container(
                 key: stats[i].key,
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-                decoration: BoxDecoration(color: const Color(0xD9FFFFFF), borderRadius: BorderRadius.circular(18)),
+                decoration: BoxDecoration(color: const V4Auto(0xD9FFFFFF), borderRadius: BorderRadius.circular(18)),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text(stats[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(11, color: V4.soft)),
                   const SizedBox(height: 2),
@@ -293,7 +293,7 @@ class _MommyReadingTabsState extends State<MommyReadingTabs> {
               key: ValueKey('reading-tab-${r.id}'),
               label: r.label,
               selected: r.id == art.id,
-              dot: r.id == art.id ? V4.white : r.dot,
+              dot: r.id == art.id ? V4.onPrimary : r.dot,
               onTap: () => setState(() => _tab = r.id),
             ),
         ]),
@@ -388,7 +388,7 @@ class MommyMilestoneTile extends StatelessWidget {
                     height: 20,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: V4.green2, shape: BoxShape.circle, border: Border.all(color: V4.white, width: 2)),
-                    child: const V4Svg(MommyIcons.check, size: 10, color: V4.white, strokeWidth: 3),
+                    child: const V4Svg(MommyIcons.check, size: 10, color: V4.onPrimary, strokeWidth: 3),
                   ),
                 ),
             ]),

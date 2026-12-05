@@ -12,8 +12,8 @@ import 'widgets/flow_ui.dart';
 import 'widgets/flow_v4.dart';
 
 // FlowMoodChart.tsx literals: mood #ec4899, energy #f59e0b.
-const Color _mood = Color(0xFFEC4899);
-const Color _energy = Color(0xFFF59E0B);
+const Color _mood = V4Auto(0xFFEC4899);
+const Color _energy = V4Auto(0xFFF59E0B);
 
 class MoodPoint {
   const MoodPoint(this.date, this.dayLabel, this.mood, this.energy, this.pain, this.sleep);
@@ -198,7 +198,7 @@ class FlowMoodChart extends ConsumerWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 14),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(color: V4.primary, borderRadius: BorderRadius.circular(22)),
-                        child: Text(trInline('flow_mood_chart.dart', 'Əhval qeyd et'), style: V4.t(13, weight: FontWeight.w700, color: V4.white, height: 1.2)),
+                        child: Text(trInline('flow_mood_chart.dart', 'Əhval qeyd et'), style: V4.t(13, weight: FontWeight.w700, color: V4.onPrimary, height: 1.2)),
                       ),
                     ),
                   ),

@@ -243,7 +243,7 @@ class _PeriodDay extends StatelessWidget {
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
                     // `.a-period-day.on { background: #ef4b6c }` (anacan-design.css:3030)
-                    color: on ? const Color(0xFFEF4B6C) : t.surfaceSoft,
+                    color: on ? const V4Auto(0xFFEF4B6C) : t.surfaceSoft,
                     border: Border.all(color: today ? t.ink : const Color(0x00000000), width: 1.5),
                   ),
                   child: Text('${d.day}',

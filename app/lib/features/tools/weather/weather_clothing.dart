@@ -195,8 +195,8 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
   /// Chip colours of the hero status pill per `alertLevel` (safe green, caution amber, warning/danger red).
   (Color, Color) _alertColors(String level, bool safe) => switch (level) {
     'danger' || 'warning' => (V4.pinkTint, V4.primaryText),
-    'caution' => (const Color(0xFFFFF1DE), const Color(0xFF7A4700)),
-    _ => safe ? (const Color(0xFFE6F5EA), const Color(0xFF1F5C32)) : (V4.pinkTint, V4.primaryText),
+    'caution' => (const V4Auto(0xFFFFF1DE), const V4Auto(0xFF7A4700)),
+    _ => safe ? (const V4Auto(0xFFE6F5EA), const V4Auto(0xFF1F5C32)) : (V4.pinkTint, V4.primaryText),
   };
 
   @override
@@ -249,7 +249,7 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
                   children: [
                     const Padding(
                       padding: EdgeInsets.only(bottom: 16),
-                      child: _Spin(seconds: 2, child: AIcon(AIcons.cloudSun, size: 64, color: Color(0xFF63ACDF))),
+                      child: _Spin(seconds: 2, child: AIcon(AIcons.cloudSun, size: 64, color: V4Auto(0xFF63ACDF))),
                     ),
                     Text(tr('weatherclothing_mekan_teyin_edilir_526792', 'Məkan təyin edilir...'), style: V4.t(16, color: V4.soft)),
                   ],
@@ -362,7 +362,7 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
     Widget stat(Color ink, String icon, String label, String value) => Expanded(
       child: Container(
         padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-        decoration: BoxDecoration(color: const Color(0xE6FFFFFF), borderRadius: BorderRadius.circular(18)),
+        decoration: BoxDecoration(color: const V4Auto(0xE6FFFFFF), borderRadius: BorderRadius.circular(18)),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
@@ -383,8 +383,8 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(30),
-          gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEAF4FC), Color(0xFFD6EAFA)], const [0, 0.6, 1]),
-          boxShadow: [v4Shadow(10, 28, const Color(0x1A1F5E8C))],
+          gradient: V4.linear(150, const [V4.surface, V4Auto(0xFFEAF4FC), V4Auto(0xFFD6EAFA)], const [0, 0.6, 1]),
+          boxShadow: [v4Shadow(10, 28, const V4Auto(0x1A1F5E8C))],
         ),
         child: Column(
           crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -423,7 +423,7 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
                       const SizedBox(height: 4),
                       Text(
                         '${tr('weatherclothing_feels_like', 'Hiss:')} ${_round(advice.feelsLike)}°C',
-                        style: V4.t(12, color: const Color(0xFF5A4A50), height: 1.3),
+                        style: V4.t(12, color: const V4Auto(0xFF5A4A50), height: 1.3),
                       ),
                     ],
                   ),
@@ -515,7 +515,7 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
       ),
       if (advice.indoorClothingAdvice != null || advice.idealRoomTemperature != null)
         V4Card(
-          color: const Color(0xFFEFE9FD),
+          color: const V4Auto(0xFFEFE9FD),
           shadow: const [],
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -531,7 +531,7 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
                 Container(
                   margin: const EdgeInsets.only(top: 12),
                   padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-                  decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(18)),
+                  decoration: BoxDecoration(color: const V4Auto(0xB3FFFFFF), borderRadius: BorderRadius.circular(18)),
                   child: Column(
                     crossAxisAlignment: CrossAxisAlignment.start,
                     children: [
@@ -550,15 +550,15 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
                 Text(advice.indoorClothingAdvice!, style: V4.t(14, color: V4.lavDeep, height: 1.55)),
                 if (advice.indoorClothingItems.isNotEmpty) ...[
                   const SizedBox(height: 12),
-                  _chips(advice.indoorClothingItems, const Color(0xB3FFFFFF), V4.lavDeep),
+                  _chips(advice.indoorClothingItems, const V4Auto(0xB3FFFFFF), V4.lavDeep),
                 ],
               ],
             ],
           ),
         ),
       _notice(
-        advice.safeToGoOut ? const Color(0xFFE6F5EA) : V4.coralTint,
-        advice.safeToGoOut ? const Color(0xFF1F5C32) : V4.primaryText,
+        advice.safeToGoOut ? const V4Auto(0xFFE6F5EA) : V4.coralTint,
+        advice.safeToGoOut ? const V4Auto(0xFF1F5C32) : V4.primaryText,
         AIcons.cloudSun,
         tr('weatherclothing_bayirda_gezme_0ae215', 'Bayırda gəzmə'),
         advice.outdoorAdvice,
@@ -598,7 +598,7 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
           ),
         ),
       if (advice.pollenWarning != null)
-        _notice(const Color(0xFFFFF1DE), const Color(0xFF7A4700), AIcons.flower2, tr('weatherclothing_polen_xeberdarligi_1ae540', 'Polen Xəbərdarlığı'), advice.pollenWarning!),
+        _notice(const V4Auto(0xFFFFF1DE), const V4Auto(0xFF7A4700), AIcons.flower2, tr('weatherclothing_polen_xeberdarligi_1ae540', 'Polen Xəbərdarlığı'), advice.pollenWarning!),
       if (advice.uvWarning != null)
         _notice(V4.coralTint, V4.primaryText, AIcons.shield, tr('weatherclothing_uv_xeberdarligi_327432', 'UV Xəbərdarlığı'), advice.uvWarning!),
     ]);
@@ -618,9 +618,9 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
           constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsetsDirectional.fromSTEB(8, 6, 14, 6),
           decoration: BoxDecoration(
-            color: on ? const Color(0xFFFFF5F5) : V4.white,
+            color: on ? const V4Auto(0xFFFFF5F5) : V4.white,
             borderRadius: BorderRadius.circular(22),
-            border: Border.all(color: on ? const Color(0xFFF7C9CB) : const Color(0xFFEFE5E6), width: 1.5),
+            border: Border.all(color: on ? const V4Auto(0xFFF7C9CB) : const V4Auto(0xFFEFE5E6), width: 1.5),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -632,9 +632,9 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
                 decoration: BoxDecoration(
                   color: on ? V4.primary : V4.white,
                   shape: BoxShape.circle,
-                  border: Border.all(color: on ? V4.primary : const Color(0xFFD9C9CC), width: 1.5),
+                  border: Border.all(color: on ? V4.primary : const V4Auto(0xFFD9C9CC), width: 1.5),
                 ),
-                child: on ? const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 12, color: V4.white, strokeWidth: 3) : null,
+                child: on ? const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 12, color: V4.onPrimary, strokeWidth: 3) : null,
               ),
               const SizedBox(width: 8),
               Flexible(child: Text(label, style: V4.t(13, weight: FontWeight.w600, height: 1.3))),

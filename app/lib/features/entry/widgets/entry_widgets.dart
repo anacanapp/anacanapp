@@ -38,7 +38,7 @@ BoxShadow cssShadow(double y, double blur, double spread, Color color, {double x
 // ── v4 page ─────────────────────────────────────────────────────────────────────────────────────
 
 /// `0 12px 28px rgba(217,58,64,.35)`: the big bottom primary action.
-final List<BoxShadow> kEntryPrimaryShadow = [v4Shadow(12, 28, const Color(0x59D93A40))];
+final List<BoxShadow> kEntryPrimaryShadow = [v4Shadow(12, 28, const V4Auto(0x59D93A40))];
 
 /// Full-screen entry page: v4 background (pink gradient in light, flat `bg` in dark) and the safe area
 /// (status bar / notch on top, home indicator at the bottom) applied to [child].
@@ -351,7 +351,7 @@ class EntryRingSpinner extends StatefulWidget {
     this.size = 24,
     this.stroke = 3,
     this.color = const Color(0xFFFFFFFF),
-    this.trackColor = const Color(0x4DFFFFFF),
+    this.trackColor = const V4Auto(0x4DFFFFFF),
     this.period = const Duration(milliseconds: 800),
     this.topGap = false,
   });

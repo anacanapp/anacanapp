@@ -20,7 +20,7 @@ class LevelUpCelebration extends StatefulWidget {
   final VoidCallback onClose;
 
   /// Anacan palette: coral, peach, warm yellow, soft green (one-off literals of the component).
-  static const List<Color> confettiColors = [Color(0xFFFF5A5F), Color(0xFFFFB4A2), Color(0xFFFFD166), Color(0xFF7FD1AE), Color(0xFFFFDCDD)];
+  static const List<Color> confettiColors = [V4Auto(0xFFFF5A5F), V4Auto(0xFFFFB4A2), V4Auto(0xFFFFD166), V4Auto(0xFF7FD1AE), V4Auto(0xFFFFDCDD)];
 
   @override
   State<LevelUpCelebration> createState() => _LevelUpCelebrationState();

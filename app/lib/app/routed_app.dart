@@ -13,6 +13,7 @@ import '../core/i18n/language_controller.dart' show appLanguageProvider;
 import '../design/theme.dart';
 import '../design/widgets/a_toast.dart';
 import '../design/widgets/keyboard_dismiss.dart';
+import '../design/widgets/v4.dart' show V4BrightnessScope;
 import '../features/community/moderation/moderator_enforcement.dart' show ModeratorEnforcement;
 import '../features/security/app_lock_screen.dart' show AppLockGate;
 import '../features/security/screen_capture_guard.dart' show ScreenCaptureGuard;
@@ -106,7 +107,7 @@ class AppChrome extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final dark = Theme.of(context).brightness == Brightness.dark;
-    return WebViewTextScale(
+    return V4BrightnessScope(child: WebViewTextScale(
       child: Directionality(
         textDirection: appDirectionFor(language),
         child: ThemeStatusBarSync(
@@ -134,6 +135,6 @@ class AppChrome extends ConsumerWidget {
           ),
         ),
       ),
-    );
+    ));
   }
 }

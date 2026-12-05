@@ -246,7 +246,7 @@ class _StripDay extends StatelessWidget {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
                     shape: BoxShape.circle,
-                    color: on ? const Color(0xFFEF4B6C) : a.surfaceSoft, // anacan-design.css .a-period-day.on
+                    color: on ? const V4Auto(0xFFEF4B6C) : a.surfaceSoft, // anacan-design.css .a-period-day.on
                     border: Border.all(color: today ? a.ink : const Color(0x00000000), width: 1.5),
                   ),
                   child: Text('${d.day}', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, height: 1, color: on ? TwColors.white : a.inkSoft)),

@@ -304,7 +304,7 @@ class _GlassTourState extends ConsumerState<GlassTour> {
       decoration: BoxDecoration(
         color: ghost ? a.coralSoft : a.coral,
         borderRadius: BorderRadius.circular(full ? 26 : 22),
-        boxShadow: ghost || onTap == null ? null : [v4Shadow(8, 20, const Color(0x40D93A40))],
+        boxShadow: ghost || onTap == null ? null : [v4Shadow(8, 20, const V4Auto(0x40D93A40))],
       ),
       child: Text(label, textAlign: TextAlign.center, style: AV4.text(full ? 15 : 14, weight: FontWeight.w600, height: 1.2, color: fg)),
     );

@@ -31,9 +31,9 @@ import 'baby_growth_data.dart';
 import 'growth_chart_view.dart';
 
 // Percentile line colours (BabyGrowthTracker.tsx:161-165, recharts stroke literals).
-const Color _p97 = Color(0xFFE4A3B8);
-const Color _p85 = Color(0xFFD4B48C);
-const Color _p50 = Color(0xFF63BD8B);
+const Color _p97 = V4Auto(0xFFE4A3B8);
+const Color _p85 = V4Auto(0xFFD4B48C);
+const Color _p50 = V4Auto(0xFF63BD8B);
 
 String _num(Object? v) => v is num ? jsNumberToString(v) : '';
 

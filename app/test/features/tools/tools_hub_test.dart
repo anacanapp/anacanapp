@@ -408,12 +408,12 @@ void main() {
   });
 
   group('ToolsHub tiles', () {
-    testWidgets('dark mode paints the icon chip white (.dark .a-tool-icon)', (tester) async {
+    testWidgets('dark mode paints the icon chip with the dark v4 surface', (tester) async {
       final h = HubHarness(rows: [cfg('first-aid', 'İlk yardım', {'is_premium': false})]);
       await h.pump(tester, dark: true);
       final chip = tester.widgetList<Container>(find.descendant(of: find.byKey(TourTargets.key('tool-first-aid')), matching: find.byType(Container)))
           .where((c) => c.decoration is BoxDecoration && (c.decoration! as BoxDecoration).borderRadius == BorderRadius.circular(18));
-      expect((chip.first.decoration! as BoxDecoration).color, const Color(0xFFFFFFFF));
+      expect((chip.first.decoration! as BoxDecoration).color!.toARGB32(), 0xFF2A2023);
       await tearDownTree(tester);
     });
 

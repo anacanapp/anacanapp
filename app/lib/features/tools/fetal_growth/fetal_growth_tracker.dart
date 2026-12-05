@@ -23,15 +23,15 @@ import 'fetal_growth_scans.dart';
 
 /// `BABY_COLORS` (FetalGrowthTracker.tsx literals).
 const Map<String, Color> kBabyColors = {
-  'A': Color(0xFFE8879C),
-  'B': Color(0xFF6B9BD8),
-  'C': Color(0xFFA78BDA),
-  'D': Color(0xFF5CB88A),
+  'A': V4Auto(0xFFE8879C),
+  'B': V4Auto(0xFF6B9BD8),
+  'C': V4Auto(0xFFA78BDA),
+  'D': V4Auto(0xFF5CB88A),
 };
 
 /// Chart literals: `#63bd8b` band / P50, `#e4a3b8` P3 / P97.
-const Color kFetalBandColor = Color(0xFF63BD8B);
-const Color kFetalOuterColor = Color(0xFFE4A3B8);
+const Color kFetalBandColor = V4Auto(0xFF63BD8B);
+const Color kFetalOuterColor = V4Auto(0xFFE4A3B8);
 
 /// `BABY_COLORS[label] + '22'` / `+ '18'` (hex alpha suffixes).
 Color _babyAlpha(String label, int alpha) => (kBabyColors[label] ?? kBabyColors['A']!).withAlpha(alpha);

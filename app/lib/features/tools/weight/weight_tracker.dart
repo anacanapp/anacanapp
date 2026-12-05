@@ -24,7 +24,7 @@ import 'weight_entries.dart';
 import 'weight_tracker_stage.dart';
 
 /// `fill="#63bd8b"` of the recommended band (WeightTracker.tsx literal).
-const Color kWeightBandColor = Color(0xFF63BD8B);
+const Color kWeightBandColor = V4Auto(0xFF63BD8B);
 
 String _n(num v) => jsNumberToString(v);
 String _fixed1(num v) => v.toStringAsFixed(1);

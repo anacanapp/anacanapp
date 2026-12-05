@@ -142,7 +142,7 @@ class _ChildSelectorState extends ConsumerState<ChildSelector> {
                 key: const ValueKey('child-selector-button'),
                 height: 44,
                 padding: const EdgeInsetsDirectional.only(start: 6, end: 12),
-                decoration: BoxDecoration(color: const Color(0xD9FFFFFF), borderRadius: BorderRadius.circular(22)),
+                decoration: BoxDecoration(color: const V4Auto(0xD9FFFFFF), borderRadius: BorderRadius.circular(22)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   Container(
                     width: 30,

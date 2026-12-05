@@ -53,7 +53,7 @@ class _LossSignsCheckerState extends ConsumerState<LossSignsChecker> {
                       color: _picked.contains(sign) ? (isUrgent ? a.peach1 : l.soft) : a.surface,
                       borderRadius: BorderRadius.circular(14),
                       // 0 6px 16px -14px rgba(120, 90, 170, 0.5)
-                      boxShadow: _picked.contains(sign) ? null : const [BoxShadow(color: Color(0x80785AAA), offset: Offset(0, 6), blurRadius: 16, spreadRadius: -14)],
+                      boxShadow: _picked.contains(sign) ? null : const [BoxShadow(color: V4Auto(0x80785AAA), offset: Offset(0, 6), blurRadius: 16, spreadRadius: -14)],
                     ),
                     child: Row(children: [
                       Container(

@@ -88,7 +88,7 @@ class DailyStoryCards extends ConsumerWidget {
     );
   }
 
-  static const _tints = [Color(0xFFDDF3E3), Color(0xFFECE3FD), Color(0xFFFFE4E6), Color(0xFFD5EDFF), Color(0xFFFFF2C8)];
+  static const _tints = [V4Auto(0xFFDDF3E3), V4Auto(0xFFECE3FD), V4Auto(0xFFFFE4E6), V4Auto(0xFFD5EDFF), V4Auto(0xFFFFF2C8)];
 
   void _open(BuildContext context, Map<String, dynamic> card, String lang) {
     showGeneralDialog<void>(
@@ -201,7 +201,7 @@ class _StoryTile extends StatelessWidget {
                 padding: const EdgeInsets.all(2.5),
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(24),
-                  gradient: V4.linear(160, const [Color(0xFFFF8D89), V4.primary]),
+                  gradient: V4.linear(160, const [V4Auto(0xFFFF8D89), V4.primary]),
                 ),
                 child: Container(
                   clipBehavior: Clip.antiAlias,

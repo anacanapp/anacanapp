@@ -469,9 +469,9 @@ class _CommentReplyState extends ConsumerState<CommentReply> {
             padding: const EdgeInsets.only(top: 6),
             child: Column(children: [
               c['is_liked'] == true
-                  ? const LucideFilled('heart', size: 14, fill: Color(0xFFFF3040)) // .ig-cmt-like.on literal
+                  ? const LucideFilled('heart', size: 14, fill: V4Auto(0xFFFF3040)) // .ig-cmt-like.on literal
                   : AIcon(AIcons.heart, size: 14, color: a.inkSoft),
-              if (likes > 0) Text('$likes', style: px(11, weight: FontWeight.w600, color: c['is_liked'] == true ? const Color(0xFFFF3040) : a.inkSoft, height: 1.3)),
+              if (likes > 0) Text('$likes', style: px(11, weight: FontWeight.w600, color: c['is_liked'] == true ? const V4Auto(0xFFFF3040) : a.inkSoft, height: 1.3)),
             ]),
           ),
         ),

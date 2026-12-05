@@ -113,31 +113,31 @@ String horoscopeShareText(Map<String, dynamic> result) {
 
 /// `LOADING_STEPS`.
 List<({AIconData icon, String text, Color color})> _loadingSteps() => [
-  (icon: AIcons.star, text: tr('horoscope_reading_stars', 'Ulduzlar oxunur...'), color: const Color(0xFFEAB308)), // text-yellow-500
+  (icon: AIcons.star, text: tr('horoscope_reading_stars', 'Ulduzlar oxunur...'), color: const V4Auto(0xFFEAB308)), // text-yellow-500
   (
     icon: AIcons.moon,
     text: tr('horoscopecompatibility_ay_fazasi_hesablanir_63cb3c', 'Ay fazası hesablanır...'),
-    color: const Color(0xFF60A5FA),
+    color: const V4Auto(0xFF60A5FA),
   ), // text-blue-400
   (
     icon: AIcons.sun,
     text: tr('horoscopecompatibility_gunes_movqeyi_teyin_edilir_bfba89', 'Günəş mövqeyi təyin edilir...'),
-    color: const Color(0xFFF97316),
+    color: const V4Auto(0xFFF97316),
   ), // text-orange-500
   (
     icon: AIcons.compass,
     text: tr('horoscopecompatibility_yukselen_burc_axtarilir_f2408d', 'Yüksələn bürc axtarılır...'),
-    color: const Color(0xFFC084FC),
+    color: const V4Auto(0xFFC084FC),
   ), // text-purple-400
   (
     icon: AIcons.heart,
     text: tr('horoscopecompatibility_uygunluq_analiz_edilir_bca7bd', 'Uyğunluq analiz edilir...'),
-    color: const Color(0xFFF472B6),
+    color: const V4Auto(0xFFF472B6),
   ), // text-pink-400
   (
     icon: AIcons.sparkles,
     text: tr('horoscopecompatibility_kosmik_tovsiyeler_hazirlanir_25cfbf', 'Kosmik tövsiyələr hazırlanır...'),
-    color: const Color(0xFF22D3EE),
+    color: const V4Auto(0xFF22D3EE),
   ), // text-cyan-400
 ];
 
@@ -1069,7 +1069,7 @@ class _LoadingOverlay extends StatelessWidget {
         child: Container(
           // HoroscopeCompatibility.tsx gradient literal
           decoration: const BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2A1D4D), Color(0xFF3C2E5C), Color(0xFF4A2331)]),
+            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [V4Auto(0xFF2A1D4D), V4Auto(0xFF3C2E5C), V4Auto(0xFF4A2331)]),
           ),
           child: LayoutBuilder(
             builder: (context, c) {
@@ -1081,7 +1081,7 @@ class _LoadingOverlay extends StatelessWidget {
                       top: c.maxHeight * ((i * 61 + 13) % 100) / 100,
                       child: Text(
                         '✦',
-                        style: TextStyle(color: const Color(0x33FFFFFF), fontSize: (4 + (i * 29) % 17).toDouble()),
+                        style: TextStyle(color: const V4Auto(0x33FFFFFF), fontSize: (4 + (i * 29) % 17).toDouble()),
                       ),
                     ),
                   Center(
@@ -1096,13 +1096,13 @@ class _LoadingOverlay extends StatelessWidget {
                             margin: const EdgeInsets.only(bottom: 32),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              border: Border.all(color: const Color(0x4DFFFFFF), width: 2),
+                              border: Border.all(color: const V4Auto(0x4DFFFFFF), width: 2),
                             ),
                             child: Container(
                               margin: const EdgeInsets.all(12),
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
-                                border: Border.all(color: const Color(0x33FFFFFF)),
+                                border: Border.all(color: const V4Auto(0x33FFFFFF)),
                               ),
                               alignment: Alignment.center,
                               child: AIcon(current.icon, size: 40, color: current.color),
@@ -1116,7 +1116,7 @@ class _LoadingOverlay extends StatelessWidget {
                           const SizedBox(height: 8),
                           Text(
                             '${tr('horoscopecompatibility_addim_9346cd', 'Addım')} ${step + 1} / ${steps.length}',
-                            style: px(14, color: const Color(0x99FFFFFF)),
+                            style: px(14, color: const V4Auto(0x99FFFFFF)),
                           ),
                           const SizedBox(height: 24),
                           Row(
@@ -1127,7 +1127,7 @@ class _LoadingOverlay extends StatelessWidget {
                                 Container(
                                   width: 8,
                                   height: 8,
-                                  decoration: BoxDecoration(shape: BoxShape.circle, color: i <= step ? white : const Color(0x4DFFFFFF)),
+                                  decoration: BoxDecoration(shape: BoxShape.circle, color: i <= step ? white : const V4Auto(0x4DFFFFFF)),
                                 ),
                               ],
                             ],

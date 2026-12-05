@@ -37,17 +37,17 @@ abstract final class FlowIcons {
 
 /// Extra artboard colours not in [V4].
 abstract final class FlowColors {
-  static const coral = Color(0xFFFF8D89);
-  static const green = Color(0xFF9FD4AE);
-  static const lav = Color(0xFFB9A6F2);
-  static const amber = Color(0xFFF7C98B);
-  static const lavTint = Color(0xFFEFE9FD);
-  static const amberTint = Color(0xFFFFF1DE);
-  static const greenTint = Color(0xFFE6F5EA);
-  static const divider = Color(0xFFF4ECEC);
-  static const switchOff = Color(0xFFD9C9CC);
-  static const chipBorder = Color(0xFFEFE5E6);
-  static const ovu = Color(0xFFAB84EE);
+  static const coral = V4Auto(0xFFFF8D89);
+  static const green = V4Auto(0xFF9FD4AE);
+  static const lav = V4Auto(0xFFB9A6F2);
+  static const amber = V4Auto(0xFFF7C98B);
+  static const lavTint = V4Auto(0xFFEFE9FD);
+  static const amberTint = V4Auto(0xFFFFF1DE);
+  static const greenTint = V4Auto(0xFFE6F5EA);
+  static const divider = V4Auto(0xFFF4ECEC);
+  static const switchOff = V4Auto(0xFFD9C9CC);
+  static const chipBorder = V4Auto(0xFFEFE5E6);
+  static const ovu = V4Auto(0xFFAB84EE);
 }
 
 /// Card shadow `0 6px 18px rgba(196,38,46,.07)`.
@@ -136,7 +136,7 @@ class FlowSegmented<T> extends StatelessWidget {
     required this.items,
     required this.selected,
     required this.onTap,
-    this.background = const Color(0xB3FFFFFF),
+    this.background = const V4Auto(0xB3FFFFFF),
     this.selBg = V4.white,
     this.selFg = V4.primaryText,
     this.fg = V4.soft3,
@@ -285,7 +285,7 @@ class _RingPainter extends CustomPainter {
     canvas.scale(k);
     const c = Offset(60, 60);
     const r = 50.0;
-    canvas.drawCircle(c, r, Paint()..color = const Color(0xB3FFFFFF));
+    canvas.drawCircle(c, r, Paint()..color = const V4Auto(0xB3FFFFFF));
     final l = length <= 0 ? 28 : length;
     final p = period.clamp(1, l - 1);
     final ovulation = l - 14;

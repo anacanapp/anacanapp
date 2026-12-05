@@ -376,7 +376,7 @@ class _HospitalBagState extends ConsumerState<HospitalBag> {
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
               decoration: BoxDecoration(
                 // `rgba(255,255,255,0.5)` when checked (HospitalBag.tsx literal)
-                color: item.isChecked ? const Color(0x80FFFFFF) : a.surfaceSoft,
+                color: item.isChecked ? const V4Auto(0x80FFFFFF) : a.surfaceSoft,
                 borderRadius: BorderRadius.circular(18),
               ),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [

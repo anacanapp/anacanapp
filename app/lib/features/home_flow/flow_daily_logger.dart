@@ -510,7 +510,7 @@ class _FlowDailyLoggerState extends ConsumerState<FlowDailyLogger> {
                   ? tr('flowdailylogger_yenile_570ce2', 'Yenilə')
                   : tr('flowdailylogger_saxla_7dcde1', 'Saxla'),
           // bg-gradient-to-r from-[#FF7A7E] to-[#FF5A5F] (FlowDailyLogger.tsx save button literal)
-          gradient: const LinearGradient(colors: [Color(0xFFFF7A7E), Color(0xFFFF5A5F)]),
+          gradient: const LinearGradient(colors: [V4Auto(0xFFFF7A7E), V4Auto(0xFFFF5A5F)]),
           foreground: TwColors.white,
           onPressed: saving || !hasChanges ? null : () => _save(existingLog),
         ),

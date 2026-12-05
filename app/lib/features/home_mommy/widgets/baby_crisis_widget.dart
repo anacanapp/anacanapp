@@ -398,7 +398,7 @@ class _TimelineItem extends StatelessWidget {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             decoration: BoxDecoration(
-                              color: dark ? const Color(0x33000000) : const Color(0x80FFFFFF),
+                              color: dark ? const Color(0x33000000) : const V4Auto(0x80FFFFFF),
                               borderRadius: BorderRadius.circular(999),
                             ),
                             child: Text(tr('babycrisiswidget_indi', 'İNDİ'), style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: textColor)),

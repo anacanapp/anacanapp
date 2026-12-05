@@ -450,7 +450,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                   gradient: LinearGradient(
                     begin: Alignment.topCenter,
                     end: Alignment.bottomCenter,
-                    colors: [Color(0x00FBF1EF), V4.bg, V4.bg],
+                    colors: [V4Auto(0x00FBF1EF), V4.bg, V4.bg],
                     stops: [0, 0.4, 1],
                   ),
                 ),
@@ -497,8 +497,8 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
 
   Widget _cta({Key? key, required String label, VoidCallback? onTap, Widget? icon, bool ghost = false}) {
     final enabled = onTap != null;
-    final bg = ghost ? V4.white : (enabled ? V4.primary : const Color(0xFFF3D9DA));
-    final fg = ghost ? V4.ink : (enabled ? V4.white : const Color(0xFF9E7B80));
+    final bg = ghost ? V4.white : (enabled ? V4.primary : const V4Auto(0xFFF3D9DA));
+    final fg = ghost ? V4.ink : (enabled ? V4.onPrimary : const V4Auto(0xFF9E7B80));
     return Semantics(
       button: true,
       enabled: enabled,
@@ -513,7 +513,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
           decoration: BoxDecoration(
             color: bg,
             borderRadius: BorderRadius.circular(28),
-            boxShadow: ghost ? V4.cardShadow : (enabled ? [v4Shadow(12, 28, const Color(0x59D93A40))] : null),
+            boxShadow: ghost ? V4.cardShadow : (enabled ? [v4Shadow(12, 28, const V4Auto(0x59D93A40))] : null),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -682,7 +682,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                         child: Image.memory(
                           preview.bytes,
                           fit: BoxFit.cover,
-                          errorBuilder: (_, _, _) => const ColoredBox(color: Color(0xFFE6F5EA)),
+                          errorBuilder: (_, _, _) => const ColoredBox(color: V4Auto(0xFFE6F5EA)),
                         ),
                       ),
                     ),
@@ -716,11 +716,11 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
               ATap(
                 onTap: _pickImage,
                 child: V4DashedBorder(
-                  color: const Color(0xFFF0A6AA),
+                  color: const V4Auto(0xFFF0A6AA),
                   child: Container(
                     key: const ValueKey('photo-pick'),
                     height: 176,
-                    decoration: BoxDecoration(color: const Color(0xFFFFF7F5), borderRadius: BorderRadius.circular(22)),
+                    decoration: BoxDecoration(color: const V4Auto(0xFFFFF7F5), borderRadius: BorderRadius.circular(22)),
                     child: Column(
                       mainAxisAlignment: MainAxisAlignment.center,
                       children: [
@@ -784,7 +784,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                           key: ValueKey('photo-gender-${o.id}'),
                           height: 112,
                           decoration: BoxDecoration(
-                            color: _c.gender == o.id ? o.bg : const Color(0xFFFBF5F3),
+                            color: _c.gender == o.id ? o.bg : const V4Auto(0xFFFBF5F3),
                             borderRadius: BorderRadius.circular(22),
                             border: Border.all(color: _c.gender == o.id ? o.fg : const Color(0x00FFFFFF), width: 2),
                           ),
@@ -819,7 +819,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                                     height: 22,
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(color: o.fg, shape: BoxShape.circle),
-                                    child: const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 12, color: V4.white, strokeWidth: 3),
+                                    child: const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 12, color: V4.onPrimary, strokeWidth: 3),
                                   ),
                                 ),
                             ],
@@ -837,7 +837,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
       if (!isPremium)
         Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-          decoration: BoxDecoration(color: const Color(0xFFFFF1DE), borderRadius: BorderRadius.circular(24)),
+          decoration: BoxDecoration(color: const V4Auto(0xFFFFF1DE), borderRadius: BorderRadius.circular(24)),
           child: Row(
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
@@ -998,7 +998,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                                     height: 16,
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(color: a.yellow2, shape: BoxShape.circle),
-                                    child: const AIcon(AIcons.lock, size: 10, color: Color(0xFF5A3D00)), // #5a3d00 literal
+                                    child: const AIcon(AIcons.lock, size: 10, color: V4Auto(0xFF5A3D00)), // #5a3d00 literal
                                   ),
                                 ),
                             ],
@@ -1274,7 +1274,7 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                         clipBehavior: Clip.antiAlias,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(18),
-                          gradient: V4.linear(160, const [Color(0xFFFFE4E6), Color(0xFFFBC4C9)]),
+                          gradient: V4.linear(160, const [V4Auto(0xFFFFE4E6), V4Auto(0xFFFBC4C9)]),
                         ),
                         child: _photos[i].url.isEmpty
                             ? null

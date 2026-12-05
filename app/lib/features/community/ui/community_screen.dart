@@ -456,7 +456,7 @@ class _V4CountBadge extends StatelessWidget {
             padding: const EdgeInsets.symmetric(horizontal: 5),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: V4.primary, borderRadius: BorderRadius.circular(10)),
-            child: Text(text, style: V4.t(10, weight: FontWeight.w700, color: V4.white, height: 1)),
+            child: Text(text, style: V4.t(10, weight: FontWeight.w700, color: V4.onPrimary, height: 1)),
           ),
         ),
       );
@@ -525,9 +525,9 @@ class _BlockedScreen extends StatelessWidget {
           Container(
             width: 64,
             height: 64,
-            decoration: BoxDecoration(color: const Color(0xFFFEF2F2), borderRadius: BorderRadius.circular(24)), // bg-red-50
+            decoration: BoxDecoration(color: const V4Auto(0xFFFEF2F2), borderRadius: BorderRadius.circular(24)), // bg-red-50
             alignment: Alignment.center,
-            child: const AIcon(AIcons.ban, size: 32, color: Color(0xFFEF4444)), // text-red-500
+            child: const AIcon(AIcons.ban, size: 32, color: V4Auto(0xFFEF4444)), // text-red-500
           ),
           const SizedBox(height: 16),
           Text(tr('community_blocked_title', 'Community girişiniz bloklanıb'), textAlign: TextAlign.center, style: px(18, weight: FontWeight.w900, color: a.ink)),

@@ -183,7 +183,7 @@ class _AppRatingPromptState extends ConsumerState<AppRatingPrompt> {
     final show = ref.watch(appRatingProvider);
     if (!show) return const SizedBox.shrink();
     final a = context.a;
-    const amber = Color(0xFFFBBF24); // amber-400
+    const amber = V4Auto(0xFFFBBF24); // amber-400
     return SizedBox.expand(
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,

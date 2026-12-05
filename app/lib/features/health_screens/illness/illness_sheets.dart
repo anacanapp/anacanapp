@@ -171,7 +171,7 @@ class _TempRange extends StatelessWidget {
                   gradient: LinearGradient(
                     begin: rtl ? Alignment.centerRight : Alignment.centerLeft,
                     end: rtl ? Alignment.centerLeft : Alignment.centerRight,
-                    colors: const [Color(0xFF74C0FC), Color(0xFF63BD8B), Color(0xFFFFD43B), Color(0xFFFF922B), Color(0xFFE03131)],
+                    colors: const [V4Auto(0xFF74C0FC), V4Auto(0xFF63BD8B), V4Auto(0xFFFFD43B), V4Auto(0xFFFF922B), V4Auto(0xFFE03131)],
                     stops: const [0, 0.22, 0.42, 0.62, 1],
                   ),
                 ),

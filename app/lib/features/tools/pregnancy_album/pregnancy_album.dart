@@ -347,7 +347,7 @@ class _PregnancyAlbumState extends ConsumerState<PregnancyAlbum> {
             alignment: AlignmentDirectional.centerStart,
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
-              decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(color: const V4Auto(0x40FFFFFF), borderRadius: BorderRadius.circular(999)),
               child: Text(m.label, style: px(11, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
             ),
           ),
@@ -626,7 +626,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
             height: 40,
             alignment: Alignment.center,
             // `rgba(255,255,255,0.15)` (PregnancyAlbum.tsx literal)
-            decoration: const BoxDecoration(color: Color(0x26FFFFFF), shape: BoxShape.circle),
+            decoration: const BoxDecoration(color: V4Auto(0x26FFFFFF), shape: BoxShape.circle),
             child: AIcon(icon, size: 20, color: color),
           ),
         ),
@@ -677,7 +677,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                           height: 40,
                           padding: const EdgeInsets.symmetric(horizontal: 12),
                           alignment: AlignmentDirectional.centerStart,
-                          decoration: BoxDecoration(color: const Color(0x1AFFFFFF), borderRadius: BorderRadius.circular(8)),
+                          decoration: BoxDecoration(color: const V4Auto(0x1AFFFFFF), borderRadius: BorderRadius.circular(8)),
                           child: TextField(
                             key: const ValueKey('album-caption'),
                             controller: _caption,
@@ -689,7 +689,7 @@ class _PhotoViewerState extends State<_PhotoViewer> {
                               isCollapsed: true,
                               border: InputBorder.none,
                               hintText: tr('pregnancyalbum_basliq_elave_edin_082901', 'Başlıq əlavə edin...'),
-                              hintStyle: phoneInputStyle(context, px(14, color: const Color(0x80FFFFFF))),
+                              hintStyle: phoneInputStyle(context, px(14, color: const V4Auto(0x80FFFFFF))),
                             ),
                           ),
                         ),

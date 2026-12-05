@@ -66,7 +66,7 @@ class _ModePill extends ConsumerWidget {
         child: Container(
           height: 44,
           padding: const EdgeInsetsDirectional.only(start: 6, end: 12),
-          decoration: BoxDecoration(color: const Color(0xD9FFFFFF), borderRadius: BorderRadius.circular(22)),
+          decoration: BoxDecoration(color: const V4Auto(0xD9FFFFFF), borderRadius: BorderRadius.circular(22)),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             Stack(clipBehavior: Clip.none, children: [
               Container(
@@ -178,7 +178,7 @@ class _ModeMenu extends StatelessWidget {
         decoration: BoxDecoration(
           color: V4.white,
           borderRadius: BorderRadius.circular(22),
-          boxShadow: [v4Shadow(16, 40, const Color(0x2E782837))],
+          boxShadow: [v4Shadow(16, 40, const V4Auto(0x2E782837))],
         ),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           item(
@@ -201,7 +201,7 @@ class _ModeMenu extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 6),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: V4.primary, borderRadius: BorderRadius.circular(11)),
-                    child: Text(unread > 99 ? '99+' : '$unread', style: V4.t(11, weight: FontWeight.w700, color: V4.white, height: 1)),
+                    child: Text(unread > 99 ? '99+' : '$unread', style: V4.t(11, weight: FontWeight.w700, color: V4.onPrimary, height: 1)),
                   )
                 : null,
             onTap: () => Navigator.of(context).pop('chat'),

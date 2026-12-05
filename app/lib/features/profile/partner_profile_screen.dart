@@ -299,7 +299,7 @@ class PartnerProfileScreen extends ConsumerWidget {
                               width: 44,
                               height: 44,
                               alignment: Alignment.center,
-                              decoration: BoxDecoration(color: AV4.dark(context) ? a.surfaceSoft : const Color(0xFFF8F2F2), borderRadius: BorderRadius.circular(14)),
+                              decoration: BoxDecoration(color: AV4.dark(context) ? a.surfaceSoft : const V4Auto(0xFFF8F2F2), borderRadius: BorderRadius.circular(14)),
                               child: AIcon(menu[i].icon, size: 20, color: a.inkSoft),
                             ),
                             const SizedBox(width: 14),

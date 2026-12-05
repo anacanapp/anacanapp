@@ -16,10 +16,10 @@ const Map<StickerGroup, String> _groupLabel = {
 
 // One-off brand colours of StickerPicker.tsx GROUP_COLOR.
 const Map<StickerGroup, Color> _groupColor = {
-  StickerGroup.ritm: Color(0xFFEF4452),
-  StickerGroup.tumurcuq: Color(0xFF9A4FE0),
-  StickerGroup.qucaq: Color(0xFF14A889),
-  StickerGroup.trio: Color(0xFFFF5A5F),
+  StickerGroup.ritm: V4Auto(0xFFEF4452),
+  StickerGroup.tumurcuq: V4Auto(0xFF9A4FE0),
+  StickerGroup.qucaq: V4Auto(0xFF14A889),
+  StickerGroup.trio: V4Auto(0xFFFF5A5F),
 };
 
 /// Compact sticker tray used by community comments and every chat composer.

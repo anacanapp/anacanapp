@@ -289,7 +289,7 @@ class _RecipesState extends ConsumerState<Recipes> {
                         width: 32,
                         height: 32,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(color: Color(0xE6FFFFFF), shape: BoxShape.circle),
+                        decoration: const BoxDecoration(color: V4Auto(0xE6FFFFFF), shape: BoxShape.circle),
                         child: fav ? LucideFilled(AIcons.heart, size: 15, color: V4.primary) : const AIcon(AIcons.heart, size: 15, strokeWidth: 1.8, color: V4.soft),
                       ),
                     ),

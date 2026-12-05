@@ -68,7 +68,7 @@ class VerifiedTick extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.only(top: 0.5),
           // UserBadge.tsx fill / color literals
-          child: LucideFilled('badge-check', size: size, fill: const Color(0xFF0095F6), stroke: const Color(0xFFFFFFFF), strokeWidth: 2.25),
+          child: LucideFilled('badge-check', size: size, fill: const V4Auto(0xFF0095F6), stroke: const Color(0xFFFFFFFF), strokeWidth: 2.25),
         ),
       );
 }

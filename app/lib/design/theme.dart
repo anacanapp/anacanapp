@@ -4,6 +4,7 @@
 import 'package:material_ui/material_ui.dart';
 
 import 'tokens/anacan_tokens.dart';
+import 'widgets/v4.dart' show V4;
 
 export 'tokens/anacan_tokens.dart';
 
@@ -154,6 +155,7 @@ class AScope extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AnacanTokens.of(context);
+    V4.syncBrightness(tokens.isDark);
     return DefaultTextStyle.merge(
       style: scopeStyle(tokens),
       child: IconTheme.merge(

@@ -349,7 +349,7 @@ class AIconBtn extends StatelessWidget {
             borderRadius: BorderRadius.circular(12),
             border: Border.all(color: t.btnBorder),
             // `0 6px 14px -8px rgba(217, 108, 74, 0.35)` (anacan-design.css:294)
-            boxShadow: const [BoxShadow(offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8, color: Color(0x59D96C4A))],
+            boxShadow: const [BoxShadow(offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8, color: V4Auto(0x59D96C4A))],
           ),
           child: IconTheme.merge(data: IconThemeData(color: t.ink), child: icon),
         ),
@@ -583,7 +583,7 @@ class ARankTag extends StatelessWidget {
     final dark = AnacanTokens.of(context).isDark;
     final (Color bg, Color fg) = switch (severityClass) {
       // `.a-rank-tag.mild { color: #946200 }`, `.dark .a-rank-tag.mild { color: #ffffff }` (anacan-design.css:1413-1420)
-      'mild' => (t.yellow1, dark ? const Color(0xFFFFFFFF) : const Color(0xFF946200)),
+      'mild' => (t.yellow1, dark ? const Color(0xFFFFFFFF) : const V4Auto(0xFF946200)),
       'medium' => (t.surfaceSoft, t.inkSoft),
       _ => (t.peach1, t.accentInk),
     };

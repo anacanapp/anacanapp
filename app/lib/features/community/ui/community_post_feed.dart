@@ -145,7 +145,7 @@ class _PostSeenObserverState extends ConsumerState<PostSeenObserver> {
                 width: 10,
                 height: 10,
                 decoration: BoxDecoration(
-                  color: const Color(0xFFEF4444), // bg-red-500
+                  color: const V4Auto(0xFFEF4444), // bg-red-500
                   shape: BoxShape.circle,
                   border: Border.all(color: context.tokens.shadcn.background, width: 2),
                 ),

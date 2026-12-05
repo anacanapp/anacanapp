@@ -250,7 +250,7 @@ class _BirthPlanScreenState extends ConsumerState<BirthPlanScreen> {
                     decoration: BoxDecoration(
                       borderRadius: BorderRadius.circular(999),
                       // 0 16px 32px -12px rgba(217, 108, 74, 0.6) (BirthPlanScreen.tsx:137)
-                      boxShadow: const [BoxShadow(color: Color(0x99D96C4A), offset: Offset(0, 16), blurRadius: 32, spreadRadius: -12)],
+                      boxShadow: const [BoxShadow(color: V4Auto(0x99D96C4A), offset: Offset(0, 16), blurRadius: 32, spreadRadius: -12)],
                     ),
                     child: PartnerPillButton(
                       key: const ValueKey('bp-save'),

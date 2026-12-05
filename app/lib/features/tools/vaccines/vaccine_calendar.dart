@@ -759,7 +759,7 @@ class _DetailSheet extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final color = _hex(row.vaccine.colorHex) ?? const Color(0xFFFF5A5F); // '#FF5A5F' (VaccineCalendar.tsx:448)
+    final color = _hex(row.vaccine.colorHex) ?? const V4Auto(0xFFFF5A5F); // '#FF5A5F' (VaccineCalendar.tsx:448)
     final v = row.vaccine;
     Widget detail(String label, String value) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),

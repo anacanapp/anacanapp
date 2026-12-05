@@ -352,7 +352,7 @@ class _BabyTrackerState extends ConsumerState<BabyTracker> {
             svg: BtV4.icPlus,
             label: trInline(_f, 'Qeyd əlavə et'),
             bg: BtV4.dk,
-            fg: V4.white,
+            fg: V4.onPrimary,
             onTap: () => unawaited(openForm()),
           ),
           const SizedBox(width: 10),
@@ -548,21 +548,21 @@ class _BabyTrackerState extends ConsumerState<BabyTracker> {
           label: trInline(_f, 'Yuxu'),
           value: _hm(sleepDay.totalMinutes),
           fraction: frac(sleepDay.totalMinutes, 'sleep'),
-          color: const Color(0xFFB9A6F2),
+          color: const V4Auto(0xFFB9A6F2),
           caption: '${sleepDay.sessions.length} $times',
         ),
         BtSummaryStat(
           label: trInline(_f, 'Qida'),
           value: '${feedDay.total} $times',
           fraction: frac(feedDay.total, 'feeding'),
-          color: const Color(0xFFFF8D89),
+          color: const V4Auto(0xFFFF8D89),
           caption: feedCaption,
         ),
         BtSummaryStat(
           label: trInline(_f, 'Bez'),
           value: '${diaperDay.total} $times',
           fraction: frac(diaperDay.total, 'diaper'),
-          color: const Color(0xFFF7C98B),
+          color: const V4Auto(0xFFF7C98B),
           caption: diaperCaption,
         ),
       ],
@@ -962,7 +962,7 @@ class _BabyTrackerState extends ConsumerState<BabyTracker> {
               values: values,
               labels: [for (final d in week) _weekday(d, language)],
               format: barFmt,
-              colors: [for (var i = 0; i < 7; i++) i == selIdx ? BtV4.dk : (week[i].isAfter(todayStart) ? const Color(0xFFF3E3E4) : const Color(0xFFFF8D89))],
+              colors: [for (var i = 0; i < 7; i++) i == selIdx ? BtV4.dk : (week[i].isAfter(todayStart) ? const V4Auto(0xFFF3E3E4) : const V4Auto(0xFFFF8D89))],
               labelColors: [for (var i = 0; i < 7; i++) i == selIdx ? BtV4.dk : BtV4.soft2],
               semanticLabel: '$chartTitle, $chartUnit',
             ),
@@ -1057,7 +1057,7 @@ class _BabyTrackerState extends ConsumerState<BabyTracker> {
               values: [for (final p in trend) m == 'sleep' ? jsRoundInt(p.minutes) : p.count],
               labels: [for (final p in trend) labelOf(p.day)],
               format: m == 'sleep' ? (v) => fmt1(v / 60).replaceAll('.', ',') : (v) => _n(v),
-              colors: [for (var i = 0; i < trend.length; i++) i == trend.length - 1 ? BtV4.dk : const Color(0xFFFF8D89)],
+              colors: [for (var i = 0; i < trend.length; i++) i == trend.length - 1 ? BtV4.dk : const V4Auto(0xFFFF8D89)],
               labelColors: [for (var i = 0; i < trend.length; i++) i == trend.length - 1 ? BtV4.dk : BtV4.soft2],
               semanticLabel: trendTitle,
               height: 130,
@@ -1097,7 +1097,7 @@ class _LiveTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = running ? V4.white : idleFg;
+    final fg = running ? V4.onPrimary : idleFg;
     return Semantics(
       toggled: running,
       child: BtTap(
@@ -1147,10 +1147,10 @@ class _AiCard extends ConsumerWidget {
   final List<String> sections;
 
   static const Map<String, (Color, Color, String, String)> _status = {
-    'normal': (Color(0xFFE7F4EA), Color(0xFF1F5C32), 'babyai_status_normal', 'Normal'),
-    'low': (Color(0xFFFFF0DC), Color(0xFF7A4700), 'babyai_status_low', 'Az'),
-    'high': (Color(0xFFFFF0DC), Color(0xFF7A4700), 'babyai_status_high', 'Çox'),
-    'watch': (Color(0xFFFFE4E6), Color(0xFFB3261E), 'babyai_status_watch', 'Diqqət'),
+    'normal': (V4Auto(0xFFE7F4EA), V4Auto(0xFF1F5C32), 'babyai_status_normal', 'Normal'),
+    'low': (V4Auto(0xFFFFF0DC), V4Auto(0xFF7A4700), 'babyai_status_low', 'Az'),
+    'high': (V4Auto(0xFFFFF0DC), V4Auto(0xFF7A4700), 'babyai_status_high', 'Çox'),
+    'watch': (V4Auto(0xFFFFE4E6), V4Auto(0xFFB3261E), 'babyai_status_watch', 'Diqqət'),
   };
   static const List<String> _rank = ['normal', 'low', 'high', 'watch'];
 
@@ -1229,7 +1229,7 @@ class _AiCard extends ConsumerWidget {
               onTap: () => tap(s, api),
               child: Row(
                 children: [
-                  if (api.limitReached) ...[const AIcon(AIcons.crown, size: 14, color: Color(0xFFB8860B)), const SizedBox(width: 6)],
+                  if (api.limitReached) ...[const AIcon(AIcons.crown, size: 14, color: V4Auto(0xFFB8860B)), const SizedBox(width: 6)],
                   Expanded(
                     child: Text(
                       api.limitReached
@@ -1254,7 +1254,7 @@ class _AiCard extends ConsumerWidget {
           decoration: BoxDecoration(
             color: V4.white,
             borderRadius: BorderRadius.circular(24),
-            border: Border.all(color: const Color(0xFFF7C9CB)),
+            border: Border.all(color: const V4Auto(0xFFF7C9CB)),
           ),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
@@ -1265,8 +1265,8 @@ class _AiCard extends ConsumerWidget {
                     width: 30,
                     height: 30,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: V4.linear(135, const [Color(0xFFFF8D89), Color(0xFFFF5A5F)])),
-                    child: const V4Svg(BtV4.icSpark, size: 15, color: V4.white, strokeWidth: 1.8),
+                    decoration: BoxDecoration(shape: BoxShape.circle, gradient: V4.linear(135, const [V4Auto(0xFFFF8D89), V4Auto(0xFFFF5A5F)])),
+                    child: const V4Svg(BtV4.icSpark, size: 15, color: V4.onPrimary, strokeWidth: 1.8),
                   ),
                   const SizedBox(width: 8),
                   Expanded(

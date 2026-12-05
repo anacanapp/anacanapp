@@ -53,7 +53,7 @@ class BumpBleed extends StatelessWidget {
 
 /// Progress bar with a white translucent track (hero cards).
 class BumpProgress extends StatelessWidget {
-  const BumpProgress({super.key, required this.value, this.height = 6, this.track = const Color(0xD9FFFFFF), this.minFill = 0});
+  const BumpProgress({super.key, required this.value, this.height = 6, this.track = const V4Auto(0xD9FFFFFF), this.minFill = 0});
   final double value;
   final double height;
   final Color track;

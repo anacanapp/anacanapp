@@ -128,7 +128,7 @@ class BumpDashboard extends ConsumerWidget {
       if (_s(dayContent?['body_changes']) case final text?)
         _Read.split(PregnancyWeekTab.body, trInline(_file, 'Bədəndəki dəyişikliklər'), V4.primary, V4.primaryText, text, weekDay),
       if (_s(dayContent?['daily_tip']) case final text?)
-        _Read.split(PregnancyWeekTab.tip, trInline(_file, 'Günün tövsiyəsi'), V4.amberInk, const Color(0xFF8A4E00), text, trInline(_file, 'Günün məsləhəti')),
+        _Read.split(PregnancyWeekTab.tip, trInline(_file, 'Günün tövsiyəsi'), V4.amberInk, const V4Auto(0xFF8A4E00), text, trInline(_file, 'Günün məsləhəti')),
       if (currentWeekTip != null && _s(currentWeekTip.str('content')) != null)
         _Read(
           PregnancyWeekTab.tip,
@@ -421,7 +421,7 @@ class _WeekReadCardState extends State<_WeekReadCard> {
               key: ValueKey('bump-read-tab-${r.key}'),
               label: r.label,
               selected: r == art,
-              dot: r == art ? V4.white : r.dot,
+              dot: r == art ? V4.onPrimary : r.dot,
               onTap: () => setState(() => _sel = r.key),
             ),
         ]),
@@ -534,7 +534,7 @@ class _TrimesterTips extends StatelessWidget {
   static const _tints = [
     (V4.greenTint, V4.greenInk),
     (V4.amberTint, V4.amberInk),
-    (Color(0xFFEFE9FD), V4.lavInk),
+    (V4Auto(0xFFEFE9FD), V4.lavInk),
     (V4.pinkTint, V4.primaryText),
     (V4.blueTint, V4.blueInk),
   ];
@@ -557,7 +557,7 @@ class _TrimesterTips extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 56),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
                 decoration: BoxDecoration(
-                  border: i == tips.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFF4ECEC))),
+                  border: i == tips.length - 1 ? null : const Border(bottom: BorderSide(color: V4Auto(0xFFF4ECEC))),
                 ),
                 child: Row(children: [
                   Container(

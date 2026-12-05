@@ -159,8 +159,8 @@ class KegelTrainerState extends ConsumerState<KegelTrainer> {
               decoration: const BoxDecoration(
                 shape: BoxShape.circle,
                 // care.css .cx-orb-core
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFC7AEF5), Color(0xFFAB84EE)]),
-                boxShadow: [BoxShadow(color: Color(0x995B3AA5), offset: Offset(0, 20), blurRadius: 40, spreadRadius: -14)],
+                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [V4Auto(0xFFC7AEF5), V4Auto(0xFFAB84EE)]),
+                boxShadow: [BoxShadow(color: V4Auto(0x995B3AA5), offset: Offset(0, 20), blurRadius: 40, spreadRadius: -14)],
               ),
             ),
             orbText(),

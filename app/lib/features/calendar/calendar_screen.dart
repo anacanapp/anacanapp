@@ -35,11 +35,11 @@ final periodDayLogsQuery = queryProvider<Rows>((ref) {
 
 /// Palette dot colours (`DOT`).
 abstract final class CalendarDots {
-  static const Color period = Color(0xFFFF8AA4); // pink-2
-  static const Color fertile = Color(0xFF63BD8B); // green-2
-  static const Color ovulation = Color(0xFFFFC94D); // yellow-2
-  static const Color appointment = Color(0xFFAB84EE); // lav-2
-  static const Color mood = Color(0xFF63ACDF); // blue-2
+  static const Color period = V4Auto(0xFFFF8AA4); // pink-2
+  static const Color fertile = V4Auto(0xFF63BD8B); // green-2
+  static const Color ovulation = V4Auto(0xFFFFC94D); // yellow-2
+  static const Color appointment = V4Auto(0xFFAB84EE); // lav-2
+  static const Color mood = V4Auto(0xFF63ACDF); // blue-2
 }
 
 typedef CalendarDayEvent = ({String type, String label, Color color});
@@ -219,7 +219,7 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
                         color: bg,
                         borderRadius: BorderRadius.circular(cell / 2),
                         border: isSel ? null : Border.all(color: isToday ? t.coral : const Color(0x00000000), width: 1.5),
-                        boxShadow: isSel ? <BoxShadow>[v4Shadow(4, 12, const Color(0x40D93A40))] : null,
+                        boxShadow: isSel ? <BoxShadow>[v4Shadow(4, 12, const V4Auto(0x40D93A40))] : null,
                       ),
                       child: Column(
                         mainAxisAlignment: MainAxisAlignment.center,

@@ -240,7 +240,7 @@ class _PregnancyWeekScreenState extends ConsumerState<PregnancyWeekScreen> {
               itemBuilder: (context, i) {
                 final n = firstWeek + i;
                 final sel = n == week;
-                final fg = sel ? V4.white : V4.ink;
+                final fg = sel ? V4.onPrimary : V4.ink;
                 return Semantics(
                   button: true,
                   selected: sel,
@@ -282,7 +282,7 @@ class _PregnancyWeekScreenState extends ConsumerState<PregnancyWeekScreen> {
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(30),
-            gradient: V4.linear(155, const [Color(0xFFFFFFFF), Color(0xFFFFE6E6), Color(0xFFF9C4C7)], const [0, 0.5, 1]),
+            gradient: V4.linear(155, const [V4.surface, V4Auto(0xFFFFE6E6), V4Auto(0xFFF9C4C7)], const [0, 0.5, 1]),
             boxShadow: V4.heroShadow,
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -345,7 +345,7 @@ class _PregnancyWeekScreenState extends ConsumerState<PregnancyWeekScreen> {
             Semantics(
               label: trInline(_file, 'Hamiləlik irəliləyişi'),
               value: '$pct%',
-              child: BumpProgress(value: pct / 100, height: 8, track: const Color(0xCCFFFFFF), minFill: 8),
+              child: BumpProgress(value: pct / 100, height: 8, track: const V4Auto(0xCCFFFFFF), minFill: 8),
             ),
             const SizedBox(height: 6),
             Row(children: [
@@ -429,7 +429,7 @@ class _PregnancyWeekScreenState extends ConsumerState<PregnancyWeekScreen> {
           key: const ValueKey('pregnancy-week-disclaimer'),
           margin: const EdgeInsets.fromLTRB(20, 18, 20, 0),
           padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: const V4Auto(0xB3FFFFFF), borderRadius: BorderRadius.circular(20)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               const V4Svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', size: 18, color: V4.soft2),
@@ -473,7 +473,7 @@ class _Stat extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
-    decoration: BoxDecoration(color: const Color(0xE0FFFFFF), borderRadius: BorderRadius.circular(16)),
+    decoration: BoxDecoration(color: const V4Auto(0xE0FFFFFF), borderRadius: BorderRadius.circular(16)),
     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
       Text(label, style: V4.t(11, color: V4.soft, height: 1.3)),
       const SizedBox(height: 2),
@@ -492,7 +492,7 @@ class _CheckRow extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     constraints: const BoxConstraints(minHeight: 60),
     padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: Color(0xFFF4ECEC)))),
+    decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: V4Auto(0xFFF4ECEC)))),
     child: Row(children: [
       Container(
         width: 26,

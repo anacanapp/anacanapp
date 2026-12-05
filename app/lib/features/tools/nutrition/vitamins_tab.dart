@@ -103,7 +103,7 @@ class _VitaminCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     // VitaminsTab.tsx literals: rgba(138, 69, 20, .75 / .15 / .85) on the essential (peach) card.
-    const brown75 = Color(0xBF8A4514), brown15 = Color(0x268A4514), brown85 = Color(0xD98A4514);
+    const brown75 = V4Auto(0xBF8A4514), brown15 = V4Auto(0x268A4514), brown85 = V4Auto(0xD98A4514);
     final description = vitamin['description'];
     final dosage = vitamin['dosage'];
     final benefits = vitamin['benefits'] is List ? [for (final b in vitamin['benefits'] as List) '$b'] : const <String>[];

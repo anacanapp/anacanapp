@@ -106,7 +106,7 @@ class _MediaCarouselState extends State<MediaCarousel> {
                   margin: const EdgeInsets.symmetric(horizontal: 3),
                   width: i == index ? 16 : 8,
                   height: 8,
-                  decoration: BoxDecoration(color: i == index ? const Color(0xFFFFFFFF) : const Color(0x80FFFFFF), borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: i == index ? const Color(0xFFFFFFFF) : const V4Auto(0x80FFFFFF), borderRadius: BorderRadius.circular(999)),
                 ),
               ),
           ]),
@@ -190,7 +190,7 @@ class _LazyVideoState extends State<_LazyVideo> {
             child: Container(
               width: 64,
               height: 64,
-              decoration: const BoxDecoration(color: Color(0xE6FFFFFF), shape: BoxShape.circle), // bg-white/90
+              decoration: const BoxDecoration(color: V4Auto(0xE6FFFFFF), shape: BoxShape.circle), // bg-white/90
               alignment: Alignment.center,
               child: Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: AIcon(AIcons.play, size: 32, color: context.a.ink)),
             ),

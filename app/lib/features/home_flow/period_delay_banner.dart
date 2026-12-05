@@ -83,16 +83,16 @@ class _PeriodDelayBannerState extends ConsumerState<PeriodDelayBanner> {
           decoration: BoxDecoration(
             gradient: a.alertBg,
             borderRadius: BorderRadius.circular(28),
-            border: Border.all(color: const Color(0x24D8425C)), // .a-alert-card rgba(216, 66, 92, 0.14)
+            border: Border.all(color: const V4Auto(0x24D8425C)), // .a-alert-card rgba(216, 66, 92, 0.14)
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Padding(
               padding: const EdgeInsets.only(bottom: 8),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
-                const AIcon(AIcons.circleAlert, size: 13, strokeWidth: 2.3, color: Color(0xFFC23C56)),
+                const AIcon(AIcons.circleAlert, size: 13, strokeWidth: 2.3, color: V4Auto(0xFFC23C56)),
                 const SizedBox(width: 6),
                 Text(cssUpper(tr('flow_cycle_alert', 'Tsikl xəbərdarlığı')),
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: em(0.06, 11), color: const Color(0xFFC23C56), height: 1.5)),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: em(0.06, 11), color: const V4Auto(0xFFC23C56), height: 1.5)),
               ]),
             ),
             Padding(

@@ -349,7 +349,7 @@ class _CrownHeroState extends State<_CrownHero> with TickerProviderStateMixin {
               height: 32,
               decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
               // `#ffc94d` (one-off literal of PartnerAIPremiumGate.tsx).
-              child: const Center(child: AIcon(AIcons.sparkles, size: 15, color: Color(0xFFFFC94D))),
+              child: const Center(child: AIcon(AIcons.sparkles, size: 15, color: V4Auto(0xFFFFC94D))),
             ),
           ),
         ),

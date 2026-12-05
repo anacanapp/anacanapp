@@ -449,7 +449,7 @@ class _NoiseMeterState extends ConsumerState<NoiseMeter> with WidgetsBindingObse
                   vgap(0, [
                     for (final row in [
                       (a.green2, '0-40 dB', tr('noisemeter_mukemmel_ae2244', 'Mükəmməl')),
-                      (const Color(0xFF8FD19E), '40-50 dB', tr('noisemeter_yaxsi_9d8595', 'Yaxşı')), // NoiseMeter.tsx literal
+                      (const V4Auto(0xFF8FD19E), '40-50 dB', tr('noisemeter_yaxsi_9d8595', 'Yaxşı')), // NoiseMeter.tsx literal
                       (a.yellow2, '50-60 dB', tr('noisemeter_qebulolunandir_0cab62', 'Qəbulolunandır')),
                       (a.peach2, '60-70 dB', tr('noisemeter_yuksek_492584', 'Yüksək')),
                       (a.pink2, '70+ dB', tr('noisemeter_cox_yuksek_c4d475', 'Çox yüksək')),

@@ -51,7 +51,7 @@ BoxDecoration babyBubbleDecoration(ATokens a, {required bool mom, Color? backgro
         bottomEnd: Radius.circular(mom ? 6 : 22),
       ),
       // v4 bubble shadow `0 4px 14px rgba(196,38,46,.06)` (AnacanAI artboard).
-      boxShadow: shadow ? [v4Shadow(4, 14, const Color(0x0FC4262E))] : null,
+      boxShadow: shadow ? [v4Shadow(4, 14, const V4Auto(0x0FC4262E))] : null,
     );
 
 /// One message with framer's pop-in (`scale 0.85 → 1, y 8 → 0`, spring 420 / 28).

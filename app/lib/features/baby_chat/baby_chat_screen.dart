@@ -302,7 +302,7 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
           decoration: BoxDecoration(
             color: a.surface,
             borderRadius: BorderRadius.circular(28),
-            boxShadow: [v4Shadow(8, 24, const Color(0x1F782837))],
+            boxShadow: [v4Shadow(8, 24, const V4Auto(0x1F782837))],
           ),
           child: Row(children: [
           Expanded(

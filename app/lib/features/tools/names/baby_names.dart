@@ -27,7 +27,7 @@ import 'favorite_names.dart';
 const int namesPageSize = 60;
 
 /// Heart colour of a favourite (`#e05575`, BabyNames.tsx literal).
-const Color kFavoriteHeart = Color(0xFFE05575);
+const Color kFavoriteHeart = V4Auto(0xFFE05575);
 
 /// `window.open` for the Faker attribution link; tests override it.
 final namesLinkLauncherProvider = Provider<Future<void> Function(Uri uri)>((ref) => (uri) async {

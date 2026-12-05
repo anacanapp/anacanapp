@@ -78,7 +78,7 @@ class AnacanTokens extends ThemeExtension<AnacanTokens> {
   static const AnacanTokens dark = AnacanTokens(
     brightness: Brightness.dark,
     shadcn: ShadcnTokens.dark,
-    a: ATokens.dark,
+    a: kATokensV4Dark,
     navCapsule: NavCapsuleTokens.dark,
     onboarding: OnboardingTokens.dark,
     aRing: ARingCssTokens.dark,

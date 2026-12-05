@@ -409,7 +409,7 @@ class _DefaultPhotoViewer extends StatelessWidget {
               child: Container(
                 width: 46,
                 height: 46,
-                decoration: const BoxDecoration(color: Color(0x33FFFFFF), shape: BoxShape.circle),
+                decoration: const BoxDecoration(color: V4Auto(0x33FFFFFF), shape: BoxShape.circle),
                 alignment: Alignment.center,
                 child: const AIcon(AIcons.x, size: 20, strokeWidth: 1.8, color: Color(0xFFFFFFFF)),
               ),

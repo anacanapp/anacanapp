@@ -578,7 +578,7 @@ class ShadSlider extends StatelessWidget {
               child: Container(
                 height: 8,
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(color: AV4.dark(context) ? a.surfaceSoft : const Color(0xFFF3E9EA), borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: AV4.dark(context) ? a.surfaceSoft : const V4Auto(0xFFF3E9EA), borderRadius: BorderRadius.circular(999)),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: FractionallySizedBox(widthFactor: (thumbX / w).clamp(0.0, 1.0), child: Container(color: a.coral)),

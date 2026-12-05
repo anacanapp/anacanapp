@@ -15,8 +15,8 @@ import '../partner_ports.dart';
 import 'partner_ui.dart';
 
 // Tailwind `from-red-500 to-red-600`, `shadow-red-500/30` (one-off literals of SOSButton).
-const Color _red500 = Color(0xFFEF4444);
-const Color _red600 = Color(0xFFDC2626);
+const Color _red500 = V4Auto(0xFFEF4444);
+const Color _red600 = V4Auto(0xFFDC2626);
 const Color _white = Color(0xFFFFFFFF);
 
 /// 'full' | 'compact'.
@@ -97,7 +97,7 @@ class _SosButtonState extends ConsumerState<SosButton> with SingleTickerProvider
     final loading = ref.watch(sosAlertProvider.select((s) => s.loading));
     // The SOS stays an urgent red (red-500 → red-600), never the brand coral; v4 soft red shadow.
     const gradient = LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [_red500, _red600]);
-    final shadow = [v4Shadow(10, 24, const Color(0x59DC2626))];
+    final shadow = [v4Shadow(10, 24, const V4Auto(0x59DC2626))];
 
     if (widget.variant == SosButtonVariant.compact) {
       return Semantics(
@@ -133,7 +133,7 @@ class _SosButtonState extends ConsumerState<SosButton> with SingleTickerProvider
               builder: (context) => Positioned.fill(
               child: Container(
                 // bg-green-500
-                color: const Color(0xFF22C55E),
+                color: const V4Auto(0xFF22C55E),
                 alignment: Alignment.center,
                 padding: EdgeInsets.fromLTRB(24, MediaQuery.paddingOf(context).top + 24, 24, MediaQuery.paddingOf(context).bottom + 24),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -411,7 +411,7 @@ class _MotherSosSheetState extends ConsumerState<MotherSosSheet> {
             background: a.coralSoft,
             border: Border.all(color: a.coral, width: 2),
             // rgba(255,157,99,0.35)
-            fillColor: const Color(0x59FF9D63),
+            fillColor: const V4Auto(0x59FF9D63),
             iconBg: a.coral,
             icon: AIcons.baby,
             title: tr('partnerv2_dogus_basladi_btn', 'Doğuş başladı! 👶'),
@@ -428,7 +428,7 @@ class _MotherSosSheetState extends ConsumerState<MotherSosSheet> {
           // The emergency stays the strongest red: red-600 border and icon tile.
           border: Border.all(color: _red600, width: 2),
           // rgba(177,39,91,0.22)
-          fillColor: const Color(0x38B1275B),
+          fillColor: const V4Auto(0x38B1275B),
           iconBg: _red600,
           icon: AIcons.siren,
           title: tr('partnerv2_tecili_sos_btn', 'Təcili kömək — SOS 🚨'),

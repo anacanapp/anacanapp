@@ -375,14 +375,14 @@ class _NativeBannerState extends State<NativeBanner> {
           // v4 card: the advertiser colour as a flat fill (no gradient), radius 24, card shadow.
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            color: _cssColor(bgHex, const Color(0xFFF48155)),
+            color: _cssColor(bgHex, const V4Auto(0xFFF48155)),
             boxShadow: V4.cardShadow,
           ),
           child: Row(children: [
             Container(
               width: 44,
               height: 44,
-              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(14)),
+              decoration: BoxDecoration(color: const V4Auto(0x33FFFFFF), borderRadius: BorderRadius.circular(14)),
               alignment: Alignment.center,
               child: AIcon(AIcons.sparkles, size: 24, color: textColor),
             ),

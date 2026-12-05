@@ -831,7 +831,7 @@ class ParHomeScreen extends StatelessWidget {
             decoration: BoxDecoration(
               gradient: dark
                   ? LinearGradient(begin: const Alignment(-0.77, -0.64), end: const Alignment(0.77, 0.64), colors: [a.coralStrong, a.coral])
-                  : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE6E6), Color(0xFFF9C4C7)], const [0, 0.55, 1]),
+                  : V4.linear(150, const [V4.surface, V4Auto(0xFFFFE6E6), V4Auto(0xFFF9C4C7)], const [0, 0.55, 1]),
               borderRadius: BorderRadius.circular(28),
               boxShadow: dark ? a.coralShadow : V4.heroShadow,
             ),
@@ -1795,7 +1795,7 @@ Widget _softHero(BuildContext context, String small, String title, String text, 
     padding: const EdgeInsets.all(20),
     decoration: BoxDecoration(
       color: warn ? a.yellow1 : a.peach1,
-      gradient: warn || context.tokens.isDark ? null : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE6E6), Color(0xFFF9C4C7)], const [0, 0.55, 1]),
+      gradient: warn || context.tokens.isDark ? null : V4.linear(150, const [V4.surface, V4Auto(0xFFFFE6E6), V4Auto(0xFFF9C4C7)], const [0, 0.55, 1]),
       borderRadius: BorderRadius.circular(28),
       boxShadow: warn ? null : V4.heroShadow,
     ),

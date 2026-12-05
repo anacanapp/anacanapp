@@ -107,7 +107,7 @@ class SymptomPatternReport extends ConsumerWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(14)),
                 // .a-cta-deco #d96c2b, .dark .a-cta-deco rgba(255,255,255,.4)
-                child: AIcon(AIcons.lock, size: 16, color: context.tokens.isDark ? const Color(0x66FFFFFF) : const Color(0xFFD96C2B)),
+                child: AIcon(AIcons.lock, size: 16, color: context.tokens.isDark ? const V4Auto(0x66FFFFFF) : const V4Auto(0xFFD96C2B)),
               ),
             ]),
             Padding(

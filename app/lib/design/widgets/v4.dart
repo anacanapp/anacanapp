@@ -15,54 +15,146 @@ double v4Blur(double cssBlur) => cssBlur <= 1 ? 0 : (cssBlur / 2 - 0.5) / 0.5773
 BoxShadow v4Shadow(double y, double blur, Color color, {double x = 0, double spread = 0}) =>
     BoxShadow(color: color, offset: Offset(x, y), blurRadius: v4Blur(blur), spreadRadius: spread);
 
-/// Design palette (hex values used by the artboards).
+/// A const colour with a light and a dark value. Its channels resolve when read (at build / paint time) from
+/// [V4.isDark], so `const` widgets and default parameters keep working and still follow the theme.
+class V4Color extends Color {
+  const V4Color(super.light, this.dark);
+
+  /// The dark-mode value.
+  final Color dark;
+
+  @override
+  double get a => V4._dark ? dark.a : super.a;
+  @override
+  double get r => V4._dark ? dark.r : super.r;
+  @override
+  double get g => V4._dark ? dark.g : super.g;
+  @override
+  double get b => V4._dark ? dark.b : super.b;
+}
+
+/// A const light colour whose dark value is derived automatically (hue kept, lightness mirrored): very light
+/// backgrounds and tints become dark tinted surfaces, dark inks become light inks, vivid accents stay. Used for
+/// one-off hexes of v4 screens that have no palette token.
+class V4Auto extends Color {
+  const V4Auto(super.light);
+
+  Color get _d => v4AutoDark(Color.from(alpha: super.a, red: super.r, green: super.g, blue: super.b));
+
+  @override
+  double get a => V4._dark ? _d.a : super.a;
+  @override
+  double get r => V4._dark ? _d.r : super.r;
+  @override
+  double get g => V4._dark ? _d.g : super.g;
+  @override
+  double get b => V4._dark ? _d.b : super.b;
+}
+
+/// The automatic dark counterpart of a light-mode colour (see [V4Auto]).
+Color v4AutoDark(Color c) {
+  final hsl = HSLColor.fromColor(c);
+  final l = hsl.lightness, s = hsl.saturation;
+  double nl, ns = s;
+  if (l >= 0.85) {
+    // page / card / tint backgrounds -> dark tinted surfaces
+    nl = 0.13 + (1 - l) * 0.9;
+    ns = (s * 0.45).clamp(0.0, 0.4);
+  } else if (l < 0.35) {
+    // inks -> light inks
+    nl = 0.93 - l * 0.35;
+    ns = s * 0.5;
+  } else if (s > 0.5 && l < 0.65) {
+    // vivid accents (coral, greens, blues) stay recognisable
+    nl = (l + 0.06).clamp(0.0, 1.0);
+  } else if (l < 0.6) {
+    // muted greys / soft text -> lighter
+    nl = 0.62 + (l - 0.35) * 0.6;
+    ns = s * 0.6;
+  } else {
+    // light accents, borders, placeholders -> mid dark
+    nl = 1.0 - l + 0.12;
+    ns = s * 0.6;
+  }
+  return hsl.withLightness(nl.clamp(0.0, 1.0)).withSaturation(ns.clamp(0.0, 1.0)).toColor().withValues(alpha: c.a);
+}
+
+/// Design palette (hex values used by the artboards). Each colour is a [V4Color]: the artboard hex in light,
+/// the v4 dark value in dark. `white` stays pure white (text and icons on coral); cards use [surface].
 abstract final class V4 {
-  static const Color ink = Color(0xFF2A1A1F);
-  static const Color soft = Color(0xFF735F65);
-  static const Color soft2 = Color(0xFF6B5A56);
-  static const Color soft3 = Color(0xFF5E474D);
-  static const Color body = Color(0xFF45343A);
-  static const Color faint = Color(0xFF8A7B80);
-  static const Color primary = Color(0xFFD93A40);
-  static const Color primaryText = Color(0xFFC4262E);
-  static const Color deep = Color(0xFF9E2B2E);
-  static const Color heart = Color(0xFFFF5A5F);
-  static const Color bg = Color(0xFFFBF1EF);
-  static const Color white = Color(0xFFFFFFFF);
-  static const Color line = Color(0xFFF1E7E8);
-  static const Color line2 = Color(0xFFE9DCDD);
-  static const Color track = Color(0xFFF3E9EA);
-  static const Color coralTint = Color(0xFFFFE7E1);
-  static const Color pinkTint = Color(0xFFFFE4E6);
-  static const Color lavTint = Color(0xFFEDE6FB);
-  static const Color lavInk = Color(0xFF5B3FA8);
-  static const Color lavDeep = Color(0xFF4B3290);
-  static const Color amberTint = Color(0xFFFFF0DC);
-  static const Color amberInk = Color(0xFF9A5A00);
-  static const Color amberDeep = Color(0xFF7A4700);
-  static const Color greenTint = Color(0xFFE7F4EA);
-  static const Color greenInk = Color(0xFF2F7A45);
-  static const Color green2 = Color(0xFF2F8A4A);
-  static const Color blueTint = Color(0xFFE3F2FC);
-  static const Color blueInk = Color(0xFF1F5E8C);
+  static bool _dark = false;
+
+  /// True while the app renders in dark mode.
+  static bool get isDark => _dark;
+
+  /// Sets the palette brightness. Called from builds that depend on the theme ([AScope], page backgrounds,
+  /// the app root, which also rebuilds the tree when the brightness changes).
+  static void syncBrightness(bool dark) => _dark = dark;
+
+  /// Card / sheet surface: white in light, the dark card colour in dark.
+  static const Color surface = V4Color(0xFFFFFFFF, Color(0xFF2A2023));
+
+  /// Text / icons on the coral primary.
+  static const Color onPrimary = Color(0xFFFFFFFF);
+
+  /// Soft field fill inside a white card (#F8F2F2).
+  static const Color fieldSoft = V4Color(0xFFF8F2F2, Color(0xFF34292D));
+
+  /// Soft surface (#F6EFEE).
+  static const Color surfaceSoft = V4Color(0xFFF6EFEE, Color(0xFF34292D));
+
+  /// Translucent white (rgba(255,255,255,.7)) used for segmented tracks and info rows.
+  static const Color glass = V4Color(0xB3FFFFFF, Color(0xB32A2023));
+
+  /// Neutral ink #1C1719.
+  static const Color neutralInk = V4Color(0xFF1C1719, Color(0xFFF5ECEE));
+
+  static const Color ink = V4Color(0xFF2A1A1F, Color(0xFFF5ECEE));
+  static const Color soft = V4Color(0xFF735F65, Color(0xFFC7B5BA));
+  static const Color soft2 = V4Color(0xFF6B5A56, Color(0xFFC2B1AD));
+  static const Color soft3 = V4Color(0xFF5E474D, Color(0xFFCDB8BE));
+  static const Color body = V4Color(0xFF45343A, Color(0xFFE4D6D9));
+  static const Color faint = V4Color(0xFF8A7B80, Color(0xFF9A898E));
+  static const Color primary = V4Color(0xFFD93A40, Color(0xFFE8484E));
+  static const Color primaryText = V4Color(0xFFC4262E, Color(0xFFFF8A8F));
+  static const Color deep = V4Color(0xFF9E2B2E, Color(0xFFFFB3B6));
+  static const Color heart = V4Color(0xFFFF5A5F, Color(0xFFFF6B70));
+  static const Color bg = V4Color(0xFFFBF1EF, Color(0xFF1B1416));
+  static const Color white = V4Color(0xFFFFFFFF, Color(0xFF2A2023));
+  static const Color line = V4Color(0xFFF1E7E8, Color(0xFF3A2E32));
+  static const Color line2 = V4Color(0xFFE9DCDD, Color(0xFF4A3B40));
+  static const Color track = V4Color(0xFFF3E9EA, Color(0xFF3A2E32));
+  static const Color coralTint = V4Color(0xFFFFE7E1, Color(0xFF3E2427));
+  static const Color pinkTint = V4Color(0xFFFFE4E6, Color(0xFF3D2329));
+  static const Color lavTint = V4Color(0xFFEDE6FB, Color(0xFF2D2640));
+  static const Color lavInk = V4Color(0xFF5B3FA8, Color(0xFFC4B3F5));
+  static const Color lavDeep = V4Color(0xFF4B3290, Color(0xFFD7CAFA));
+  static const Color amberTint = V4Color(0xFFFFF0DC, Color(0xFF3A2D1B));
+  static const Color amberInk = V4Color(0xFF9A5A00, Color(0xFFF0BE73));
+  static const Color amberDeep = V4Color(0xFF7A4700, Color(0xFFF6CF92));
+  static const Color greenTint = V4Color(0xFFE7F4EA, Color(0xFF1E3326));
+  static const Color greenInk = V4Color(0xFF2F7A45, Color(0xFF8DD3A1));
+  static const Color green2 = V4Color(0xFF2F8A4A, Color(0xFF7CCB92));
+  static const Color blueTint = V4Color(0xFFE3F2FC, Color(0xFF1B2D3C));
+  static const Color blueInk = V4Color(0xFF1F5E8C, Color(0xFF8EC5EE));
 
   /// `0 6px 18px rgba(196,38,46,.07)` — every white card.
-  static final List<BoxShadow> cardShadow = [v4Shadow(6, 18, const Color(0x12C4262E))];
+  static final List<BoxShadow> cardShadow = [v4Shadow(6, 18, const V4Color(0x12C4262E, Color(0x40000000)))];
 
   /// `0 10px 28px rgba(217,58,64,.12)` — hero cards.
-  static final List<BoxShadow> heroShadow = [v4Shadow(10, 28, const Color(0x1FD93A40))];
+  static final List<BoxShadow> heroShadow = [v4Shadow(10, 28, const V4Color(0x1FD93A40, Color(0x59000000)))];
 
   /// `0 10px 24px rgba(217,58,64,.4)` — FAB / primary floating button.
-  static final List<BoxShadow> fabShadow = [v4Shadow(10, 24, const Color(0x66D93A40))];
+  static final List<BoxShadow> fabShadow = [v4Shadow(10, 24, const V4Color(0x66D93A40, Color(0x4DE8484E)))];
 
   /// `0 8px 24px rgba(120,40,55,.10)` — bottom nav.
-  static final List<BoxShadow> navShadow = [v4Shadow(8, 24, const Color(0x1A782837))];
+  static final List<BoxShadow> navShadow = [v4Shadow(8, 24, const V4Color(0x1A782837, Color(0x66000000)))];
 
   /// Hero card: `linear-gradient(150deg, #FFFFFF, #FFE6E6, #F8B9BD)`.
   static const LinearGradient heroGradient = LinearGradient(
     begin: Alignment(-0.5, -0.866),
     end: Alignment(0.5, 0.866),
-    colors: [Color(0xFFFFFFFF), Color(0xFFFFE6E6), Color(0xFFF8B9BD)],
+    colors: [V4Color(0xFFFFFFFF, Color(0xFF2E2226)), V4Color(0xFFFFE6E6, Color(0xFF3E262B)), V4Color(0xFFF8B9BD, Color(0xFF5A2C33))],
   );
 
   /// Progress fill `linear-gradient(90deg, #FF8D89, #D93A40)`.
@@ -92,28 +184,31 @@ abstract final class V4 {
 
 }
 
-/// The viewport-fixed v4 page background: `linear-gradient(180deg, #F9CFD0 0, #FCE6E4 [mid]px, #FBF1EF [end]px)`.
+/// The viewport-fixed v4 page background: `linear-gradient(180deg, #F9CFD0 0, #FCE6E4 [mid]px, #FBF1EF [end]px)`
+/// in light; a deep rose to plum-black gradient in dark.
 class V4PageBackground extends StatelessWidget {
   const V4PageBackground({super.key, this.child, this.top = const Color(0xFFF9CFD0), this.mid = 300, this.end = 700});
   final Widget? child;
+
+  /// Top colour in light mode.
   final Color top;
   final double mid;
   final double end;
 
   @override
   Widget build(BuildContext context) {
+    final dark = AnacanTokens.of(context).isDark;
+    V4.syncBrightness(dark);
     return LayoutBuilder(builder: (context, c) {
       final h = c.maxHeight.isFinite && c.maxHeight > 0 ? c.maxHeight : 844.0;
       final s1 = (mid / h).clamp(0.0, 1.0), s2 = (end / h).clamp(0.0, 1.0);
+      final colors = dark
+          ? const [Color(0xFF3A1F26), Color(0xFF261A1E), Color(0xFF1B1416), Color(0xFF1B1416)]
+          : [top, const Color(0xFFFCE6E4), const Color(0xFFFBF1EF), const Color(0xFFFBF1EF)];
       return DecoratedBox(
         decoration: BoxDecoration(
-          color: V4.bg,
-          gradient: LinearGradient(
-            begin: Alignment.topCenter,
-            end: Alignment.bottomCenter,
-            colors: [top, const Color(0xFFFCE6E4), V4.bg, V4.bg],
-            stops: [0, s1, s2, 1],
-          ),
+          color: colors.last,
+          gradient: LinearGradient(begin: Alignment.topCenter, end: Alignment.bottomCenter, colors: colors, stops: [0, s1, s2, 1]),
         ),
         child: child ?? const SizedBox.expand(),
       );
@@ -121,8 +216,7 @@ class V4PageBackground extends StatelessWidget {
   }
 }
 
-/// [V4PageBackground] in light mode; the flat dark page colour (`context.a.bg`) in dark mode. Use it on screens
-/// that also render in dark mode (entry, onboarding, startup, partner ...).
+/// Alias of [V4PageBackground] (brightness-aware), kept for the screens that adopted it.
 class V4AdaptiveBackground extends StatelessWidget {
   const V4AdaptiveBackground({super.key, this.child, this.mid = 300, this.end = 700});
   final Widget? child;
@@ -131,7 +225,6 @@ class V4AdaptiveBackground extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    if (AnacanTokens.of(context).isDark) return ColoredBox(color: context.a.bg, child: child ?? const SizedBox.expand());
     return V4PageBackground(mid: mid, end: end, child: child);
   }
 }
@@ -307,7 +400,7 @@ class V4Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final b = bg ?? (selected ? V4.primary : V4.white);
-    final f = fg ?? (selected ? V4.white : V4.ink);
+    final f = fg ?? (selected ? V4.onPrimary : V4.ink);
     return Semantics(
       button: true,
       selected: selected,
@@ -578,7 +671,7 @@ class V4IconTile extends StatelessWidget {
 
 /// Primary pill button (#D93A40, white 15px w600). [height] 52 by default.
 class V4Button extends StatelessWidget {
-  const V4Button({super.key, required this.label, this.onTap, this.height = 52, this.expand = true, this.bg = V4.primary, this.fg = V4.white, this.leading, this.fontSize = 15, this.shadow});
+  const V4Button({super.key, required this.label, this.onTap, this.height = 52, this.expand = true, this.bg = V4.primary, this.fg = V4.onPrimary, this.leading, this.fontSize = 15, this.shadow});
   final String label;
   final VoidCallback? onTap;
   final double height;
@@ -626,7 +719,7 @@ class V4Fab extends StatelessWidget {
       shadow: V4.fabShadow,
       onTap: onTap,
       semanticLabel: semanticLabel,
-      child: const V4Svg('<path d="M12 5v14M5 12h14"/>', size: 26, color: V4.white, strokeWidth: 2),
+      child: const V4Svg('<path d="M12 5v14M5 12h14"/>', size: 26, color: V4.onPrimary, strokeWidth: 2),
     );
   }
 }
@@ -672,4 +765,37 @@ class V4Screen extends StatelessWidget {
 extension V4TokensX on AnacanTokens {
   /// True when the app runs the v4 palette.
   bool get isV4 => a.bg == V4.bg;
+}
+
+/// App-root sync of the [V4] palette brightness. On a light / dark switch every element below is rebuilt once,
+/// so `const` widgets (which do not depend on the theme) repaint with the other [V4Color] values.
+class V4BrightnessScope extends StatefulWidget {
+  const V4BrightnessScope({super.key, required this.child});
+  final Widget child;
+
+  @override
+  State<V4BrightnessScope> createState() => _V4BrightnessScopeState();
+}
+
+class _V4BrightnessScopeState extends State<V4BrightnessScope> {
+  bool? _last;
+
+  void _rebuildAll() {
+    if (!mounted) return;
+    void visit(Element e) {
+      e.markNeedsBuild();
+      e.visitChildren(visit);
+    }
+
+    (context as Element).visitChildren(visit);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = AnacanTokens.of(context).isDark;
+    V4.syncBrightness(dark);
+    if (_last != null && _last != dark) WidgetsBinding.instance.addPostFrameCallback((_) => _rebuildAll());
+    _last = dark;
+    return widget.child;
+  }
 }

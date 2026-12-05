@@ -46,11 +46,11 @@ Widget _retryButton(String label, VoidCallback onRetry) => Semantics(
       decoration: BoxDecoration(
         color: V4.primary,
         borderRadius: BorderRadius.circular(30),
-        boxShadow: [v4Shadow(12, 28, const Color(0x59D93A40))],
+        boxShadow: [v4Shadow(12, 28, const V4Auto(0x59D93A40))],
       ),
       child: Text(
         label,
-        style: V4.t(16, weight: FontWeight.w600, color: V4.white, height: 1.2),
+        style: V4.t(16, weight: FontWeight.w600, color: V4.onPrimary, height: 1.2),
       ),
     ),
   ),

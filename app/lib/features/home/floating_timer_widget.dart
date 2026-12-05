@@ -177,9 +177,9 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                   width: 6,
                   height: 6,
                   decoration: BoxDecoration(
-                    color: const Color(0xFF22C55E),
+                    color: const V4Auto(0xFF22C55E),
                     shape: BoxShape.circle,
-                    boxShadow: const [BoxShadow(color: Color(0x4D22C55E), spreadRadius: 2)],
+                    boxShadow: const [BoxShadow(color: V4Auto(0x4D22C55E), spreadRadius: 2)],
                   ),
                 ),
                 const SizedBox(width: 6),
@@ -301,7 +301,7 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                               AIcon(
                                 noise.isMuted ? AIcons.volumeX : AIcons.volume2,
                                 size: 10,
-                                color: noise.isMuted ? soft : const Color(0xFF059669),
+                                color: noise.isMuted ? soft : const V4Auto(0xFF059669),
                               ),
                               a.surfaceSoft,
                               () => ref.read(whiteNoiseStoreProvider.notifier).toggleMute(),

@@ -10,6 +10,7 @@ import '../../../core/i18n/count_format.dart' show formatIntlNumber;
 import '../../../domain/js_compat.dart';
 import '../../../domain/notifications/local_notification_plan.dart' show StoredNotification;
 import '../../../state/local_store.dart';
+import 'package:anacan/design/widgets/v4.dart' show V4Auto;
 
 /// 'fever' | 'cold' | 'stomach' | 'ear' | 'rash' | 'teething' | 'vaccine' | 'other'.
 typedef IllnessKind = String;
@@ -182,11 +183,11 @@ TempBand tempBand(num temp) {
 
 /// `BAND_COLOR` (one-off literals of src/lib/illness.ts).
 const Map<TempBand, Color> bandColor = {
-  'low': Color(0xFF3B82C4),
-  'normal': Color(0xFF1C7A4D),
-  'subfebrile': Color(0xFFB7791F),
-  'fever': Color(0xFFE8590C),
-  'high': Color(0xFFC92A2A),
+  'low': V4Auto(0xFF3B82C4),
+  'normal': V4Auto(0xFF1C7A4D),
+  'subfebrile': V4Auto(0xFFB7791F),
+  'fever': V4Auto(0xFFE8590C),
+  'high': V4Auto(0xFFC92A2A),
 };
 
 // ── Medicines ────────────────────────────────────────────────────────────────────

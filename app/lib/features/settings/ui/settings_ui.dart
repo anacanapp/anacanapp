@@ -739,8 +739,8 @@ class _ASkyState extends State<ASky> with SingleTickerProviderStateMixin {
                     center: const Alignment(0, -1.6), // 50% -30%
                     radius: 1.1,
                     colors: dark
-                        ? const <Color>[Color(0x29F69E7E), Color(0x1AF9BBA2), Color(0x00201512)]
-                        : const <Color>[Color(0x80F69E7E), Color(0x61F9BBA2), Color(0x00FFE7E1)],
+                        ? const <Color>[V4Auto(0x29F69E7E), V4Auto(0x1AF9BBA2), Color(0x00201512)]
+                        : const <Color>[V4Auto(0x80F69E7E), V4Auto(0x61F9BBA2), V4Auto(0x00FFE7E1)],
                     stops: const <double>[0, 0.42, 0.78],
                   ),
                 ),
@@ -768,7 +768,7 @@ class _ASkyState extends State<ASky> with SingleTickerProviderStateMixin {
                       width: clouds[i].$1,
                       height: clouds[i].$2,
                       decoration: BoxDecoration(
-                        color: dark ? const Color(0x12FFFFFF) : const Color(0xD9FFFFFF),
+                        color: dark ? const V4Auto(0x12FFFFFF) : const V4Auto(0xD9FFFFFF),
                         borderRadius: BorderRadius.circular(999),
                       ),
                     ),

@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart' show Theme;
 
 import '../../design/motion.dart' show animationsDisabled;
 import '../../design/widgets/v4.dart' show V4, V4PageBackground;
+import 'package:anacan/design/widgets/v4.dart' show V4Auto;
 
 /// `src/assets/brand-mark.png` (512×512, coral disc).
 const String kBrandMarkAsset = 'assets/images/brand-mark.png';
@@ -21,13 +22,13 @@ const Color kStartupBackground = V4.bg;
 const Color kStartupInk = V4.ink;
 
 /// Dark page (`context.a.bg` of the dark palette).
-const Color kStartupBackgroundDark = Color(0xFF161922);
+const Color kStartupBackgroundDark = V4Auto(0xFF161922);
 const Color kStartupInkDark = Color(0xFFFFFFFF);
 
 /// v4 progress track (#F3E9EA) and coral bar (#D93A40).
 const Color _kTrack = V4.track;
 const Color _kBar = V4.primary;
-const Color _kTrackDark = Color(0x33FFFFFF);
+const Color _kTrackDark = V4Auto(0x33FFFFFF);
 
 /// v4 hero shadow `0 10px 28px rgba(217,58,64,.12)`.
 final List<BoxShadow> _kMarkShadow = V4.heroShadow;

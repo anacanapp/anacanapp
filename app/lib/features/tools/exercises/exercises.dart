@@ -30,10 +30,10 @@ class _ExercisesState extends ConsumerState<Exercises> {
   int _currentStep = 0;
 
   (Color, Color) _levelStyle(String level) => switch (level) {
-        'easy' => (const Color(0xFFE6F5EA), V4.greenInk),
-        'medium' => (const Color(0xFFFFF1DE), const Color(0xFF9A5A00)),
+        'easy' => (const V4Auto(0xFFE6F5EA), V4.greenInk),
+        'medium' => (const V4Auto(0xFFFFF1DE), const V4Auto(0xFF9A5A00)),
         'hard' => (V4.pinkTint, V4.primaryText),
-        _ => (const Color(0xFFF6EFEE), V4.body),
+        _ => (const V4Auto(0xFFF6EFEE), V4.body),
       };
 
   String _levelLabel(String level) => level == 'easy'
@@ -114,7 +114,7 @@ class _ExercisesState extends ConsumerState<Exercises> {
               '<path d="M8.5 14.5A2.5 2.5 0 0 0 11 12c0-1.4-.5-2-1-3-1.1-2.1-.2-4 2-6 .5 2.5 2 4.9 4 6.5 2 1.6 3 3.5 3 5.5a7 7 0 1 1-14 0c0-1.2.4-2.3 1-3.3.4 1.6 1.4 2.8 2.5 2.8z"/>',
               _n(stats.totalCalories), tr('untranslated_kalori_y6oaf2', 'Kalori'), 150),
           const SizedBox(width: 10),
-          stat(const Color(0xFFFFF1DE), const Color(0xFF9A5A00),
+          stat(const V4Auto(0xFFFFF1DE), const V4Auto(0xFF9A5A00),
               '<path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6M18 9h1.5a2.5 2.5 0 0 0 0-5H18M4 22h16M10 14.7V17c0 .6-.5 1-1 1.2-1.2.5-2 2-2 3.8M14 14.7V17c0 .6.5 1 1 1.2 1.2.5 2 2 2 3.8M18 2H6v7a6 6 0 0 0 12 0z"/>',
               '$streak', tr('exercises_gun_ardicil_42e659', 'Gün ardıcıl'), 200),
         ]),
@@ -154,7 +154,7 @@ class _ExercisesState extends ConsumerState<Exercises> {
           padding: const EdgeInsets.all(16),
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(28),
-            gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE7E1), Color(0xFFFBC4C9)], const [0, 0.6, 1]),
+            gradient: V4.linear(150, const [V4.surface, V4Auto(0xFFFFE7E1), V4Auto(0xFFFBC4C9)], const [0, 0.6, 1]),
             boxShadow: V4.heroShadow,
           ),
           child: Row(children: [
@@ -193,7 +193,7 @@ class _ExercisesState extends ConsumerState<Exercises> {
           child: Padding(
             padding: const EdgeInsets.only(top: 14),
             child: V4Card(
-              color: const Color(0xFFEFE9FD),
+              color: const V4Auto(0xFFEFE9FD),
               shadow: const [],
               padding: const EdgeInsets.all(16),
               child: Row(children: [
@@ -245,14 +245,14 @@ class _ExercisesState extends ConsumerState<Exercises> {
 
   /// Icon tile tints of the list, cycled (lavender, mint, sky, pink, amber like the artboard).
   static const List<(Color, Color)> _tints = [
-    (Color(0xFFEFE9FD), V4.lavInk),
-    (Color(0xFFE6F5EA), V4.greenInk),
+    (V4Auto(0xFFEFE9FD), V4.lavInk),
+    (V4Auto(0xFFE6F5EA), V4.greenInk),
     (V4.blueTint, V4.blueInk),
     (V4.pinkTint, V4.primaryText),
-    (Color(0xFFFFF1DE), Color(0xFF9A5A00)),
+    (V4Auto(0xFFFFF1DE), V4Auto(0xFF9A5A00)),
   ];
 
-  Widget _chip(String text, {Color bg = const Color(0xFFF6EFEE), Color fg = V4.body, bool clock = false}) => Container(
+  Widget _chip(String text, {Color bg = const V4Auto(0xFFF6EFEE), Color fg = V4.body, bool clock = false}) => Container(
         height: 24,
         padding: const EdgeInsets.symmetric(horizontal: 8),
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
@@ -273,7 +273,7 @@ class _ExercisesState extends ConsumerState<Exercises> {
         decoration: BoxDecoration(
           color: V4.white,
           borderRadius: BorderRadius.circular(24),
-          border: Border.all(color: done ? const Color(0xFFBFE3C9) : V4.white, width: 1.5),
+          border: Border.all(color: done ? const V4Auto(0xFFBFE3C9) : V4.white, width: 1.5),
           boxShadow: V4.cardShadow,
         ),
         child: Row(children: [
@@ -306,9 +306,9 @@ class _ExercisesState extends ConsumerState<Exercises> {
             alignment: Alignment.center,
             decoration: BoxDecoration(color: done ? V4.green2 : V4.primary, shape: BoxShape.circle),
             child: done
-                ? const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 18, color: V4.white, strokeWidth: 2.4)
+                ? const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 18, color: V4.onPrimary, strokeWidth: 2.4)
                 : const V4Svg('<path d="M7 4.5v15a1 1 0 0 0 1.5.9l12-7.5a1 1 0 0 0 0-1.8l-12-7.5A1 1 0 0 0 7 4.5z"/>',
-                    size: 16, color: V4.white, fill: '#FFFFFF', strokeWidth: 0),
+                    size: 16, color: V4.onPrimary, fill: '#FFFFFF', strokeWidth: 0),
           ),
         ]),
       ),
@@ -337,7 +337,7 @@ class _ExercisesState extends ConsumerState<Exercises> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Container(
             padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(gradient: V4.linear(150, const [Color(0xFFFFFFFF), V4.blueTint, Color(0xFFC2E1F7)])),
+            decoration: BoxDecoration(gradient: V4.linear(150, const [V4.surface, V4.blueTint, V4Auto(0xFFC2E1F7)])),
             child: Column(children: [
               Container(
                 width: 80,
@@ -358,7 +358,7 @@ class _ExercisesState extends ConsumerState<Exercises> {
             child: AGridCols(columns: 3, gap: 12, children: [
               metric(V4.blueTint, V4.blueInk, AIcons.clock, _n(e.duration), tr('exercises_deqiqe_94641a', 'dəqiqə')),
               metric(V4.pinkTint, V4.primaryText, AIcons.flame, _n(e.calories), 'kcal'),
-              metric(const Color(0xFFEFE9FD), V4.lavInk, AIcons.award, _levelLabel(e.level), tr('exercises_seviyye_f242cf', 'səviyyə')),
+              metric(const V4Auto(0xFFEFE9FD), V4.lavInk, AIcons.award, _levelLabel(e.level), tr('exercises_seviyye_f242cf', 'səviyyə')),
             ]),
           ),
           Padding(
@@ -376,7 +376,7 @@ class _ExercisesState extends ConsumerState<Exercises> {
                 for (var i = 0; i < e.steps.length; i++)
                   Container(
                     padding: const EdgeInsets.all(12),
-                    decoration: BoxDecoration(color: i == _currentStep ? V4.coralTint : const Color(0xFFFBF5F3), borderRadius: BorderRadius.circular(16)),
+                    decoration: BoxDecoration(color: i == _currentStep ? V4.coralTint : const V4Auto(0xFFFBF5F3), borderRadius: BorderRadius.circular(16)),
                     child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                       Container(
                         width: 28,
@@ -387,7 +387,7 @@ class _ExercisesState extends ConsumerState<Exercises> {
                           color: i < _currentStep ? V4.green2 : i == _currentStep ? V4.primary : V4.line2,
                         ),
                         child: Text(i < _currentStep ? '✓' : '${i + 1}',
-                            style: V4.t(12, weight: FontWeight.w700, color: i <= _currentStep ? V4.white : V4.soft, height: 1.3)),
+                            style: V4.t(12, weight: FontWeight.w700, color: i <= _currentStep ? V4.onPrimary : V4.soft, height: 1.3)),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
@@ -405,12 +405,12 @@ class _ExercisesState extends ConsumerState<Exercises> {
           Padding(
             padding: const EdgeInsets.all(16),
             child: Row(children: [
-              Expanded(child: V4PillButton(label: tr('common_back', 'Geri'), height: 52, bg: const Color(0xFFFBF5F3), fg: V4.ink, onTap: _close)),
+              Expanded(child: V4PillButton(label: tr('common_back', 'Geri'), height: 52, bg: const V4Auto(0xFFFBF5F3), fg: V4.ink, onTap: _close)),
               const SizedBox(width: 10),
               Expanded(
                 child: V4PillButton(
                   label: tr('exercises_bitirdim', 'Bitirdim'),
-                  leading: const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 16, color: V4.white, strokeWidth: 2.4),
+                  leading: const V4Svg('<path d="M5 12l5 5L20 7"/>', size: 16, color: V4.onPrimary, strokeWidth: 2.4),
                   height: 52,
                   bg: V4.green2,
                   onTap: () => _complete(e),

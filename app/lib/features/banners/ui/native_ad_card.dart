@@ -223,7 +223,7 @@ class _NativeAdCardState extends State<NativeAdCard> {
               width: 48,
               height: 48,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(15)),
+              decoration: BoxDecoration(color: const V4Auto(0x33FFFFFF), borderRadius: BorderRadius.circular(15)),
               alignment: Alignment.center,
               child: logo != null
                   ? Image.network(logo, width: 48, height: 48, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink())

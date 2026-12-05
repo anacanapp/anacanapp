@@ -726,7 +726,7 @@ class _CtaButtonState extends State<_CtaButton> with SingleTickerProviderStateMi
                       transform: Matrix4.skewX(-0.349),
                       child: const DecoratedBox(
                         decoration: BoxDecoration(
-                          gradient: LinearGradient(colors: [Color(0x00FFFFFF), Color(0x73FFFFFF), Color(0x00FFFFFF)]),
+                          gradient: LinearGradient(colors: [Color(0x00FFFFFF), V4Auto(0x73FFFFFF), Color(0x00FFFFFF)]),
                         ),
                       ),
                     ),

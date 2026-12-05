@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 
 import '../../../design/motion.dart' show ACurves, infiniteAnimationsAllowed;
 import '../../../design/theme.dart' show AnacanTokens;
+import 'package:anacan/design/widgets/v4.dart' show V4Auto;
 
 /// One `.a-cloud.cN` rule.
 @immutable
@@ -129,8 +130,8 @@ class _ASkyState extends State<ASky> with SingleTickerProviderStateMixin {
     final left = rtl ? end : start;
     final right = rtl ? start : end;
     final color = s.deep
-        ? (dark ? const Color(0x1AF59E80) : const Color(0x66F59E80))
-        : (dark ? const Color(0x12FFFFFF) : const Color(0xD9FFFFFF));
+        ? (dark ? const V4Auto(0x1AF59E80) : const V4Auto(0x66F59E80))
+        : (dark ? const V4Auto(0x12FFFFFF) : const V4Auto(0xD9FFFFFF));
     // translate() is physical: the drift goes right in both directions.
     final offset = ASky.driftOffset(_elapsed, s.delay);
     return Positioned(
@@ -167,16 +168,16 @@ class _Radial {
 
 const _light = <_Radial>[
   // Painted back to front (CSS lists the top layer first).
-  _Radial(0.40, 0.26, 0.68, 0.02, [Color(0x47F49476), Color(0x00F49476)], [0, 0.72]),
-  _Radial(0.48, 0.30, 0.90, 0.10, [Color(0x73FFFFFF), Color(0x00FFFFFF)], [0, 0.70]),
-  _Radial(0.52, 0.34, 0.10, 0.04, [Color(0x8CFFFFFF), Color(0x00FFFFFF)], [0, 0.70]),
-  _Radial(1.20, 0.85, 0.50, -0.30, [Color(0x80F69E7E), Color(0x61F9BBA2), Color(0x00FFE7E1)], [0, 0.42, 0.78]),
+  _Radial(0.40, 0.26, 0.68, 0.02, [V4Auto(0x47F49476), V4Auto(0x00F49476)], [0, 0.72]),
+  _Radial(0.48, 0.30, 0.90, 0.10, [V4Auto(0x73FFFFFF), Color(0x00FFFFFF)], [0, 0.70]),
+  _Radial(0.52, 0.34, 0.10, 0.04, [V4Auto(0x8CFFFFFF), Color(0x00FFFFFF)], [0, 0.70]),
+  _Radial(1.20, 0.85, 0.50, -0.30, [V4Auto(0x80F69E7E), V4Auto(0x61F9BBA2), V4Auto(0x00FFE7E1)], [0, 0.42, 0.78]),
 ];
 
 const _dark = <_Radial>[
-  _Radial(0.48, 0.30, 0.90, 0.10, [Color(0x0AFFFFFF), Color(0x00FFFFFF)], [0, 0.70]),
-  _Radial(0.52, 0.34, 0.10, 0.04, [Color(0x0DFFFFFF), Color(0x00FFFFFF)], [0, 0.70]),
-  _Radial(1.20, 0.85, 0.50, -0.30, [Color(0x29F69E7E), Color(0x1AF9BBA2), Color(0x00201512)], [0, 0.42, 0.78]),
+  _Radial(0.48, 0.30, 0.90, 0.10, [V4Auto(0x0AFFFFFF), Color(0x00FFFFFF)], [0, 0.70]),
+  _Radial(0.52, 0.34, 0.10, 0.04, [V4Auto(0x0DFFFFFF), Color(0x00FFFFFF)], [0, 0.70]),
+  _Radial(1.20, 0.85, 0.50, -0.30, [V4Auto(0x29F69E7E), V4Auto(0x1AF9BBA2), Color(0x00201512)], [0, 0.42, 0.78]),
 ];
 
 class _SkyPainter extends CustomPainter {

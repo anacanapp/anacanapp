@@ -9,33 +9,33 @@ import '../../../design/design.dart';
 
 /// Colours used only by these artboards.
 abstract final class BtV4 {
-  static const Color dk = Color(0xFFD93A40);
-  static const Color ink2 = Color(0xFF1C1719);
-  static const Color body = Color(0xFF4A3F43);
-  static const Color soft = Color(0xFF735F65);
-  static const Color soft2 = Color(0xFF6B5D61);
-  static const Color faint = Color(0xFF9C8D91);
-  static const Color divider = Color(0xFFEFE5E6);
-  static const Color pastDay = Color(0xFFF6EFEE);
-  static const Color white80 = Color(0xCCFFFFFF);
-  static const Color white75 = Color(0xBFFFFFFF);
-  static const Color placeholder = Color(0xFF8A7B80);
+  static const Color dk = V4Auto(0xFFD93A40);
+  static const Color ink2 = V4Auto(0xFF1C1719);
+  static const Color body = V4Auto(0xFF4A3F43);
+  static const Color soft = V4Auto(0xFF735F65);
+  static const Color soft2 = V4Auto(0xFF6B5D61);
+  static const Color faint = V4Auto(0xFF9C8D91);
+  static const Color divider = V4Auto(0xFFEFE5E6);
+  static const Color pastDay = V4Auto(0xFFF6EFEE);
+  static const Color white80 = V4Auto(0xCCFFFFFF);
+  static const Color white75 = V4Auto(0xBFFFFFFF);
+  static const Color placeholder = V4Auto(0xFF8A7B80);
 
   /// Summary card: `linear-gradient(150deg, #FFFFFF 0%, #FFE6E6 55%, #F9C4C7 100%)`.
   static final LinearGradient summaryGradient =
-      V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE6E6), Color(0xFFF9C4C7)], const [0, 0.55, 1]);
+      V4.linear(150, const [V4.surface, V4Auto(0xFFFFE6E6), V4Auto(0xFFF9C4C7)], const [0, 0.55, 1]);
 
   /// `0 6px 18px rgba(196,38,46,0.06)`.
-  static final List<BoxShadow> entryShadow = [v4Shadow(6, 18, const Color(0x0FC4262E))];
+  static final List<BoxShadow> entryShadow = [v4Shadow(6, 18, const V4Auto(0x0FC4262E))];
 
   /// `0 12px 28px rgba(217,58,64,0.35)`.
-  static final List<BoxShadow> ctaShadow = [v4Shadow(12, 28, const Color(0x59D93A40))];
+  static final List<BoxShadow> ctaShadow = [v4Shadow(12, 28, const V4Auto(0x59D93A40))];
 
   /// Tag colours per log type (`tagStyle`).
   static const Map<String, (Color, Color)> tag = {
-    'sleep': (Color(0xFFEDE6FB), Color(0xFF4B3290)),
-    'feeding': (Color(0xFFFFE7E1), Color(0xFF9E2B2E)),
-    'diaper': (Color(0xFFFFF0DC), Color(0xFF7A4700)),
+    'sleep': (V4Auto(0xFFEDE6FB), V4Auto(0xFF4B3290)),
+    'feeding': (V4Auto(0xFFFFE7E1), V4Auto(0xFF9E2B2E)),
+    'diaper': (V4Auto(0xFFFFF0DC), V4Auto(0xFF7A4700)),
   };
 
   static const String icBack = '<path d="M19 12H5M12 19l-7-7 7-7"/>';
@@ -120,7 +120,7 @@ class BtViewToggle extends StatelessWidget {
                   borderRadius: BorderRadius.circular(20),
                 ),
                 child: Text(items[i].label,
-                    style: V4.t(13, weight: FontWeight.w600, color: items[i].id == selected ? V4.white : BtV4.ink2, height: 1.2)),
+                    style: V4.t(13, weight: FontWeight.w600, color: items[i].id == selected ? V4.onPrimary : BtV4.ink2, height: 1.2)),
               ),
             ),
           ],
@@ -141,7 +141,7 @@ class BtWeekDay extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final bg = selected ? BtV4.dk : (future ? const Color(0x00000000) : BtV4.pastDay);
-    final fg = selected ? V4.white : (future ? BtV4.faint : BtV4.ink2);
+    final fg = selected ? V4.onPrimary : (future ? BtV4.faint : BtV4.ink2);
     return BtTap(
       label: label,
       selected: selected,
@@ -263,7 +263,7 @@ class BtFilterChip extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 18),
           alignment: Alignment.center,
           decoration: BoxDecoration(color: selected ? BtV4.dk : V4.white, borderRadius: BorderRadius.circular(22)),
-          child: Text(label, style: V4.t(14, weight: FontWeight.w500, color: selected ? V4.white : BtV4.ink2, height: 1.2)),
+          child: Text(label, style: V4.t(14, weight: FontWeight.w500, color: selected ? V4.onPrimary : BtV4.ink2, height: 1.2)),
         ),
       );
 }
@@ -374,9 +374,9 @@ class BtPrimaryButton extends StatelessWidget {
             alignment: Alignment.center,
             decoration: BoxDecoration(color: BtV4.dk, borderRadius: BorderRadius.circular(30), boxShadow: BtV4.ctaShadow),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              if (icon != null) ...[V4Svg(icon!, size: 18, color: V4.white, strokeWidth: 1.8), const SizedBox(width: 8)],
+              if (icon != null) ...[V4Svg(icon!, size: 18, color: V4.onPrimary, strokeWidth: 1.8), const SizedBox(width: 8)],
               Flexible(
-                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(16, weight: FontWeight.w600, color: V4.white, height: 1.2)),
+                child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(16, weight: FontWeight.w600, color: V4.onPrimary, height: 1.2)),
               ),
             ]),
           ),
@@ -513,7 +513,7 @@ class BtCategoryButton extends StatelessWidget {
           height: 48,
           alignment: Alignment.center,
           decoration: BoxDecoration(color: selected ? BtV4.dk : V4.white, borderRadius: BorderRadius.circular(24)),
-          child: Text(label, style: V4.t(14, weight: FontWeight.w600, color: selected ? V4.white : BtV4.dk, height: 1.2)),
+          child: Text(label, style: V4.t(14, weight: FontWeight.w600, color: selected ? V4.onPrimary : BtV4.dk, height: 1.2)),
         ),
       );
 }
@@ -546,7 +546,7 @@ class BtOptionChip extends StatelessWidget {
         selected: selected,
         onTap: onTap,
         bg: selected ? BtV4.dk : V4.white,
-        fg: selected ? V4.white : BtV4.ink2,
+        fg: selected ? V4.onPrimary : BtV4.ink2,
         border: selected ? BtV4.dk : V4.white,
       );
 

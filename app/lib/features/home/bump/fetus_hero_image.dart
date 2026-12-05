@@ -203,7 +203,7 @@ class _FetusHeroImageState extends State<FetusHeroImage> with TickerProviderStat
         child: SizedBox(
           width: s,
           height: s,
-          child: ADropShadow(offset: const Offset(0, 14), blur: 18, color: const Color(0x4DD96C4A), child: img),
+          child: ADropShadow(offset: const Offset(0, 14), blur: 18, color: const V4Auto(0x4DD96C4A), child: img),
         ),
       ),
     );

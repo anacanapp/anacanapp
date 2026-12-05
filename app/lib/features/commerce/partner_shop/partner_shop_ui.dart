@@ -715,10 +715,10 @@ class _BasketSheet extends ConsumerWidget {
                     mainAxisAlignment: MainAxisAlignment.spaceBetween,
                     children: [
                       // text-emerald-700 (Tailwind literal)
-                      Text(tr('partnershop_discount', 'Endirim'), style: const TextStyle(fontSize: 14, color: Color(0xFF047857))),
+                      Text(tr('partnershop_discount', 'Endirim'), style: const TextStyle(fontSize: 14, color: V4Auto(0xFF047857))),
                       Text(
                         '−${formatManat(old - total)}',
-                        style: const TextStyle(fontSize: 14, color: Color(0xFF047857), fontFeatures: tabularFigures),
+                        style: const TextStyle(fontSize: 14, color: V4Auto(0xFF047857), fontFeatures: tabularFigures),
                       ),
                     ],
                   ),
@@ -966,10 +966,10 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                           Container(
                             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                             // bg-amber-500/15 text-amber-700 (Tailwind literals)
-                            decoration: BoxDecoration(color: const Color(0x26F59E0B), borderRadius: BorderRadius.circular(999)),
+                            decoration: BoxDecoration(color: const V4Auto(0x26F59E0B), borderRadius: BorderRadius.circular(999)),
                             child: Text(
                               tr('partnershop_preview_admin', 'Önizləmə · yalnız admin'),
-                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: Color(0xFFB45309)),
+                              style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: V4Auto(0xFFB45309)),
                             ),
                           ),
                       ],
@@ -1326,10 +1326,10 @@ class PartnerHomeCard extends ConsumerWidget {
                       if (preview)
                         Container(
                           padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                          decoration: BoxDecoration(color: const Color(0x26F59E0B), borderRadius: BorderRadius.circular(999)),
+                          decoration: BoxDecoration(color: const V4Auto(0x26F59E0B), borderRadius: BorderRadius.circular(999)),
                           child: Text(
                             tr('partnershop_preview', 'Önizləmə'),
-                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: Color(0xFFB45309)),
+                            style: const TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: V4Auto(0xFFB45309)),
                           ),
                         ),
                     ],

@@ -279,7 +279,7 @@ class _IllnessScreenState extends ConsumerState<IllnessScreen> {
                       width: 40,
                       height: 40,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(14)), // rgba(255,255,255,.7)
+                      decoration: BoxDecoration(color: const V4Auto(0xB3FFFFFF), borderRadius: BorderRadius.circular(14)), // rgba(255,255,255,.7)
                       child: Text(emoji, style: const TextStyle(fontSize: 20, height: 1.2)),
                     ),
                     const SizedBox(height: 6),
@@ -357,7 +357,7 @@ class _IllnessScreenState extends ConsumerState<IllnessScreen> {
               child: _ActionCard(
                 gradient: a.alertBg,
                 onTap: () => showCareSheet<void>(context, (_) => FlagsSheet(t: t, emergency: emergency, locale: locale)),
-                icon: const AIcon(AIcons.shieldAlert, size: 20, color: Color(0xFFC92A2A)), // IllnessScreen inline #c92a2a
+                icon: const AIcon(AIcons.shieldAlert, size: 20, color: V4Auto(0xFFC92A2A)), // IllnessScreen inline #c92a2a
                 child: Text(t.s('flags_btn'), style: px(13.5, weight: FontWeight.w600, color: a.alertInk, height: 1.3)),
               ),
             ),
@@ -528,7 +528,7 @@ class _StartCard extends StatelessWidget {
           gradient: a.alertBg,
           onTap: onFlags,
           child: Row(children: [
-            const AIcon(AIcons.shieldAlert, size: 20, color: Color(0xFFC92A2A)), // IllnessScreen inline #c92a2a
+            const AIcon(AIcons.shieldAlert, size: 20, color: V4Auto(0xFFC92A2A)), // IllnessScreen inline #c92a2a
             const SizedBox(width: 12),
             Expanded(child: Text(t.s('flags_btn'), style: px(14, weight: FontWeight.w600, color: a.alertInk))),
             AIcon(AIcons.chevronRight, size: 18, color: a.alertInk, mirrorInRtl: true),

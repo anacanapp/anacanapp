@@ -236,7 +236,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
                   activeColor: a.pink2,
                   activeInk: const Color(0xFFFFFFFF),
                   // `0 8px 18px -8px rgba(255, 138, 164, 0.8)` (BlogPostDetail.tsx like button)
-                  activeShadow: const BoxShadow(color: Color(0xCCFF8AA4), offset: Offset(0, 8), blurRadius: 18, spreadRadius: -8),
+                  activeShadow: const BoxShadow(color: V4Auto(0xCCFF8AA4), offset: Offset(0, 8), blurRadius: 18, spreadRadius: -8),
                   icon: AIcons.heart,
                   label: '${_i.likesCount}',
                   onTap: () => fireAndForget(_i.toggleLike),
@@ -250,8 +250,8 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
                   active: _i.isSaved,
                   activeColor: a.yellow2,
                   // `color: '#5a3d00'`, `0 8px 18px -8px rgba(255, 201, 77, 0.8)` (BlogPostDetail.tsx save button)
-                  activeInk: const Color(0xFF5A3D00),
-                  activeShadow: const BoxShadow(color: Color(0xCCFFC94D), offset: Offset(0, 8), blurRadius: 18, spreadRadius: -8),
+                  activeInk: const V4Auto(0xFF5A3D00),
+                  activeShadow: const BoxShadow(color: V4Auto(0xCCFFC94D), offset: Offset(0, 8), blurRadius: 18, spreadRadius: -8),
                   icon: AIcons.bookmark,
                   label: _i.isSaved ? tr('blogpostdetail_saxlanildi_66ffe7', 'Saxlanıldı') : tr('blogpostdetail_saxla_d9cfd1', 'Saxla'),
                   onTap: () => fireAndForget(_i.toggleSave),

@@ -703,7 +703,7 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
                                       // .ck-hero-cta { color: #c4262e } (cakes.css literal)
                                       child: Text(
                                         tr('cakesscreen_order_now', 'Sifariş et'),
-                                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: Color(0xFFC4262E)),
+                                        style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, color: V4Auto(0xFFC4262E)),
                                       ),
                                     ),
                                   ],
@@ -975,7 +975,7 @@ class _CakeDetailScreenState extends ConsumerState<CakeDetailScreen> {
                                   width: i == _image ? 18 : 6,
                                   height: 6,
                                   decoration: BoxDecoration(
-                                    color: i == _image ? const Color(0xFFFFFFFF) : const Color(0x99FFFFFF),
+                                    color: i == _image ? const Color(0xFFFFFFFF) : const V4Auto(0x99FFFFFF),
                                     borderRadius: BorderRadius.circular(3),
                                   ),
                                 ),

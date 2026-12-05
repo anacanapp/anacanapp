@@ -714,7 +714,7 @@ class _RedemptionQrSheetState extends ConsumerState<RedemptionQrSheet> {
     final (Color pillBg, Color pillFg) = expired
         ? (s.destructive.withValues(alpha: 0.15), s.destructive)
         : remaining < 60
-        ? (const Color(0xFFFEF3C7), const Color(0xFFB45309)) // bg-amber-100 text-amber-700
+        ? (const V4Auto(0xFFFEF3C7), const V4Auto(0xFFB45309)) // bg-amber-100 text-amber-700
         : (s.primary.withValues(alpha: 0.1), s.primary);
     return AScope(
       child: Container(

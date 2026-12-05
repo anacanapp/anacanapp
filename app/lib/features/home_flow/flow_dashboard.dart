@@ -295,7 +295,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
               child: Container(
                 height: 44,
                 padding: const EdgeInsetsDirectional.only(start: 6, end: 12),
-                decoration: BoxDecoration(color: const Color(0xD9FFFFFF), borderRadius: BorderRadius.circular(22)),
+                decoration: BoxDecoration(color: const V4Auto(0xD9FFFFFF), borderRadius: BorderRadius.circular(22)),
                 child: Row(
                   mainAxisSize: MainAxisSize.min,
                   children: [
@@ -441,7 +441,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
                     Wrap(
                       spacing: 6,
                       runSpacing: 6,
-                      children: [for (final c in chips) FlowTag(c, bg: const Color(0xE6FFFFFF), fg: V4.body)],
+                      children: [for (final c in chips) FlowTag(c, bg: const V4Auto(0xE6FFFFFF), fg: V4.body)],
                     ),
                   ],
                 ),
@@ -451,7 +451,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
           const SizedBox(height: 14),
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: const Color(0xBFFFFFFF), borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: const V4Auto(0xBFFFFFFF), borderRadius: BorderRadius.circular(16)),
             child: Row(
               children: [
                 const V4Svg(FlowIcons.trend, size: 15, color: V4.primaryText, strokeWidth: 1.8),
@@ -471,7 +471,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
                   label: trInline('flow_dashboard.dart', 'Period başladı'),
                   icon: FlowIcons.drop,
                   bg: V4.primary,
-                  fg: V4.white,
+                  fg: V4.onPrimary,
                   onTap: () => unawaited(_openPeriodDialog(periodDays)),
                 ),
               ),

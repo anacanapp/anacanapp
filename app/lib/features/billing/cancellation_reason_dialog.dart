@@ -298,7 +298,7 @@ class _OtherTextField extends StatelessWidget {
             border: InputBorder.none,
             hintText: tr('cancelreason_other_placeholder', 'İstəsəniz, ətraflı yaza bilərsiniz...'),
             // Tailwind preflight textarea::placeholder colour (gray-400).
-            hintStyle: style.copyWith(color: const Color(0xFF9CA3AF)),
+            hintStyle: style.copyWith(color: const V4Auto(0xFF9CA3AF)),
           ),
         ),
       ),

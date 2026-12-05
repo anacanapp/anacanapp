@@ -79,7 +79,7 @@ abstract final class OnbStyle {
   static double inline(BuildContext context) => narrow(context) ? 16 : 20;
 
   /// The v4 main action shadow `0 12px 28px rgba(217,58,64,.35)`.
-  static final List<BoxShadow> buttonShadow = [v4Shadow(12, 28, const Color(0x59D93A40))];
+  static final List<BoxShadow> buttonShadow = [v4Shadow(12, 28, const V4Auto(0x59D93A40))];
 }
 
 /// `.onb-spinner` (lucide Loader2, 1 s linear rotation).
@@ -288,7 +288,7 @@ class _OnboardingFrameState extends ConsumerState<OnboardingFrame> {
                       child: Container(
                         decoration: BoxDecoration(
                           gradient: rtl
-                              ? const LinearGradient(colors: [Color(0xFFD93A40), Color(0xFFFF8D89)])
+                              ? const LinearGradient(colors: [V4Auto(0xFFD93A40), V4Auto(0xFFFF8D89)])
                               : V4.progressGradient,
                           borderRadius: BorderRadius.circular(4),
                         ),

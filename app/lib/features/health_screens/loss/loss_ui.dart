@@ -32,25 +32,25 @@ class LossTokens {
   final Color onBgFaint;
 
   static const LossTokens light = LossTokens(
-    bg: Color(0xFFF4EFFB),
-    accent: Color(0xFFAB84EE),
-    accentInk: Color(0xFF5B3AA5),
-    soft: Color(0xFFECE3FB),
-    cta: LinearGradient(begin: Alignment(-0.77, -0.64), end: Alignment(0.77, 0.64), colors: [Color(0xFFEFE6FD), Color(0xFFC9B0F5), Color(0xFFAB84EE)], stops: [0, 0.55, 1]),
-    ctaInk: Color(0xFF3D2575),
-    onBgSoft: Color(0xFF7B62A8),
-    onBgFaint: Color(0xFFB4A2D6),
+    bg: V4Auto(0xFFF4EFFB),
+    accent: V4Auto(0xFFAB84EE),
+    accentInk: V4Auto(0xFF5B3AA5),
+    soft: V4Auto(0xFFECE3FB),
+    cta: LinearGradient(begin: Alignment(-0.77, -0.64), end: Alignment(0.77, 0.64), colors: [V4Auto(0xFFEFE6FD), V4Auto(0xFFC9B0F5), V4Auto(0xFFAB84EE)], stops: [0, 0.55, 1]),
+    ctaInk: V4Auto(0xFF3D2575),
+    onBgSoft: V4Auto(0xFF7B62A8),
+    onBgFaint: V4Auto(0xFFB4A2D6),
   );
 
   static const LossTokens dark = LossTokens(
-    bg: Color(0xFF1A1724),
-    accent: Color(0xFF9B7AE0),
-    accentInk: Color(0xFFD9C8FF),
-    soft: Color(0xFF2F2940),
-    cta: LinearGradient(begin: Alignment(-0.77, -0.64), end: Alignment(0.77, 0.64), colors: [Color(0xFF3A2D58), Color(0xFF5B45A0), Color(0xFF7A5CC9)], stops: [0, 0.6, 1]),
-    ctaInk: Color(0xFFF3EDFF),
-    onBgSoft: Color(0xFFB9A8DE),
-    onBgFaint: Color(0xFF7D6FA0),
+    bg: V4Auto(0xFF1A1724),
+    accent: V4Auto(0xFF9B7AE0),
+    accentInk: V4Auto(0xFFD9C8FF),
+    soft: V4Auto(0xFF2F2940),
+    cta: LinearGradient(begin: Alignment(-0.77, -0.64), end: Alignment(0.77, 0.64), colors: [V4Auto(0xFF3A2D58), V4Auto(0xFF5B45A0), V4Auto(0xFF7A5CC9)], stops: [0, 0.6, 1]),
+    ctaInk: V4Auto(0xFFF3EDFF),
+    onBgSoft: V4Auto(0xFFB9A8DE),
+    onBgFaint: V4Auto(0xFF7D6FA0),
   );
 
   static LossTokens of(BuildContext context) => context.tokens.isDark ? dark : light;
@@ -72,7 +72,7 @@ class LossCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: a.surface,
         borderRadius: BorderRadius.circular(24),
-        boxShadow: const [BoxShadow(color: Color(0x59785AAA), offset: Offset(0, 14), blurRadius: 30, spreadRadius: -18)],
+        boxShadow: const [BoxShadow(color: V4Auto(0x59785AAA), offset: Offset(0, 14), blurRadius: 30, spreadRadius: -18)],
       ),
       child: child,
     );

@@ -134,7 +134,7 @@ class _FlowPeriodCalendarState extends ConsumerState<FlowPeriodCalendar> {
       if (isToday) weight = FontWeight.w700;
       if (isLogged) {
         bg = switch (intensity) { 'light' => FlowColors.coral, 'heavy' => V4.deep, _ => V4.primary };
-        fg = V4.white;
+        fg = V4.onPrimary;
         weight = FontWeight.w700;
       }
       Widget cell = Container(
@@ -146,7 +146,7 @@ class _FlowPeriodCalendarState extends ConsumerState<FlowPeriodCalendar> {
         alignment: Alignment.center,
         child: Stack(clipBehavior: Clip.none, fit: StackFit.expand, children: [
           Center(child: Text('${day.day}', style: V4.t(14, weight: weight, color: fg, height: 1.2))),
-          if (spotting) Positioned(left: 0, right: 0, bottom: 5, child: Center(child: _dot(4, const Color(0xFF63ACDF)))),
+          if (spotting) Positioned(left: 0, right: 0, bottom: 5, child: Center(child: _dot(4, const V4Auto(0xFF63ACDF)))),
           if (predicted && !isLogged) Positioned(left: 0, right: 0, bottom: 5, child: Center(child: _dot(4, FlowColors.coral))),
           if (ovulation) const PositionedDirectional(top: 3, end: 3, child: _Sparkle(size: 11)),
         ]),
@@ -279,11 +279,11 @@ class _FlowPeriodCalendarState extends ConsumerState<FlowPeriodCalendar> {
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: todayHasFlow ? V4.primary : V4.pinkTint, borderRadius: BorderRadius.circular(24)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    V4Svg(FlowIcons.drop, size: 17, color: todayHasFlow ? V4.white : V4.primaryText),
+                    V4Svg(FlowIcons.drop, size: 17, color: todayHasFlow ? V4.onPrimary : V4.primaryText),
                     const SizedBox(width: 8),
                     Text(
                       todayHasFlow ? tr('flow_today_recorded', 'Bu gün qeyd olunub') : tr('flow_had_flow_today', 'Bu gün axın oldu'),
-                      style: V4.t(14, weight: FontWeight.w700, color: todayHasFlow ? V4.white : V4.primaryText, height: 1.2),
+                      style: V4.t(14, weight: FontWeight.w700, color: todayHasFlow ? V4.onPrimary : V4.primaryText, height: 1.2),
                     ),
                   ]),
                 ),

@@ -406,7 +406,7 @@ class CxCallButton extends StatelessWidget {
             child: Container(
               constraints: const BoxConstraints(minHeight: 52),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: const Color(0xFFE03131), borderRadius: BorderRadius.circular(999)), // care.css .cx-call
+              decoration: BoxDecoration(color: const V4Auto(0xFFE03131), borderRadius: BorderRadius.circular(999)), // care.css .cx-call
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const AIcon(AIcons.phone, size: 17, color: Color(0xFFFFFFFF)),
                 const SizedBox(width: 8),
@@ -620,7 +620,7 @@ class CxCheck extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final c = on ? (fill ?? const Color(0xFFE03131)) : null; // care.css .cx-flag[aria-pressed] .cx-check
+    final c = on ? (fill ?? const V4Auto(0xFFE03131)) : null; // care.css .cx-flag[aria-pressed] .cx-check
     return Container(
       width: 24,
       height: 24,

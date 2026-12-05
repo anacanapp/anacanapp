@@ -40,7 +40,7 @@ String? affiliatePriceAge(AffiliateProduct p) {
 (Color, Color) _platform(ATokens a, Object? platform) => switch (platform) {
       'trendyol' => (a.peach2, const Color(0xFFFFFFFF)),
       // `ink: '#5a3d00'` (AffiliateProductCard.tsx literal)
-      'amazon' => (a.yellow2, const Color(0xFF5A3D00)),
+      'amazon' => (a.yellow2, const V4Auto(0xFF5A3D00)),
       'aliexpress' => (a.pink2, const Color(0xFFFFFFFF)),
       _ => (a.lineStrong, a.ink),
     };
@@ -90,7 +90,7 @@ class AffiliateProductCard extends ConsumerWidget {
               height: box,
               alignment: Alignment.center,
               // `rgba(255,255,255,0.92)` (AffiliateProductCard.tsx literal)
-              decoration: BoxDecoration(color: isSaved ? a.coral : const Color(0xEBFFFFFF), shape: BoxShape.circle),
+              decoration: BoxDecoration(color: isSaved ? a.coral : const V4Auto(0xEBFFFFFF), shape: BoxShape.circle),
               child: isSaved ? LucideFilled(AIcons.heart, size: icon, color: const Color(0xFFFFFFFF)) : AIcon(AIcons.heart, size: icon, color: a.inkFaint),
             ),
           ),

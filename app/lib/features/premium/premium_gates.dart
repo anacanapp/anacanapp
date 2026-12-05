@@ -285,7 +285,7 @@ class PremiumBlurGate extends ConsumerWidget {
                 decoration: BoxDecoration(
                   borderRadius: BorderRadius.circular(999),
                   // `linear-gradient(135deg, #ffe9b3, #ffd166)`, shadow rgba(180,130,0,.25) (PremiumBlurGate.tsx).
-                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE9B3), Color(0xFFFFD166)]),
+                  gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [V4Auto(0xFFFFE9B3), V4Auto(0xFFFFD166)]),
                   boxShadow: const [BoxShadow(color: Color.fromRGBO(180, 130, 0, 0.25), offset: Offset(0, 2), blurRadius: 8)],
                 ),
                 child: Row(
@@ -325,7 +325,7 @@ class _LockBubble extends StatelessWidget {
     decoration: const BoxDecoration(
       shape: BoxShape.circle,
       // `linear-gradient(135deg, #ffd166, #f9a03f)`, shadow rgba(249,160,63,.45) (PremiumBlurGate.tsx).
-      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFD166), Color(0xFFF9A03F)]),
+      gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [V4Auto(0xFFFFD166), V4Auto(0xFFF9A03F)]),
       boxShadow: [BoxShadow(color: Color.fromRGBO(249, 160, 63, 0.45), offset: Offset(0, 6), blurRadius: 18)],
     ),
     alignment: Alignment.center,

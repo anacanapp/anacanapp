@@ -283,7 +283,7 @@ class _Tooth extends StatelessWidget {
                     border: Border.all(color: emerged ? a.pink1 : a.lineStrong, width: 2),
                     borderRadius: radius,
                     // 0 4px 10px -4px rgba(255, 138, 164, 0.6) (TeethingTracker.tsx:139)
-                    boxShadow: emerged ? const [BoxShadow(color: Color(0x99FF8AA4), offset: Offset(0, 4), blurRadius: 10, spreadRadius: -4)] : null,
+                    boxShadow: emerged ? const [BoxShadow(color: V4Auto(0x99FF8AA4), offset: Offset(0, 4), blurRadius: 10, spreadRadius: -4)] : null,
                   ),
                 ),
               ),
@@ -292,7 +292,7 @@ class _Tooth extends StatelessWidget {
                   borderRadius: radius,
                   child: Align(
                     alignment: AlignmentDirectional.centerStart,
-                    child: FractionallySizedBox(widthFactor: 1 / 3, heightFactor: 1, child: Container(color: const Color(0x59FFFFFF))),
+                    child: FractionallySizedBox(widthFactor: 1 / 3, heightFactor: 1, child: Container(color: const V4Auto(0x59FFFFFF))),
                   ),
                 ),
               ),

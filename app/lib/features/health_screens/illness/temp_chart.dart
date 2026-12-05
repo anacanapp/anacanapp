@@ -13,9 +13,9 @@ import 'illness.dart';
 const double _w = 330, _h = 132, _padX = 14, _top = 14, _bottom = 26;
 
 // TempChart.tsx one-off literals.
-const Color _coral = Color(0xFFFF5A5F);
-const Color _feverLine = Color(0xFFFF8A8E);
-const Color _feverText = Color(0xFFC92A2A);
+const Color _coral = V4Auto(0xFFFF5A5F);
+const Color _feverLine = V4Auto(0xFFFF8A8E);
+const Color _feverText = V4Auto(0xFFC92A2A);
 
 class TempChart extends StatefulWidget {
   const TempChart({super.key, required this.entries, required this.locale, required this.language, this.unit = 'C', required this.feverLabel, required this.emptyLabel});

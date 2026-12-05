@@ -106,7 +106,7 @@ class BottomNavBar extends StatelessWidget {
           height: 72,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            color: const Color(0xFFFFFFFF),
+            color: V4.surface,
             borderRadius: BorderRadius.circular(36),
             boxShadow: V4.navShadow,
           ),
@@ -173,7 +173,7 @@ class BottomNavBar extends StatelessWidget {
     // .a-nav: padding 8, radius 24, --a-nav-bg, 1px --a-nav-border,
     // box-shadow 0 20px 40px -18px rgba(217,108,74,.4) (dark rgba(0,0,0,.6)) — one-off literals in the CSS.
     final shadow = BoxShadow(
-      color: t.isDark ? const Color(0x99000000) : const Color(0x66D96C4A),
+      color: t.isDark ? const Color(0x99000000) : const V4Auto(0x66D96C4A),
       offset: const Offset(0, 20),
       blurRadius: _cssBlur(40),
       spreadRadius: -18,
@@ -448,7 +448,7 @@ class _BadgeState extends State<_Badge> with SingleTickerProviderStateMixin {
     final t = AnacanTokens.of(context);
     final capsule = widget.capsule;
     // Classic: #e05555 with a 2px --a-nav-bg ring; capsule: --a-coral with a 2px --nav-glass-edge ring.
-    final bg = capsule ? t.a.coral : const Color(0xFFE05555);
+    final bg = capsule ? t.a.coral : const V4Auto(0xFFE05555);
     final ring = capsule ? t.navCapsule.glassEdge : t.a.navBg;
     // top: 5px (capsule 7px); inset-inline-start: calc(50% + 5px) (capsule + 4px).
     return PositionedDirectional(
@@ -536,7 +536,7 @@ class _V4NavItem extends StatelessWidget {
         Container(
           width: 4,
           height: 4,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: active ? V4.primary : const Color(0x00D93A40)),
+          decoration: BoxDecoration(shape: BoxShape.circle, color: active ? V4.primary : const V4Auto(0x00D93A40)),
         ),
       ]),
     );

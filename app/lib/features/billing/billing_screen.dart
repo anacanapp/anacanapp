@@ -25,10 +25,10 @@ import 'billing_store.dart';
 import 'cancellation_reason_dialog.dart';
 
 /// `#63bd8b` (BillingScreen.tsx: active dot, restore button, included-feature tick).
-const Color _green = Color(0xFF63BD8B);
+const Color _green = V4Auto(0xFF63BD8B);
 
 /// `#ffc94d` (BillingScreen.tsx: scheduled-renewal timeline dot).
-const Color _scheduledDot = Color(0xFFFFC94D);
+const Color _scheduledDot = V4Auto(0xFFFFC94D);
 
 String _fmt(String? iso) {
   final d = iso == null ? null : DateTime.tryParse(iso);

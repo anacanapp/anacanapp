@@ -9,6 +9,7 @@ import '../../core/i18n/app_languages.dart';
 import '../../core/i18n/tr.dart';
 import '../tools/play_together/play_content.dart' show Book, BookCatalog;
 import 'books_copy.g.dart';
+import 'package:anacan/design/widgets/v4.dart' show V4Auto;
 
 export '../tools/play_together/play_content.dart' show Book, BookCatalog, bookCatalogProvider, bookCoverAsset;
 
@@ -34,13 +35,13 @@ List<Book> booksForAge(BookCatalog catalog, String age, [int limit = 10]) => cat
 
 /// `AGE_TINT`: accent colours per age group (light bg/ink, dark bg/ink), matched to the cover badges.
 const Map<String, ({Color bg, Color ink, Color bgDark, Color inkDark})> kAgeTint = {
-  '6m': (bg: Color(0xFFEFE6FF), ink: Color(0xFF6B4BC8), bgDark: Color(0xFF2C2540), inkDark: Color(0xFFC7B6FF)),
-  '1y': (bg: Color(0xFFFFF0D6), ink: Color(0xFFB86E00), bgDark: Color(0xFF3A2E1A), inkDark: Color(0xFFFFC56B)),
-  '2y': (bg: Color(0xFFFFE4EF), ink: Color(0xFFC2185B), bgDark: Color(0xFF3D2230), inkDark: Color(0xFFFF9CC4)),
-  '3y': (bg: Color(0xFFDDF6F0), ink: Color(0xFF0F7F6B), bgDark: Color(0xFF1C3732), inkDark: Color(0xFF7EDCC6)),
-  '4y': (bg: Color(0xFFFFE7E1), ink: Color(0xFFD2452F), bgDark: Color(0xFF3D2723), inkDark: Color(0xFFFFA48F)),
-  '5y': (bg: Color(0xFFE3E8FF), ink: Color(0xFF3A4FC0), bgDark: Color(0xFF232A45), inkDark: Color(0xFFA9B6FF)),
-  '6y': (bg: Color(0xFFFFE3E3), ink: Color(0xFFC62F3A), bgDark: Color(0xFF3E2326), inkDark: Color(0xFFFF9AA1)),
+  '6m': (bg: V4Auto(0xFFEFE6FF), ink: V4Auto(0xFF6B4BC8), bgDark: V4Auto(0xFF2C2540), inkDark: V4Auto(0xFFC7B6FF)),
+  '1y': (bg: V4Auto(0xFFFFF0D6), ink: V4Auto(0xFFB86E00), bgDark: V4Auto(0xFF3A2E1A), inkDark: V4Auto(0xFFFFC56B)),
+  '2y': (bg: V4Auto(0xFFFFE4EF), ink: V4Auto(0xFFC2185B), bgDark: V4Auto(0xFF3D2230), inkDark: V4Auto(0xFFFF9CC4)),
+  '3y': (bg: V4Auto(0xFFDDF6F0), ink: V4Auto(0xFF0F7F6B), bgDark: V4Auto(0xFF1C3732), inkDark: V4Auto(0xFF7EDCC6)),
+  '4y': (bg: V4Auto(0xFFFFE7E1), ink: V4Auto(0xFFD2452F), bgDark: V4Auto(0xFF3D2723), inkDark: V4Auto(0xFFFFA48F)),
+  '5y': (bg: V4Auto(0xFFE3E8FF), ink: V4Auto(0xFF3A4FC0), bgDark: V4Auto(0xFF232A45), inkDark: V4Auto(0xFFA9B6FF)),
+  '6y': (bg: V4Auto(0xFFFFE3E3), ink: V4Auto(0xFFC62F3A), bgDark: V4Auto(0xFF3E2326), inkDark: V4Auto(0xFFFF9AA1)),
 };
 
 /// `.bk-tint-bg` / `.bk-tint-ink` / `.bk-tint-solid` colours of an age group (light or dark pair; solid is the ink

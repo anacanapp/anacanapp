@@ -427,7 +427,7 @@ class _PostCardState extends ConsumerState<PostCard> {
         shape: BoxShape.circle,
         color: hidden ? null : tint.bg,
         // anonymous: linear-gradient(135deg, #d8d3c6, #b3ac9a) (PostCard.tsx literal)
-        gradient: hidden ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFD8D3C6), Color(0xFFB3AC9A)]) : null,
+        gradient: hidden ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [V4Auto(0xFFD8D3C6), V4Auto(0xFFB3AC9A)]) : null,
       ),
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
@@ -506,7 +506,7 @@ class _PostCardState extends ConsumerState<PostCard> {
                   }),
                 ),
               if (!own)
-                CommunityMenuItem(label: tr('postcard_sikayet_et_e8b63a', 'Şikayət et'), icon: AIcons.flag, color: const Color(0xFFD97706), onSelect: _report),
+                CommunityMenuItem(label: tr('postcard_sikayet_et_e8b63a', 'Şikayət et'), icon: AIcons.flag, color: const V4Auto(0xFFD97706), onSelect: _report),
               if (isAdmin)
                 CommunityMenuItem(
                   label: p['is_pinned'] == true ? tr('postcard_pini_gotur', 'Pini götür') : tr('postcard_pinle', 'Pinlə'),
@@ -700,7 +700,7 @@ class _PostCardState extends ConsumerState<PostCard> {
       decoration: BoxDecoration(
         color: V4.white,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [v4Shadow(6, 18, const Color(0x0FC4262E))],
+        boxShadow: [v4Shadow(6, 18, const V4Auto(0x0FC4262E))],
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         if (p['is_pinned'] == true)
@@ -768,7 +768,7 @@ class _HeartBurstState extends State<_HeartBurst> with SingleTickerProviderState
     final t = CurvedAnimation(parent: _c, curve: Curves.easeOut);
     return FadeTransition(
       opacity: t,
-      child: ScaleTransition(scale: t, child: const LucideFilled('heart', size: 80, fill: Color(0xFFE05575))), // PostCard.tsx literal
+      child: ScaleTransition(scale: t, child: const LucideFilled('heart', size: 80, fill: V4Auto(0xFFE05575))), // PostCard.tsx literal
     );
   }
 }

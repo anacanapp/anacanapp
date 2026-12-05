@@ -636,7 +636,7 @@ class _VideoModal extends StatelessWidget {
                   height: 40,
                   alignment: Alignment.center,
                   // `rgba(255,255,255,0.15)` (AffiliateProductDetail.tsx literal)
-                  decoration: const BoxDecoration(color: Color(0x26FFFFFF), shape: BoxShape.circle),
+                  decoration: const BoxDecoration(color: V4Auto(0x26FFFFFF), shape: BoxShape.circle),
                   child: const AIcon(AIcons.x, size: 24, color: Color(0xFFFFFFFF)),
                 ),
               ),

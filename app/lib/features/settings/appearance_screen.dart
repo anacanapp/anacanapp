@@ -26,7 +26,7 @@ class AppearanceScreen extends ConsumerWidget {
         label: tr('appearancescreen_aciq_rejim_800daa', 'Açıq rejim'),
         desc: tr('appearancescreen_klassik_aciq_rengler_7c8359', 'Klassik açıq rənglər'),
         icon: AIcons.sun,
-        preview: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[Color(0xFFFFE7E1), Color(0xFFFFE4C4)]) as Gradient,
+        preview: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[V4Auto(0xFFFFE7E1), V4Auto(0xFFFFE4C4)]) as Gradient,
         ink: a.accentInk,
       ),
       (
@@ -34,8 +34,8 @@ class AppearanceScreen extends ConsumerWidget {
         label: tr('appearancescreen_qaranliq_rejim_ef2f9f', 'Qaranlıq rejim'),
         desc: tr('appearancescreen_gozlere_rahat_qaranliq_tema_4d59d5', 'Gözlərə rahat qaranlıq tema'),
         icon: AIcons.moon,
-        preview: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[Color(0xFF201512), Color(0xFF34241D)]) as Gradient,
-        ink: const Color(0xFFFFC79E),
+        preview: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[V4Auto(0xFF201512), V4Auto(0xFF34241D)]) as Gradient,
+        ink: const V4Auto(0xFFFFC79E),
       ),
       (
         id: 'system',
@@ -43,7 +43,7 @@ class AppearanceScreen extends ConsumerWidget {
         desc: tr('appearancescreen_cihazinizin_ayarina_uygun_9b4fa7', 'Cihazınızın ayarına uyğun'),
         icon: AIcons.monitor,
         preview: const LinearGradient(
-          colors: <Color>[Color(0xFFFFE7E1), Color(0xFFFFE4C4), Color(0xFF201512), Color(0xFF34241D)],
+          colors: <Color>[V4Auto(0xFFFFE7E1), V4Auto(0xFFFFE4C4), V4Auto(0xFF201512), V4Auto(0xFF34241D)],
           stops: <double>[0, 0.5, 0.5, 1],
         ) as Gradient,
         ink: a.accentInk,

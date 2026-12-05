@@ -179,7 +179,7 @@ class _VitaminTrackerState extends ConsumerState<VitaminTracker> {
               Container(
                 height: 8,
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(color: const Color(0x66FFFFFF), borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: const V4Auto(0x66FFFFFF), borderRadius: BorderRadius.circular(999)),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
                   child: TweenAnimationBuilder<double>(

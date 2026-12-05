@@ -769,7 +769,7 @@ class _ConversationState extends ConsumerState<_Conversation> {
                   color: own ? a.coral : a.surface,
                   borderRadius: radius(own),
                   // v4: 0 4px 14px rgba(196,38,46,.06)
-                  boxShadow: [v4Shadow(4, 14, const Color(0x0FC4262E))],
+                  boxShadow: [v4Shadow(4, 14, const V4Auto(0x0FC4262E))],
                 ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: body),
         ),
@@ -1264,7 +1264,7 @@ class _ReplyPreview extends StatelessWidget {
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
       decoration: BoxDecoration(
-        color: onCoral ? const Color(0x26FFFFFF) : AV4.fieldFill(context, inCard: true),
+        color: onCoral ? const V4Auto(0x26FFFFFF) : AV4.fieldFill(context, inCard: true),
         borderRadius: BorderRadius.circular(12),
       ),
       clipBehavior: Clip.antiAlias,
@@ -1347,7 +1347,7 @@ class _RecordingDotState extends State<_RecordingDot> with SingleTickerProviderS
           final opacity = 1 - 0.65 * Curves.easeInOut.transform(t < 0.5 ? t * 2 : (1 - t) * 2);
           return Opacity(
             opacity: opacity,
-            child: Container(width: 9, height: 9, decoration: const BoxDecoration(color: Color(0xFFDF536D), shape: BoxShape.circle)),
+            child: Container(width: 9, height: 9, decoration: const BoxDecoration(color: V4Auto(0xFFDF536D), shape: BoxShape.circle)),
           );
         },
       );
@@ -1366,7 +1366,7 @@ class _ComposerPill extends StatelessWidget {
       decoration: BoxDecoration(
         color: context.a.surface,
         borderRadius: BorderRadius.circular(28),
-        boxShadow: [v4Shadow(8, 24, const Color(0x1F782837))],
+        boxShadow: [v4Shadow(8, 24, const V4Auto(0x1F782837))],
       ),
       child: child,
     );

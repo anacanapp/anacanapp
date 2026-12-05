@@ -16,9 +16,9 @@ import 'screens_ui.dart';
 
 /// `getPriorityColor(priority)` (React literals; the default is `--a-ink-faint`).
 Color? shoppingPriorityColor(String? priority) => switch (priority) {
-      'high' => const Color(0xFFFF8AA4), // PartnerShoppingScreen.tsx:20
-      'medium' => const Color(0xFFFFC94D), // PartnerShoppingScreen.tsx:21
-      'low' => const Color(0xFF63BD8B), // PartnerShoppingScreen.tsx:22
+      'high' => const V4Auto(0xFFFF8AA4), // PartnerShoppingScreen.tsx:20
+      'medium' => const V4Auto(0xFFFFC94D), // PartnerShoppingScreen.tsx:21
+      'low' => const V4Auto(0xFF63BD8B), // PartnerShoppingScreen.tsx:22
       _ => null,
     };
 

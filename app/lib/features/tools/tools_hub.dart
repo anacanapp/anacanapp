@@ -311,11 +311,11 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
 
   /// Design tile palette (`pal` of the artboard): c1, c2 (gradient), c3 (decor), fg (icon / dot).
   static const List<List<Color>> _pal = [
-    [Color(0xFFFFE4E6), Color(0xFFFBC4C9), Color(0xFFFF8D89), Color(0xFFC4262E)],
-    [Color(0xFFEFE9FD), Color(0xFFD9CCFA), Color(0xFFB9A6F2), Color(0xFF5B3FA8)],
-    [Color(0xFFFFF1DE), Color(0xFFFBD9A8), Color(0xFFF7C98B), Color(0xFF9A5A00)],
-    [Color(0xFFE6F5EA), Color(0xFFC5E8CF), Color(0xFF9FD4AE), Color(0xFF2F7A45)],
-    [Color(0xFFE3F2FC), Color(0xFFC2E1F7), Color(0xFF97CBEF), Color(0xFF1F5E8C)],
+    [V4Auto(0xFFFFE4E6), V4Auto(0xFFFBC4C9), V4Auto(0xFFFF8D89), V4Auto(0xFFC4262E)],
+    [V4Auto(0xFFEFE9FD), V4Auto(0xFFD9CCFA), V4Auto(0xFFB9A6F2), V4Auto(0xFF5B3FA8)],
+    [V4Auto(0xFFFFF1DE), V4Auto(0xFFFBD9A8), V4Auto(0xFFF7C98B), V4Auto(0xFF9A5A00)],
+    [V4Auto(0xFFE6F5EA), V4Auto(0xFFC5E8CF), V4Auto(0xFF9FD4AE), V4Auto(0xFF2F7A45)],
+    [V4Auto(0xFFE3F2FC), V4Auto(0xFFC2E1F7), V4Auto(0xFF97CBEF), V4Auto(0xFF1F5E8C)],
   ];
 
   HubCategory _category = HubCategory.all;
@@ -539,8 +539,8 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               borderRadius: BorderRadius.circular(30),
-              gradient: V4.linear(140, const [Color(0xFFEFE9FD), Color(0xFFFBD3DA)]),
-              boxShadow: [v4Shadow(10, 28, const Color(0x1F5B3FA8))],
+              gradient: V4.linear(140, const [V4Auto(0xFFEFE9FD), V4Auto(0xFFFBD3DA)]),
+              boxShadow: [v4Shadow(10, 28, const V4Auto(0x1F5B3FA8))],
             ),
             child: Stack(children: [
               Positioned(
@@ -561,7 +561,7 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
                               width: 72,
                               height: 72,
                               alignment: Alignment.center,
-                              decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: [v4Shadow(10, 20, const Color(0x1F782837))]),
+                              decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: [v4Shadow(10, 20, const V4Auto(0x1F782837))]),
                               child: AIcon(tool.icon, size: 34, color: V4.lavInk, strokeWidth: 1.7),
                             ),
                           ),
@@ -589,8 +589,8 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
                       child: Center(
                         widthFactor: 1,
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          if (needsPremium) ...[const V4Svg(_crownSvg, size: 13, color: V4.white), const SizedBox(width: 5)],
-                          Text(cta, style: V4.t(13, weight: FontWeight.w600, color: V4.white, height: 1)),
+                          if (needsPremium) ...[const V4Svg(_crownSvg, size: 13, color: V4.onPrimary), const SizedBox(width: 5)],
+                          Text(cta, style: V4.t(13, weight: FontWeight.w600, color: V4.onPrimary, height: 1)),
                         ]),
                       ),
                     ),
@@ -715,7 +715,7 @@ class _ToolsHubState extends ConsumerState<ToolsHub> {
               height: 40,
               fontSize: 13,
               onTap: () => refetch?.call(),
-              leading: const AIcon(AIcons.refreshCw, size: 14, color: V4.white),
+              leading: const AIcon(AIcons.refreshCw, size: 14, color: V4.onPrimary),
             ),
           ]),
         ),
@@ -877,7 +877,7 @@ class _HubTileState extends State<_HubTile> with SingleTickerProviderStateMixin 
         Positioned(
           right: -30,
           top: -30,
-          child: Container(width: 120, height: 120, decoration: const BoxDecoration(color: Color(0x80FFFFFF), shape: BoxShape.circle)),
+          child: Container(width: 120, height: 120, decoration: const BoxDecoration(color: V4Auto(0x80FFFFFF), shape: BoxShape.circle)),
         ),
         Positioned(
           left: -18,
@@ -904,7 +904,7 @@ class _HubTileState extends State<_HubTile> with SingleTickerProviderStateMixin 
               width: box,
               height: box,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(18), boxShadow: [v4Shadow(10, 20, const Color(0x1F782837))]),
+              decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(18), boxShadow: [v4Shadow(10, 20, const V4Auto(0x1F782837))]),
               child: AIcon(tool.icon, size: grid ? 25 : 26, color: fg, strokeWidth: 1.7),
             ),
           ),
@@ -925,7 +925,7 @@ class _HubTileState extends State<_HubTile> with SingleTickerProviderStateMixin 
             child: Container(
               height: grid ? 24 : 20,
               padding: EdgeInsets.symmetric(horizontal: grid ? 8 : 6),
-              decoration: BoxDecoration(color: const Color(0xE6FFFFFF), borderRadius: BorderRadius.circular(grid ? 12 : 10)),
+              decoration: BoxDecoration(color: const V4Auto(0xE6FFFFFF), borderRadius: BorderRadius.circular(grid ? 12 : 10)),
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 if (!grid) ...[const V4Svg(_crownSvg, size: 11, color: V4.deep), const SizedBox(width: 2)],
                 Text('PRO', style: V4.t(grid ? 10 : 9, weight: FontWeight.w700, color: V4.deep, height: 1)),
@@ -997,7 +997,7 @@ class _HubSkeletonState extends State<_HubSkeleton> with SingleTickerProviderSta
   @override
   Widget build(BuildContext context) {
     Widget pulse(Widget child) => AnimatedBuilder(animation: _c, child: child, builder: (_, c) => Opacity(opacity: _opacity(_c.value), child: c));
-    final card = Container(width: 120, height: 144, decoration: BoxDecoration(color: const Color(0x99FFFFFF), borderRadius: BorderRadius.circular(22)));
+    final card = Container(width: 120, height: 144, decoration: BoxDecoration(color: const V4Auto(0x99FFFFFF), borderRadius: BorderRadius.circular(22)));
     Widget row() => ClipRect(
           child: OverflowBox(
             alignment: AlignmentDirectional.centerStart,
@@ -1014,7 +1014,7 @@ class _HubSkeletonState extends State<_HubSkeleton> with SingleTickerProviderSta
           padding: const EdgeInsets.fromLTRB(20, 24, 20, 8),
           child: Align(
             alignment: AlignmentDirectional.centerStart,
-            child: pulse(Container(width: 120, height: 16, decoration: BoxDecoration(color: const Color(0x99FFFFFF), borderRadius: BorderRadius.circular(8)))),
+            child: pulse(Container(width: 120, height: 16, decoration: BoxDecoration(color: const V4Auto(0x99FFFFFF), borderRadius: BorderRadius.circular(8)))),
           ),
         );
     return Semantics(

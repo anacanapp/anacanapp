@@ -174,7 +174,7 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> with SingleTickerProvid
               decoration: BoxDecoration(
                 color: t.coral,
                 borderRadius: BorderRadius.circular(30),
-                boxShadow: [v4Shadow(12, 28, const Color(0x59D93A40))],
+                boxShadow: [v4Shadow(12, 28, const V4Auto(0x59D93A40))],
               ),
               child: Text(
                 _or(d.button, updateText(AppUpdateText.update, lang)),

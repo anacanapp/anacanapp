@@ -126,7 +126,7 @@ class V4SectionsBar extends StatelessWidget {
         Container(
           height: 52,
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(26)),
+          decoration: BoxDecoration(color: const V4Auto(0xB3FFFFFF), borderRadius: BorderRadius.circular(26)),
           child: Row(children: [
             for (var i = 0; i < tabs.length; i++) ...[
               if (i > 0) const SizedBox(width: 4),
@@ -172,7 +172,7 @@ class V4SectionsBar extends StatelessWidget {
         Container(
           padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
           constraints: const BoxConstraints(minHeight: 44),
-          decoration: BoxDecoration(color: const Color(0xBFFFFFFF), borderRadius: BorderRadius.circular(20)),
+          decoration: BoxDecoration(color: const V4Auto(0xBFFFFFFF), borderRadius: BorderRadius.circular(20)),
           child: Row(children: [
             Expanded(
               child: Text(ctx.intro ?? '', maxLines: 2, overflow: TextOverflow.ellipsis, style: V4.t(12, color: V4.soft2, height: 1.4)),
@@ -220,7 +220,7 @@ class V4Segmented extends StatelessWidget {
     return Container(
       height: height,
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(height / 2)),
+      decoration: BoxDecoration(color: const V4Auto(0xB3FFFFFF), borderRadius: BorderRadius.circular(height / 2)),
       child: Row(children: [
         for (var i = 0; i < labels.length; i++) ...[
           if (i > 0) const SizedBox(width: 4),
@@ -243,7 +243,7 @@ class V4Segmented extends StatelessWidget {
                       child: Text(labels[i],
                           maxLines: 1,
                           overflow: TextOverflow.ellipsis,
-                          style: V4.t(14, weight: FontWeight.w600, color: i == selected ? V4.white : V4.soft3, height: 1.2)),
+                          style: V4.t(14, weight: FontWeight.w600, color: i == selected ? V4.onPrimary : V4.soft3, height: 1.2)),
                     ),
                     if (counts != null && i < counts!.length) ...[
                       const SizedBox(width: 6),
@@ -253,11 +253,11 @@ class V4Segmented extends StatelessWidget {
                         padding: const EdgeInsets.symmetric(horizontal: 6),
                         alignment: Alignment.center,
                         decoration: BoxDecoration(
-                          color: i == selected ? const Color(0x40FFFFFF) : V4.white,
+                          color: i == selected ? const V4Auto(0x40FFFFFF) : V4.white,
                           borderRadius: BorderRadius.circular(10),
                         ),
                         child: Text('${counts![i]}',
-                            style: V4.t(11, weight: FontWeight.w700, color: i == selected ? V4.white : V4.soft3, height: 1)),
+                            style: V4.t(11, weight: FontWeight.w700, color: i == selected ? V4.onPrimary : V4.soft3, height: 1)),
                       ),
                     ],
                   ]),
@@ -293,7 +293,7 @@ class V4Tag extends StatelessWidget {
 
 /// Translucent note row (`border-radius 20; background rgba(255,255,255,.7); padding 12px 14px`), icon + 13px text.
 class V4Note extends StatelessWidget {
-  const V4Note({super.key, required this.text, this.icon = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM12 8v4M12 16h.01"/>', this.iconColor = V4.primaryText, this.color = const Color(0xB3FFFFFF)});
+  const V4Note({super.key, required this.text, this.icon = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10zM12 8v4M12 16h.01"/>', this.iconColor = V4.primaryText, this.color = const V4Auto(0xB3FFFFFF)});
   final String text;
   final String icon;
   final Color iconColor;
@@ -378,7 +378,7 @@ double v4AboveNav(BuildContext context) {
 
 /// [V4Button] for narrow slots: 12px side padding and an ellipsised label (V4Button's own Row cannot shrink).
 class V4PillButton extends StatelessWidget {
-  const V4PillButton({super.key, required this.label, this.onTap, this.height = 52, this.bg = V4.primary, this.fg = V4.white, this.leading, this.fontSize = 15, this.shadow, this.expand = true});
+  const V4PillButton({super.key, required this.label, this.onTap, this.height = 52, this.bg = V4.primary, this.fg = V4.onPrimary, this.leading, this.fontSize = 15, this.shadow, this.expand = true});
 
   /// False: content width (for rows), true: fills the slot with an ellipsised label.
   final bool expand;

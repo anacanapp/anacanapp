@@ -277,7 +277,7 @@ class _HelpScreenState extends ConsumerState<HelpScreen> {
     final tickets = q.data ?? const <Map<String, dynamic>>[];
     final label = AV4.text(14, weight: FontWeight.w500, color: a.ink);
     // `0 12px 28px rgba(217,58,64,.35)`: the big bottom action.
-    final peachShadow = <BoxShadow>[v4Shadow(12, 28, const Color(0x59D93A40))];
+    final peachShadow = <BoxShadow>[v4Shadow(12, 28, const V4Auto(0x59D93A40))];
     return VGap(gap: 14, children: <Widget>[
       if (!_showNew)
         PressScale(

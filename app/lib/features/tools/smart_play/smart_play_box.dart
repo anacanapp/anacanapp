@@ -337,7 +337,7 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                 Container(
                   padding: const EdgeInsets.all(20),
-                  decoration: BoxDecoration(gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEFE9FD), Color(0xFFDCCFF8)], const [0, 0.6, 1])),
+                  decoration: BoxDecoration(gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [V4.surface, V4Auto(0xFFEFE9FD), V4Auto(0xFFDCCFF8)], const [0, 0.6, 1])),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
                     Padding(
                       padding: const EdgeInsets.only(bottom: 12),
@@ -500,7 +500,7 @@ class _SmartPlayBoxState extends ConsumerState<SmartPlayBox> {
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       Container(
         padding: const EdgeInsets.all(24),
-        decoration: BoxDecoration(gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFEFE9FD), Color(0xFFDCCFF8)], const [0, 0.6, 1])),
+        decoration: BoxDecoration(gradient: context.tokens.isDark ? a.gradLav : V4.linear(150, const [V4.surface, V4Auto(0xFFEFE9FD), V4Auto(0xFFDCCFF8)], const [0, 0.6, 1])),
         child: Row(children: [
           Text(_activityEmoji(skills), style: const TextStyle(fontSize: 48, height: 1)),
           const SizedBox(width: 16),

@@ -82,7 +82,7 @@ List<_Condition> _conditions() => [
 (Color, Color, Color) _conditionLook(ATokens a, String id) => switch (id) {
       'new' => (a.green2, a.greenInk, a.green1),
       // `dot: '#8fd19e'` (SecondHandMarket.tsx literal)
-      'like_new' => (const Color(0xFF8FD19E), a.greenInk, a.green1),
+      'like_new' => (const V4Auto(0xFF8FD19E), a.greenInk, a.green1),
       'fair' => (a.yellow2, a.warnInk, a.yellow1),
       _ => (a.blue2, a.blueInk, a.blue1),
     };
@@ -1004,7 +1004,7 @@ class _SecondHandMarketState extends ConsumerState<SecondHandMarket> {
                       height: 48,
                       clipBehavior: Clip.antiAlias,
                       // `border-2 border-white/50`
-                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: const Color(0xCCFFFFFF), width: 2)),
+                      decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), border: Border.all(color: const V4Auto(0xCCFFFFFF), width: 2)),
                       child: marketImage(images[i]),
                     ),
                   ],
@@ -1315,7 +1315,7 @@ class _ListingCard extends StatelessWidget {
                     padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                     decoration: BoxDecoration(
                       // v4 pill badge: green tint when free, white otherwise.
-                      color: l['is_free'] == true ? a.green1 : const Color(0xEBFFFFFF),
+                      color: l['is_free'] == true ? a.green1 : const V4Auto(0xEBFFFFFF),
                       borderRadius: BorderRadius.circular(999),
                     ),
                     child: Text(

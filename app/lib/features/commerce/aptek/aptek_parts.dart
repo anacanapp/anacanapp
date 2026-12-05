@@ -12,7 +12,7 @@ import '../qaygicash/qc_parts.dart' show QcProductBadge;
 import 'aptek_data.dart';
 
 /// `.ap-img` / `.ap-thumb` white background (aptek.css literal; `.dark` uses #fdfaf8).
-Color aptekImageBg(BuildContext context) => context.tokens.brightness == Brightness.dark ? const Color(0xFFFDFAF8) : const Color(0xFFFFFFFF);
+Color aptekImageBg(BuildContext context) => context.tokens.brightness == Brightness.dark ? const V4Auto(0xFFFDFAF8) : const Color(0xFFFFFFFF);
 
 class QtyStepper extends StatelessWidget {
   const QtyStepper({super.key, required this.value, required this.onChanged, this.small = false});
@@ -332,8 +332,8 @@ class AptekBundleCard extends StatelessWidget {
                         width: 20,
                         height: 20,
                         alignment: Alignment.center,
-                        decoration: const BoxDecoration(color: Color(0xB3FFFFFF), shape: BoxShape.circle),
-                        child: const AIcon(AIcons.plus, size: 12, color: Color(0xFF2A2120)), // aptek.css literal
+                        decoration: const BoxDecoration(color: V4Auto(0xB3FFFFFF), shape: BoxShape.circle),
+                        child: const AIcon(AIcons.plus, size: 12, color: V4Auto(0xFF2A2120)), // aptek.css literal
                       ),
                     ),
                   AptekThumb(src: items[i].images.isEmpty ? null : items[i].images.first, size: 68, label: items[i].name, onTap: () => onOpenProduct(items[i])),

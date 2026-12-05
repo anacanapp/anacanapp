@@ -391,7 +391,7 @@ class _Header extends StatelessWidget {
         gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [Color(0xFFF9CFD0), Color(0xFFF9CFD0), Color(0x00F9CFD0)],
+          colors: [V4Auto(0xFFF9CFD0), V4Auto(0xFFF9CFD0), V4Auto(0x00F9CFD0)],
           stops: [0, 0.7, 1],
         ),
       ),
@@ -400,11 +400,11 @@ class _Header extends StatelessWidget {
           width: 46,
           height: 46,
           decoration: BoxDecoration(
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF8D89), V4.primary]),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [V4Auto(0xFFFF8D89), V4.primary]),
             shape: BoxShape.circle,
-            boxShadow: [v4Shadow(6, 16, const Color(0x4DD93A40))],
+            boxShadow: [v4Shadow(6, 16, const V4Auto(0x4DD93A40))],
           ),
-          child: const Center(child: V4Svg(_sparkleSvg, size: 22, color: V4.white, strokeWidth: 1.8)),
+          child: const Center(child: V4Svg(_sparkleSvg, size: 22, color: V4.onPrimary, strokeWidth: 1.8)),
         ),
         const SizedBox(width: 12),
         Expanded(
@@ -465,7 +465,7 @@ class _Greeting extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE3E4)]),
+        gradient: V4.linear(150, const [V4.surface, V4Auto(0xFFFFE3E4)]),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Text.rich(
@@ -613,7 +613,7 @@ class _AiMessageRow extends StatelessWidget {
       );
     }
     final hasImage = message.previewBytes != null || (message.imageUrl != null && message.imageUrl!.isNotEmpty);
-    final fg = user ? V4.white : V4.ink;
+    final fg = user ? V4.onPrimary : V4.ink;
     final Widget body;
     if (!user && !message.isStreaming) {
       body = _TrimBottom(
@@ -635,7 +635,7 @@ class _AiMessageRow extends StatelessWidget {
         color: user ? V4.primary : V4.white,
         // The tail corner is physical in the CSS (bottom-right for the user, bottom-left for the AI).
         borderRadius: BorderRadius.only(topLeft: big, topRight: big, bottomLeft: user ? big : tail, bottomRight: user ? tail : big),
-        boxShadow: [v4Shadow(4, 14, const Color(0x0FC4262E))],
+        boxShadow: [v4Shadow(4, 14, const V4Auto(0x0FC4262E))],
       ),
       child: DefaultTextStyle.merge(
         style: V4.t(14, color: fg, height: 1.5),
@@ -782,7 +782,7 @@ class _TypingDots extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const colors = [Color(0xFFFF8D89), Color(0xFFE5727E), V4.primary];
+    const colors = [V4Auto(0xFFFF8D89), V4Auto(0xFFE5727E), V4.primary];
     return Container(
       height: 40,
       padding: const EdgeInsets.symmetric(horizontal: 16),
@@ -844,8 +844,8 @@ class _Suggestions extends StatelessWidget {
                       padding: const EdgeInsets.symmetric(horizontal: 14),
                       alignment: Alignment.center,
                       decoration: BoxDecoration(
-                        color: const Color(0xEBFFFFFF),
-                        border: Border.all(color: const Color(0xFFF3CDD1)),
+                        color: const V4Auto(0xEBFFFFFF),
+                        border: Border.all(color: const V4Auto(0xFFF3CDD1)),
                         borderRadius: BorderRadius.circular(19),
                       ),
                       child: Text(questions[i], maxLines: 1, style: V4.t(13, weight: FontWeight.w500, height: 1.2)),
@@ -877,7 +877,7 @@ class _JumpDown extends StatelessWidget {
         child: Container(
           width: 40,
           height: 40,
-          decoration: BoxDecoration(color: V4.white, shape: BoxShape.circle, boxShadow: [v4Shadow(8, 24, const Color(0x1F782837))]),
+          decoration: BoxDecoration(color: V4.white, shape: BoxShape.circle, boxShadow: [v4Shadow(8, 24, const V4Auto(0x1F782837))]),
           child: const Center(child: V4Svg('<path d="M12 5v14M19 12l-7 7-7-7"/>', size: 18, color: V4.primary, strokeWidth: 2)),
         ),
       ),
@@ -958,7 +958,7 @@ class _InputArea extends StatelessWidget {
             decoration: BoxDecoration(
               color: V4.white,
               borderRadius: BorderRadius.circular(28),
-              boxShadow: [v4Shadow(8, 24, const Color(0x1F782837))],
+              boxShadow: [v4Shadow(8, 24, const V4Auto(0x1F782837))],
             ),
             child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(
@@ -1010,7 +1010,7 @@ class _InputArea extends StatelessWidget {
                     child: Container(
                       width: 44,
                       height: 44,
-                      decoration: BoxDecoration(color: image != null ? V4.coralTint : const Color(0xFFF6EFEE), shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: image != null ? V4.coralTint : const V4Auto(0xFFF6EFEE), shape: BoxShape.circle),
                       child: Center(
                         child: V4Svg(
                           '<rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="9" cy="9" r="2"/><path d="M21 15l-3.1-3.1a2 2 0 0 0-2.8 0L6 21"/>',

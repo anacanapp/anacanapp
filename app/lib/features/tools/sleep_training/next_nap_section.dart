@@ -266,12 +266,12 @@ Gradient _surfaceToLav(ATokens a) => LinearGradient(
     );
 
 // Literal colours of NextNapSection.tsx (inline styles / SVG).
-const Color _violet = Color(0xFF7C5CD6);
-const Color _violetDark = Color(0xFF5B3AA5);
-const Color _night = Color(0xFF3B2C6B);
-const Color _orange = Color(0xFFE8590C);
-const Color _hatchA = Color(0xFFC7AEF5);
-const Color _hatchB = Color(0xFFE9DDFC);
+const Color _violet = V4Auto(0xFF7C5CD6);
+const Color _violetDark = V4Auto(0xFF5B3AA5);
+const Color _night = V4Auto(0xFF3B2C6B);
+const Color _orange = V4Auto(0xFFE8590C);
+const Color _hatchA = V4Auto(0xFFC7AEF5);
+const Color _hatchB = V4Auto(0xFFE9DDFC);
 
 class _Gauge extends StatelessWidget {
   const _Gauge({required this.next, required this.t, required this.clock});
@@ -383,7 +383,7 @@ class _GaugePainter extends CustomPainter {
       if (over) {
         p.color = _orange;
       } else {
-        p.shader = const LinearGradient(colors: [Color(0xFF9AD7B0), _hatchA, _violet], stops: [0, 0.6, 1])
+        p.shader = const LinearGradient(colors: [V4Auto(0xFF9AD7B0), _hatchA, _violet], stops: [0, 0.6, 1])
             .createShader(Rect.fromCircle(center: const Offset(cx, cy), radius: r));
       }
       _arc(canvas, 0, progress, p);
@@ -439,7 +439,7 @@ class _NextNapCard extends StatelessWidget {
       );
     }
     final (Color bg, Color ink) = next.state == 'overtired'
-        ? (const Color(0xFFFFF1E6), const Color(0xFFB35309))
+        ? (const V4Auto(0xFFFFF1E6), const V4Auto(0xFFB35309))
         : next.state == 'window'
             ? (a.green1, a.greenInk)
             : (a.lav1, a.lavInk);

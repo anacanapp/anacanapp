@@ -865,7 +865,7 @@ class _MiniBars extends StatelessWidget {
         Container(
           width: 4,
           height: 8,
-          decoration: BoxDecoration(color: const Color(0xCCFFFFFF), borderRadius: BorderRadius.circular(999)),
+          decoration: BoxDecoration(color: const V4Auto(0xCCFFFFFF), borderRadius: BorderRadius.circular(999)),
         ),
       ],
     ],

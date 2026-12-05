@@ -500,7 +500,7 @@ class _Viewer extends StatelessWidget {
             width: 44,
             height: 44,
             alignment: Alignment.center,
-            decoration: const BoxDecoration(color: Color(0x26FFFFFF), shape: BoxShape.circle),
+            decoration: const BoxDecoration(color: V4Auto(0x26FFFFFF), shape: BoxShape.circle),
             child: icon,
           ),
         );

@@ -161,7 +161,7 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                                   painter: DashedTopBorder(a.coral, width: 1.5, all: true, radius: 22),
                                   child: Container(
                                     padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 12),
-                                    decoration: BoxDecoration(color: AV4.dark(context) ? a.surfaceSoft : const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(22)),
+                                    decoration: BoxDecoration(color: AV4.dark(context) ? a.surfaceSoft : const V4Auto(0xB3FFFFFF), borderRadius: BorderRadius.circular(22)),
                                     child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
                                       Text(code, style: AV4.text(26, weight: FontWeight.w700, color: a.ink, ls: 0.2)),
                                       const SizedBox(width: 10),

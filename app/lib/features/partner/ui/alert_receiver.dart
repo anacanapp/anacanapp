@@ -83,7 +83,7 @@ class AlertReceiver extends ConsumerWidget {
             // 165deg; #f2764f / #e0526e are one-off literals of AlertReceiver.tsx
             begin: const Alignment(-0.26, -1),
             end: const Alignment(0.26, 1),
-            colors: isBirth ? [const Color(0xFFF2764F), const Color(0xFFE0526E), a.pinkInk] : [const Color(0xFFE0526E), a.pinkInk, a.alertInk],
+            colors: isBirth ? [const V4Auto(0xFFF2764F), const V4Auto(0xFFE0526E), a.pinkInk] : [const V4Auto(0xFFE0526E), a.pinkInk, a.alertInk],
             stops: const [0, 0.6, 1],
           ),
         ),
@@ -132,12 +132,12 @@ class AlertReceiver extends ConsumerWidget {
                       height: 60,
                       background: _white,
                       // #b1275b on the fixed alert background, independent of the theme
-                      color: const Color(0xFFB1275B),
+                      color: const V4Auto(0xFFB1275B),
                       fontSize: 16,
                       shadow: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 16), blurRadius: 32, spreadRadius: -12)],
                       child: Flexible(
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          const AIcon(AIcons.car, size: 20, color: Color(0xFFB1275B)),
+                          const AIcon(AIcons.car, size: 20, color: V4Auto(0xFFB1275B)),
                           const SizedBox(width: 8),
                           Flexible(child: Text(tr('partnerv2_xestexana_rejimi_btn', 'Xəstəxana rejimi — YOLA DÜŞ!'))),
                         ]),

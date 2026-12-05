@@ -93,7 +93,7 @@ class LiveContractionsScreen extends ConsumerWidget {
                   gradient: a.alertBg,
                   borderRadius: BorderRadius.circular(24),
                   // 1.5px solid rgba(177,39,91,0.4) (LiveContractionsScreen.tsx:131)
-                  border: Border.all(color: const Color(0x66B1275B), width: 1.5),
+                  border: Border.all(color: const V4Auto(0x66B1275B), width: 1.5),
                 ),
                 child: Row(children: [
                   _Pulse(

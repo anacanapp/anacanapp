@@ -97,11 +97,11 @@ class _TrendPainter extends CustomPainter {
     double x(int i) => data.length == 1 ? (_x0 + _x1) / 2 : _x0 + i * (_x1 - _x0) / (data.length - 1);
 
     // normal band 21–35
-    canvas.drawRect(Rect.fromLTRB(_left, y(35), _right, y(21)), Paint()..color = const Color(0xFFE6F5EA));
+    canvas.drawRect(Rect.fromLTRB(_left, y(35), _right, y(21)), Paint()..color = const V4Auto(0xFFE6F5EA));
     // grid
     final mid = ((top + bottomV) / 2).roundToDouble();
     final grid = Paint()
-      ..color = const Color(0xFFF1E7E8)
+      ..color = const V4Auto(0xFFF1E7E8)
       ..strokeWidth = 1;
     for (final v in [top, if ((mid - 35).abs() > 8 && (mid - bottomV).abs() > 8) mid, bottomV]) {
       _dashed(canvas, Offset(_left, y(v)), Offset(_right, y(v)), grid, 3, 4);
@@ -113,7 +113,7 @@ class _TrendPainter extends CustomPainter {
           Offset(_left, y(average)),
           Offset(_right, y(average)),
           Paint()
-            ..color = const Color(0xFFFF8D89)
+            ..color = const V4Auto(0xFFFF8D89)
             ..strokeWidth = 1.4,
           6,
           4);

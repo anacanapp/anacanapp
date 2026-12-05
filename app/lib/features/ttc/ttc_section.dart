@@ -20,14 +20,14 @@ import '../home_flow/widgets/flow_v4.dart' show FlowSegmented;
 import 'ttc.dart';
 
 // TtcSection.tsx literals.
-const Color _period = Color(0xFFFF8AA4);
-const Color _fertile = Color(0xFFC7AEF5);
-const Color _ovulation = Color(0xFF5B3AA5);
-const Color _bbt = Color(0xFF63ACDF);
+const Color _period = V4Auto(0xFFFF8AA4);
+const Color _fertile = V4Auto(0xFFC7AEF5);
+const Color _ovulation = V4Auto(0xFF5B3AA5);
+const Color _bbt = V4Auto(0xFF63ACDF);
 
 Color _chanceColor(BuildContext c, Chance chance) => switch (chance) {
-      'medium' => const Color(0xFFB07AD8),
-      'high' => const Color(0xFF8B5CF6),
+      'medium' => const V4Auto(0xFFB07AD8),
+      'high' => const V4Auto(0xFF8B5CF6),
       'peak' => _ovulation,
       _ => c.a.inkSoft,
     };

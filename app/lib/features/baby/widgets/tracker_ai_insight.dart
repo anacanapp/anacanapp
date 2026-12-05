@@ -22,11 +22,11 @@ class _Status {
 }
 
 final Map<String, _Status> _statusConf = {
-  'normal': _Status((t) => t.greenInk, const Color(0x1F1C7A4D), 'babyai_status_normal', 'Normal'),
-  'low': _Status((t) => t.yellowInk, const Color(0x1F946200), 'babyai_status_low', 'Az'),
-  'high': _Status((t) => t.yellowInk, const Color(0x1F946200), 'babyai_status_high', 'Çox'),
+  'normal': _Status((t) => t.greenInk, const V4Auto(0x1F1C7A4D), 'babyai_status_normal', 'Normal'),
+  'low': _Status((t) => t.yellowInk, const V4Auto(0x1F946200), 'babyai_status_low', 'Az'),
+  'high': _Status((t) => t.yellowInk, const V4Auto(0x1F946200), 'babyai_status_high', 'Çox'),
   // `color: '#b3261e', bg: 'rgba(179, 38, 30, 0.12)'` (TrackerAIInsight.tsx:15)
-  'watch': _Status((_) => const Color(0xFFB3261E), const Color(0x1FB3261E), 'babyai_status_watch', 'Diqqət'),
+  'watch': _Status((_) => const V4Auto(0xFFB3261E), const V4Auto(0x1FB3261E), 'babyai_status_watch', 'Diqqət'),
 };
 
 class TrackerAIInsight extends ConsumerWidget {
@@ -60,7 +60,7 @@ class TrackerAIInsight extends ConsumerWidget {
             onTap: tap,
             child: Row(children: [
               api.limitReached
-                  ? const AIcon(AIcons.crown, size: 13, color: Color(0xFFB8860B))
+                  ? const AIcon(AIcons.crown, size: 13, color: V4Auto(0xFFB8860B))
                   : AIcon(AIcons.sparkles, size: 14, color: t.coralText),
               const SizedBox(width: 8),
               Expanded(

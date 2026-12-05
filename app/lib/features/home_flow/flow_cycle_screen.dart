@@ -84,9 +84,9 @@ class _FlowCycleScreenState extends ConsumerState<FlowCycleScreen> {
     final tabs = section(
       FlowSegmented<FlowCycleTab>(
         label: trInline('flow_cycle_screen.dart', 'Bölmələr'),
-        background: const Color(0xBFFFFFFF),
+        background: const V4Auto(0xBFFFFFFF),
         selBg: V4.primary,
-        selFg: V4.white,
+        selFg: V4.onPrimary,
         fg: V4.ink,
         fontSize: 13,
         items: [

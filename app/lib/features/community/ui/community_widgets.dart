@@ -36,7 +36,7 @@ class CommunityCountBadge extends StatelessWidget {
           height: 18,
           padding: const EdgeInsets.symmetric(horizontal: 4),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: const Color(0xFFD74757), borderRadius: BorderRadius.circular(999)), // anacan-design.css literal
+          decoration: BoxDecoration(color: const V4Auto(0xFFD74757), borderRadius: BorderRadius.circular(999)), // anacan-design.css literal
           child: Text(text, style: px(10, weight: FontWeight.w800, color: const Color(0xFFFFFFFF), height: 1)),
         ),
       );

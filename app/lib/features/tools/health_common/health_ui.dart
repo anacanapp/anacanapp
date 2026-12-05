@@ -292,7 +292,7 @@ class AAlertCard extends StatelessWidget {
   }
 
   /// `.a-alert-eyebrow` (11/800, 0.06em, upper-case, `#c23c56` literal, 8 below).
-  static TextStyle eyebrow(BuildContext context) => px(11, weight: FontWeight.w800, color: const Color(0xFFC23C56), ls: 0.06);
+  static TextStyle eyebrow(BuildContext context) => px(11, weight: FontWeight.w800, color: const V4Auto(0xFFC23C56), ls: 0.06);
 
   /// `.a-alert-headline.a-heading` (21px, `--a-alert-ink`, 8 below).
   static TextStyle headline(BuildContext context) => context.aText.heading(px(21, color: context.a.alertInk, height: 1.25));

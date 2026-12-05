@@ -395,9 +395,9 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                               child: Container(
                                 width: 40,
                                 height: 40,
-                                decoration: const BoxDecoration(color: Color(0xE6FFFFFF), shape: BoxShape.circle),
+                                decoration: const BoxDecoration(color: V4Auto(0xE6FFFFFF), shape: BoxShape.circle),
                                 alignment: Alignment.center,
-                                child: const Padding(padding: EdgeInsetsDirectional.only(start: 2), child: AIcon(AIcons.play, size: 20, color: Color(0xFF333333))),
+                                child: const Padding(padding: EdgeInsetsDirectional.only(start: 2), child: AIcon(AIcons.play, size: 20, color: V4Auto(0xFF333333))),
                               ),
                             )
                           else

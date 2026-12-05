@@ -236,7 +236,7 @@ class _ToolIntro extends StatelessWidget {
       constraints: const BoxConstraints(minHeight: 44),
       padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
       decoration: BoxDecoration(
-        color: AV4.dark(context) ? a.surfaceSoft : const Color(0xBFFFFFFF),
+        color: AV4.dark(context) ? a.surfaceSoft : const V4Auto(0xBFFFFFFF),
         borderRadius: BorderRadius.circular(20),
       ),
       child: Row(

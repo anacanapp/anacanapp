@@ -46,11 +46,11 @@ const _icPhone =
 
 /// The artboard's mood tiles by level value (1 Çox pis … 5 Əla): tile tint, face colour and mouth path.
 const Map<num, ({Color bg, Color fg, String mouth})> _moodPalette = {
-  1: (bg: Color(0xFFFFE4E6), fg: Color(0xFFC4262E), mouth: 'M10.5 22.5q5.5-5 11 0'),
-  2: (bg: Color(0xFFFFF1DE), fg: Color(0xFF9A5A00), mouth: 'M11.5 21.5q4.5-3 9 0'),
-  3: (bg: Color(0xFFFFF7D6), fg: Color(0xFF8A6A00), mouth: 'M11.5 20.5h9'),
-  4: (bg: Color(0xFFE6F5EA), fg: Color(0xFF2F7A45), mouth: 'M11.5 19.5q4.5 3.5 9 0'),
-  5: (bg: Color(0xFFE3F2FC), fg: Color(0xFF1F5E8C), mouth: 'M10.5 18.5q5.5 6 11 0'),
+  1: (bg: V4Auto(0xFFFFE4E6), fg: V4Auto(0xFFC4262E), mouth: 'M10.5 22.5q5.5-5 11 0'),
+  2: (bg: V4Auto(0xFFFFF1DE), fg: V4Auto(0xFF9A5A00), mouth: 'M11.5 21.5q4.5-3 9 0'),
+  3: (bg: V4Auto(0xFFFFF7D6), fg: V4Auto(0xFF8A6A00), mouth: 'M11.5 20.5h9'),
+  4: (bg: V4Auto(0xFFE6F5EA), fg: V4Auto(0xFF2F7A45), mouth: 'M11.5 19.5q4.5 3.5 9 0'),
+  5: (bg: V4Auto(0xFFE3F2FC), fg: V4Auto(0xFF1F5E8C), mouth: 'M10.5 18.5q5.5 6 11 0'),
 };
 
 /// The artboard's note field: `radius 20; border 1px #EFE5E6; #FBF7F6; padding 14 16; 14px`, placeholder #8A7B80.
@@ -69,9 +69,9 @@ class _V4TextArea extends StatelessWidget {
         height: 84,
         padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
         decoration: BoxDecoration(
-          color: const Color(0xFFFBF7F6),
+          color: const V4Auto(0xFFFBF7F6),
           borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: const Color(0xFFEFE5E6)),
+          border: Border.all(color: const V4Auto(0xFFEFE5E6)),
         ),
         child: TextField(
           key: fieldKey,
@@ -133,11 +133,11 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
 
   // Fallback mood colours mapped to the anacan palette (MentalHealthTracker.tsx literals).
   (Color, Color)? _fallbackColors(num value, ATokens a) => switch (value) {
-    1 => (const Color(0xFFFF8AA4), a.pink1),
+    1 => (const V4Auto(0xFFFF8AA4), a.pink1),
     2 => (a.peach2, a.peach1),
-    3 => (const Color(0xFFFFC94D), a.yellow1),
-    4 => (const Color(0xFF8FD19E), a.green1),
-    5 => (const Color(0xFF63BD8B), a.green1),
+    3 => (const V4Auto(0xFFFFC94D), a.yellow1),
+    4 => (const V4Auto(0xFF8FD19E), a.green1),
+    5 => (const V4Auto(0xFF63BD8B), a.green1),
     _ => null,
   };
 
@@ -303,14 +303,14 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
                     crossAxisAlignment: CrossAxisAlignment.stretch,
                     children: [
                       Expanded(
-                        child: stat(const Color(0xFFE6F5EA), V4.greenInk, const Color(0xFF1F5C32), _icNote, '${checkins.length}', tr('untranslated_qeyd_z0999u', 'Qeyd')),
+                        child: stat(const V4Auto(0xFFE6F5EA), V4.greenInk, const V4Auto(0xFF1F5C32), _icNote, '${checkins.length}', tr('untranslated_qeyd_z0999u', 'Qeyd')),
                       ),
                       const SizedBox(width: 10),
                       Expanded(
                         child: stat(
                           V4.blueTint,
                           V4.blueInk,
-                          const Color(0xFF164A70),
+                          const V4Auto(0xFF164A70),
                           _icActivity,
                           moodTrend != null ? moodTrend.toStringAsFixed(1) : '—',
                           tr('untranslated_ortalama_qxgps6', 'Ortalama'),
@@ -319,7 +319,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
                       const SizedBox(width: 10),
                       Expanded(
                         child: stat(
-                          const Color(0xFFEFE9FD),
+                          const V4Auto(0xFFEFE9FD),
                           V4.lavInk,
                           V4.lavDeep,
                           _icCalendar,
@@ -403,7 +403,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
                       Expanded(
                         child: _actionCard(
                           _icCheck,
-                          const Color(0xFFEFE9FD),
+                          const V4Auto(0xFFEFE9FD),
                           V4.lavInk,
                           tr('mentalhealthtracker_epds_testi_3c7a2d', 'EPDS Testi'),
                           tr('mentalhealthtracker_depressiya_riski_qiymetlendirme_2729fe', 'Depressiya riski qiymətləndirmə'),
@@ -435,7 +435,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
                               decoration: BoxDecoration(border: i > 0 ? const Border(top: BorderSide(color: V4.line)) : null),
                               child: Row(
                                 children: [
-                                  const V4IconTile(svg: _icCheck, size: 40, radius: 14, tint: Color(0xFFEFE9FD), ink: V4.lavInk, iconSize: 19),
+                                  const V4IconTile(svg: _icCheck, size: 40, radius: 14, tint: V4Auto(0xFFEFE9FD), ink: V4.lavInk, iconSize: 19),
                                   const SizedBox(width: 12),
                                   Expanded(
                                     child: Column(
@@ -497,7 +497,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
     return Container(
       key: const ValueKey('mh-disclaimer'),
       padding: const EdgeInsets.fromLTRB(14, 6, 6, 6),
-      decoration: BoxDecoration(color: const Color(0xBFFFFFFF), borderRadius: BorderRadius.circular(20)),
+      decoration: BoxDecoration(color: const V4Auto(0xBFFFFFFF), borderRadius: BorderRadius.circular(20)),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
@@ -551,7 +551,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
                 TextSpan(text: ' ${trInline('MentalHealthTracker.dart', 'Tək deyilsən.')}'),
               ],
             ),
-            style: V4.t(13, color: const Color(0xFF5E2328), height: 1.4),
+            style: V4.t(13, color: const V4Auto(0xFF5E2328), height: 1.4),
           ),
         ),
         const SizedBox(width: 12),
@@ -615,7 +615,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
           if (todayCheckin != null)
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
-              decoration: BoxDecoration(color: (level == null ? null : _moodPalette[level.value]?.bg) ?? const Color(0xFFE6F5EA), borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: (level == null ? null : _moodPalette[level.value]?.bg) ?? const V4Auto(0xFFE6F5EA), borderRadius: BorderRadius.circular(20)),
               child: Column(
                 children: [
                   if (level != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: _face(level, 56)),
@@ -755,7 +755,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
             Container(
               margin: const EdgeInsets.only(top: 16),
               padding: const EdgeInsets.all(16),
-              decoration: BoxDecoration(color: const Color(0xFFE6F5EA), borderRadius: BorderRadius.circular(20)),
+              decoration: BoxDecoration(color: const V4Auto(0xFFE6F5EA), borderRadius: BorderRadius.circular(20)),
               child: Column(
                 children: [
                   Padding(
@@ -821,8 +821,8 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text('${r['name'] ?? ''}', style: V4.t(15, weight: FontWeight.w600, color: const Color(0xFF5E2328), height: 1.4)),
-                if (r['description'] is String) Text(r['description'] as String, style: V4.t(12, color: const Color(0xFF7A3A40), height: 1.4)),
+                Text('${r['name'] ?? ''}', style: V4.t(15, weight: FontWeight.w600, color: const V4Auto(0xFF5E2328), height: 1.4)),
+                if (r['description'] is String) Text(r['description'] as String, style: V4.t(12, color: const V4Auto(0xFF7A3A40), height: 1.4)),
               ],
             ),
           ),
@@ -831,7 +831,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
             V4PillButton(
               expand: false,
               label: phone,
-              leading: const V4Svg(_icPhone, size: 14, color: V4.white),
+              leading: const V4Svg(_icPhone, size: 14, color: V4.onPrimary),
               height: 44,
               fontSize: 13,
               onTap: () => _call(phone),
@@ -1405,9 +1405,9 @@ class _BreathingDialogState extends ConsumerState<_BreathingDialog> {
                       shape: BoxShape.circle,
                       // MentalHealthTracker.tsx literals: inhale #63bd8b, hold #63acdf, exhale var(--a-peach-2)
                       color: _phase == 'inhale'
-                          ? const Color(0xFF63BD8B)
+                          ? const V4Auto(0xFF63BD8B)
                           : _phase == 'hold'
-                          ? const Color(0xFF63ACDF)
+                          ? const V4Auto(0xFF63ACDF)
                           : a.peach2,
                       boxShadow: const [
                         BoxShadow(color: Color(0x1A000000), offset: Offset(0, 20), blurRadius: 25, spreadRadius: -5),

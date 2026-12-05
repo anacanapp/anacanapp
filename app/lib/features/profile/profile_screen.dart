@@ -345,7 +345,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
                 child: Container(
                   height: 52,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(26)),
+                  decoration: BoxDecoration(color: const V4Auto(0xB3FFFFFF), borderRadius: BorderRadius.circular(26)),
                   child: Text(tr('profilescreen_cixis_c2de5c', 'Çıxış'), style: V4.t(14, weight: FontWeight.w600, color: V4.primaryText, height: 1)),
                 ),
               ),
@@ -373,7 +373,7 @@ const String _gearSvg = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1
     '1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/>';
 
 /// `0 6px 18px rgba(196,38,46,.06)`: the white list / child / partner cards.
-final List<BoxShadow> _softShadow = [v4Shadow(6, 18, const Color(0x0FC4262E))];
+final List<BoxShadow> _softShadow = [v4Shadow(6, 18, const V4Auto(0x0FC4262E))];
 
 String _initial(String name) {
   final t = name.trim();
@@ -450,7 +450,7 @@ class _V4User extends StatelessWidget {
           decoration: const BoxDecoration(
             color: V4.white,
             shape: BoxShape.circle,
-            boxShadow: <BoxShadow>[BoxShadow(color: Color(0x99FFFFFF), spreadRadius: 4)],
+            boxShadow: <BoxShadow>[BoxShadow(color: V4Auto(0x99FFFFFF), spreadRadius: 4)],
           ),
           child: hasPhoto
               ? SizedBox.expand(child: avatarBuilder(avatarUrl!))
@@ -502,8 +502,8 @@ class _V4QaygiCash extends StatelessWidget {
       padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(28),
-        gradient: V4.linear(140, const <Color>[Color(0xFFFFFFFF), Color(0xFFFFE3E4), Color(0xFFF9C4C7)], const <double>[0, 0.55, 1]),
-        boxShadow: <BoxShadow>[v4Shadow(10, 28, const Color(0x1AD93A40))],
+        gradient: V4.linear(140, const <Color>[V4.surface, V4Auto(0xFFFFE3E4), V4Auto(0xFFF9C4C7)], const <double>[0, 0.55, 1]),
+        boxShadow: <BoxShadow>[v4Shadow(10, 28, const V4Auto(0x1AD93A40))],
       ),
       child: Row(children: <Widget>[
         Container(
@@ -527,7 +527,7 @@ class _V4QaygiCash extends StatelessWidget {
           label: trInline('profile_screen.dart', 'Tarixçə'),
           onTap: onOpen,
           bg: V4.primary,
-          fg: V4.white,
+          fg: V4.onPrimary,
         ),
       ]),
     );
@@ -604,7 +604,7 @@ class _V4Children extends ConsumerWidget {
                 padding: const EdgeInsets.symmetric(horizontal: 10),
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: V4.greenTint, borderRadius: BorderRadius.circular(13)),
-                child: Text(trInline('profile_screen.dart', 'Aktiv'), style: V4.t(11, weight: FontWeight.w600, color: const Color(0xFF1F5C32), height: 1)),
+                child: Text(trInline('profile_screen.dart', 'Aktiv'), style: V4.t(11, weight: FontWeight.w600, color: const V4Auto(0xFF1F5C32), height: 1)),
               ),
             ],
           ]),
@@ -675,7 +675,7 @@ class _V4PartnerCard extends StatelessWidget {
               width: 48,
               height: 48,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: Color(0xFFDFF0FB), shape: BoxShape.circle),
+              decoration: const BoxDecoration(color: V4Auto(0xFFDFF0FB), shape: BoxShape.circle),
               child: const AIcon(AIcons.heart, size: 20, color: V4.blueInk, strokeWidth: 1.8),
             ),
             const SizedBox(width: 12),
@@ -692,7 +692,7 @@ class _V4PartnerCard extends StatelessWidget {
             V4RoundButton(
               key: const ValueKey<String>('partner-info'),
               size: 36,
-              color: const Color(0xFFF6EFEE),
+              color: const V4Auto(0xFFF6EFEE),
               semanticLabel: tr('profilescreen_partnyor_neler_gore_ve_ede_biler_3fa7fa', 'Partnyor nələr görə və edə bilər?'),
               onTap: onInfo,
               child: const AIcon(AIcons.info, size: 17, color: V4.soft3, strokeWidth: 1.8),
@@ -703,13 +703,13 @@ class _V4PartnerCard extends StatelessWidget {
             height: 48,
             padding: const EdgeInsets.symmetric(horizontal: 12),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: const Color(0xFFF6EFEE), borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(color: const V4Auto(0xFFF6EFEE), borderRadius: BorderRadius.circular(16)),
             child: codeText,
           ),
           const SizedBox(height: 12),
           if (isPremium)
             Row(children: <Widget>[
-              Expanded(child: _Pill(key: const ValueKey<String>('partner-code-copy'), label: trInline('profile_screen.dart', 'Kopyala'), onTap: onCopy, bg: const Color(0xFFDFF0FB), fg: const Color(0xFF1F4E86), expand: true)),
+              Expanded(child: _Pill(key: const ValueKey<String>('partner-code-copy'), label: trInline('profile_screen.dart', 'Kopyala'), onTap: onCopy, bg: const V4Auto(0xFFDFF0FB), fg: const V4Auto(0xFF1F4E86), expand: true)),
               const SizedBox(width: 8),
               Expanded(child: _Pill(key: const ValueKey<String>('partner-code-share'), label: trInline('profile_screen.dart', 'Paylaş'), onTap: onShare, bg: V4.lavTint, fg: V4.lavDeep, expand: true)),
               const SizedBox(width: 8),
@@ -764,7 +764,7 @@ class _V4Menu extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const line = BorderSide(color: Color(0xFFF4ECEC));
+    const line = BorderSide(color: V4Auto(0xFFF4ECEC));
     final children = <Widget>[
       for (var i = 0; i < rows.length; i++)
         Semantics(
@@ -782,7 +782,7 @@ class _V4Menu extends StatelessWidget {
                   width: compact ? 30 : 36,
                   height: compact ? 30 : 36,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: const Color(0xFFF6EFEE), borderRadius: BorderRadius.circular(compact ? 10 : 12)),
+                  decoration: BoxDecoration(color: const V4Auto(0xFFF6EFEE), borderRadius: BorderRadius.circular(compact ? 10 : 12)),
                   child: rows[i].svg != null
                       ? V4Svg(rows[i].svg!, size: compact ? 15 : 18, color: V4.soft3, strokeWidth: 1.8)
                       : AIcon(rows[i].icon, size: compact ? 15 : 18, color: V4.soft3, strokeWidth: 1.8),
@@ -801,7 +801,7 @@ class _V4Menu extends StatelessWidget {
                   ),
                 ],
                 const SizedBox(width: 12),
-                AIcon(AIcons.chevronRight, size: 16, color: const Color(0xFFA99A9E), strokeWidth: 1.8, mirrorInRtl: true),
+                AIcon(AIcons.chevronRight, size: 16, color: const V4Auto(0xFFA99A9E), strokeWidth: 1.8, mirrorInRtl: true),
               ]),
             ),
           ),
@@ -842,7 +842,7 @@ class _V4SwitchRow extends StatelessWidget {
           width: 36,
           height: 36,
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: const Color(0xFFF6EFEE), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: const V4Auto(0xFFF6EFEE), borderRadius: BorderRadius.circular(12)),
           child: const V4Svg(_bellPath, size: 18, color: V4.soft3, strokeWidth: 1.8),
         ),
         const SizedBox(width: 12),
@@ -860,7 +860,7 @@ class _V4SwitchRow extends StatelessWidget {
               height: 32,
               padding: const EdgeInsets.all(3),
               alignment: value ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-              decoration: BoxDecoration(color: value ? V4.primary : const Color(0xFFD9C9CC), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: value ? V4.primary : const V4Auto(0xFFD9C9CC), borderRadius: BorderRadius.circular(16)),
               child: Container(
                 width: 26,
                 height: 26,

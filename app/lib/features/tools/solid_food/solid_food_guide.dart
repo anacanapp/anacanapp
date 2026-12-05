@@ -28,11 +28,11 @@ final solidFoodRecipesSlotProvider = Provider<SolidFoodRecipesBuilder?>((ref) =>
 
 // .sfg-tag-* literals (solid-food-guide.css)
 const Map<String, (Color, Color)> _tagColors = {
-  'iron': (Color(0xFFFDE3E1), Color(0xFFB3373D)),
-  'ca': (Color(0xFFE3EEFC), Color(0xFF2F5D9A)),
-  'omega': (Color(0xFFDFF3EE), Color(0xFF23735D)),
-  'c': (Color(0xFFFFF1D2), Color(0xFF946200)),
-  'allergen': (Color(0xFFF1E6FB), Color(0xFF6B3FA0)),
+  'iron': (V4Auto(0xFFFDE3E1), V4Auto(0xFFB3373D)),
+  'ca': (V4Auto(0xFFE3EEFC), V4Auto(0xFF2F5D9A)),
+  'omega': (V4Auto(0xFFDFF3EE), V4Auto(0xFF23735D)),
+  'c': (V4Auto(0xFFFFF1D2), V4Auto(0xFF946200)),
+  'allergen': (V4Auto(0xFFF1E6FB), V4Auto(0xFF6B3FA0)),
 };
 
 const List<String> _tabs = ['stage', 'balance', 'rules', 'foods', 'recipes'];
@@ -150,19 +150,19 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
         ]);
     Widget until(String s) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-          decoration: BoxDecoration(color: const Color(0xFFF6EFEE), borderRadius: BorderRadius.circular(12)),
+          decoration: BoxDecoration(color: const V4Auto(0xFFF6EFEE), borderRadius: BorderRadius.circular(12)),
           child: Text(s, maxLines: 1, style: V4.t(11, weight: FontWeight.w600, color: V4.body, height: 1.5)),
         );
-    final plateColors = [V4.primary, const Color(0xFFFFC94D), V4.green2];
+    final plateColors = [V4.primary, const V4Auto(0xFFFFC94D), V4.green2];
 
     final myStageId = months == null ? null : stageFor(months).id;
     final myStageLabel = myStageId == null ? null : '${stageTexts.firstWhere((x) => x['id'] == myStageId, orElse: () => const {'label': ''})['label']}';
     // Fact tiles of the stage card: label, icon, tint (artboard ElaveQida.dc.html).
     const factMeta = [
       ('fact_milk', 'M8 2h8M9 2v3l-2 4v11a2 2 0 0 0 2 2h6a2 2 0 0 0 2-2V9l-2-4V2M7 13h10', V4.blueTint, V4.blueInk),
-      ('fact_meals', 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7', Color(0xFFFFF1DE), Color(0xFF9A5A00)),
-      ('fact_portion', 'M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9zM7 21h10', Color(0xFFE6F5EA), V4.greenInk),
-      ('fact_texture', 'M4 14c2-3 4-3 6 0s4 3 6 0 4-3 4-3M4 8c2-3 4-3 6 0s4 3 6 0 4-3 4-3M4 20c2-3 4-3 6 0s4 3 6 0', Color(0xFFEFE9FD), V4.lavInk),
+      ('fact_meals', 'M3 2v7c0 1.1.9 2 2 2h4a2 2 0 0 0 2-2V2M7 2v20M21 15V2a5 5 0 0 0-5 5v6c0 1.1.9 2 2 2h3v7', V4Auto(0xFFFFF1DE), V4Auto(0xFF9A5A00)),
+      ('fact_portion', 'M12 21a9 9 0 0 0 9-9H3a9 9 0 0 0 9 9zM7 21h10', V4Auto(0xFFE6F5EA), V4.greenInk),
+      ('fact_texture', 'M4 14c2-3 4-3 6 0s4 3 6 0 4-3 4-3M4 8c2-3 4-3 6 0s4 3 6 0 4-3 4-3M4 20c2-3 4-3 6 0s4 3 6 0', V4Auto(0xFFEFE9FD), V4.lavInk),
     ];
     const factKeys = ['milk', 'meals', 'portion', 'texture'];
 
@@ -172,7 +172,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
         padding: const EdgeInsets.only(top: 16),
         child: Container(
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(26)),
+          decoration: BoxDecoration(color: const V4Auto(0xB3FFFFFF), borderRadius: BorderRadius.circular(26)),
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
             child: Row(children: [
@@ -189,7 +189,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                     fontSize: 13,
                     padding: 14,
                     onTap: () => setState(() => _stageId = '${stageTexts[i]['id']}'),
-                    dot: stageTexts[i]['id'] == myStageId ? (stageTexts[i]['id'] == _stageId ? V4.white : V4.primary) : null,
+                    dot: stageTexts[i]['id'] == myStageId ? (stageTexts[i]['id'] == _stageId ? V4.onPrimary : V4.primary) : null,
                   ),
                 ),
               ],
@@ -264,7 +264,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                         decoration: BoxDecoration(
                           color: _ready.contains(i) ? V4.primary : V4.white,
                           shape: BoxShape.circle,
-                          border: Border.all(color: _ready.contains(i) ? V4.primary : const Color(0xFFD9C9CC), width: 1.5),
+                          border: Border.all(color: _ready.contains(i) ? V4.primary : const V4Auto(0xFFD9C9CC), width: 1.5),
                         ),
                         child: _ready.contains(i) ? const AIcon(AIcons.check, size: 13, color: Color(0xFFFFFFFF)) : null,
                       ),
@@ -304,7 +304,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                     width: 14,
                     child: Column(children: [
                       Container(width: 2, height: 16, color: i == 0 ? const Color(0x00FFFFFF) : V4.line),
-                      Container(width: 10, height: 10, decoration: const BoxDecoration(color: Color(0xFFFF8D89), shape: BoxShape.circle)),
+                      Container(width: 10, height: 10, decoration: const BoxDecoration(color: V4Auto(0xFFFF8D89), shape: BoxShape.circle)),
                       Expanded(child: Container(width: 2, color: i == t.sampleDay.length - 1 ? const Color(0x00FFFFFF) : V4.line)),
                     ]),
                   ),
@@ -315,7 +315,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                       padding: const EdgeInsets.symmetric(vertical: 11),
                       alignment: AlignmentDirectional.centerStart,
                       decoration: BoxDecoration(
-                        border: i == t.sampleDay.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFF4ECEC))),
+                        border: i == t.sampleDay.length - 1 ? null : const Border(bottom: BorderSide(color: V4Auto(0xFFF4ECEC))),
                       ),
                       child: Text('${t.sampleDay[i]['what']}', style: V4.t(14, weight: FontWeight.w500, height: 1.35)),
                     ),
@@ -425,13 +425,13 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
       Container(
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
         // .sfg-alert { background: #fde3e1; color: #9b2c31 }
-        decoration: BoxDecoration(color: const Color(0xFFFDE3E1), borderRadius: BorderRadius.circular(20)),
+        decoration: BoxDecoration(color: const V4Auto(0xFFFDE3E1), borderRadius: BorderRadius.circular(20)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const AIcon(AIcons.triangleAlert, size: 18, color: Color(0xFF9B2C31)),
+          const AIcon(AIcons.triangleAlert, size: 18, color: V4Auto(0xFF9B2C31)),
           const SizedBox(width: 10),
           Expanded(
             child: Text(fillEmergencyNumber(t.emergency, emergency),
-                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.45, color: Color(0xFF9B2C31))),
+                style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.45, color: V4Auto(0xFF9B2C31))),
           ),
         ]),
       ),
@@ -500,7 +500,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                         color: a.ink,
                         height: 1.5,
                         decoration: TextDecoration.lineThrough,
-                        decorationColor: const Color(0x80D93A40), // rgba(217, 58, 64, .5)
+                        decorationColor: const V4Auto(0x80D93A40), // rgba(217, 58, 64, .5)
                       )),
                 ),
                 Text('${m['fact']}', style: meta),
@@ -586,11 +586,11 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                       // .sfg-lock { background: #fff3cf; color: #7a4b00 }
-                      decoration: BoxDecoration(color: const Color(0xFFFFF3CF), borderRadius: BorderRadius.circular(999)),
+                      decoration: BoxDecoration(color: const V4Auto(0xFFFFF3CF), borderRadius: BorderRadius.circular(999)),
                       child: const Row(mainAxisSize: MainAxisSize.min, children: [
-                        AIcon(AIcons.lock, size: 12, color: Color(0xFF7A4B00)),
+                        AIcon(AIcons.lock, size: 12, color: V4Auto(0xFF7A4B00)),
                         SizedBox(width: 4),
-                        Text('Premium', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: Color(0xFF7A4B00), height: 1.5)),
+                        Text('Premium', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: V4Auto(0xFF7A4B00), height: 1.5)),
                       ]),
                     )
                   else
@@ -610,10 +610,10 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
           // .sfg-premium { background: linear-gradient(135deg, #fff3cf, #ffe2d6); color: #7a4b00 }
           decoration: BoxDecoration(
             borderRadius: BorderRadius.circular(24),
-            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFF3CF), Color(0xFFFFE2D6)]),
+            gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [V4Auto(0xFFFFF3CF), V4Auto(0xFFFFE2D6)]),
           ),
           child: Row(children: [
-            const AIcon(AIcons.crown, size: 18, color: Color(0xFF7A4B00)),
+            const AIcon(AIcons.crown, size: 18, color: V4Auto(0xFF7A4B00)),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -625,7 +625,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
               ]),
             ),
             const SizedBox(width: 12),
-            const AIcon(AIcons.chevronRight, size: 16, color: Color(0xFF7A4B00), mirrorInRtl: true),
+            const AIcon(AIcons.chevronRight, size: 16, color: V4Auto(0xFF7A4B00), mirrorInRtl: true),
           ]),
         ),
       ),

@@ -339,7 +339,7 @@ class _WalletCard extends StatelessWidget {
   Widget build(BuildContext context) {
     Widget pill(String text, {AIconData? icon}) => Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-      decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: const V4Auto(0x33FFFFFF), borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -363,7 +363,7 @@ class _WalletCard extends StatelessWidget {
             // .qc-pill.solid { color: #d93a40 } (qaygicash.css literal)
             child: Text(
               qt('qc_spend'),
-              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: Color(0xFFD93A40)),
+              style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: V4Auto(0xFFD93A40)),
             ),
           ),
         ),

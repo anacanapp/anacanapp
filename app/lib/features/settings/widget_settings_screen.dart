@@ -289,10 +289,10 @@ class WidgetPreview extends StatelessWidget {
   final WidgetSettings settings;
   final bool bump;
 
-  static const Color _ink = Color(0xFF333333);
-  static const Color _berry = Color(0xFFB22255);
-  static const Color _muted = Color(0xFF8C8177);
-  static const Color _coral = Color(0xFFFF5A5F);
+  static const Color _ink = V4Auto(0xFF333333);
+  static const Color _berry = V4Auto(0xFFB22255);
+  static const Color _muted = V4Auto(0xFF8C8177);
+  static const Color _coral = V4Auto(0xFFFF5A5F);
   static const Color _white = Color(0xFFFFFFFF);
 
   @override
@@ -300,8 +300,8 @@ class WidgetPreview extends StatelessWidget {
     TextStyle st(double size, {FontWeight w = FontWeight.w400, Color color = _ink, double h = 1.5}) => TextStyle(fontSize: size, fontWeight: w, color: color, height: h);
     final card = BoxDecoration(
       borderRadius: BorderRadius.circular(24),
-      boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x8CD96C4A), offset: Offset(0, 12), blurRadius: 28, spreadRadius: -14)],
-      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[Color(0xFFFFFFFF), Color(0xFFFFE9E3)]),
+      boxShadow: const <BoxShadow>[BoxShadow(color: V4Auto(0x8CD96C4A), offset: Offset(0, 12), blurRadius: 28, spreadRadius: -14)],
+      gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[V4.surface, V4Auto(0xFFFFE9E3)]),
     );
     final title = bump ? t('pregnancy_week').replaceAll('{w}', '24').replaceAll('{d}', '3') : t('baby_months').replaceAll('{m}', '3').replaceAll('{d}', '12');
     if (size == 'lock') {
@@ -310,18 +310,18 @@ class WidgetPreview extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 22),
         decoration: BoxDecoration(
           borderRadius: BorderRadius.circular(26),
-          gradient: const LinearGradient(begin: Alignment(-0.17, -1), end: Alignment(0.17, 1), colors: <Color>[Color(0xFFF7A99B), Color(0xFFD58FBD), Color(0xFF7D74C9)], stops: <double>[0, 0.55, 1]),
+          gradient: const LinearGradient(begin: Alignment(-0.17, -1), end: Alignment(0.17, 1), colors: <Color>[V4Auto(0xFFF7A99B), V4Auto(0xFFD58FBD), V4Auto(0xFF7D74C9)], stops: <double>[0, 0.55, 1]),
         ),
         child: Column(children: <Widget>[
           Text('14:10', style: st(54, w: FontWeight.w600, color: _white, h: 1)),
           const SizedBox(height: 12),
           Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-            Container(width: 62, height: 62, alignment: Alignment.center, decoration: const BoxDecoration(color: Color(0x40FFFFFF), shape: BoxShape.circle), child: Text(bump ? '🌽' : '🌙', style: const TextStyle(fontSize: 24))),
+            Container(width: 62, height: 62, alignment: Alignment.center, decoration: const BoxDecoration(color: V4Auto(0x40FFFFFF), shape: BoxShape.circle), child: Text(bump ? '🌽' : '🌙', style: const TextStyle(fontSize: 24))),
             const SizedBox(width: 10),
             Container(
               width: 150,
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-              decoration: BoxDecoration(color: const Color(0x40FFFFFF), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: const V4Auto(0x40FFFFFF), borderRadius: BorderRadius.circular(16)),
               child: DefaultTextStyle.merge(
                 style: st(12, color: _white, h: 1.3),
                 child: settings.privacy
@@ -381,7 +381,7 @@ class WidgetPreview extends StatelessWidget {
       decoration: card,
       child: VGap(gap: 8, children: <Widget>[
         Row(children: <Widget>[
-          Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: const Color(0xFFFFDCDD), borderRadius: BorderRadius.circular(12)), child: const Text('👶', style: TextStyle(fontSize: 20))),
+          Container(width: 36, height: 36, alignment: Alignment.center, decoration: BoxDecoration(color: const V4Auto(0xFFFFDCDD), borderRadius: BorderRadius.circular(12)), child: const Text('👶', style: TextStyle(fontSize: 20))),
           const SizedBox(width: 10),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
@@ -397,9 +397,9 @@ class WidgetPreview extends StatelessWidget {
             ),
         ]),
         Row(children: <Widget>[
-          stat('🍼 ${t('last_feed').toUpperCase()}', const Color(0xFFDDF3E3), const Color(0xFF1C7A4D), settings.showFeed ? t('hours_minutes').replaceAll('{h}', '1').replaceAll('{m}', '40') : '—', settings.showFeed ? t('sides.left') : ''),
+          stat('🍼 ${t('last_feed').toUpperCase()}', const V4Auto(0xFFDDF3E3), const V4Auto(0xFF1C7A4D), settings.showFeed ? t('hours_minutes').replaceAll('{h}', '1').replaceAll('{m}', '40') : '—', settings.showFeed ? t('sides.left') : ''),
           const SizedBox(width: 8),
-          stat('🌙 ${t('next_nap').toUpperCase()}', const Color(0xFFE9DDFC), const Color(0xFF5B3AA5), settings.showNap ? '14:35' : '—', settings.showNap ? '14:35–14:55' : ''),
+          stat('🌙 ${t('next_nap').toUpperCase()}', const V4Auto(0xFFE9DDFC), const V4Auto(0xFF5B3AA5), settings.showNap ? '14:35' : '—', settings.showNap ? '14:35–14:55' : ''),
         ]),
         if (size == 'large')
           Container(
@@ -421,9 +421,9 @@ class WidgetPreview extends StatelessWidget {
           Row(children: <Widget>[
             action('🍼 ${t('btn_feed')}', _coral, _white),
             const SizedBox(width: 6),
-            action('😴 ${t('btn_sleep')}', const Color(0xFF7C5CD6), _white),
+            action('😴 ${t('btn_sleep')}', const V4Auto(0xFF7C5CD6), _white),
             const SizedBox(width: 6),
-            action('🧷 ${t('btn_diaper')}', const Color(0xFFFFE7E1), const Color(0xFF7C2726)),
+            action('🧷 ${t('btn_diaper')}', const V4Auto(0xFFFFE7E1), const V4Auto(0xFF7C2726)),
           ]),
       ]),
     );

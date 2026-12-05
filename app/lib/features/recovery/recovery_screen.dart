@@ -31,7 +31,7 @@ import 'recovery_data.dart';
 const List<String> _moodEmoji = ['😢', '😟', '😐', '🙂', '😊'];
 
 /// RecoveryScreen inline pain colours.
-Color _painColor(int n) => n <= 3 ? const Color(0xFF63BD8B) : (n <= 6 ? const Color(0xFFF59F00) : const Color(0xFFE03131));
+Color _painColor(int n) => n <= 3 ? const V4Auto(0xFF63BD8B) : (n <= 6 ? const V4Auto(0xFFF59F00) : const V4Auto(0xFFE03131));
 
 /// 'week' | 'checkin' | 'kegel' | 'signs'.
 typedef RecoveryTab = String;
@@ -414,7 +414,7 @@ class _CheckinTabState extends State<_CheckinTab> {
               label: levels[i],
               pressed: _bleeding == i,
               onTap: () => setState(() => _bleeding = i),
-              color: _bleeding == i && i == 3 ? const Color(0xFFC92A2A) : null, // RecoveryScreen inline #c92a2a
+              color: _bleeding == i && i == 3 ? const V4Auto(0xFFC92A2A) : null, // RecoveryScreen inline #c92a2a
             ),
         ]),
       ])),

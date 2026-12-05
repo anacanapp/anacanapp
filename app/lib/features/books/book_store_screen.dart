@@ -262,7 +262,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                   child: SizedBox(
                     width: 104,
                     child: Stack(children: [
-                      BookCover(book.id, width: 104, radius: 12, shadow: const [BoxShadow(color: Color(0x80501E14), offset: Offset(0, 10), blurRadius: 20, spreadRadius: -14)]),
+                      BookCover(book.id, width: 104, radius: 12, shadow: const [BoxShadow(color: V4Auto(0x80501E14), offset: Offset(0, 10), blurRadius: 20, spreadRadius: -14)]),
                       if (ownedSet.contains(book.id) || _cart.contains(book.id))
                         Positioned(left: 6, bottom: 6, child: _Flag(text: ownedSet.contains(book.id) ? t('owned') : t('added'), own: ownedSet.contains(book.id))),
                     ]),
@@ -508,7 +508,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                           id,
                           width: 78,
                           radius: 10,
-                          border: Border.all(color: const Color(0xB3FFFFFF), width: 2),
+                          border: Border.all(color: const V4Auto(0xB3FFFFFF), width: 2),
                           shadow: const [BoxShadow(color: Color(0x8C3C0A0A), offset: Offset(0, 14), blurRadius: 26, spreadRadius: -12)],
                         ),
                       ),
@@ -545,7 +545,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                     for (final key in const ['benefit_1', 'benefit_2', 'benefit_3'])
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(color: dark ? a.surfaceSoft : const Color(0xE6FFFFFF), borderRadius: BorderRadius.circular(999)),
+                        decoration: BoxDecoration(color: dark ? a.surfaceSoft : const V4Auto(0xE6FFFFFF), borderRadius: BorderRadius.circular(999)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           AIcon(AIcons.check, size: 12, color: a.coralText),
                           const SizedBox(width: 4),
@@ -595,7 +595,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
           child: Container(
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             // .bk-tier.best em: #1C7A4D
-            decoration: BoxDecoration(color: best ? const Color(0xFF1C7A4D) : a.coral, borderRadius: BorderRadius.circular(999)),
+            decoration: BoxDecoration(color: best ? const V4Auto(0xFF1C7A4D) : a.coral, borderRadius: BorderRadius.circular(999)),
             child: Text(hot ? t('popular') : t('best'), softWrap: false, style: px(9.5, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
           ),
         ),
@@ -731,7 +731,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
               width: 40,
               height: 40,
               alignment: Alignment.center,
-              decoration: const BoxDecoration(color: Color(0x33FFFFFF), shape: BoxShape.circle),
+              decoration: const BoxDecoration(color: V4Auto(0x33FFFFFF), shape: BoxShape.circle),
               child: Text('${_cart.length}', style: AV4.text(16, weight: FontWeight.w600, color: white)),
             ),
             const SizedBox(width: 12),
@@ -991,7 +991,7 @@ class _Flag extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       // .bk-flag.own: --a-green-ink (dark: #1C7A4D)
-      decoration: BoxDecoration(color: own ? (context.tokens.isDark ? const Color(0xFF1C7A4D) : a.greenInk) : a.coral, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: own ? (context.tokens.isDark ? const V4Auto(0xFF1C7A4D) : a.greenInk) : a.coral, borderRadius: BorderRadius.circular(999)),
       child: Text(text, style: px(10, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
     );
   }

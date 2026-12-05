@@ -237,7 +237,7 @@ class _PartnerCareCardState extends ConsumerState<PartnerCareCard> {
                   onTap: () => setState(() => _sosOpen = true),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   // SOS stays urgent: solid red (red-600) with white text.
-                  background: const Color(0xFFDC2626),
+                  background: const V4Auto(0xFFDC2626),
                   color: const Color(0xFFFFFFFF),
                   weight: FontWeight.w800,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [

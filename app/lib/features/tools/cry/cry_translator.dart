@@ -576,7 +576,7 @@ class CryTranslatorState extends ConsumerState<CryTranslator> with WidgetsBindin
                   child: Container(
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      border: Border.all(color: const Color(0x59FFFFFF), width: 4),
+                      border: Border.all(color: const V4Auto(0x59FFFFFF), width: 4),
                     ),
                   ),
                 ),

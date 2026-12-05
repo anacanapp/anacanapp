@@ -195,8 +195,8 @@ class _Star extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // <Star size={40} strokeWidth={1.6} fill={#ffc94d | none} color={#f0a500 | --a-ink-faint} />
-    const fill = Color(0xFFFFC94D); // FeedbackSheet.tsx literal
-    const stroke = Color(0xFFF0A500); // FeedbackSheet.tsx literal
+    const fill = V4Auto(0xFFFFC94D); // FeedbackSheet.tsx literal
+    const stroke = V4Auto(0xFFF0A500); // FeedbackSheet.tsx literal
     return SizedBox(
       width: 40,
       height: 40,

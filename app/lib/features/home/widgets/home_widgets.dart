@@ -268,16 +268,16 @@ class ASky extends StatelessWidget {
   static List<_Radial> _layers(bool dark) {
     if (dark) {
       return const [
-        _Radial(1.2, 0.85, 0.5, -0.3, [Color(0x29F69E7E), Color(0x1AF9BBA2), Color(0x00201512)], [0, 0.42, 0.78]),
-        _Radial(0.52, 0.34, 0.1, 0.04, [Color(0x0DFFFFFF), Color(0x00FFFFFF)], [0, 0.7]),
-        _Radial(0.48, 0.30, 0.9, 0.10, [Color(0x0AFFFFFF), Color(0x00FFFFFF)], [0, 0.7]),
+        _Radial(1.2, 0.85, 0.5, -0.3, [V4Auto(0x29F69E7E), V4Auto(0x1AF9BBA2), Color(0x00201512)], [0, 0.42, 0.78]),
+        _Radial(0.52, 0.34, 0.1, 0.04, [V4Auto(0x0DFFFFFF), Color(0x00FFFFFF)], [0, 0.7]),
+        _Radial(0.48, 0.30, 0.9, 0.10, [V4Auto(0x0AFFFFFF), Color(0x00FFFFFF)], [0, 0.7]),
       ];
     }
     return [
-      const _Radial(1.2, 0.85, 0.5, -0.3, [Color(0x80F69E7E), Color(0x61F9BBA2), Color(0x00FFE7E1)], [0, 0.42, 0.78]),
-      _Radial(0.52, 0.34, 0.1, 0.04, [const Color(0x8CFFFFFF), _clear(const Color(0xFFFFFFFF))], const [0, 0.7]),
-      _Radial(0.48, 0.30, 0.9, 0.10, [const Color(0x73FFFFFF), _clear(const Color(0xFFFFFFFF))], const [0, 0.7]),
-      _Radial(0.40, 0.26, 0.68, 0.02, [const Color(0x47F49476), _clear(const Color(0xFFF49476))], const [0, 0.72]),
+      const _Radial(1.2, 0.85, 0.5, -0.3, [V4Auto(0x80F69E7E), V4Auto(0x61F9BBA2), V4Auto(0x00FFE7E1)], [0, 0.42, 0.78]),
+      _Radial(0.52, 0.34, 0.1, 0.04, [const V4Auto(0x8CFFFFFF), _clear(const Color(0xFFFFFFFF))], const [0, 0.7]),
+      _Radial(0.48, 0.30, 0.9, 0.10, [const V4Auto(0x73FFFFFF), _clear(const Color(0xFFFFFFFF))], const [0, 0.7]),
+      _Radial(0.40, 0.26, 0.68, 0.02, [const V4Auto(0x47F49476), _clear(const V4Auto(0xFFF49476))], const [0, 0.72]),
     ];
   }
 
@@ -314,8 +314,8 @@ class ASky extends StatelessWidget {
                         final endPx = cl.$6 ?? (cl.$7 != null ? cl.$7! * w : null);
                         final left = startPx != null ? (rtl ? w - startPx - cl.$1 : startPx) : (rtl ? endPx! : w - endPx! - cl.$1);
                         final color = cl.$10
-                            ? (dark ? const Color(0x1AF59E80) : const Color(0x66F59E80))
-                            : (dark ? const Color(0x12FFFFFF) : const Color(0xD9FFFFFF));
+                            ? (dark ? const V4Auto(0x1AF59E80) : const V4Auto(0x66F59E80))
+                            : (dark ? const V4Auto(0x12FFFFFF) : const V4Auto(0xD9FFFFFF));
                         return Positioned(
                           left: left,
                           top: cl.$3,
@@ -363,7 +363,7 @@ class AIconBtn extends StatelessWidget {
   /// framer `whileTap={{ scale }}`.
   final double? tapScale;
 
-  static const List<BoxShadow> shadow = [BoxShadow(offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8, color: Color(0x59D96C4A))];
+  static const List<BoxShadow> shadow = [BoxShadow(offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8, color: V4Auto(0x59D96C4A))];
 
   @override
   Widget build(BuildContext context) {
@@ -603,7 +603,7 @@ class AUnreadBadge extends StatelessWidget {
       height: 15,
       padding: const EdgeInsets.symmetric(horizontal: 4),
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: const Color(0xFFE05555), borderRadius: BorderRadius.circular(999)), // Dashboard.tsx literal
+      decoration: BoxDecoration(color: const V4Auto(0xFFE05555), borderRadius: BorderRadius.circular(999)), // Dashboard.tsx literal
       child: Text(
         count > 9 ? '9+' : '$count',
         style: const TextStyle(fontSize: 8.5, fontWeight: FontWeight.w800, color: Color(0xFFFFFFFF), height: 1),

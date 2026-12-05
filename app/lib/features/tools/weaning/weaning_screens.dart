@@ -81,11 +81,11 @@ String _partnerHint(FeedType t) => wt(t == 'night' || t == 'bedtime' || t == 'na
 // v4 tints (artboard SuddenAyirma.dc.html): mint #E6F5EA/#1F5C32, amber #FFF1DE/#7A4700, red #FFE4E6/#C4262E,
 // sky #E3F2FC/#1F5E8C, premium #EFE9FD/#5B3FA8, coral #FFE7E1/#C4262E.
 ({Color? bg, Gradient? gradient, Color fg}) _tone(ATokens a, Tone tone) => switch (tone) {
-      'mint' => (bg: const Color(0xFFE6F5EA), gradient: null, fg: const Color(0xFF1F5C32)),
-      'amber' => (bg: const Color(0xFFFFF1DE), gradient: null, fg: const Color(0xFF7A4700)),
+      'mint' => (bg: const V4Auto(0xFFE6F5EA), gradient: null, fg: const V4Auto(0xFF1F5C32)),
+      'amber' => (bg: const V4Auto(0xFFFFF1DE), gradient: null, fg: const V4Auto(0xFF7A4700)),
       'red' => (bg: V4.pinkTint, gradient: null, fg: V4.primaryText),
       'sky' => (bg: V4.blueTint, gradient: null, fg: V4.blueInk),
-      'prem' => (bg: const Color(0xFFEFE9FD), gradient: null, fg: V4.lavInk),
+      'prem' => (bg: const V4Auto(0xFFEFE9FD), gradient: null, fg: V4.lavInk),
       _ => (bg: V4.coralTint, gradient: null, fg: V4.primaryText),
     };
 
@@ -129,14 +129,14 @@ class WBtn extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     // v4: primary `height 56; radius 28; #D93A40; 16px w700; 0 12px 28px rgba(217,58,64,.3)`; ghost = white card.
-    final fg = ghost ? V4.ink : V4.white;
+    final fg = ghost ? V4.ink : V4.onPrimary;
     final body = Container(
       constraints: BoxConstraints(minHeight: small ? 44 : 56),
       padding: EdgeInsets.symmetric(horizontal: small ? 16 : 20, vertical: small ? 10 : 14),
       decoration: BoxDecoration(
         color: ghost ? V4.white : V4.primary,
         borderRadius: BorderRadius.circular(small ? 22 : 28),
-        boxShadow: ghost ? V4.cardShadow : [v4Shadow(12, 28, const Color(0x4DD93A40))],
+        boxShadow: ghost ? V4.cardShadow : [v4Shadow(12, 28, const V4Auto(0x4DD93A40))],
       ),
       child: Row(mainAxisSize: small ? MainAxisSize.min : MainAxisSize.max, mainAxisAlignment: MainAxisAlignment.center, children: [
         if (leading != null) ...[leading!, const SizedBox(width: 8)],
@@ -173,8 +173,8 @@ class WChip extends StatelessWidget {
           boxShadow: pressed ? null : V4.cardShadow,
         ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-          Text(label, style: V4.t(13, weight: FontWeight.w600, height: 1.35, color: pressed ? V4.white : V4.ink)),
-          if (sub != null) Text(sub!, style: V4.t(11, weight: FontWeight.w500, height: 1.35, color: pressed ? const Color(0xE6FFFFFF) : V4.soft)),
+          Text(label, style: V4.t(13, weight: FontWeight.w600, height: 1.35, color: pressed ? V4.onPrimary : V4.ink)),
+          if (sub != null) Text(sub!, style: V4.t(11, weight: FontWeight.w500, height: 1.35, color: pressed ? const V4Auto(0xE6FFFFFF) : V4.soft)),
         ]),
       ),
     );
@@ -318,7 +318,7 @@ class _Call extends StatelessWidget {
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             const AIcon(AIcons.phone, size: 15, color: Color(0xFFFFFFFF)),
             const SizedBox(width: 6),
-            Text(label, style: V4.t(13.5, weight: FontWeight.w700, color: V4.white)),
+            Text(label, style: V4.t(13.5, weight: FontWeight.w700, color: V4.onPrimary)),
           ]),
         ),
       ),
@@ -373,7 +373,7 @@ class IntroScreen extends StatelessWidget {
       (
         'weaning_principle_choice',
         '<path d="M11 14h2a2 2 0 1 0 0-4h-3c-.6 0-1.1.2-1.4.6L3 16M7 20l1.6-1.4c.3-.4.8-.6 1.4-.6h4c1.1 0 2.1-.4 2.8-1.2l4.6-4.4a2 2 0 0 0-2.75-2.91l-4.2 3.9M2 15l6 6"/>',
-        Color(0xFFEFE9FD),
+        V4Auto(0xFFEFE9FD),
         V4.lavInk
       ),
     ];
@@ -382,9 +382,9 @@ class IntroScreen extends StatelessWidget {
           '<path d="M8 3h8l-1 3H9zM7 6h10v13a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2zM17 9h1.5a1.5 1.5 0 0 1 0 5H17"/>', V4.blueTint, V4.blueInk),
       ('weaning_link_myths', 'myths', trInline('WeaningScreens.tsx', 'Acı, bint, qəfil kəsmə'),
           '<path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM5.6 5.6l12.8 12.8"/>', V4.pinkTint, V4.primaryText),
-      ('weaning_link_mother', 'mother', trInline('WeaningScreens.tsx', 'Döşdə gərginlik, əhval'), _icHeart, const Color(0xFFEFE9FD), V4.lavInk),
+      ('weaning_link_mother', 'mother', trInline('WeaningScreens.tsx', 'Döşdə gərginlik, əhval'), _icHeart, const V4Auto(0xFFEFE9FD), V4.lavInk),
       ('weaning_link_night', 'night', trInline('WeaningScreens.tsx', 'Gecələri necə azaltmaq olar'),
-          '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>', const Color(0xFFFFF1DE), const Color(0xFF9A5A00)),
+          '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>', const V4Auto(0xFFFFF1DE), const V4Auto(0xFF9A5A00)),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // Hero: `radius 30; linear-gradient(150deg, #FFF, #FFE6E6 50%, #F8C3C6); padding 18; gap 8`.
@@ -392,7 +392,7 @@ class IntroScreen extends StatelessWidget {
         clipBehavior: Clip.antiAlias,
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          gradient: V4.linear(150, const [Color(0xFFFFFFFF), Color(0xFFFFE6E6), Color(0xFFF8C3C6)], const [0, 0.5, 1]),
+          gradient: V4.linear(150, const [V4.surface, V4Auto(0xFFFFE6E6), V4Auto(0xFFF8C3C6)], const [0, 0.5, 1]),
           borderRadius: BorderRadius.circular(30),
           boxShadow: V4.heroShadow,
         ),
@@ -429,15 +429,15 @@ class IntroScreen extends StatelessWidget {
         const SizedBox(height: 12),
         Container(
           padding: const EdgeInsetsDirectional.fromSTEB(16, 14, 14, 14),
-          decoration: BoxDecoration(color: const Color(0xFFE6F5EA), borderRadius: BorderRadius.circular(24)),
+          decoration: BoxDecoration(color: const V4Auto(0xFFE6F5EA), borderRadius: BorderRadius.circular(24)),
           child: Row(children: [
             const V4IconTile(svg: _icHeart, size: 40, radius: 14, tint: V4.white, ink: V4.greenInk, iconSize: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(wt('weaning_continue_active_title'), style: V4.t(14, weight: FontWeight.w700, color: const Color(0xFF1F5C32), height: 1.3)),
+                Text(wt('weaning_continue_active_title'), style: V4.t(14, weight: FontWeight.w700, color: const V4Auto(0xFF1F5C32), height: 1.3)),
                 const SizedBox(height: 2),
-                Text(wt('weaning_continue_active_text'), style: V4.t(12, color: const Color(0xFF2F6B40), height: 1.4)),
+                Text(wt('weaning_continue_active_text'), style: V4.t(12, color: const V4Auto(0xFF2F6B40), height: 1.4)),
               ]),
             ),
             const SizedBox(width: 12),
@@ -447,7 +447,7 @@ class IntroScreen extends StatelessWidget {
               expand: false,
               fontSize: 13,
               bg: V4.white,
-              fg: const Color(0xFF1F5C32),
+              fg: const V4Auto(0xFF1F5C32),
               onTap: () => _setContinue(false),
             ),
           ]),
@@ -477,7 +477,7 @@ class IntroScreen extends StatelessWidget {
               label: wt('weaning_cta_build'),
               onTap: () => ctx.go('ready'),
               leading: const V4Svg('<path d="M5 4h14a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2zM16 2v4M8 2v4M3 10h18"/>',
-                  size: 18, color: V4.white, strokeWidth: 2),
+                  size: 18, color: V4.onPrimary, strokeWidth: 2),
             ),
       const SizedBox(height: 26),
       Semantics(header: true, child: Text(wt('weaning_read_first'), style: V4.t(18, weight: FontWeight.w600, height: 1.3))),
@@ -496,7 +496,7 @@ class IntroScreen extends StatelessWidget {
                 constraints: const BoxConstraints(minHeight: 64),
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
                 decoration: BoxDecoration(
-                  border: i == guides.length - 1 ? null : const Border(bottom: BorderSide(color: Color(0xFFF4ECEC))),
+                  border: i == guides.length - 1 ? null : const Border(bottom: BorderSide(color: V4Auto(0xFFF4ECEC))),
                 ),
                 child: Row(children: [
                   V4IconTile(svg: guides[i].$4, size: 42, radius: 14, tint: guides[i].$5, ink: guides[i].$6, iconSize: 20),
@@ -1224,7 +1224,7 @@ class NutritionScreen extends StatelessWidget {
                   ),
                   alignment: Alignment.bottomCenter,
                   // `.a-wean-cup.full::after { height: 75%; background: #f4f1ea }` (literal)
-                  child: i < cups ? const FractionallySizedBox(heightFactor: 0.75, widthFactor: 1, child: ColoredBox(color: Color(0xFFF4F1EA))) : null,
+                  child: i < cups ? const FractionallySizedBox(heightFactor: 0.75, widthFactor: 1, child: ColoredBox(color: V4Auto(0xFFF4F1EA))) : null,
                 ),
             ]),
           ),

@@ -3,6 +3,7 @@
 import 'dart:ui' show Color;
 
 import '../../../core/i18n/i18n.dart';
+import 'package:anacan/design/widgets/v4.dart' show V4Auto;
 
 /// 'menstrual' | 'follicular' | 'ovulation' | 'luteal'
 typedef MenstrualPhase = String;
@@ -21,10 +22,10 @@ class PhaseInfo {
 }
 
 const Map<String, PhaseInfo> kPhaseInfo = {
-  'menstrual': PhaseInfo('Menstrual', 'usephasetips_menstrual_faza', 'Menstrual Faza', '🩸', Color(0xFFDC2626), '1-5'),
-  'follicular': PhaseInfo('Follicular', 'usephasetips_follikulyar_faza', 'Follikulyar Faza', '🌱', Color(0xFF16A34A), '6-13'),
-  'ovulation': PhaseInfo('Ovulation', 'usephasetips_ovulyasiya_fazasi_6f38a1', 'Ovulyasiya Fazası', '🌸', Color(0xFFEC4899), '14-16'),
-  'luteal': PhaseInfo('Luteal', 'usephasetips_luteal_faza', 'Luteal Faza', '🌙', Color(0xFF8B5CF6), '17-28'),
+  'menstrual': PhaseInfo('Menstrual', 'usephasetips_menstrual_faza', 'Menstrual Faza', '🩸', V4Auto(0xFFDC2626), '1-5'),
+  'follicular': PhaseInfo('Follicular', 'usephasetips_follikulyar_faza', 'Follikulyar Faza', '🌱', V4Auto(0xFF16A34A), '6-13'),
+  'ovulation': PhaseInfo('Ovulation', 'usephasetips_ovulyasiya_fazasi_6f38a1', 'Ovulyasiya Fazası', '🌸', V4Auto(0xFFEC4899), '14-16'),
+  'luteal': PhaseInfo('Luteal', 'usephasetips_luteal_faza', 'Luteal Faza', '🌙', V4Auto(0xFF8B5CF6), '17-28'),
 };
 
 class CategoryInfo {

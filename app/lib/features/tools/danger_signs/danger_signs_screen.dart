@@ -85,9 +85,9 @@ class _DangerSignsScreenState extends ConsumerState<DangerSignsScreen> {
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
               decoration: BoxDecoration(
-                gradient: V4.linear(140, const [Color(0xFFFFFFFF), Color(0xFFFFE7E1), Color(0xFFFFC9C4)], const [0, 0.55, 1]),
+                gradient: V4.linear(140, const [V4.surface, V4Auto(0xFFFFE7E1), V4Auto(0xFFFFC9C4)], const [0, 0.55, 1]),
                 borderRadius: BorderRadius.circular(28),
-                boxShadow: [v4Shadow(10, 28, const Color(0x24D93A40))],
+                boxShadow: [v4Shadow(10, 28, const V4Auto(0x24D93A40))],
               ),
               child: Row(children: [
                 _Pulse(
@@ -96,7 +96,7 @@ class _DangerSignsScreenState extends ConsumerState<DangerSignsScreen> {
                     height: 52,
                     alignment: Alignment.center,
                     decoration: BoxDecoration(color: V4.primary, borderRadius: BorderRadius.circular(18)),
-                    child: const V4Svg(_phone, size: 24, color: V4.white, strokeWidth: 2),
+                    child: const V4Svg(_phone, size: 24, color: V4.onPrimary, strokeWidth: 2),
                   ),
                 ),
                 const SizedBox(width: 14),
@@ -157,9 +157,9 @@ class _DangerSignsScreenState extends ConsumerState<DangerSignsScreen> {
     final isUrgent = sign.severity == 'urgent';
     final isOpen = _openId == sign.id;
     final notified = _notified.contains(sign.id);
-    final tileBg = isUrgent ? V4.pinkTint : const Color(0xFFFFF1DE);
-    final tileFg = isUrgent ? V4.primaryText : const Color(0xFF9A5A00);
-    final chipFg = isUrgent ? V4.primaryText : const Color(0xFF8A4E00);
+    final tileBg = isUrgent ? V4.pinkTint : const V4Auto(0xFFFFF1DE);
+    final tileFg = isUrgent ? V4.primaryText : const V4Auto(0xFF9A5A00);
+    final chipFg = isUrgent ? V4.primaryText : const V4Auto(0xFF8A4E00);
     final icon = _signIcons[sign.id];
     return Container(
       key: ValueKey('danger-sign-${sign.id}'),
@@ -235,7 +235,7 @@ class _DangerSignsScreenState extends ConsumerState<DangerSignsScreen> {
                         height: 44,
                         fontSize: 13.5,
                         onTap: () => _call(emergency),
-                        leading: const V4Svg(_phone, size: 16, color: V4.white, strokeWidth: 2),
+                        leading: const V4Svg(_phone, size: 16, color: V4.onPrimary, strokeWidth: 2),
                       ),
                     ),
                   if (isUrgent && sos.hasPartner) const SizedBox(width: 8),

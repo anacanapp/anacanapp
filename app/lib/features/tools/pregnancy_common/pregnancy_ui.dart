@@ -97,10 +97,10 @@ class PAlertCard extends StatelessWidget {
   final AIconData icon;
 
   /// `.a-alert-eyebrow { color: #c23c56 }` (literal in anacan-design.css).
-  static const Color eyebrowColor = Color(0xFFC23C56);
+  static const Color eyebrowColor = V4Auto(0xFFC23C56);
 
   /// `border: 1px solid rgba(216, 66, 92, 0.14)` (literal).
-  static const Color borderColor = Color(0x24D8425C);
+  static const Color borderColor = V4Auto(0x24D8425C);
 
   @override
   Widget build(BuildContext context) {
@@ -319,7 +319,7 @@ class PProgressBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(999),
       child: Container(
         height: height,
-        color: AV4.dark(context) ? a.lineStrong : const Color(0xFFF3E9EA),
+        color: AV4.dark(context) ? a.lineStrong : const V4Auto(0xFFF3E9EA),
         alignment: AlignmentDirectional.centerStart,
         child: FractionallySizedBox(
           widthFactor: (percent / 100).clamp(0.0, 1.0),

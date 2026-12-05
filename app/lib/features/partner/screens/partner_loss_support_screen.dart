@@ -33,8 +33,8 @@ PartnerLossText partnerLossTextFor(String language) {
 
 /// `--loss-hero` (pregnancy-loss.css:4 / :17).
 Gradient _lossHero(BuildContext context) => context.tokens.isDark
-    ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFF2C2540), Color(0xFF3A2D58)])
-    : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFF3ECFF), Color(0xFFE3D4FB)]);
+    ? const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [V4Auto(0xFF2C2540), V4Auto(0xFF3A2D58)])
+    : const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [V4Auto(0xFFF3ECFF), V4Auto(0xFFE3D4FB)]);
 
 /// Partner home: the entry to the loss support guide, shown only when she chose to share it.
 class PartnerLossCard extends ConsumerWidget {
@@ -59,14 +59,14 @@ class PartnerLossCard extends ConsumerWidget {
             gradient: _lossHero(context),
             borderRadius: BorderRadius.circular(context.a.radiusMd),
             // 0 14px 30px -18px rgba(120, 90, 170, 0.45) (PartnerLossCard.tsx:16)
-            boxShadow: const [BoxShadow(color: Color(0x73785AAA), offset: Offset(0, 14), blurRadius: 30, spreadRadius: -18)],
+            boxShadow: const [BoxShadow(color: V4Auto(0x73785AAA), offset: Offset(0, 14), blurRadius: 30, spreadRadius: -18)],
           ),
           child: Row(children: [
             Container(
               width: 46,
               height: 46,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: const Color(0xB3FFFFFF), borderRadius: BorderRadius.circular(16)),
+              decoration: BoxDecoration(color: const V4Auto(0xB3FFFFFF), borderRadius: BorderRadius.circular(16)),
               child: const ExcludeSemantics(child: Text('🤍', style: TextStyle(fontSize: 22, height: 1.5))),
             ),
             const SizedBox(width: 12),

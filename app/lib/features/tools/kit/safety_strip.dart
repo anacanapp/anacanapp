@@ -23,7 +23,7 @@ class SafetyStrip extends ConsumerWidget {
   final String signs;
 
   /// `.a-safety-strip-call { background: #c4262e; color: #ffffff }` (literal in anacan-design.css).
-  static const Color callBackground = Color(0xFFC4262E);
+  static const Color callBackground = V4Auto(0xFFC4262E);
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
