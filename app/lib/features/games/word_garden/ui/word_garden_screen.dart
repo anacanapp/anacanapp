@@ -159,7 +159,7 @@ class GardenJourneyState extends ConsumerState<GardenJourney> {
     final t = widget.t;
     final dark = AnacanTokens.of(context).isDark;
     final p = GardenPalette.of(theme: _preferences.theme, highContrast: _preferences.highContrast, dark: dark);
-    final mq = MediaQuery.of(context);
+    final mq = gameMediaQuery(context);
     return GamePortal(
       child: GameBackHandler(
         onBack: () {
@@ -259,7 +259,7 @@ class GardenJourneyState extends ConsumerState<GardenJourney> {
     final resumeSaved = savedLevel != null && savedLevel == savedLevel.truncate() && savedLevel >= 1 && savedLevel <= progress.unlockedLevel;
     final startingLevel = resumeSaved ? savedLevel.toInt() : progress.unlockedLevel;
     final first = _page * levelPageSize + 1;
-    final pad = MediaQuery.paddingOf(context);
+    final pad = gamePadding(context);
     final currentPage = (progress.unlockedLevel - 1) ~/ levelPageSize;
     return Padding(
       padding: EdgeInsets.fromLTRB(math.max(14, pad.left), math.max(10, pad.top), math.max(14, pad.right), math.max(10, pad.bottom)),

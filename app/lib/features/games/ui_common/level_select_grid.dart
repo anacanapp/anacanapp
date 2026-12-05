@@ -67,9 +67,10 @@ class GameLevelSelectGrid extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final a = context.a;
     final colors = accentColors ?? [context.tokens.shadcn.primary, TwColors.orange500];
+    // Transparent like ToolPage: the shell's v4 gradient runs behind the status bar and the page as one surface.
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: const Color(0x00000000),
         child: Padding(
           padding: const EdgeInsets.only(left: 20, right: 20, bottom: 40),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

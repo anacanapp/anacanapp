@@ -296,7 +296,8 @@ class _BillingScreenState extends ConsumerState<BillingScreen> with InAppPurchas
           builder: (context, _) => CustomScrollView(
             key: const ValueKey<String>('billing-scroll'),
             slivers: <Widget>[
-              SliverPersistentHeader(pinned: true, delegate: _HeaderDelegate(onBack: widget.onBack)),
+              // v4: the header sits on the page gradient and scrolls with the content, like every other v4 top bar.
+              SliverPersistentHeader(delegate: _HeaderDelegate(onBack: widget.onBack)),
               SliverPadding(
                 padding: EdgeInsets.fromLTRB(20, 8, 20, 16 + (bottom > 16 ? bottom : 16)),
                 sliver: SliverToBoxAdapter(
@@ -668,8 +669,7 @@ class _HeaderDelegate extends SliverPersistentHeaderDelegate {
   @override
   Widget build(BuildContext context, double shrinkOffset, bool overlapsContent) {
     final a = context.a;
-    return AGlass.header(
-      context: context,
+    return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
       child: Row(children: <Widget>[
         Semantics(

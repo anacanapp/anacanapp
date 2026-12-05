@@ -321,7 +321,7 @@ class BubblePopState extends ConsumerState<BubblePop> {
     final myScore = ref.watch(myGameScoreQuery(bubbleId)).data;
     final best = math.max(_localBest, ((myScore?['best_score'] as num?) ?? 0).toDouble());
     final weekly = ref.watch(weeklyLeaderboardQuery((gameId: bubbleId, limit: 20)));
-    final media = MediaQuery.of(context);
+    final media = gameMediaQuery(context);
     final short = media.size.height <= 640;
 
     Widget iconButton(Widget icon, String label, VoidCallback onTap, {bool light = false, bool? pressed}) => GameButton(

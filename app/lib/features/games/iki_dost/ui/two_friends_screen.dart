@@ -287,7 +287,7 @@ class TwoFriendsState extends ConsumerState<TwoFriends> {
     WidgetsBinding.instance.addPostFrameCallback((_) {
       if (mounted) _checkWin(definition, round, won);
     });
-    final pad = MediaQuery.paddingOf(context);
+    final pad = gamePadding(context);
     final showDialog = _modal != null || (definition != null && (won || (replay?.lost ?? false)));
     final overlayTitle = _modal != null
         ? t(_modal == 'pause'

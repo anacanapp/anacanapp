@@ -396,7 +396,7 @@ class GardenGameState extends ConsumerState<GardenGame> {
                     : _phase == 'lost'
                         ? t('timeUp')
                         : t('paused');
-    final pad = MediaQuery.paddingOf(context);
+    final pad = gamePadding(context);
     final size = MediaQuery.sizeOf(context);
     final wheelSize = (size.height * .25).clamp(188.0, 220.0);
 

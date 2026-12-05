@@ -435,7 +435,7 @@ class ColorSortGameState extends ConsumerState<ColorSortGame> {
                     ? t('stuck')
                     : t(_selected == null ? 'select_source' : 'select_target');
 
-    final media = MediaQuery.of(context);
+    final media = gameMediaQuery(context);
     final short = media.size.height <= 680;
     final glassHeight = short ? 110.0 : (media.size.height * 0.23).clamp(119.0, 160.0);
     final pad = media.padding;
@@ -720,7 +720,7 @@ class ColorSortGameState extends ConsumerState<ColorSortGame> {
 
   Widget _overlay(String overlay, ColorSortPalette palette, ColorSortText text, ColorSortResult? result, double glassHeight) {
     final t = text.t, number = text.number;
-    final media = MediaQuery.of(context);
+    final media = gameMediaQuery(context);
     final short = media.size.height <= 680;
     final definition = _definition, session = _session;
     final waiting = _ads.waiting;

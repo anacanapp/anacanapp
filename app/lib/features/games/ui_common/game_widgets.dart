@@ -5,6 +5,8 @@
 // Small building blocks shared by every game screen.
 library;
 
+import 'dart:math' as math;
+
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -13,6 +15,29 @@ import '../../../design/design.dart';
 import '../../../shell/nav/back_button.dart' show BackLayer;
 import '../../../shell/nav/shell_controller.dart' show backDispatcherProvider;
 import '../../tools/health_common/health_ui.dart' show LucideFilled;
+
+/// The game's MediaQuery with the real view insets. Games render full screen through [GamePortal], but their
+/// widgets sit inside the shell's scroll body, whose MediaQuery has the status-bar inset removed. Read insets
+/// through this (not `MediaQuery.of`) so headers clear the status bar / notch and controls the home indicator.
+MediaQueryData gameMediaQuery(BuildContext context) {
+  final media = MediaQuery.of(context);
+  final view = View.maybeOf(context);
+  if (view == null) return media;
+  final real = MediaQueryData.fromView(view);
+  EdgeInsets widest(EdgeInsets a, EdgeInsets b) => EdgeInsets.fromLTRB(
+    math.max(a.left, b.left),
+    math.max(a.top, b.top),
+    math.max(a.right, b.right),
+    math.max(a.bottom, b.bottom),
+  );
+  return media.copyWith(
+    padding: widest(media.padding, real.padding),
+    viewPadding: widest(media.viewPadding, real.viewPadding),
+  );
+}
+
+/// [gameMediaQuery]'s padding.
+EdgeInsets gamePadding(BuildContext context) => gameMediaQuery(context).padding;
 
 /// `createPortal(<div className="…-screen" style="position:fixed;inset:0;z-index:65">, document.body)`: draws
 /// [child] over the whole app (bottom navigation included) through the nearest [Overlay]. Without an overlay
@@ -32,7 +57,14 @@ class _GamePortalState extends State<GamePortal> {
     if (Overlay.maybeOf(context) == null) return widget.child;
     return OverlayPortal(
       controller: _portal,
-      overlayChildBuilder: (_) => Positioned.fill(child: widget.child),
+      // The portal sits inside the shell's scroll body, where the status-bar inset was removed (the shell paints
+      // its own top spacer). The game covers the whole screen, so it gets the real view insets back and its
+      // header clears the status bar / notch and the home indicator.
+      overlayChildBuilder: (context) {
+        return Positioned.fill(
+          child: MediaQuery(data: gameMediaQuery(context), child: widget.child),
+        );
+      },
       child: const SizedBox.shrink(),
     );
   }

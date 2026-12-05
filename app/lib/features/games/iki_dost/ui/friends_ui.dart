@@ -129,7 +129,7 @@ class FriendsDialog extends StatelessWidget {
   final List<Widget> children;
   @override
   Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
+    final pad = gamePadding(context);
     return Positioned.fill(
       child: GameBackHandler(
         onBack: () {

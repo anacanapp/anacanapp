@@ -114,7 +114,7 @@ class GardenDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
+    final pad = gamePadding(context);
     final p = palette;
     return Positioned.fill(
       child: GameBackHandler(

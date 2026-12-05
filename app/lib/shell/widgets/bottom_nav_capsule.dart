@@ -74,8 +74,26 @@ class BottomNavBar extends StatelessWidget {
   /// 5 equal items (22px icon, 11px label, 4px dot under the active one).
   Widget _v4(BuildContext context) {
     final bottom = MediaQuery.paddingOf(context).bottom;
-    return Padding(
-      padding: EdgeInsets.fromLTRB(16, 0, 16, bottom > 24 ? bottom : 24),
+    // A fade behind the pill hides scrolled content under the nav and in the home-indicator zone, so the bar
+    // reads as one tidy block. IgnorePointer keeps the faded band above the pill tappable for the content under it.
+    return Stack(children: [
+      const Positioned.fill(
+        child: IgnorePointer(
+          child: DecoratedBox(
+            decoration: BoxDecoration(
+              gradient: LinearGradient(
+                begin: Alignment.topCenter,
+                end: Alignment.bottomCenter,
+                colors: [Color(0x00FBF1EF), Color(0xE6FBF1EF), V4.bg],
+                stops: [0, .45, 1],
+              ),
+            ),
+          ),
+        ),
+      ),
+      Padding(
+      // Top 14: pill + fade = kPbNav (110), the clearance screens already keep above the nav (AI composer, lists).
+      padding: EdgeInsets.fromLTRB(16, 14, 16, bottom > 24 ? bottom : 24),
       child: Semantics(
         container: true,
         label: trInline('BottomNav.tsx', 'Primary'),
@@ -84,7 +102,7 @@ class BottomNavBar extends StatelessWidget {
           height: 72,
           padding: const EdgeInsets.symmetric(horizontal: 6),
           decoration: BoxDecoration(
-            color: const Color(0xF5FFFFFF),
+            color: const Color(0xFFFFFFFF),
             borderRadius: BorderRadius.circular(36),
             boxShadow: V4.navShadow,
           ),
@@ -103,7 +121,8 @@ class BottomNavBar extends StatelessWidget {
           ]),
         ),
       ),
-    );
+      ),
+    ]);
   }
 
   @override

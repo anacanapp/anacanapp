@@ -190,13 +190,13 @@ class _MiniGamesHubState extends ConsumerState<MiniGamesHub> {
   }
 
   Widget _hub(BuildContext context, GameData data, String language, bool wordGardenAvailable, GameRegistry registry) {
-    final a = context.a;
     String colorSortText(String key) =>
         data.colorSort.text(ref.read(gameLanguageProvider), key, cachedTranslation: (k, l) => I18nRuntime.instance.store.lookup(k, l));
     String gameTitle(_LevelGameCard g) => g.id == MiniGameIds.colorSort ? colorSortText('title') : tr(g.titleKey, g.title);
+    // Transparent like ToolPage: the shell's v4 gradient runs behind the status bar and the page as one surface.
     return AScope(
       child: ColoredBox(
-        color: a.bg,
+        color: const Color(0x00000000),
         child: Padding(
           padding: const EdgeInsets.only(left: 20, right: 20, bottom: 96),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [

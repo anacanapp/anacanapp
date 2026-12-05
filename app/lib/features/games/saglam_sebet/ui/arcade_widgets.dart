@@ -13,7 +13,7 @@ import 'package:flutter/physics.dart';
 import 'package:flutter/widgets.dart';
 
 import '../../../../design/design.dart';
-import '../../ui_common/game_widgets.dart' show GameFilledIcon, GamePortal;
+import '../../ui_common/game_widgets.dart' show GameFilledIcon, GamePortal, gamePadding;
 
 export '../../ui_common/tier_labels.dart' show trTierName;
 
@@ -47,7 +47,7 @@ class ArcadeFrame extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final tokens = AnacanTokens.of(context);
-    final padding = MediaQuery.paddingOf(context);
+    final padding = gamePadding(context);
     return GamePortal(
       child: GameSurface(
         child: DecoratedBox(

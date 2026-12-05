@@ -74,7 +74,7 @@ class CasualScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
+    final pad = gamePadding(context);
     return GamePortal(
       child: Directionality(
         key: screenKey,
@@ -408,7 +408,7 @@ class GameDialog extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final pad = MediaQuery.paddingOf(context);
+    final pad = gamePadding(context);
     return Positioned.fill(
       child: GameBackHandler(
         onBack: () {
