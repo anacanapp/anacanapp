@@ -105,11 +105,12 @@ class _MessagesScreenState extends ConsumerState<MessagesScreen> {
     final partner = ref.watch(messagesPartnerUserIdQuery(widget.partnerProfileId));
     final parts = ref.watch(messagesScreenPartsProvider);
     if (partner.isLoading) {
-      return Container(
-        color: context.tokens.shadcn.background,
-        constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height),
-        alignment: Alignment.center,
-        child: ALoader(size: 24, color: context.tokens.shadcn.primary),
+      return V4AdaptiveBackground(
+        child: Container(
+          constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height),
+          alignment: Alignment.center,
+          child: ALoader(size: 24, color: context.a.coral),
+        ),
       );
     }
     final partnerUserId = partner.data;

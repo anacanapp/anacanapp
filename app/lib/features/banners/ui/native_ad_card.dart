@@ -88,7 +88,7 @@ class _NativeAdCardState extends State<NativeAdCard> {
   @override
   Widget build(BuildContext context) {
     final ad = widget.ad;
-    final s = context.tokens.shadcn;
+    final a = context.a;
     final template = nativeTemplate(ad.nativeTemplate);
     final accentHex = ad.backgroundColor != null && _hex.hasMatch(ad.backgroundColor!) ? ad.backgroundColor! : '#F48155';
     final onAccentHex = readableOn(accentHex, ad.textColor);
@@ -96,15 +96,15 @@ class _NativeAdCardState extends State<NativeAdCard> {
     final image = safeAdUrl(ad.imageUrl), logo = safeAdUrl(ad.sponsorLogo);
     final external = ad.linkType == 'external';
     final classic = template == 'classic';
-    final ink = classic ? onAccent : s.cardForeground;
-    final muted = classic ? onAccent.withValues(alpha: 0.88) : s.mutedForeground;
+    final ink = classic ? onAccent : a.ink;
+    final muted = classic ? onAccent.withValues(alpha: 0.88) : AV4.soft2(context);
     final rtl = Directionality.of(context) == TextDirection.rtl;
     final options = ad.creativeOptions;
 
     Widget arrow({double size = 18, Color? color}) => AIcon(external ? AIcons.externalLink : AIcons.chevronRight, size: size, color: color ?? ink, mirrorInRtl: !external);
     Widget? sponsor() => widget.sponsorLabel == null
         ? null
-        : Text(widget.sponsorLabel!, style: TextStyle(fontSize: 10, height: 1.3, letterSpacing: 0.2, color: muted));
+        : Text(widget.sponsorLabel!, style: AV4.text(11, height: 1.3, color: muted));
     Widget title() => Text(ad.title, style: TextStyle(fontSize: 15, height: 1.3, fontWeight: FontWeight.w600, color: ink));
     Widget? text(int lines) {
       final d = ad.description;
@@ -115,8 +115,9 @@ class _NativeAdCardState extends State<NativeAdCard> {
     Widget cta() => ad.buttonText != null && ad.buttonText!.isNotEmpty
         ? Container(
             margin: const EdgeInsets.only(top: 4),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-            decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(999)),
+            constraints: const BoxConstraints(minHeight: 40),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+            decoration: BoxDecoration(color: accent, borderRadius: BorderRadius.circular(20)),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               Flexible(child: Text(ad.buttonText!, style: TextStyle(fontSize: 13, height: 1.2, fontWeight: FontWeight.w600, color: onAccent))),
               const SizedBox(width: 6),
@@ -127,14 +128,14 @@ class _NativeAdCardState extends State<NativeAdCard> {
     Widget? media({double? width, double? height, double? aspect, BoxShape shape = BoxShape.rectangle}) {
       if (image == null) return null;
       Widget img = Image.network(image, key: const ValueKey<String>('creative-image'), fit: BoxFit.cover, width: width, height: height, errorBuilder: (_, _, _) => const SizedBox.shrink());
-      img = ColoredBox(color: s.border, child: img);
+      img = ColoredBox(color: a.line, child: img);
       if (aspect != null) img = AspectRatio(aspectRatio: aspect, child: img);
       if (shape == BoxShape.circle) img = ClipOval(child: img);
       return img;
     }
 
     Widget body(List<Widget?> children, {int gap = 6}) => Padding(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             for (final (i, c) in children.nonNulls.indexed) ...[if (i > 0) SizedBox(height: gap.toDouble()), c],
           ]),
@@ -176,9 +177,9 @@ class _NativeAdCardState extends State<NativeAdCard> {
             if (code is String && code.isNotEmpty)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(8), border: Border.all(color: s.border)),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(14), color: AV4.fieldFill(context, inCard: true), border: Border.all(color: a.line)),
                 child: Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.baseline, textBaseline: TextBaseline.alphabetic, children: [
-                  Text(widget.codeLabel ?? '', style: TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: s.mutedForeground)),
+                  Text(widget.codeLabel ?? '', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w500, color: AV4.soft2(context))),
                   const SizedBox(width: 6),
                   Text(code, textDirection: TextDirection.ltr, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, letterSpacing: 0.84, fontFamily: 'monospace', color: ink)),
                 ]),
@@ -222,7 +223,7 @@ class _NativeAdCardState extends State<NativeAdCard> {
               width: 48,
               height: 48,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(12)),
+              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(15)),
               alignment: Alignment.center,
               child: logo != null
                   ? Image.network(logo, width: 48, height: 48, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink())
@@ -244,7 +245,8 @@ class _NativeAdCardState extends State<NativeAdCard> {
       'classic' => null,
       // native-ads.css `.nad-offer { border: 1.5px dashed }` — drawn solid (no dashed borders in Flutter).
       'offer' => Border.all(color: accent, width: 1.5),
-      _ => Border.all(color: s.border),
+      // v4: white cards carry the soft shadow instead of a border.
+      _ => null,
     };
     final lite = MediaQuery.maybeDisableAnimationsOf(context) == true;
     return Semantics(
@@ -265,13 +267,11 @@ class _NativeAdCardState extends State<NativeAdCard> {
             width: double.infinity,
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(16),
-              color: classic ? null : s.card,
-              gradient: classic
-                  ? LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [accent, hexColor(adjustHex(accentHex, -20))])
-                  : null,
+              borderRadius: BorderRadius.circular(24),
+              // v4: the classic template uses the advertiser colour as a flat fill (no gradient).
+              color: classic ? accent : a.surface,
               border: border,
-              boxShadow: classic ? const [BoxShadow(color: Color(0x59000000), offset: Offset(0, 6), blurRadius: 16, spreadRadius: -8)] : null,
+              boxShadow: V4.cardShadow,
             ),
             child: DefaultTextStyle.merge(style: TextStyle(color: ink), child: content),
           ),

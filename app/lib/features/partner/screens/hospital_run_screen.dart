@@ -66,13 +66,9 @@ class _HospitalRunScreenState extends ConsumerState<HospitalRunScreen> {
               scale: 0.98,
               onTap: () => unawaited(ref.read(alertMapsOpenerProvider)(Uri.parse('https://maps.google.com/?q=${birth!.latitude},${birth.longitude}'))),
               child: Container(
-                padding: const EdgeInsets.all(16),
-                decoration: BoxDecoration(
-                  color: a.blue2,
-                  borderRadius: BorderRadius.circular(24),
-                  // 0 14px 28px -12px rgba(99, 172, 223, 0.6) (HospitalRunScreen.tsx:70)
-                  boxShadow: const [BoxShadow(color: Color(0x9963ACDF), offset: Offset(0, 14), blurRadius: 28, spreadRadius: -12)],
-                ),
+                padding: const EdgeInsets.all(18),
+                // v4 main action card: solid #D93A40 with the coral shadow.
+                decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(28), boxShadow: a.coralShadow),
                 child: Row(children: [
                   Container(
                     width: 44,
@@ -84,8 +80,8 @@ class _HospitalRunScreenState extends ConsumerState<HospitalRunScreen> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('partnerv2_onun_yeri', 'Onun yeri'), style: pText(14.5, weight: FontWeight.w600, color: white)),
-                      Text(tr('partnerv2_xeritede_ac', 'Xəritədə aç və yola düş'), style: pText(11.5, color: const Color(0xD9FFFFFF))),
+                      Text(tr('partnerv2_onun_yeri', 'Onun yeri'), style: AV4.text(16, weight: FontWeight.w600, color: white)),
+                      Text(tr('partnerv2_xeritede_ac', 'Xəritədə aç və yola düş'), style: AV4.text(13, color: const Color(0xE6FFFFFF))),
                     ]),
                   ),
                   const SizedBox(width: 12),

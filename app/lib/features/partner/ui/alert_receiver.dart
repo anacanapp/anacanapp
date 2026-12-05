@@ -16,7 +16,6 @@ import '../../baby/locale_format.dart' show localeTimeHm;
 import '../data/partner_backend.dart';
 import '../data/sos_alert.dart';
 import '../partner_ports.dart';
-import 'partner_ui.dart';
 
 /// `window.open(url, '_blank')` for the alert's map link.
 final alertMapsOpenerProvider = Provider<Future<void> Function(Uri url)>((ref) => (url) async {
@@ -58,17 +57,19 @@ class AlertReceiver extends ConsumerWidget {
       }
     }
 
-    Widget button({required Key key, required VoidCallback onTap, required Widget child, required Color background, double height = 50, Color color = _white, List<BoxShadow>? shadow, double fontSize = 14}) =>
+    Widget button({required Key key, required VoidCallback onTap, required Widget child, required Color background, double height = 52, Color color = _white, List<BoxShadow>? shadow, double fontSize = 15}) =>
         GestureDetector(
           key: key,
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Container(
             height: height,
-            decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999), boxShadow: shadow),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(height / 2), boxShadow: shadow),
             alignment: Alignment.center,
             child: DefaultTextStyle.merge(
-              style: pText(fontSize, weight: FontWeight.w700, color: color),
+              // v4 button type: 15px w600 (16 for the main action).
+              style: AV4.text(fontSize, weight: FontWeight.w600, color: color),
               child: IconTheme.merge(data: IconThemeData(color: color), child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [child])),
             ),
           ),
@@ -108,14 +109,14 @@ class AlertReceiver extends ConsumerWidget {
               ),
               const SizedBox(height: 24),
               Text(isBirth ? tr('partnerv2_dogus_basladi_receiver', 'DOĞUŞ BAŞLADI!') : tr('partnerv2_sos_receiver', 'TƏCİLİ XƏBƏRDARLIQ!'),
-                  style: pText(30, weight: FontWeight.w900, color: _white, ls: -0.02)),
-              const SizedBox(height: 8),
+                  style: AV4.text(30, weight: FontWeight.w700, color: _white, ls: -0.02, height: 1.2)),
+              const SizedBox(height: 10),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 300),
-                child: Text(pending.message ?? '', style: pText(15.5, color: _white.withValues(alpha: 0.92), height: 1.45)),
+                child: Text(pending.message ?? '', style: AV4.text(16, weight: FontWeight.w500, color: _white.withValues(alpha: 0.95), height: 1.45)),
               ),
               const SizedBox(height: 8),
-              Text(timeStr, style: pText(12, color: _white.withValues(alpha: 0.7))),
+              Text(timeStr, style: AV4.text(13, weight: FontWeight.w500, color: _white.withValues(alpha: 0.8))),
               const SizedBox(height: 32),
               ConstrainedBox(
                 constraints: const BoxConstraints(maxWidth: 384),
@@ -128,11 +129,11 @@ class AlertReceiver extends ConsumerWidget {
                         unawaited(controller.acknowledgeAlert(pending.id));
                         onHospitalRun!();
                       },
-                      height: 56,
+                      height: 60,
                       background: _white,
                       // #b1275b on the fixed alert background, independent of the theme
                       color: const Color(0xFFB1275B),
-                      fontSize: 15.5,
+                      fontSize: 16,
                       shadow: const [BoxShadow(color: Color(0x66000000), offset: Offset(0, 16), blurRadius: 32, spreadRadius: -12)],
                       child: Flexible(
                         child: Row(mainAxisSize: MainAxisSize.min, children: [

@@ -18,7 +18,7 @@ import '../../../state/user_store.dart' show userStoreProvider;
 import '../../home/data/pregnancy_content.dart';
 import '../../home_flow/partner_flow_status_card.dart';
 import '../../home_mommy/widgets/baby_crisis_widget.dart';
-import '../../settings/ui/settings_ui.dart' show ASky, FadeRise, cssUpper, toasts;
+import '../../settings/ui/settings_ui.dart' show FadeRise, cssUpper, toasts;
 import '../data/partner_content.dart';
 import '../data/partner_data.dart';
 import '../partner_copy.dart';
@@ -224,7 +224,7 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
           constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height * 0.6),
           alignment: Alignment.center,
           child: Stack(alignment: Alignment.center, children: [
-            _Spinner(color: a.blue2),
+            _Spinner(color: a.coral),
           ]),
         ),
       );
@@ -236,9 +236,8 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
         child: ColoredBox(
           color: a.bg,
           child: Stack(children: [
-            const Positioned(top: 0, left: 0, right: 0, child: ASky()),
             Padding(
-              padding: const EdgeInsets.all(32),
+              padding: const EdgeInsets.fromLTRB(20, 32, 20, 32),
               child: Column(children: [
                 const SizedBox(height: 24),
                 TweenAnimationBuilder<double>(
@@ -250,18 +249,14 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
                     width: 112,
                     height: 112,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(
-                      gradient: a.gradBlue,
-                      shape: BoxShape.circle,
-                      // 0 24px 48px -16px rgba(99, 172, 223, 0.6)
-                      boxShadow: const [BoxShadow(color: Color(0x9963ACDF), offset: Offset(0, 24), blurRadius: 48, spreadRadius: -16)],
-                    ),
-                    child: PartnerLucide(AIcons.heart, size: 52, color: a.blueInk, fill: const Color(0x66FFFFFF)),
+                    // v4: white circle with the coral heart and the hero shadow.
+                    decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: V4.heroShadow),
+                    child: PartnerLucide(AIcons.heart, size: 48, color: a.coral, fill: a.coralSoft),
                   ),
                 ),
                 const SizedBox(height: 24),
                 Text(tr('partnerdashboard_hele_baglanmamisiniz_bc4f93', 'Hələ bağlanmamısınız'),
-                    textAlign: TextAlign.center, style: pText(23, weight: FontWeight.w900, color: a.ink, ls: -0.02)),
+                    textAlign: TextAlign.center, style: AV4.text(24, weight: FontWeight.w600, color: a.onBg, ls: -0.02, height: 1.25)),
                 const SizedBox(height: 8),
                 ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 384),
@@ -269,7 +264,7 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
                       tr('partnerdashboard_heyat_yoldasinizin_anacan_tetb_9b4f56',
                           'Həyat yoldaşınızın Anacan tətbiqindəki partnyor kodunu daxil edib bağlanın — bütün məlumatlar real vaxtda sinxronlaşacaq.'),
                       textAlign: TextAlign.center,
-                      style: pText(13.5, color: a.bodyText)),
+                      style: AV4.text(14, color: AV4.soft2(context), height: 1.5)),
                 ),
                 const SizedBox(height: 24),
                 ConstrainedBox(
@@ -277,15 +272,25 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
                   child: PartnerCard(
                     padding: const EdgeInsets.all(20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('partnerdashboard_nece_baglanmali_8234cb', '📲 Necə bağlanmalı?'), style: pText(13.5, weight: FontWeight.w700, color: a.ink)),
-                      const SizedBox(height: 8),
+                      Text(tr('partnerdashboard_nece_baglanmali_8234cb', '📲 Necə bağlanmalı?'), style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
+                      const SizedBox(height: 12),
                       for (final (i, step) in [
                         tr('partnerdashboard_heyat_yoldasinizdan_onun_profilindeki_pa_c8a86f', 'Həyat yoldaşınızdan onun profilindəki partnyor kodunu istəyin'),
                         feature37Text('partner_link_step2'),
                         tr('partnerdashboard_bir_nece_saniye_icinde_baglanti_yaranaca_99fbd5', 'Bir neçə saniyə içində bağlantı yaranacaq'),
                       ].indexed) ...[
-                        if (i > 0) const SizedBox(height: 6),
-                        Text('${i + 1}. $step', style: pText(12, color: a.inkSoft)),
+                        if (i > 0) const SizedBox(height: 10),
+                        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                          Container(
+                            width: 24,
+                            height: 24,
+                            alignment: Alignment.center,
+                            decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
+                            child: Text('${i + 1}', style: AV4.text(12, weight: FontWeight.w600, color: a.coralText, height: 1)),
+                          ),
+                          const SizedBox(width: 10),
+                          Expanded(child: Text(step, style: AV4.text(13, color: AV4.soft2(context), height: 1.45))),
+                        ]),
                       ],
                     ]),
                   ),
@@ -340,16 +345,13 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
     return AScope(
       child: ColoredBox(
         color: a.bg,
-        child: Stack(children: [
-          const Positioned(top: 0, left: 0, right: 0, child: ASky()),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              _topBar(context, store.name),
-              for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 16), children[i]],
-            ]),
-          ),
-        ]),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            _topBar(context, store.name),
+            for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 16), children[i]],
+          ]),
+        ),
       ),
     );
   }
@@ -358,20 +360,20 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
     return ConstrainedBox(
       constraints: const BoxConstraints(minHeight: 64),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
+        padding: const EdgeInsets.only(top: 14, bottom: 18),
         child: Row(children: [
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               FadeRise(dy: 0, dx: -20, child: Padding(
                 padding: const EdgeInsets.only(bottom: 2),
-                child: Text(cssUpper(tr('partnerv2_birlikde_eyebrow', 'BİRLİKDƏ')), style: pText(11, weight: FontWeight.w700, color: context.a.onBgSoft, ls: 0.1)),
+                child: Text(cssUpper(tr('partnerv2_birlikde_eyebrow', 'BİRLİKDƏ')), style: AV4.text(11, weight: FontWeight.w600, color: context.a.onBgSoft, ls: 0.06)),
               )),
               FadeRise(
                 dy: 0,
                 dx: -20,
                 delay: const Duration(milliseconds: 50),
                 child: Text('${tr('partnerv2_salam', 'Salam')}, ${name != null && name.isNotEmpty ? name : trInline('PartnerHomeScreen.tsx', 'Partner')}! 👋',
-                    style: pText(19, weight: FontWeight.w700, color: context.a.onBg, ls: -0.01, height: 1.35)),
+                    style: AV4.text(24, weight: FontWeight.w600, color: context.a.onBg, ls: -0.02, height: 1.25)),
               ),
             ]),
           ),
@@ -400,17 +402,27 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
     final womanName = _womanName(partner);
     final symptoms = sharing.shareSymptoms ? (log?.symptoms ?? const <String>[]) : const <String>[];
     final avatar = partner.avatarUrl;
+    final dark = AV4.dark(context);
+    // v4 hero card (Main artboard): 150deg white → #FFE6E6 → #F8B9BD in light, the flat surface in dark; white tiles.
+    final tile = dark ? a.surfaceSoft : a.surface;
     return FadeRise(
       dy: 16,
-      child: PartnerCard(
+      child: Container(
+        padding: const EdgeInsets.all(20),
+        decoration: BoxDecoration(
+          color: dark ? a.surface : null,
+          gradient: dark ? null : V4.heroGradient,
+          borderRadius: BorderRadius.circular(28),
+          boxShadow: dark ? a.cardShadow : V4.heroShadow,
+        ),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Container(
-              width: 48,
-              height: 48,
+              width: 52,
+              height: 52,
               clipBehavior: Clip.antiAlias,
               alignment: Alignment.center,
-              decoration: BoxDecoration(gradient: a.gradBlue, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: tile, shape: BoxShape.circle),
               child: avatar != null && avatar.isNotEmpty
                   ? Image.network(avatar, width: 48, height: 48, fit: BoxFit.cover, semanticLabel: womanName, errorBuilder: (_, _, _) => const SizedBox.shrink())
                   : Text(lossShared ? '🤍' : lifeStage == 'bump' ? '🤰' : lifeStage == 'mommy' ? '👩‍🍼' : '🌸', style: const TextStyle(fontSize: 24)),
@@ -418,7 +430,7 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(womanName, maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(17, weight: FontWeight.w800, color: a.ink, ls: -0.01)),
+                Text(womanName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(20, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.25)),
                 Text(
                   lossShared && lossText != null
                       ? lossText.heroLabel
@@ -427,7 +439,7 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
                           : lifeStage == 'mommy'
                               ? tr('partnerv2_analiq_dovru', 'Analıq dövrü')
                               : tr('partnerv2_tsikl_izleme', 'Tsikl izləmə'),
-                  style: pText(11.5, color: a.inkSoft),
+                  style: AV4.text(13, color: AV4.soft2(context)),
                 ),
               ]),
             ),
@@ -435,10 +447,10 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
               const SizedBox(width: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: tile, borderRadius: BorderRadius.circular(18)),
                 child: Column(children: [
                   Text(mood >= 1 && mood <= 5 ? _moodEmojis[mood - 1] : '', style: const TextStyle(fontSize: 20)),
-                  Text(cssUpper(tr('partnerv2_ehval', 'əhval')), style: pText(8.5, weight: FontWeight.w700, color: a.inkSoft, ls: 0.05)),
+                  Text(cssUpper(tr('partnerv2_ehval', 'əhval')), style: AV4.text(9.5, weight: FontWeight.w600, color: a.onBgSoft, ls: 0.05)),
                 ]),
               ),
             ],
@@ -449,11 +461,11 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
               semanticLabel: '❤️',
               onTap: () => unawaited(_sendLove(partner)),
               child: Container(
-                width: 44,
-                height: 44,
+                width: 46,
+                height: 46,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.pink1, shape: BoxShape.circle),
-                child: PartnerLucide(AIcons.heart, size: 19, color: a.pinkInk, fill: a.pinkInk),
+                decoration: BoxDecoration(color: tile, shape: BoxShape.circle, boxShadow: dark ? null : V4.cardShadow),
+                child: PartnerLucide(AIcons.heart, size: 20, color: a.coral, fill: a.coral),
               ),
             ),
           ]),
@@ -464,13 +476,14 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
                 if (i > 0) const SizedBox(width: 8),
                 Expanded(
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
-                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
+                    decoration: BoxDecoration(color: tile, borderRadius: BorderRadius.circular(20)),
                     child: Column(children: [
                       Text(heroStats[i].emoji, style: const TextStyle(fontSize: 18)),
-                      const SizedBox(height: 2),
-                      Text(heroStats[i].value, maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(14.5, weight: FontWeight.w800, color: a.ink)),
-                      if (heroStats[i].label.isNotEmpty) Text(heroStats[i].label, style: pText(9.5, weight: FontWeight.w600, color: a.inkSoft)),
+                      const SizedBox(height: 4),
+                      Text(heroStats[i].value, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(17, weight: FontWeight.w700, color: a.ink, ls: -0.02)),
+                      if (heroStats[i].label.isNotEmpty)
+                        Text(heroStats[i].label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(11, weight: FontWeight.w500, color: AV4.soft2(context))),
                     ]),
                   ),
                 ),
@@ -494,7 +507,7 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
                             : '$days ${tr('common_gun', 'gün')}';
                     return Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                      decoration: BoxDecoration(color: child.isCurrent ? a.peach1 : a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+                      decoration: BoxDecoration(color: child.isCurrent ? a.coralSoft : tile, borderRadius: BorderRadius.circular(999)),
                       child: Text.rich(TextSpan(children: [
                         TextSpan(text: '${child.avatarEmoji?.isNotEmpty == true ? child.avatarEmoji : (child.gender == 'boy' ? '👦' : '👧')} ${child.name} '),
                         TextSpan(text: '· ${child.birthDate != null ? age : '—'}', style: pText(11.5, weight: FontWeight.w600, color: a.inkSoft)),
@@ -505,29 +518,29 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
             ),
           ],
           if (lifeStage == 'flow' && !inLoss && !sharing.shareCycle)
-            Text(feature37Text('pm_cycle_hidden'), style: pText(12, color: a.inkSoft)),
+            Text(feature37Text('pm_cycle_hidden'), style: AV4.text(12.5, color: AV4.soft2(context))),
           if (symptoms.isNotEmpty) ...[
             const SizedBox(height: 12),
             Wrap(spacing: 6, runSpacing: 6, children: [
               for (final s in symptoms.take(4))
                 Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999), border: Border.all(color: const Color(0x00000000))),
-                  child: Text(s, style: pText(10.5, weight: FontWeight.w600, color: a.inkSoft)),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+                  decoration: BoxDecoration(color: tile, borderRadius: BorderRadius.circular(999)),
+                  child: Text(s, style: AV4.text(12, weight: FontWeight.w600, color: a.coralText)),
                 ),
             ]),
           ],
           if (needsSupport) ...[
             const SizedBox(height: 12),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 10),
-              decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(color: tile, borderRadius: BorderRadius.circular(20)),
               child: Row(children: [
-                AIcon(AIcons.heart, size: 15, color: a.pinkInk),
+                AIcon(AIcons.heart, size: 16, color: a.coral),
                 const SizedBox(width: 10),
                 Expanded(
                   child: Text(tr('partnerv2_destek_banner', 'Bu gün əhvalı yaxşı deyil — ona xüsusi diqqət göstər 💗'),
-                      style: pText(12, weight: FontWeight.w600, color: a.alertInk)),
+                      style: AV4.text(13, weight: FontWeight.w600, color: a.coralText, height: 1.4)),
                 ),
               ]),
             ),
@@ -546,26 +559,21 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
         scale: 0.99,
         onTap: widget.onOpenChat,
         child: Container(
-          padding: const EdgeInsets.all(14),
-          decoration: BoxDecoration(
-            color: a.blue1,
-            borderRadius: BorderRadius.circular(18),
-            // 1.5px solid rgba(99, 172, 223, 0.5)
-            border: Border.all(color: const Color(0x8063ACDF), width: 1.5),
-          ),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
           child: Row(children: [
             Container(
-              width: 40,
-              height: 40,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: a.chipOverlay, shape: BoxShape.circle),
-              child: AIcon(AIcons.messageCircle, size: 18, color: a.blueInk),
+              decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(14)),
+              child: AIcon(AIcons.messageCircle, size: 20, color: a.blueInk),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr('partnerdashboard_yeni_mesajiniz_var_0ef93a', 'Yeni mesajınız var!'), style: pText(13.5, weight: FontWeight.w800, color: a.blueInk)),
-                Text('$unread ${tr('partnerdashboard_oxunmamis_mesaj_4cf5d8', 'oxunmamış mesaj')}', style: pText(11.5, color: a.blueInk)),
+                Text(tr('partnerdashboard_yeni_mesajiniz_var_0ef93a', 'Yeni mesajınız var!'), style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                Text('$unread ${tr('partnerdashboard_oxunmamis_mesaj_4cf5d8', 'oxunmamış mesaj')}', style: AV4.text(12.5, color: AV4.soft2(context))),
               ]),
             ),
             const SizedBox(width: 12),
@@ -573,8 +581,8 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
               width: 32,
               height: 32,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: a.blue2, shape: BoxShape.circle),
-              child: Text('$unread', style: pText(13, weight: FontWeight.w900, color: const Color(0xFFFFFFFF))),
+              decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
+              child: Text('$unread', style: AV4.text(13, weight: FontWeight.w700, color: a.onCoral, height: 1)),
             ),
           ]),
         ),
@@ -585,7 +593,7 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
   Widget _quickMessages(BuildContext context, PartnerWomanData partner, String lifeStage, List<String>? lossChips) {
     final a = context.a;
     final empty = _love.text.trim().isEmpty;
-    final style = pText(13, color: a.ink);
+    final style = AV4.text(14, color: a.ink, height: 1.3);
     return FadeRise(
       dy: 16,
       child: PartnerCard(
@@ -594,22 +602,23 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
             Expanded(
               child: Material(
                 type: MaterialType.transparency,
+                // v4 field inside a white card: soft fill + 1px line, pill.
                 child: Container(
-                  height: 44,
-                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  height: 48,
+                  padding: const EdgeInsets.symmetric(horizontal: 18),
                   alignment: AlignmentDirectional.centerStart,
-                  decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+                  decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(24), border: Border.all(color: a.line)),
                   child: TextField(
                     key: const ValueKey('partner-love-input'),
                     controller: _love,
                     onSubmitted: (_) => unawaited(_sendQuick(partner)),
                     style: style,
-                    cursorColor: a.blue2,
+                    cursorColor: a.coral,
                     decoration: InputDecoration(
                       isCollapsed: true,
                       border: InputBorder.none,
                       hintText: tr('partnerdashboard_sevgi_mesaji_yaz_54b43a', 'Sevgi mesajı yaz...'),
-                      hintStyle: style.copyWith(color: a.inkFaint),
+                      hintStyle: style.copyWith(color: AV4.placeholder(context)),
                     ),
                   ),
                 ),
@@ -621,27 +630,27 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
               semanticLabel: tr('helpscreen_gonder_3f11bd', 'Göndər'),
               onTap: empty ? null : () => unawaited(_sendQuick(partner)),
               child: Opacity(
-                opacity: empty ? 0.5 : 1,
+                opacity: empty ? 0.45 : 1,
                 child: Container(
-                  width: 44,
-                  height: 44,
+                  width: 48,
+                  height: 48,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.blue2, shape: BoxShape.circle),
-                  child: const AIcon(AIcons.send, size: 16, color: Color(0xFFFFFFFF)),
+                  decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
+                  child: AIcon(AIcons.send, size: 18, color: a.onCoral, mirrorInRtl: true),
                 ),
               ),
             ),
           ]),
-          const SizedBox(height: 10),
-          Wrap(spacing: 6, runSpacing: 6, children: [
+          const SizedBox(height: 12),
+          Wrap(spacing: 8, runSpacing: 8, children: [
             for (final msg in partnerQuickChips(lifeStage, lossChips: lossChips))
               PartnerTap(
                 key: ValueKey('partner-chip-$msg'),
                 onTap: () => unawaited(_sendQuick(partner, msg)),
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-                  decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(999)),
-                  child: Text(msg, style: pText(11, weight: FontWeight.w600, color: a.blueInk)),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
+                  decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(18)),
+                  child: Text(msg, style: AV4.text(13, weight: FontWeight.w600, color: a.coralText, height: 1.2)),
                 ),
               ),
           ]),
@@ -658,23 +667,23 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(12)),
-              child: AIcon(partnerTip != null ? AIcons.bookOpen : AIcons.sparkles, size: 16, color: a.yellowInk),
+              decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(14)),
+              child: AIcon(partnerTip != null ? AIcons.bookOpen : AIcons.sparkles, size: 20, color: a.yellowInk),
             ),
-            const SizedBox(width: 8),
+            const SizedBox(width: 12),
             Expanded(
               child: Text(
                 partnerTip != null ? '$currentWeek. ${tr('partnerv2_hefte_beledci', 'həftə — partnyor bələdçisi')}' : tr('partnerdashboard_gunun_tovsiyesi_b3a563', 'Günün Tövsiyəsi'),
-                style: pText(14, weight: FontWeight.w800, color: a.ink),
+                style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01),
               ),
             ),
             if (partnerTip == null) Text(tip.tipEmoji, style: const TextStyle(fontSize: 24)),
           ]),
-          const SizedBox(height: 10),
-          Text(partnerTip ?? tip.tipText, style: pText(13, color: a.bodyText, height: 1.625)),
+          const SizedBox(height: 12),
+          Text(partnerTip ?? tip.tipText, style: AV4.text(14, color: a.bodyText, height: 1.6)),
         ]),
       ),
     );

@@ -526,9 +526,9 @@ class StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProvi
                 onTap: () => widget.onCta(story, sl),
                 child: Container(
                   margin: const EdgeInsets.only(top: 18),
-                  constraints: const BoxConstraints(minHeight: 48),
-                  padding: const EdgeInsets.symmetric(horizontal: 20),
-                  decoration: BoxDecoration(color: th.ink2, borderRadius: BorderRadius.circular(999)),
+                  constraints: const BoxConstraints(minHeight: 52),
+                  padding: const EdgeInsets.symmetric(horizontal: 22),
+                  decoration: BoxDecoration(color: th.ink2, borderRadius: BorderRadius.circular(26)),
                   child: Row(
                     mainAxisSize: MainAxisSize.min,
                     children: [
@@ -538,7 +538,7 @@ class StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProvi
                       ],
                       Text(
                         '${cta['label']}',
-                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w800, color: th.bg2),
+                        style: TextStyle(fontSize: 15, fontWeight: FontWeight.w600, color: th.bg2),
                       ),
                       const SizedBox(width: 8),
                       AIcon(AIcons.chevronRight, size: 16, strokeWidth: 2.6, color: th.bg2),
@@ -635,17 +635,13 @@ class StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProvi
                             child: Row(
                               children: [
                                 Container(
-                                  width: 30,
-                                  height: 30,
+                                  width: 32,
+                                  height: 32,
                                   alignment: Alignment.center,
-                                  decoration: const BoxDecoration(
-                                    color: Color(0xFFFFFFFF),
-                                    shape: BoxShape.circle,
-                                    boxShadow: [BoxShadow(color: Color(0x14000000), spreadRadius: 2)],
-                                  ),
+                                  decoration: BoxDecoration(color: const Color(0xFFFFFFFF), shape: BoxShape.circle, boxShadow: V4.cardShadow),
                                   child: const Text(
                                     'A',
-                                    style: TextStyle(color: Color(0xFFFF5A5F), fontWeight: FontWeight.w800, fontSize: 14),
+                                    style: TextStyle(color: V4.primary, fontWeight: FontWeight.w700, fontSize: 14),
                                   ),
                                 ),
                                 const SizedBox(width: 8),
@@ -665,9 +661,9 @@ class StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProvi
                                     child: Opacity(
                                       opacity: _saving == 'busy' ? 0.8 : 1,
                                       child: Container(
-                                        height: 34,
-                                        padding: const EdgeInsets.symmetric(horizontal: 12),
-                                        decoration: BoxDecoration(color: th.chip, borderRadius: BorderRadius.circular(999)),
+                                        height: 40,
+                                        padding: const EdgeInsets.symmetric(horizontal: 14),
+                                        decoration: BoxDecoration(color: th.chip, borderRadius: BorderRadius.circular(20)),
                                         child: Row(
                                           mainAxisSize: MainAxisSize.min,
                                           children: [
@@ -687,7 +683,7 @@ class StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProvi
                                                     ? 'Alınmadı'
                                                     : 'Yüklə',
                                               ),
-                                              style: const TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700),
+                                              style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600),
                                             ),
                                           ],
                                         ),
@@ -701,10 +697,14 @@ class StoryViewerState extends ConsumerState<StoryViewer> with SingleTickerProvi
                                   child: GestureDetector(
                                     key: const ValueKey('story-close'),
                                     onTap: widget.onClose,
-                                    child: SizedBox(
+                                    child: Container(
                                       width: 44,
                                       height: 44,
-                                      child: Center(child: AIcon(AIcons.x, size: 22, strokeWidth: 2.4, color: th.ink)),
+                                      margin: const EdgeInsetsDirectional.only(start: 8),
+                                      alignment: Alignment.center,
+                                      // v4 round header button on the story colour.
+                                      decoration: BoxDecoration(color: th.chip, shape: BoxShape.circle),
+                                      child: AIcon(AIcons.x, size: 20, strokeWidth: 2.2, color: th.ink),
                                     ),
                                   ),
                                 ),

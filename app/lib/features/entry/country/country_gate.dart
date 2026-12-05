@@ -52,67 +52,55 @@ class _CountryGateState extends ConsumerState<CountryGate> {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final pad = MediaQuery.paddingOf(context);
     final disabled = _selected == null || _saving;
-    return Material(
-      type: MaterialType.transparency,
-      child: AScope(
-        child: ColoredBox(
-          color: a.bg,
-          child: Padding(
-            padding: EdgeInsets.fromLTRB(24, pad.top, 24, pad.bottom),
-            child: Center(
-              child: SingleChildScrollView(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 384),
-                  child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Center(
-                      child: Container(
-                        width: 64,
-                        height: 64,
-                        margin: const EdgeInsets.only(bottom: 20),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(24)),
-                        child: AIcon(AIcons.earth, size: 32, color: a.accentInk),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 8),
-                      child: Text(tr('countrygate_title', 'Hansı ölkədə yaşayırsınız?'),
-                          textAlign: TextAlign.center, style: css(20, FontWeight.w900, height: 28 / 20, color: a.ink)),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 24),
-                      child: Text(
-                        tr('countrygate_subtitle',
-                            'Ölkənizə uyğun məzmun, peyvənd təqvimi və community üçün bu məlumat lazımdır. Yalnız bir dəfə soruşulur.'),
-                        textAlign: TextAlign.center,
-                        style: css(14, FontWeight.w400, height: 20 / 14, color: a.inkSoft),
-                      ),
-                    ),
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 20),
-                      child: CountrySelect(value: _selected, onChanged: (c) => setState(() => _selected = c)),
-                    ),
-                    GestureDetector(
-                      key: const ValueKey('country-gate-save'),
-                      onTap: disabled ? null : _save,
-                      child: Opacity(
-                        opacity: disabled ? 0.5 : 1,
-                        child: Container(
-                          height: 48,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
-                          child: _saving
-                              ? const EntryLoader(size: 16, color: Color(0xFFFFFFFF))
-                              : Text(tr('countrygate_save', 'Davam et'),
-                                  style: css(14, FontWeight.w700, height: 20 / 14, color: const Color(0xFFFFFFFF))),
-                        ),
-                      ),
-                    ),
-                  ]),
+    return EntryPage(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 400),
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                Center(
+                  child: Padding(
+                    padding: const EdgeInsets.only(bottom: 20),
+                    child: EntryIconTile(icon: AIcons.earth, tint: a.surface, ink: a.coralText, size: 72, iconSize: 32, radius: 26, shadow: a.cardShadow),
+                  ),
                 ),
-              ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 8),
+                  child: Semantics(
+                    header: true,
+                    child: Text(tr('countrygate_title', 'Hansı ölkədə yaşayırsınız?'),
+                        textAlign: TextAlign.center,
+                        style: AV4.text(22, weight: FontWeight.w600, ls: -0.01, height: 1.25, color: a.onBg)),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 22),
+                  child: Text(
+                    tr('countrygate_subtitle',
+                        'Ölkənizə uyğun məzmun, peyvənd təqvimi və community üçün bu məlumat lazımdır. Yalnız bir dəfə soruşulur.'),
+                    textAlign: TextAlign.center,
+                    style: AV4.text(14, height: 1.5, color: a.onBgSoft),
+                  ),
+                ),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 20),
+                  child: CountrySelect(value: _selected, onChanged: (c) => setState(() => _selected = c)),
+                ),
+                EntryPrimaryButton(
+                  gestureKey: const ValueKey('country-gate-save'),
+                  onTap: disabled ? null : _save,
+                  enabled: !disabled,
+                  dimmed: disabled,
+                  animate: false,
+                  child: _saving
+                      ? const EntryLoader(size: 18, color: Color(0xFFFFFFFF))
+                      : Text(tr('countrygate_save', 'Davam et')),
+                ),
+              ]),
             ),
           ),
         ),

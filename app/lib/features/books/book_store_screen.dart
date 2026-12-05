@@ -354,8 +354,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
       ),
     ];
 
-    final body = ColoredBox(
-      color: a.bg,
+    final body = V4AdaptiveBackground(
       child: SingleChildScrollView(
         key: const ValueKey('books-scroll'),
         padding: const EdgeInsets.fromLTRB(20, 0, 20, 160),
@@ -415,7 +414,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
     ]);
   }
 
-  TextStyle _h2(BuildContext context) => px(16, weight: FontWeight.w800, color: context.a.ink, ls: -0.01);
+  TextStyle _h2(BuildContext context) => AV4.text(18, weight: FontWeight.w600, color: context.a.onBg, ls: -0.01);
 
   Widget _tabs(BuildContext context, int ownedCount) {
     final a = context.a;
@@ -431,17 +430,17 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
             behavior: HitTestBehavior.opaque,
             onTap: () => setState(() => _tab = id),
             child: Container(
-              height: 40,
+              height: 44,
+              // v4 segmented: active segment white with coral text.
               decoration: BoxDecoration(
                 color: on ? a.surface : null,
-                borderRadius: BorderRadius.circular(12),
-                // 0 6px 16px -10px rgba(120, 50, 40, .35) (books.css .bk-tabs button.on; none in dark)
-                boxShadow: on && !dark ? const [BoxShadow(color: Color(0x59783228), offset: Offset(0, 6), blurRadius: 16, spreadRadius: -10)] : null,
+                borderRadius: BorderRadius.circular(22),
+                boxShadow: on && !dark ? V4.cardShadow : null,
               ),
               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                AIcon(icon, size: 15, color: on ? a.ink : a.inkSoft),
+                AIcon(icon, size: 16, color: on ? a.coralText : AV4.soft2(context)),
                 const SizedBox(width: 6),
-                Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: px(13, weight: FontWeight.w700, color: on ? a.ink : a.inkSoft))),
+                Flexible(child: Text(label, overflow: TextOverflow.ellipsis, style: AV4.text(14, weight: FontWeight.w600, color: on ? a.coralText : AV4.soft2(context)))),
                 if (badge != null) ...[const SizedBox(width: 6), badge],
               ]),
             ),
@@ -453,7 +452,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
     return Container(
       margin: const EdgeInsets.fromLTRB(0, 4, 0, 14),
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(26)),
       child: Row(children: [
         tab('store', AIcons.shoppingBag, t('tab_store')),
         const SizedBox(width: 6),
@@ -468,7 +467,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 6),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
-                  child: Text('$ownedCount', style: px(11, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+                  child: Text('$ownedCount', style: px(11, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
                 )
               : null,
         ),
@@ -478,33 +477,17 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
 
   Widget _hero(BuildContext context) {
     final dark = context.tokens.isDark;
-    const white = Color(0xFFFFFFFF);
+    final a = context.a;
+    // v4 hero card: 150deg white → #FFE6E6 → #F9C4C7 (flat surface in dark), radius 28, ink text.
     return Container(
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
-        borderRadius: BorderRadius.circular(26),
-        // linear-gradient(140deg, #FF6B6B, #FF5A5F 45%, #F2706A); dark: #D9474C, #C73A40 50%, #B8444A (books.css .bk-hero)
-        gradient: LinearGradient(
-          begin: Alignment.topLeft,
-          end: Alignment.bottomRight,
-          colors: dark ? const [Color(0xFFD9474C), Color(0xFFC73A40), Color(0xFFB8444A)] : const [Color(0xFFFF6B6B), Color(0xFFFF5A5F), Color(0xFFF2706A)],
-          stops: dark ? const [0, 0.5, 1] : const [0, 0.45, 1],
-        ),
+        borderRadius: BorderRadius.circular(28),
+        color: dark ? a.surface : null,
+        gradient: dark ? null : V4.heroGradient,
+        boxShadow: V4.heroShadow,
       ),
       child: Stack(children: [
-        // radial-gradient(circle at 85% 10%, rgba(255,255,255,.25) (dark .16), transparent 40%)
-        Positioned.fill(
-          child: DecoratedBox(
-            decoration: BoxDecoration(
-              gradient: RadialGradient(
-                center: const Alignment(0.7, -0.8),
-                radius: 0.8,
-                colors: [dark ? const Color(0x29FFFFFF) : const Color(0x40FFFFFF), const Color(0x00FFFFFF)],
-                stops: const [0, 0.5],
-              ),
-            ),
-          ),
-        ),
         LayoutBuilder(builder: (context, c) {
           final width = c.maxWidth;
           return Stack(children: [
@@ -542,18 +525,18 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Container(
                       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                      decoration: BoxDecoration(color: const Color(0x38FFFFFF), borderRadius: BorderRadius.circular(999)),
+                      decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        const AIcon(AIcons.sparkles, size: 12, color: white),
+                        AIcon(AIcons.sparkles, size: 12, color: a.coralText),
                         const SizedBox(width: 5),
-                        Flexible(child: Text(t('hero_badge'), style: px(10.5, weight: FontWeight.w800, color: white))),
+                        Flexible(child: Text(t('hero_badge'), style: AV4.text(11, weight: FontWeight.w600, color: a.coralText))),
                       ]),
                     ),
                     Padding(
                       padding: const EdgeInsets.fromLTRB(0, 10, 0, 6),
-                      child: Text(t('hero_title'), style: px(22, weight: FontWeight.w800, color: white, height: 1.1, ls: -0.02)),
+                      child: Text(t('hero_title'), style: AV4.text(22, weight: FontWeight.w600, color: a.ink, height: 1.15, ls: -0.02)),
                     ),
-                    Opacity(opacity: 0.93, child: Text(t('hero_body'), style: px(12.5, color: white, height: 1.45))),
+                    Text(t('hero_body'), style: AV4.text(13, color: AV4.soft2(context), height: 1.45)),
                   ]),
                 ),
                 Padding(
@@ -562,12 +545,11 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                     for (final key in const ['benefit_1', 'benefit_2', 'benefit_3'])
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(color: const Color(0xF2FFFFFF), borderRadius: BorderRadius.circular(999)),
+                        decoration: BoxDecoration(color: dark ? a.surfaceSoft : const Color(0xE6FFFFFF), borderRadius: BorderRadius.circular(999)),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          // #B3262C (books.css .bk-benefits span)
-                          const AIcon(AIcons.check, size: 12, color: Color(0xFFB3262C)),
+                          AIcon(AIcons.check, size: 12, color: a.coralText),
                           const SizedBox(width: 4),
-                          Text(t(key), style: px(11, weight: FontWeight.w700, color: const Color(0xFFB3262C))),
+                          Text(t(key), style: AV4.text(11.5, weight: FontWeight.w600, color: a.coralText)),
                         ]),
                       ),
                   ]),
@@ -582,29 +564,28 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
 
   Widget _tier(BuildContext context, int count, int index) {
     final a = context.a;
-    final dark = context.tokens.isDark;
     final unit = bookUnitPrice(count);
     final pct = ((1 - unit / kBookBasePrice) * 100).round();
     final active = _cart.length >= count && (count == 10 || _cart.length < _tiers[index + 1]);
     final hot = count == 5, best = count == 10;
-    final ring = active || hot ? Border.all(color: a.coral, width: 2) : Border.all(color: dark ? const Color(0x14FFFFFF) : a.line, width: 1.5);
+    final ring = active || hot ? Border.all(color: a.coral, width: 1.5) : null;
     return Stack(clipBehavior: Clip.none, alignment: Alignment.topCenter, children: [
       Container(
         key: ValueKey('books-tier-$count'),
         padding: const EdgeInsets.fromLTRB(6, 14, 6, 10),
-        decoration: BoxDecoration(color: active ? a.coralSoft : a.surface, borderRadius: BorderRadius.circular(18), border: ring),
+        decoration: BoxDecoration(color: active ? a.coralSoft : a.surface, borderRadius: BorderRadius.circular(22), border: ring, boxShadow: V4.cardShadow),
         child: Column(children: [
-          Text(t('bundle_n', {'n': count}), textAlign: TextAlign.center, style: px(12, weight: FontWeight.w700, color: a.inkSoft)),
+          Text(t('bundle_n', {'n': count}), textAlign: TextAlign.center, style: px(12, weight: FontWeight.w600, color: a.inkSoft)),
           Padding(
             padding: const EdgeInsets.fromLTRB(0, 3, 0, 1),
-            child: FittedBox(fit: BoxFit.scaleDown, child: Text(formatAzn(bookOrderTotal(count)), style: px(17, weight: FontWeight.w800, color: a.ink, ls: -0.02))),
+            child: FittedBox(fit: BoxFit.scaleDown, child: Text(formatAzn(bookOrderTotal(count)), style: px(17, weight: FontWeight.w600, color: a.ink, ls: -0.02))),
           ),
           Text(t('per_book', {'price': formatAzn(unit)}), textAlign: TextAlign.center, style: px(10, color: a.inkSoft)),
           Container(
             margin: const EdgeInsets.only(top: 6),
             padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
             decoration: pct > 0 ? BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(999)) : null,
-            child: Text(pct > 0 ? t('save', {'pct': pct}) : '\u00a0', style: px(10, weight: FontWeight.w800, color: a.greenInk)),
+            child: Text(pct > 0 ? t('save', {'pct': pct}) : '\u00a0', style: px(10, weight: FontWeight.w600, color: a.greenInk)),
           ),
         ]),
       ),
@@ -615,7 +596,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
             padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
             // .bk-tier.best em: #1C7A4D
             decoration: BoxDecoration(color: best ? const Color(0xFF1C7A4D) : a.coral, borderRadius: BorderRadius.circular(999)),
-            child: Text(hot ? t('popular') : t('best'), softWrap: false, style: px(9.5, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+            child: Text(hot ? t('popular') : t('best'), softWrap: false, style: px(9.5, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
           ),
         ),
     ]);
@@ -649,7 +630,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
         const SizedBox(width: 14),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(t('collection_title', {'age': ageLabel}), style: px(14.5, weight: FontWeight.w800, color: tint.ink)),
+            Text(t('collection_title', {'age': ageLabel}), style: px(14.5, weight: FontWeight.w600, color: tint.ink)),
             Padding(
               padding: const EdgeInsets.fromLTRB(0, 2, 0, 10),
               child: Text(collection.length == 10 ? t('collection_body') : t('results', {'n': collection.length}), style: px(11.5, color: a.inkSoft)),
@@ -658,15 +639,15 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
               key: const ValueKey('books-collection-add'),
               onTap: () => _addMany([for (final b in collection) b.id]),
               child: Container(
-                height: 36,
-                padding: const EdgeInsets.symmetric(horizontal: 12),
-                decoration: BoxDecoration(color: tint.solid, borderRadius: BorderRadius.circular(999)),
+                height: 40,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(color: tint.solid, borderRadius: BorderRadius.circular(20)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                   const AIcon(AIcons.plus, size: 14, color: Color(0xFFFFFFFF)),
                   const SizedBox(width: 5),
                   Flexible(
                     child: Text('${t('collection_cta')} · ${formatAzn(total)}',
-                        softWrap: false, overflow: TextOverflow.fade, style: px(11.5, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+                        softWrap: false, overflow: TextOverflow.fade, style: px(11.5, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
                   ),
                 ]),
               ),
@@ -679,19 +660,13 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
 
   Widget _card(BuildContext context, Book book, bool own, BooksQaygiCash qcPort) {
     final a = context.a;
-    final dark = context.tokens.isDark;
     final added = _cart.contains(book.id);
     final badge = own ? null : qcPort.productBadge(context, toMinor(bookUnitPrice(math.max(1, _cart.length + (added ? 0 : 1)))));
     return Container(
       key: ValueKey('book-card-${book.id}'),
-      padding: const EdgeInsets.all(8),
-      decoration: BoxDecoration(
-        color: a.surface,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: dark ? const Color(0x14FFFFFF) : a.line),
-        // 0 10px 24px -20px rgba(80, 30, 20, .45) (books.css .bk-card)
-        boxShadow: const [BoxShadow(color: Color(0x73501E14), offset: Offset(0, 10), blurRadius: 24, spreadRadius: -20)],
-      ),
+      padding: const EdgeInsets.all(10),
+      // v4 white card: radius 24, card shadow, no border.
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Semantics(
           button: true,
@@ -701,19 +676,19 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 8, 4, 6),
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(book.title, style: px(13, weight: FontWeight.w800, color: a.ink, height: 1.25)),
+            Text(book.title, style: px(13, weight: FontWeight.w600, color: a.ink, height: 1.25)),
             Padding(padding: const EdgeInsets.only(top: 2), child: Text(t('pages', {'n': book.pages}), style: px(11, color: a.inkSoft))),
             ?badge,
           ]),
         ),
         if (own)
           Container(
-            height: 36,
-            decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(12)),
+            height: 40,
+            decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(20)),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               AIcon(AIcons.check, size: 13, color: a.greenInk),
               const SizedBox(width: 5),
-              Text(t('owned'), style: px(12.5, weight: FontWeight.w800, color: a.greenInk)),
+              Text(t('owned'), style: px(12.5, weight: FontWeight.w600, color: a.greenInk)),
             ]),
           )
         else
@@ -724,13 +699,13 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
               key: ValueKey('book-add-${book.id}'),
               onTap: () => _toggle(book.id),
               child: Container(
-                height: 36,
-                decoration: BoxDecoration(color: added ? a.coral : a.coralSoft, borderRadius: BorderRadius.circular(12)),
+                height: 40,
+                decoration: BoxDecoration(color: added ? a.coral : a.coralSoft, borderRadius: BorderRadius.circular(20)),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   AIcon(added ? AIcons.check : AIcons.plus, size: 14, color: added ? const Color(0xFFFFFFFF) : a.coralText),
                   const SizedBox(width: 5),
                   Text(added ? t('added') : formatAzn(bookUnitPrice(math.max(1, _cart.length + 1))),
-                      style: px(13, weight: FontWeight.w800, color: added ? const Color(0xFFFFFFFF) : a.coralText)),
+                      style: px(13, weight: FontWeight.w600, color: added ? const Color(0xFFFFFFFF) : a.coralText)),
                 ]),
               ),
             ),
@@ -749,25 +724,20 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
         onTap: () => setState(() => _cartOpen = true),
         child: Container(
           padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 10, 10),
-          decoration: BoxDecoration(
-            color: a.deep,
-            borderRadius: BorderRadius.circular(20),
-            border: Border.all(color: const Color(0x14FFFFFF)),
-            // 0 18px 40px -16px rgba(40, 10, 10, .6) (books.css .bk-cartbar)
-            boxShadow: const [BoxShadow(color: Color(0x99280A0A), offset: Offset(0, 18), blurRadius: 40, spreadRadius: -16)],
-          ),
+          // v4 bottom action bar: solid coral pill with the coral shadow.
+          decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(30), boxShadow: a.coralShadow),
           child: Row(children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 40,
+              height: 40,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(12)),
-              child: Text('${_cart.length}', style: px(16, weight: FontWeight.w800, color: white)),
+              decoration: const BoxDecoration(color: Color(0x33FFFFFF), shape: BoxShape.circle),
+              child: Text('${_cart.length}', style: AV4.text(16, weight: FontWeight.w600, color: white)),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(formatAzn(bookOrderTotal(_cart.length)), style: px(15, weight: FontWeight.w800, color: white)),
+                Text(formatAzn(bookOrderTotal(_cart.length)), style: px(15, weight: FontWeight.w600, color: white)),
                 Opacity(
                   opacity: 0.8,
                   child: Text(
@@ -781,12 +751,11 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
             ),
             const SizedBox(width: 12),
             Container(
-              height: 38,
+              height: 40,
               padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(12)),
-              // #2E2A2B (books.css .bk-cartbar-cta)
-              child: Text(t('cart_title'), style: px(13, weight: FontWeight.w800, color: const Color(0xFF2E2A2B))),
+              decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(20)),
+              child: Text(t('cart_title'), style: AV4.text(13.5, weight: FontWeight.w600, color: V4.primaryText)),
             ),
           ]),
         ),
@@ -812,7 +781,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsetsDirectional.only(top: 4, end: 40),
-          child: Text('${t('cart_title')} · ${t('cart_count', {'n': count})}', style: px(21, weight: FontWeight.w800, color: a.ink, ls: -0.02)),
+          child: Text('${t('cart_title')} · ${t('cart_count', {'n': count})}', style: px(21, weight: FontWeight.w600, color: a.ink, ls: -0.02)),
         ),
         Padding(
           padding: const EdgeInsets.fromLTRB(6, 18, 6, 26),
@@ -823,7 +792,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                 Positioned.fill(
                   child: Container(
                     clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+                    decoration: BoxDecoration(color: a.lineStrong.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(999)),
                     child: Align(
                       alignment: AlignmentDirectional.centerStart,
                       child: AnimatedContainer(
@@ -831,8 +800,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                         width: c.maxWidth * progress,
                         decoration: BoxDecoration(
                           borderRadius: BorderRadius.circular(999),
-                          // linear-gradient(90deg, #FF8D89, #FF5A5F) (books.css .bk-ladder-bar i)
-                          gradient: const LinearGradient(colors: [Color(0xFFFF8D89), Color(0xFFFF5A5F)]),
+                          gradient: V4.progressGradient,
                         ),
                       ),
                     ),
@@ -853,7 +821,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                           shape: BoxShape.circle,
                           border: count >= step ? null : Border.all(color: a.line, width: 2),
                         ),
-                        child: Text('$step', style: px(10, weight: FontWeight.w700, color: count >= step ? const Color(0xFFFFFFFF) : a.inkSoft, height: 1)),
+                        child: Text('$step', style: px(10, weight: FontWeight.w600, color: count >= step ? const Color(0xFFFFFFFF) : a.inkSoft, height: 1)),
                       ),
                       Padding(padding: const EdgeInsets.only(top: 3), child: Text(formatAzn(bookUnitPrice(step)), softWrap: false, style: px(9.5, color: a.inkSoft))),
                     ]),
@@ -863,9 +831,9 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
           }),
         ),
         Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(12)),
-          child: Text(next != null ? t('cart_next', {'n': next.add, 'price': formatAzn(next.unit)}) : t('cart_best'), style: px(12.5, weight: FontWeight.w700, color: a.coralText)),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(20)),
+          child: Text(next != null ? t('cart_next', {'n': next.add, 'price': formatAzn(next.unit)}) : t('cart_best'), style: px(12.5, weight: FontWeight.w600, color: a.coralText)),
         ),
         if (count == 0)
           Padding(padding: const EdgeInsets.only(top: 12), child: Text(t('cart_empty'), style: px(12, color: a.inkSoft)))
@@ -889,7 +857,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                         ]),
                       ),
                       const SizedBox(width: 10),
-                      Text(formatAzn(bookUnitPrice(count)), style: px(12.5, weight: FontWeight.w800, color: a.ink)),
+                      Text(formatAzn(bookUnitPrice(count)), style: px(12.5, weight: FontWeight.w600, color: a.ink)),
                       const SizedBox(width: 10),
                       Semantics(
                         button: true,
@@ -897,10 +865,10 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                         child: GestureDetector(
                           onTap: () => setState(() => _setCart(_cart.where((x) => x != id).toList())),
                           child: Container(
-                            width: 28,
-                            height: 28,
+                            width: 32,
+                            height: 32,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
+                            decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
                             child: AIcon(AIcons.x, size: 14, color: a.ink),
                           ),
                         ),
@@ -920,13 +888,13 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                 if (saved > 0)
                   Padding(
                     padding: const EdgeInsets.only(top: 2),
-                    child: Text(t('cart_saved', {'amount': formatAzn(saved)}), style: px(12, weight: FontWeight.w800, color: a.ok)),
+                    child: Text(t('cart_saved', {'amount': formatAzn(saved)}), style: px(12, weight: FontWeight.w600, color: a.ok)),
                   ),
               ]),
             ),
             Column(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Text(t('cart_total'), style: px(12, color: a.inkSoft)),
-              Text(formatAzn(toAzn(toMinor(total) - qc.amount)), key: const ValueKey('books-cart-total'), style: px(24, weight: FontWeight.w800, color: a.ink, ls: -0.02)),
+              Text(formatAzn(toAzn(toMinor(total) - qc.amount)), key: const ValueKey('books-cart-total'), style: px(24, weight: FontWeight.w700, color: a.ink, ls: -0.02)),
             ]),
           ]),
         ),
@@ -948,9 +916,9 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       // accent-color: #ff5a5f (books.css .bk-consent input)
-                      color: _consent ? const Color(0xFFFF5A5F) : a.surface,
-                      borderRadius: BorderRadius.circular(3),
-                      border: Border.all(color: _consent ? const Color(0xFFFF5A5F) : a.lineStrong, width: 1.5),
+                      color: _consent ? a.coral : a.surface,
+                      borderRadius: BorderRadius.circular(6),
+                      border: Border.all(color: _consent ? a.coral : a.lineStrong, width: 1.5),
                     ),
                     child: _consent ? const AIcon(AIcons.check, size: 12, color: Color(0xFFFFFFFF), strokeWidth: 3) : null,
                   ),
@@ -1008,7 +976,7 @@ class _AgePill extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
       decoration: BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(999)),
-      child: Text(label, style: px(11, weight: FontWeight.w800, color: tint.ink)),
+      child: Text(label, style: px(11, weight: FontWeight.w600, color: tint.ink)),
     );
   }
 }
@@ -1024,7 +992,7 @@ class _Flag extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
       // .bk-flag.own: --a-green-ink (dark: #1C7A4D)
       decoration: BoxDecoration(color: own ? (context.tokens.isDark ? const Color(0xFF1C7A4D) : a.greenInk) : a.coral, borderRadius: BorderRadius.circular(999)),
-      child: Text(text, style: px(10, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+      child: Text(text, style: px(10, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
     );
   }
 }
@@ -1042,15 +1010,15 @@ class _Chip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final dark = context.tokens.isDark;
     final Color bg;
     final Color fg;
     if (on) {
-      bg = soft ? a.deep : (onColor ?? a.coral);
-      fg = soft ? a.onDeep : const Color(0xFFFFFFFF);
+      // v4 chip: selected = solid coral (age chips keep their tint colour).
+      bg = soft ? a.coral : (onColor ?? a.coral);
+      fg = const Color(0xFFFFFFFF);
     } else {
       bg = a.surface;
-      fg = inkColor ?? (soft ? a.inkSoft : a.ink);
+      fg = inkColor ?? (soft ? a.coralText : AV4.neutralInk(context));
     }
     return Semantics(
       button: true,
@@ -1058,14 +1026,10 @@ class _Chip extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          height: soft ? 30 : 34,
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          height: soft ? 38 : 44,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: bg,
-            borderRadius: BorderRadius.circular(999),
-            border: on ? null : Border.all(color: dark ? const Color(0x14FFFFFF) : a.line, width: 1.5),
-          ),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22), boxShadow: on ? null : V4.cardShadow),
           child: Text(label, style: px(soft ? 12 : 12.5, weight: soft ? FontWeight.w700 : FontWeight.w800, color: fg)),
         ),
       ),
@@ -1094,9 +1058,9 @@ class _BookDetail extends StatelessWidget {
     Widget tag(String text, {Color? bg, Color? fg}) => Container(
           padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
           decoration: BoxDecoration(color: bg ?? a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-          child: Text(text, style: px(11, weight: FontWeight.w800, color: fg ?? a.inkSoft)),
+          child: Text(text, style: px(11, weight: FontWeight.w600, color: fg ?? a.inkSoft)),
         );
-    Widget h3(String text) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 6), child: Text(text, style: px(13, weight: FontWeight.w800, color: a.ink)));
+    Widget h3(String text) => Padding(padding: const EdgeInsets.fromLTRB(0, 16, 0, 6), child: Text(text, style: px(13, weight: FontWeight.w600, color: a.ink)));
     return BooksSheet(
       label: book.title,
       onClose: onClose,
@@ -1129,7 +1093,7 @@ class _BookDetail extends StatelessWidget {
             tag(t('print_meta', {'pages': book.pages})),
           ]),
         ),
-        Padding(padding: const EdgeInsets.only(top: 10), child: Text(book.title, style: px(21, weight: FontWeight.w800, color: a.ink, ls: -0.02))),
+        Padding(padding: const EdgeInsets.only(top: 10), child: Text(book.title, style: px(21, weight: FontWeight.w600, color: a.ink, ls: -0.02))),
         Padding(padding: const EdgeInsets.only(top: 2), child: Text(book.subtitle, style: px(13, color: a.inkSoft))),
         ?badge,
         h3(t('detail_skills')),
@@ -1138,7 +1102,7 @@ class _BookDetail extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
               decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
-              child: Text(skill, style: px(11.5, weight: FontWeight.w700, color: a.coralText)),
+              child: Text(skill, style: px(11.5, weight: FontWeight.w600, color: a.coralText)),
             ),
         ]),
         h3(t('detail_about')),
@@ -1186,7 +1150,6 @@ class _MyBooksState extends State<_MyBooks> {
   Widget build(BuildContext context) {
     final a = context.a;
     final t = widget.t;
-    final dark = context.tokens.isDark;
     if (widget.loading) {
       return Padding(padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 18), child: Center(child: booksSpinner(24, a.inkSoft)));
     }
@@ -1196,7 +1159,7 @@ class _MyBooksState extends State<_MyBooks> {
         child: Column(children: [
           AIcon(AIcons.bookOpen, size: 34, color: a.inkSoft),
           const SizedBox(height: 8),
-          Text(t('mine_empty_title'), textAlign: TextAlign.center, style: px(16, weight: FontWeight.w700, color: a.ink)),
+          Text(t('mine_empty_title'), textAlign: TextAlign.center, style: px(16, weight: FontWeight.w600, color: a.ink)),
           const SizedBox(height: 8),
           ConstrainedBox(constraints: const BoxConstraints(maxWidth: 280), child: Text(t('mine_empty_body'), textAlign: TextAlign.center, style: px(13, color: a.inkSoft))),
           const SizedBox(height: 8),
@@ -1222,13 +1185,13 @@ class _MyBooksState extends State<_MyBooks> {
                 key: ValueKey('my-book-$id'),
                 margin: const EdgeInsets.only(bottom: 10),
                 padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: dark ? const Color(0x14FFFFFF) : a.line)),
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
                 child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   BookCover(id, width: 64, radius: 8),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(book.title, style: px(14, weight: FontWeight.w800, color: a.ink)),
+                      Text(book.title, style: px(14, weight: FontWeight.w600, color: a.ink)),
                       Padding(
                         padding: const EdgeInsets.fromLTRB(0, 2, 0, 8),
                         child: Text('${t('age_${book.age}')} · ${t('print_meta', {'pages': book.pages})}', style: px(11.5, color: a.inkSoft)),
@@ -1243,7 +1206,7 @@ class _MyBooksState extends State<_MyBooks> {
                           child: Row(mainAxisSize: MainAxisSize.min, children: [
                             _pending == id ? booksSpinner(14, const Color(0xFFFFFFFF)) : const AIcon(AIcons.download, size: 14, color: Color(0xFFFFFFFF)),
                             const SizedBox(width: 6),
-                            Text(_pending == id ? t('downloading') : t('download'), style: px(12.5, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+                            Text(_pending == id ? t('downloading') : t('download'), style: px(12.5, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
                           ]),
                         ),
                       ),

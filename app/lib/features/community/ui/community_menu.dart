@@ -5,7 +5,6 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Material, MaterialType;
 
 import '../../../design/design.dart';
-import 'community_widgets.dart';
 
 class CommunityMenuItem {
   const CommunityMenuItem({required this.label, required this.onSelect, this.icon, this.color, this.separatorBefore = false, this.minHeight = 40, this.fontSize = 14});
@@ -50,23 +49,19 @@ class _MenuRoute extends PopupRoute<void> {
   Widget buildPage(BuildContext context, Animation<double> animation, Animation<double> secondaryAnimation) {
     final size = MediaQuery.sizeOf(context);
     final top = rect.bottom + 4;
-    final s = context.tokens.shadcn;
     final menu = Container(
       constraints: BoxConstraints(minWidth: minWidth, maxWidth: size.width - 24),
-      padding: const EdgeInsets.all(4),
+      padding: const EdgeInsets.all(6),
+      // v4 menu card: white, radius >= 20, lift shadow, no border.
       decoration: BoxDecoration(
-        color: s.popover,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: s.border.withValues(alpha: 0.2)),
-        boxShadow: const [
-          BoxShadow(color: Color(0x1A000000), offset: Offset(0, 20), blurRadius: 25, spreadRadius: -5),
-          BoxShadow(color: Color(0x1A000000), offset: Offset(0, 8), blurRadius: 10, spreadRadius: -6),
-        ],
+        color: context.a.surface,
+        borderRadius: BorderRadius.circular(radius < 20 ? 20 : radius),
+        boxShadow: context.a.liftShadow,
       ),
       child: IntrinsicWidth(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           for (final item in items) ...[
-            if (item.separatorBefore) Container(height: 1, margin: const EdgeInsets.symmetric(vertical: 4), color: s.border.withValues(alpha: 0.1)),
+            if (item.separatorBefore) Container(height: 1, margin: const EdgeInsets.symmetric(vertical: 4), color: context.a.line),
             Semantics(
               button: true,
               label: item.label,
@@ -79,11 +74,11 @@ class _MenuRoute extends PopupRoute<void> {
                 },
                 child: Container(
                   constraints: BoxConstraints(minHeight: item.minHeight),
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 6),
+                  padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
                   alignment: AlignmentDirectional.centerStart,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    if (item.icon != null) ...[AIcon(item.icon!, size: 12, color: item.color ?? s.popoverForeground), const SizedBox(width: 8)],
-                    Flexible(child: Text(item.label, style: px(item.fontSize, color: item.color ?? s.popoverForeground, height: 1.4))),
+                    if (item.icon != null) ...[AIcon(item.icon!, size: 16, color: item.color ?? context.a.ink), const SizedBox(width: 10)],
+                    Flexible(child: Text(item.label, style: V4.t(item.fontSize < 14 ? 14 : item.fontSize, weight: FontWeight.w500, color: item.color ?? context.a.ink, height: 1.4))),
                   ]),
                 ),
               ),

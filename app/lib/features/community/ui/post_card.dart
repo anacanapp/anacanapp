@@ -547,10 +547,8 @@ class _PostCardState extends ConsumerState<PostCard> {
             minHeight: 70,
             minLines: 3,
             maxLines: 10,
-            radius: 12,
-            fontSize: 13,
-            background: a.surfaceSoft,
-            borderColor: a.lineStrong,
+            radius: 22,
+            fontSize: 14,
           ),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             ATagChip(onTap: () => setState(() => _editing = false), child: Text(tr('postcard_legv_et_b5e49c', 'Ləğv et'))),
@@ -920,23 +918,23 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> with SingleTicke
           onTap: onTap,
           child: Opacity(
             opacity: busy ? 0.5 : 1,
-            child: SizedBox(width: 34, height: 36, child: Center(child: AIcon(icon, size: 19, color: pressed ? a.peach2 : a.ink))),
+            child: SizedBox(width: 34, height: 36, child: Center(child: AIcon(icon, size: 19, color: pressed ? a.coral : a.inkSoft))),
           ),
         );
 
     final canSend = (s._comment.text.trim().isNotEmpty || s._image != null) && !busy;
     final foot = Container(
       decoration: BoxDecoration(color: a.surface, border: Border(top: BorderSide(color: a.line))),
-      padding: EdgeInsets.fromLTRB(12, 6, 12, 10 + (keyboard > 0 ? 0 : media.padding.bottom)),
+      padding: EdgeInsets.fromLTRB(16, 6, 16, 10 + (keyboard > 0 ? 0 : media.padding.bottom)),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         if (s._replyTo != null)
           Container(
             margin: const EdgeInsets.only(bottom: 6),
             transform: Matrix4.translationValues(0, 0, 0),
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-            color: a.surfaceSoft,
+            padding: const EdgeInsetsDirectional.fromSTEB(16, 6, 6, 6),
+            decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(18)),
             child: Row(children: [
-              Expanded(child: Text(tr('community_replying_to', '{name} üçün cavab').replaceAll('{name}', s._replyTo!.name), style: px(13, color: a.inkSoft))),
+              Expanded(child: Text(tr('community_replying_to', '{name} üçün cavab').replaceAll('{name}', s._replyTo!.name), style: V4.t(13, color: a.inkSoft))),
               CommunityButton(
                 label: tr('community_cancel_reply', 'Cavabı ləğv et'),
                 enabled: !busy,
@@ -999,13 +997,15 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> with SingleTicke
             url: profile?.avatarUrl,
             name: profile?.name.isNotEmpty == true ? profile!.name : '?',
             fallback: '?',
-            fallbackColor: context.tokens.shadcn.primary.withValues(alpha: 0.1),
+            fallbackColor: a.coralSoft,
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Container(
-              padding: const EdgeInsetsDirectional.fromSTEB(14, 2, 6, 2),
-              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), border: Border.all(color: a.lineStrong)),
+              constraints: const BoxConstraints(minHeight: 48),
+              padding: const EdgeInsetsDirectional.fromSTEB(16, 2, 6, 2),
+              // v4 in-sheet field: soft fill + 1px line, radius 24.
+              decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(24), border: Border.all(color: a.line)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
                 Expanded(
                   child: CommunityTextArea(
@@ -1052,13 +1052,13 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> with SingleTicke
               enabled: canSend,
               onTap: () => unawaited(s._sendComment()),
               child: Opacity(
-                opacity: canSend ? 1 : 0.35,
+                opacity: canSend ? 1 : 0.45,
                 child: Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(color: a.peach2, shape: BoxShape.circle),
+                  width: 44,
+                  height: 44,
+                  decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
                   alignment: Alignment.center,
-                  child: busy ? const ALoader(size: 20, color: Color(0xFFFFFFFF)) : const AIcon(AIcons.send, size: 20, color: Color(0xFFFFFFFF)),
+                  child: busy ? ALoader(size: 20, color: a.onCoral) : AIcon(AIcons.send, size: 19, color: a.onCoral),
                 ),
               ),
             ),
@@ -1070,7 +1070,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> with SingleTicke
             child: Row(children: [
               AIcon(AIcons.eyeOff, size: 12, color: a.inkSoft),
               const SizedBox(width: 5),
-              Text(tr('postcard_anonim_olaraq_yaz_abc123', 'Anonim olaraq yaz'), style: px(11.5, color: a.inkSoft)),
+              Text(tr('postcard_anonim_olaraq_yaz_abc123', 'Anonim olaraq yaz'), style: V4.t(12, color: a.inkSoft)),
             ]),
           ),
       ]),
@@ -1082,7 +1082,7 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> with SingleTicke
         height: height,
         decoration: BoxDecoration(
           color: a.surface,
-          borderRadius: const BorderRadius.vertical(top: Radius.circular(16)),
+          borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
           boxShadow: const [BoxShadow(color: Color(0x80000000), offset: Offset(0, -10), blurRadius: 40, spreadRadius: -20)],
         ),
         clipBehavior: Clip.antiAlias,
@@ -1095,12 +1095,12 @@ class _CommentsSheetState extends ConsumerState<_CommentsSheet> with SingleTicke
               onVerticalDragEnd: _dragEnd,
               child: Container(
                 width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(0, 8, 0, 10),
+                padding: const EdgeInsets.fromLTRB(0, 10, 0, 12),
                 decoration: BoxDecoration(border: Border(bottom: BorderSide(color: a.line))),
                 child: Column(children: [
-                  Opacity(opacity: 0.7, child: Container(width: 40, height: 4, decoration: BoxDecoration(color: a.inkFaint, borderRadius: BorderRadius.circular(4)))),
-                  const SizedBox(height: 10),
-                  Semantics(header: true, child: Text(title, textAlign: TextAlign.center, style: px(15, weight: FontWeight.w700, color: a.ink, height: 1.3))),
+                  Container(width: 40, height: 4, decoration: BoxDecoration(color: a.lineStrong, borderRadius: BorderRadius.circular(4))),
+                  const SizedBox(height: 12),
+                  Semantics(header: true, child: Text(title, textAlign: TextAlign.center, style: V4.t(17, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.3))),
                 ]),
               ),
             ),
@@ -1183,15 +1183,22 @@ class _ReportDialogState extends ConsumerState<_ReportDialog> {
   }
 
   @override
-  Widget build(BuildContext context) => ShadDialogFrame(radius: 16, maxWidth: 448, inset: 18, children: [
-        Text(tr('postcard_postu_sikayet_et_fd45d9', 'Postu Şikayət Et'), style: shadTitle(context).copyWith(fontSize: 14)),
+  Widget build(BuildContext context) => ShadDialogFrame(radius: 28, maxWidth: 448, inset: 18, children: [
+        Text(tr('postcard_postu_sikayet_et_fd45d9', 'Postu Şikayət Et'), style: shadTitle(context)),
         Text(tr('postcard_bu_postun_niye_uygunsuz_oldugunu_bildiri_b86b7c', 'Bu postun niyə uyğunsuz olduğunu bildirin'),
-            style: shadDescription(context).copyWith(fontSize: 12)),
-        CommunityTextArea(controller: _reason, radius: 12, fontSize: 14, placeholder: tr('postcard_sikayet_sebebi_a49b6b', 'Şikayət səbəbi...')),
+            style: shadDescription(context)),
+        CommunityTextArea(
+          controller: _reason,
+          radius: 22,
+          fontSize: 14,
+          minHeight: 86,
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+          placeholder: tr('postcard_sikayet_sebebi_a49b6b', 'Şikayət səbəbi...'),
+        ),
         Row(mainAxisAlignment: MainAxisAlignment.end, children: [
-          ShadButton(variant: ShadButtonVariant.outline, height: 32, onPressed: widget.onClose, child: Text(tr('postcard_legv_et_b5e49c', 'Ləğv et'))),
+          ShadButton(variant: ShadButtonVariant.outline, pill: true, onPressed: widget.onClose, child: Text(tr('postcard_legv_et_b5e49c', 'Ləğv et'))),
           const SizedBox(width: 8),
-          ShadButton(height: 32, onPressed: () => unawaited(_send()), child: Text(tr('postcard_gonder_3f11bd', 'Göndər'))),
+          ShadButton(pill: true, onPressed: () => unawaited(_send()), child: Text(tr('postcard_gonder_3f11bd', 'Göndər'))),
         ]),
       ]);
 }

@@ -139,12 +139,13 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with SingleTick
                       decoration: BoxDecoration(
                         color: a.surface,
                         borderRadius: BorderRadius.circular(28),
-                        // 0 24px 60px rgba(0,0,0,0.25)
-                        boxShadow: const [BoxShadow(color: Color(0x40000000), offset: Offset(0, 24), blurRadius: 60)],
+                        // v4 dialog: soft lifted shadow.
+                        boxShadow: [v4Shadow(16, 40, const Color(0x33000000))],
                       ),
                       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                        // v4 hero band: 150deg white → #FFE6E6 → #F8B9BD in light, the coral tint in dark.
                         Container(
-                          decoration: BoxDecoration(gradient: a.gradPeach),
+                          decoration: BoxDecoration(color: AV4.dark(context) ? a.coralSoft : null, gradient: AV4.dark(context) ? null : V4.heroGradient),
                           padding: const EdgeInsets.fromLTRB(24, 28, 24, 22),
                           child: Stack(clipBehavior: Clip.none, children: [
                             Center(
@@ -160,7 +161,7 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with SingleTick
                                     color: a.surface,
                                     shape: BoxShape.circle,
                                     // 0 8px 24px rgba(255, 90, 95, 0.25)
-                                    boxShadow: const [BoxShadow(color: Color(0x40FF5A5F), offset: Offset(0, 8), blurRadius: 24)],
+                                    boxShadow: V4.heroShadow,
                                   ),
                                   child: AIcon(AIcons.trophy, size: 40, color: a.coral),
                                 ),
@@ -178,10 +179,10 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with SingleTick
                               delay: const Duration(milliseconds: 300),
                               child: Column(children: [
                                 Text(tr('levelupcelebration_tebrik_edirik_283dfe', 'Təbrik Edirik! 🎉'),
-                                    textAlign: TextAlign.center, style: pText(21, weight: FontWeight.w900, color: a.ink, ls: -0.01)),
-                                const SizedBox(height: 4),
+                                    textAlign: TextAlign.center, style: AV4.text(22, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.25)),
+                                const SizedBox(height: 6),
                                 Text(tr('levelupcelebration_yeni_seviyyeye_kecdiniz_72af13', 'Yeni səviyyəyə keçdiniz!'),
-                                    textAlign: TextAlign.center, style: pText(14, color: a.inkSoft)),
+                                    textAlign: TextAlign.center, style: AV4.text(14, color: AV4.soft2(context))),
                               ]),
                             ),
                             const SizedBox(height: 16),
@@ -190,23 +191,23 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with SingleTick
                               scaleFrom: 0.8,
                               delay: const Duration(milliseconds: 450),
                               child: Container(
-                                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                                decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(18)),
+                                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                                decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
                                 child: Row(mainAxisSize: MainAxisSize.min, children: [
                                   Container(
                                     width: 44,
                                     height: 44,
                                     alignment: Alignment.center,
                                     decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
-                                    child: Text('${widget.level}', style: pText(20, weight: FontWeight.w900, color: a.onCoral)),
+                                    child: Text('${widget.level}', style: AV4.text(22, weight: FontWeight.w700, color: a.onCoral, ls: -0.02, height: 1)),
                                   ),
                                   const SizedBox(width: 12),
                                   Flexible(
                                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                                       Text(cssUpper(tr('levelupcelebration_seviyye_8266e7', 'Səviyyə')),
-                                          style: pText(10.5, weight: FontWeight.w800, color: a.accentInk, ls: 0.06)),
+                                          style: AV4.text(11, weight: FontWeight.w600, color: a.coralText, ls: 0.06)),
                                       Text(tr('levelupcelebration_davam_et_ela_gedirsen_326f52', 'Davam et, əla gedirsən! 💪'),
-                                          style: pText(13, weight: FontWeight.w700, color: a.ink)),
+                                          style: AV4.text(14, weight: FontWeight.w600, color: a.ink)),
                                     ]),
                                   ),
                                 ]),
@@ -220,13 +221,15 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with SingleTick
                                 key: const ValueKey('level-up-continue'),
                                 scale: 0.97,
                                 onTap: _close,
+                                // v4 primary pill (52, #D93A40, white 15 w600).
                                 child: Container(
                                   width: double.infinity,
-                                  padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
+                                  height: 52,
+                                  padding: const EdgeInsets.symmetric(horizontal: 16),
                                   alignment: Alignment.center,
-                                  decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(16)),
+                                  decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
                                   child: Text(tr('untranslated_davam_et_rchhd5', 'Davam et'),
-                                      style: pText(15, weight: FontWeight.w800, color: a.onCoral)),
+                                      style: AV4.text(15, weight: FontWeight.w600, color: a.onCoral)),
                                 ),
                               ),
                             ),

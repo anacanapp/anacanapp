@@ -6,7 +6,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design/design.dart';
-import '../../settings/ui/settings_ui.dart' show ARingSpinner, ATopbar, px;
+import '../../settings/ui/settings_ui.dart' show ARingSpinner, ATopbar;
 import '../copy/chat_copy.dart';
 import '../data/chat_groups.dart';
 import '../data/direct_messages.dart';
@@ -124,17 +124,17 @@ class _ConversationListScreenState extends ConsumerState<ConversationListScreen>
             width: 64,
             height: 64,
             margin: const EdgeInsets.only(bottom: 16),
-            decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle),
+            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
             alignment: Alignment.center,
-            child: AIcon(AIcons.messageCircle, size: 26, color: a.accentInk),
+            child: AIcon(AIcons.messageCircle, size: 26, strokeWidth: 1.7, color: a.coralText),
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
             child: Text(groupTr('conversationlistscreen_hele_mesajiniz_yoxdur_79d3c7', 'Hələ mesajınız yoxdur'),
-                textAlign: TextAlign.center, style: context.aText.aListTitle),
+                textAlign: TextAlign.center, style: V4.t(17, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.3)),
           ),
           Text(groupTr('conversationlistscreen_istifadeci_profilinden_mesaj_gondere_bil_777661', 'İstifadəçi profilindən mesaj göndərə bilərsiniz'),
-              textAlign: TextAlign.center, style: context.aText.aListSub),
+              textAlign: TextAlign.center, style: V4.t(13, color: AV4.soft2(context), height: 1.45)),
         ]),
       );
     } else {
@@ -154,21 +154,24 @@ class _ConversationListScreenState extends ConsumerState<ConversationListScreen>
     }
 
     // The page scrolled in the WebView (`min-h-screen`); natively the screen owns its scroll view.
-    return SingleChildScrollView(
+    return V4AdaptiveBackground(
+      child: SingleChildScrollView(
       child: AScope(
       child: Container(
-        color: a.bg,
         constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height),
         padding: EdgeInsets.only(bottom: 96, top: MediaQuery.paddingOf(context).top),
         child: Padding(
           padding: const EdgeInsets.symmetric(horizontal: 20),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            ATopbar(onBack: widget.onBack, backScale: 0.9, title: groupTr('untranslated_mesajlar_ak8wzw', 'Mesajlar'), titleSize: 16),
+            ATopbar(onBack: widget.onBack, backScale: 0.9, title: groupTr('untranslated_mesajlar_ak8wzw', 'Mesajlar'), titleSize: 22),
             if (invites.isNotEmpty)
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                  Text(groupTr('group_invites'), style: px(12, weight: FontWeight.w700, color: context.tokens.shadcn.mutedForeground, height: 16 / 12)),
+                  Semantics(
+                    header: true,
+                    child: Text(groupTr('group_invites'), style: V4.t(17, weight: FontWeight.w600, color: a.onBg, ls: -0.01, height: 1.3)),
+                  ),
                   for (final group in invites) ...[
                     const SizedBox(height: 8),
                     _InviteRow(group: group, onTap: () => _selectGroup('${group['id']}')),
@@ -185,6 +188,7 @@ class _ConversationListScreenState extends ConsumerState<ConversationListScreen>
         ),
       ),
       ),
+      ),
     );
   }
 }
@@ -196,7 +200,7 @@ class _InviteRow extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final a = context.a;
     final name = (group['name'] as String?) ?? '';
     return Semantics(
       container: true,
@@ -206,19 +210,26 @@ class _InviteRow extends StatelessWidget {
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
-        child: ACard(
-          padding: const EdgeInsets.all(12),
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
           child: Row(children: [
-            AIcon(AIcons.users, size: 22, color: s.primary),
+            V4IconTile(icon: AIcons.users, tint: a.lav1, ink: a.lavInk, iconSize: 20),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(name, style: px(14, weight: FontWeight.w700, height: 20 / 14)),
-                Text(groupTr('group_invited_note'), style: px(12, color: s.mutedForeground, height: 16 / 12)),
+                Text(name, style: V4.t(15, weight: FontWeight.w600, color: a.ink, height: 1.35)),
+                Text(groupTr('group_invited_note'), style: V4.t(12.5, color: a.inkSoft, height: 1.4)),
               ]),
             ),
             const SizedBox(width: 12),
-            Text(groupTr('group_accept'), style: px(12, weight: FontWeight.w700, color: s.primary, height: 16 / 12)),
+            Container(
+              height: 32,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(16)),
+              child: Text(groupTr('group_accept'), style: V4.t(12.5, weight: FontWeight.w600, color: a.onCoral, height: 1)),
+            ),
           ]),
         ),
       ),
@@ -248,7 +259,7 @@ class _ConversationRow extends StatelessWidget {
         scale: 0.98,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(color: const Color(0x00000000), border: last ? null : Border(bottom: BorderSide(color: a.line))),
           child: Row(children: [
             SizedBox(
@@ -258,11 +269,10 @@ class _ConversationRow extends StatelessWidget {
                 ChatAvatar(
                   size: 48,
                   url: c.avatarUrl,
-                  border: Border.all(color: a.peach1, width: 2),
-                  fallbackColor: a.peach1,
+                  fallbackColor: c.group ? a.lav1 : a.coralSoft,
                   fallback: c.group
-                      ? AIcon(AIcons.users, size: 22, color: a.accentInk)
-                      : Text(charAt0(c.name), style: px(16, weight: FontWeight.w700, color: a.accentInk)),
+                      ? AIcon(AIcons.users, size: 22, strokeWidth: 1.7, color: a.lavInk)
+                      : Text(charAt0(c.name), style: V4.t(18, weight: FontWeight.w600, color: a.coralText)),
                 ),
                 if (unread)
                   PositionedDirectional(
@@ -271,10 +281,10 @@ class _ConversationRow extends StatelessWidget {
                     child: Container(
                       width: 20,
                       height: 20,
-                      decoration: BoxDecoration(color: a.peach2, shape: BoxShape.circle, border: Border.all(color: a.surface, width: 2)),
+                      decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle, border: Border.all(color: a.surface, width: 2)),
                       alignment: Alignment.center,
                       child: Text(c.unreadCount > 9 ? '9+' : '${c.unreadCount}',
-                          style: px(10, weight: FontWeight.w800, color: const Color(0xFFFFFFFF), height: 1)),
+                          style: V4.t(10, weight: FontWeight.w700, color: a.onCoral, height: 1)),
                     ),
                   ),
               ]),
@@ -290,22 +300,23 @@ class _ConversationRow extends StatelessWidget {
                         if (c.group)
                           TextSpan(
                             text: ' · ${groupTr('chat_groups', 'Qruplar')}',
-                            style: px(10, color: context.tokens.shadcn.mutedForeground),
+                            style: V4.t(11, weight: FontWeight.w500, color: a.inkSoft),
                           ),
                       ]),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: px(14, weight: unread ? FontWeight.w800 : FontWeight.w600, color: a.ink),
+                      style: V4.t(15, weight: FontWeight.w600, color: a.ink, height: 1.35),
                     ),
                   ),
                   const SizedBox(width: 8),
-                  Text(at == null ? '' : formatDistanceToNow(at), style: px(10, weight: FontWeight.w500, color: a.inkFaint)),
+                  Text(at == null ? '' : formatDistanceToNow(at),
+                      style: V4.t(11, weight: unread ? FontWeight.w600 : FontWeight.w500, color: unread ? a.coralText : AV4.placeholder(context))),
                 ]),
-                const SizedBox(height: 2),
+                const SizedBox(height: 3),
                 Text(preview,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
-                    style: px(12, weight: unread ? FontWeight.w600 : FontWeight.w400, color: unread ? a.ink : a.inkSoft)),
+                    style: V4.t(13, weight: unread ? FontWeight.w600 : FontWeight.w400, color: unread ? a.ink : a.inkSoft, height: 1.4)),
               ]),
             ),
           ]),

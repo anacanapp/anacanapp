@@ -36,16 +36,13 @@ class RestrictionNote extends ConsumerWidget {
     return Semantics(
       liveRegion: true,
       child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: context.tokens.isDark ? const Color(0x4D451A03) : const Color(0xFFFFFBEB),
-          border: Border.all(color: const Color(0xFFFDE68A)),
-          borderRadius: BorderRadius.circular(12),
-        ),
+        // v4 info row: amber tint, radius 24, no border.
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: context.a.yellow1, borderRadius: BorderRadius.circular(24)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Padding(padding: EdgeInsets.only(top: 2), child: AIcon(AIcons.shieldAlert, size: 18)),
-          const SizedBox(width: 8),
-          Expanded(child: Text(moderatorText(key), style: px(14, height: 1.625))),
+          Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.shieldAlert, size: 18, color: context.a.yellowInk)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(moderatorText(key), style: V4.t(13, color: context.a.yellowInk, height: 1.5))),
         ]),
       ),
     );
@@ -84,9 +81,9 @@ class ModeratorMedia extends ConsumerWidget {
         for (var i = 0; i < urls.length; i++)
           Container(
             decoration: BoxDecoration(
-              border: Border.all(color: context.tokens.shadcn.border),
-              borderRadius: BorderRadius.circular(12),
-              color: context.tokens.shadcn.muted.withValues(alpha: 0.3),
+              border: Border.all(color: context.a.line),
+              borderRadius: BorderRadius.circular(22),
+              color: AV4.fieldFill(context, inCard: true),
             ),
             clipBehavior: Clip.antiAlias,
             child: () {
@@ -136,7 +133,7 @@ class ModeratorActionMenu extends ConsumerWidget {
         child: SizedBox(
           width: minSize,
           height: minSize,
-          child: Center(child: AIcon(AIcons.shieldCheck, size: iconSize, color: context.tokens.shadcn.primary)),
+          child: Center(child: AIcon(AIcons.shieldCheck, size: iconSize, color: context.a.coral)),
         ),
       ),
     );
@@ -261,14 +258,14 @@ class _ModeratorActionDialogState extends ConsumerState<ModeratorActionDialog> {
     final busy = _pending || (_contentAction && detailQuery.isPending);
     final action = widget.action;
     final destructive = action == 'remove' || action == 'restrict';
-    final labelStyle = Tw.sm.copyWith(fontWeight: FontWeight.w500, color: context.tokens.shadcn.foreground);
-    final hintStyle = Tw.xs.copyWith(color: context.tokens.shadcn.mutedForeground);
+    final labelStyle = V4.t(14, weight: FontWeight.w500, color: context.a.ink, height: 1.3);
+    final hintStyle = V4.t(12, color: context.a.inkSoft, height: 1.45);
     final children = <Widget>[
       Row(children: [
-        AIcon(AIcons.shieldCheck, size: 20, color: context.tokens.shadcn.foreground),
-        const SizedBox(width: 8),
+        V4IconTile(icon: AIcons.shieldCheck, size: 40, radius: 13, tint: context.a.lav1, ink: context.a.lavInk, iconSize: 20),
+        const SizedBox(width: 12),
         Expanded(child: Text(t(action), style: shadTitle(context))),
-        CommunityButton(label: t('close'), onTap: _pending ? null : widget.onClose, child: AIcon(AIcons.x, size: 16, color: context.tokens.shadcn.mutedForeground)),
+        CommunityButton(label: t('close'), onTap: _pending ? null : widget.onClose, child: AIcon(AIcons.x, size: 16, color: context.a.inkSoft)),
       ]),
       Text(widget.target.name?.isNotEmpty == true ? widget.target.name! : t('user'), style: shadDescription(context)),
     ];
@@ -289,11 +286,11 @@ class _ModeratorActionDialogState extends ConsumerState<ModeratorActionDialog> {
             CommunityTextArea(controller: _text, maxLength: widget.target.kind == 'comment' ? 8000 : 20000, minLines: 7, maxLines: 12, semanticLabel: t('updated')),
             if (widget.target.kind == 'post') Text(t('edit_recheck'), style: hintStyle),
           ]),
-        if (action == 'restore') Text(t('restore_recheck'), style: Tw.sm.copyWith(color: context.tokens.shadcn.mutedForeground)),
-        if (action == 'warn') Text(t('warning_hint'), style: Tw.sm.copyWith(color: context.tokens.shadcn.mutedForeground, height: 1.625)),
+        if (action == 'restore') Text(t('restore_recheck'), style: V4.t(13.5, color: AV4.soft2(context), height: 1.5)),
+        if (action == 'warn') Text(t('warning_hint'), style: V4.t(13.5, color: AV4.soft2(context), height: 1.55)),
         if (action == 'restrict') ...[
           VGap(gap: 4, children: [
-            Text(t('scope'), style: Tw.sm),
+            Text(t('scope'), style: labelStyle),
             ShadSelect<String>(
               value: _scope,
               options: [for (final v in moderatorScopes) (v, Text(t('scope_$v')))],
@@ -301,7 +298,7 @@ class _ModeratorActionDialogState extends ConsumerState<ModeratorActionDialog> {
             ),
           ]),
           VGap(gap: 4, children: [
-            Text(t('duration'), style: Tw.sm),
+            Text(t('duration'), style: labelStyle),
             ShadSelect<String>(
               key: const ValueKey('moderator-duration'),
               value: _seconds,
@@ -332,12 +329,13 @@ class _ModeratorActionDialogState extends ConsumerState<ModeratorActionDialog> {
           Text(t('note_hint'), style: hintStyle),
         ]),
         if (_error != null)
-          Semantics(liveRegion: true, child: Text(moderatorError(_error, language), style: Tw.sm.copyWith(color: context.tokens.shadcn.destructive))),
+          Semantics(liveRegion: true, child: Text(moderatorError(_error, language), style: V4.t(13.5, weight: FontWeight.w500, color: context.a.bad, height: 1.45))),
         Wrap(alignment: WrapAlignment.end, spacing: 8, runSpacing: 8, children: [
-          ShadButton(variant: ShadButtonVariant.outline, onPressed: _pending ? null : widget.onClose, child: Text(t('cancel'))),
+          ShadButton(variant: ShadButtonVariant.outline, pill: true, onPressed: _pending ? null : widget.onClose, child: Text(t('cancel'))),
           ShadButton(
             key: const ValueKey('moderator-submit'),
             height: 44,
+            pill: true,
             variant: destructive ? ShadButtonVariant.destructive : ShadButtonVariant.primary,
             onPressed: busy || access?['allowed'] != true || (action == 'edit' && _text.text.trim().isEmpty) ? null : () => _submit(detail),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -350,7 +348,7 @@ class _ModeratorActionDialogState extends ConsumerState<ModeratorActionDialog> {
     }
     return Directionality(
       textDirection: textDirectionFor(language),
-      child: ShadDialogFrame(maxWidth: 576, inset: 12, radius: 8, children: children),
+      child: ShadDialogFrame(maxWidth: 576, inset: 12, radius: 28, children: children),
     );
   }
 }

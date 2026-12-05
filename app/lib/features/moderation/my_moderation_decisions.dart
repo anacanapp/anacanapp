@@ -14,7 +14,7 @@ import '../../core/offline/offline_outbox.dart' show newClientId;
 import '../../design/design.dart';
 import '../../state/shell_bindings.dart' show backendUrlProvider;
 import '../../state/user_store.dart';
-import '../settings/ui/settings_ui.dart' show ALoader, ShadButton, Tw, toasts;
+import '../settings/ui/settings_ui.dart' show ALoader, ShadButton, toasts;
 import 'moderation_queries.dart';
 import 'moderator.dart';
 
@@ -84,7 +84,6 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
     // A different account or backend starts clean (React: effect on [user?.id, backend]).
     ref.listen(authUserProvider.select((u) => u?.id), (_, _) => setState(_reset));
     final a = context.a;
-    final s = context.tokens.shadcn;
     final language = ref.watch(userStoreProvider.select((st) => st.language));
     final query = ref.watch(myModerationDecisionsQuery);
     final items = query.data;
@@ -95,7 +94,7 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
           // The shared v4 top bar inside the list's 16px gutter.
           Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 16),
+            padding: const EdgeInsets.symmetric(horizontal: 20),
             child: V4TopBar(
               backKey: const ValueKey<String>('moderation-back'),
               title: moderatorText('user_history', language),
@@ -107,7 +106,7 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
           Expanded(
             child: ListView(
               key: const ValueKey<String>('moderation-list'),
-              padding: const EdgeInsets.fromLTRB(16, 16, 16, 96),
+              padding: EdgeInsets.fromLTRB(20, 4, 20, 96 + MediaQuery.paddingOf(context).bottom),
               children: <Widget>[
                 if (query.isPending)
                   Padding(
@@ -118,12 +117,12 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
                       child: Row(children: <Widget>[
                         const ALoader(size: 24),
                         const SizedBox(width: 8),
-                        Flexible(child: Text(moderatorText('loading', language), style: const TextStyle(fontSize: 16, height: 1.5))),
+                        Flexible(child: Text(moderatorText('loading', language), style: V4.t(15, color: a.onBg, height: 1.5))),
                       ]),
                     ),
                   ),
                 if (query.isError)
-                  Semantics(liveRegion: true, child: Text(moderatorError(query.error, language), style: const TextStyle(fontSize: 16, height: 1.5))),
+                  Semantics(liveRegion: true, child: Text(moderatorError(query.error, language), style: V4.t(15, color: a.onBg, height: 1.5))),
                 if (items != null)
                   for (var i = 0; i < items.length; i++) ...<Widget>[
                     if (i > 0) const SizedBox(height: 12),
@@ -133,7 +132,7 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 40),
                     child: Text(moderatorText('empty', language),
-                        textAlign: TextAlign.center, style: TextStyle(fontSize: 16, height: 1.5, color: s.mutedForeground)),
+                        textAlign: TextAlign.center, style: V4.t(15, height: 1.5, color: a.onBgSoft)),
                   ),
               ],
             ),
@@ -144,7 +143,6 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
   }
 
   Widget _decision(BuildContext context, Map<String, dynamic> item, String language) {
-    final s = context.tokens.shadcn;
     final id = '${item['id']}';
     final appeal = item['appeal'] is Map ? Map<String, dynamic>.from(item['appeal'] as Map) : null;
     final detail = item['public_detail'];
@@ -152,12 +150,19 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
 
     Widget tail;
     if (appeal?['state'] == 'open') {
-      tail = Text(moderatorText('appeal_pending', language), style: Tw.sm.copyWith(color: s.mutedForeground));
+      tail = Container(
+        height: 26,
+        padding: const EdgeInsets.symmetric(horizontal: 12),
+        alignment: AlignmentDirectional.centerStart,
+        decoration: BoxDecoration(color: context.a.yellow1, borderRadius: BorderRadius.circular(999)),
+        child: Text(moderatorText('appeal_pending', language), style: V4.t(12, weight: FontWeight.w600, color: context.a.yellowInk, height: 1.2)),
+      );
+      tail = Align(alignment: AlignmentDirectional.centerStart, child: tail);
     } else if (appeal?['response'] is String && (appeal!['response'] as String).isNotEmpty) {
       tail = Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(color: s.muted, borderRadius: BorderRadius.circular(12)),
-        child: Text(appeal['response'] as String, style: Tw.sm),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22)),
+        child: Text(appeal['response'] as String, style: V4.t(13.5, color: context.a.ink, height: 1.5)),
       );
     } else if (_selected == id) {
       final canSend = !_pending && _text.text.trim().length >= 10;
@@ -166,9 +171,9 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
           label: moderatorText('appeal_text', language),
           textField: true,
           child: Container(
-            constraints: const BoxConstraints(minHeight: 80),
-            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-            decoration: BoxDecoration(color: s.background, borderRadius: BorderRadius.circular(6), border: Border.all(color: s.input)),
+            constraints: const BoxConstraints(minHeight: 86),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
+            decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: context.a.line)),
             child: Material(
               type: MaterialType.transparency,
               child: TextField(
@@ -177,19 +182,20 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
                 maxLength: 2000,
                 minLines: 4,
                 maxLines: 4,
-                style: Tw.sm.copyWith(color: s.foreground),
-                cursorColor: s.primary,
+                style: V4.t(14, color: context.a.ink, height: 1.45),
+                cursorColor: context.a.coral,
                 decoration: const InputDecoration(isCollapsed: true, border: InputBorder.none, counterText: ''),
               ),
             ),
           ),
         ),
-        const SizedBox(height: 8),
+        const SizedBox(height: 10),
         ShadButton(
           key: ValueKey<String>('moderation-send-$id'),
+          pill: true,
           onPressed: canSend ? () => unawaited(_appeal(id, language)) : null,
           child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-            AIcon(AIcons.send, size: 16, color: s.primaryForeground),
+            AIcon(AIcons.send, size: 16, color: context.a.onCoral),
             const SizedBox(width: 8),
             Flexible(child: Text(moderatorText('appeal_send', language))),
           ]),
@@ -215,9 +221,9 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
     return ACard(
       key: ValueKey<String>('moderation-item-$id'),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-        Text(moderatorReason(item['reason'] as String?, language), style: Tw.sm.copyWith(fontWeight: FontWeight.w600)),
-        const SizedBox(height: 12),
-        Text(body, style: const TextStyle(fontSize: 14, height: 1.625)),
+        Text(moderatorReason(item['reason'] as String?, language), style: V4.t(17, weight: FontWeight.w600, color: context.a.ink, ls: -0.01, height: 1.3)),
+        const SizedBox(height: 8),
+        Text(body, style: V4.t(14, color: AV4.soft2(context), height: 1.55)),
         const SizedBox(height: 12),
         tail,
       ]),
@@ -232,7 +238,6 @@ class _OutlineWrapButton extends StatelessWidget {
   final VoidCallback onTap;
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
     return Semantics(
       button: true,
       child: GestureDetector(
@@ -240,10 +245,11 @@ class _OutlineWrapButton extends StatelessWidget {
         onTap: onTap,
         child: Container(
           constraints: const BoxConstraints(minHeight: 44),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          // v4 soft pill: coral tint, coral text.
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: s.background, borderRadius: BorderRadius.circular(6), border: Border.all(color: s.input)),
-          child: Text(label, textAlign: TextAlign.center, style: Tw.sm.copyWith(fontWeight: FontWeight.w500, color: s.foreground)),
+          decoration: BoxDecoration(color: context.a.coralSoft, borderRadius: BorderRadius.circular(22)),
+          child: Text(label, textAlign: TextAlign.center, style: V4.t(14, weight: FontWeight.w600, color: context.a.coralText, height: 1.3)),
         ),
       ),
     );

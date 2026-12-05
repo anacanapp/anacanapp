@@ -11,7 +11,7 @@ import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../domain/dates/local_date.dart' show storedCalendarDate;
 import '../../../state/user_store.dart';
-import '../../settings/ui/settings_ui.dart' show ARingSpinner, FadeRise, Tw;
+import '../../settings/ui/settings_ui.dart' show ARingSpinner, FadeRise;
 import 'data/partner_weekly_stats.dart';
 import 'screens_ui.dart';
 
@@ -74,14 +74,14 @@ class WeeklyStatsTab extends ConsumerWidget {
     final state = ref.watch(partnerWeeklyStatsProvider);
     final language = ref.watch(userStoreProvider.select((u) => u.language));
     if (state.loading) {
-      return Padding(padding: const EdgeInsets.symmetric(vertical: 48), child: Center(child: ARingSpinner(size: 32, width: 4, color: s.primary)));
+      return Padding(padding: const EdgeInsets.symmetric(vertical: 48), child: Center(child: ARingSpinner(size: 32, width: 4, color: context.a.coral)));
     }
     final stats = state.stats;
     if (stats == null) {
       return Padding(
         padding: const EdgeInsets.symmetric(vertical: 48),
         child: Text(tr('weeklystatstab_statistika_yuklene_bilmedi_96ee1b', 'Statistika yüklənə bilmədi'),
-            textAlign: TextAlign.center, style: Tw.base.copyWith(color: s.mutedForeground)),
+            textAlign: TextAlign.center, style: AV4.text(15, color: AV4.soft2(context))),
       );
     }
     final trend = weeklyMoodTrend(stats);
@@ -113,16 +113,16 @@ class WeeklyStatsTab extends ConsumerWidget {
     Widget chartCard(int delayMs, String title, double height, List<Widget> columns, {Widget? footer}) => FadeRise(
           delay: Duration(milliseconds: delayMs),
           child: Container(
-            padding: const EdgeInsets.all(16),
+            padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              color: s.card,
+              color: context.a.surface,
               borderRadius: BorderRadius.circular(28),
               boxShadow: V4.cardShadow,
             ),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 16),
-                child: Text(title, style: AV4.text(17, weight: FontWeight.w600, color: s.foreground)),
+                child: Text(title, style: AV4.text(17, weight: FontWeight.w600, color: context.a.ink, ls: -0.01)),
               ),
               SizedBox(
                 height: height,
@@ -156,7 +156,7 @@ class WeeklyStatsTab extends ConsumerWidget {
           ),
         );
 
-    final small = TextStyle(fontSize: 11, height: 15 / 10, color: s.mutedForeground);
+    final small = AV4.text(11, height: 15 / 10, color: AV4.soft2(context));
     const moodColors = [TwColors.red400, TwColors.orange400, TwColors.yellow400, TwColors.lime400, TwColors.green400];
     bool validMood(int? m) => m != null && m >= 1 && m <= 5;
 
@@ -164,7 +164,7 @@ class WeeklyStatsTab extends ConsumerWidget {
       dy: 0,
       dx: -20,
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        Text(tr('weeklystatstab_heftelik_statistika_292953', 'Həftəlik Statistika'), style: Tw.lg.copyWith(fontWeight: FontWeight.w600)),
+        Text(tr('weeklystatstab_heftelik_statistika_292953', 'Həftəlik Statistika'), style: AV4.text(18, weight: FontWeight.w600, color: a.onBg, ls: -0.01)),
         const SizedBox(height: 16),
         LayoutBuilder(builder: (context, c) {
           final w = (c.maxWidth - 12) / 2;
@@ -234,11 +234,11 @@ class WeeklyStatsTab extends ConsumerWidget {
             child: Row(children: [
               Container(width: 12, height: 12, decoration: BoxDecoration(color: dark ? TwColors.cyan400 : TwColors.cyan500, borderRadius: BorderRadius.circular(4))),
               const SizedBox(width: 8),
-              Flexible(child: Text(tr('weeklystatstab_hedefe_catdi_2l_23ea87', 'Hədəfə çatdı (2L+)'), style: Tw.xs.copyWith(color: s.mutedForeground))),
+              Flexible(child: Text(tr('weeklystatstab_hedefe_catdi_2l_23ea87', 'Hədəfə çatdı (2L+)'), style: AV4.text(12, color: AV4.soft2(context)))),
               const SizedBox(width: 16),
               Container(width: 12, height: 12, decoration: BoxDecoration(color: dark ? TwColors.cyan600 : TwColors.cyan300, borderRadius: BorderRadius.circular(4))),
               const SizedBox(width: 8),
-              Flexible(child: Text(tr('weeklystatstab_hedef_alti_2de340', 'Hədəf altı'), style: Tw.xs.copyWith(color: s.mutedForeground))),
+              Flexible(child: Text(tr('weeklystatstab_hedef_alti_2de340', 'Hədəf altı'), style: AV4.text(12, color: AV4.soft2(context)))),
             ]),
           ),
         ),

@@ -180,22 +180,13 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
     final isRtl = isRtlLang(_selected);
-    final pad = MediaQuery.paddingOf(context);
-    return Material(type: MaterialType.transparency, child: AScope(
-      child: ColoredBox(
-        color: a.bg,
-        child: Padding(
-          padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-          child: Stack(children: [
-            const EntrySky(clouds: 4),
-            Positioned.fill(
+    return EntryPage(
               child: Center(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 448),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 32),
+                    padding: const EdgeInsets.fromLTRB(20, 20, 20, 16),
                     child: PresenceSwitcher(
                       childKey: _step,
                       exitOffset: Offset(rtlX(-30, isRtl), 0),
@@ -217,11 +208,7 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
                   ),
                 ),
               ),
-            ),
-          ]),
-        ),
-      ),
-    ));
+    );
   }
 
   Widget _stepOne(BuildContext context) {
@@ -253,23 +240,22 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
         padding: const EdgeInsets.only(bottom: 20),
         child: Column(children: [
           Container(
-            width: 56,
-            height: 56,
-            margin: const EdgeInsets.only(bottom: 16),
+            width: 64,
+            height: 64,
+            margin: const EdgeInsets.only(bottom: 14),
             clipBehavior: Clip.antiAlias,
             alignment: Alignment.center,
-            decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(18),
-              gradient: a.gradPeach,
-              // InitialLanguageScreen.tsx brand tile shadow
-              boxShadow: [cssShadow(14, 28, -12, const Color(0x80D96C4A))],
-            ),
-            child: const BrandMark(size: 36),
+            decoration: BoxDecoration(borderRadius: BorderRadius.circular(22), color: a.surface, boxShadow: a.cardShadow),
+            child: const BrandMark(size: 42),
           ),
-          Text(selectLanguage, textAlign: TextAlign.center, style: css(20, FontWeight.w800, lsEm: -0.01, height: 1.2, color: a.ink)),
-          const SizedBox(height: 4),
+          Semantics(
+            header: true,
+            child: Text(selectLanguage,
+                textAlign: TextAlign.center, style: AV4.text(24, weight: FontWeight.w600, ls: -0.01, height: 1.2, color: a.onBg)),
+          ),
+          const SizedBox(height: 6),
           Text(expanded ? 'ANACAN' : 'SELECT LANGUAGE',
-              textAlign: TextAlign.center, style: css(10.5, FontWeight.w700, lsEm: 0.1, color: a.onBgSoft)),
+              textAlign: TextAlign.center, style: AV4.text(11, weight: FontWeight.w600, ls: 0.08, color: a.onBgSoft)),
         ]),
       ),
       // 2-column language grid — the only scrolling part.
@@ -291,7 +277,7 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
                 child: Text(
                   startupText(_selected, 'connectionPending', 'Bağlantı hazırlanır. Bir qədər sonra yenidən cəhd edin.'),
                   textAlign: TextAlign.center,
-                  style: css(14, FontWeight.w400, height: 20 / 14),
+                  style: AV4.text(14, height: 20 / 14, color: a.onBg),
                 ),
               ),
             ),
@@ -303,39 +289,29 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
               scale: 0.98,
               enabled: !_switching,
               onTap: _switching ? null : _continue,
-              child: Semantics(
-                button: true,
+              child: EntryPrimaryButton(
+                key: const ValueKey('language-continue'),
+                onTap: null,
                 enabled: !_switching,
-                child: Opacity(
-                  opacity: _switching ? 0.7 : 1,
-                  child: Container(
-                    key: const ValueKey('language-continue'),
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                    decoration: BoxDecoration(
-                      color: a.peach2,
-                      borderRadius: BorderRadius.circular(999),
-                      boxShadow: [cssShadow(16, 32, -12, const Color(0x99D96C4A))],
-                    ),
-                    child: Text.rich(
-                      TextSpan(children: [
-                        TextSpan(text: cont),
-                        if (!expanded) ...[
-                          TextSpan(
-                              text: '·',
-                              style: css(14, FontWeight.w400, color: white.withValues(alpha: 0.7))),
-                          TextSpan(text: 'Continue', style: css(14, FontWeight.w500, color: white.withValues(alpha: 0.9))),
-                        ],
-                      ]),
-                      textAlign: TextAlign.center,
-                      style: css(14, FontWeight.w700, color: white, height: 20 / 14),
-                    ).withMiddleDotMargins(!expanded),
-                  ),
-                ),
+                dimmed: _switching,
+                dimmedOpacity: 0.7,
+                animate: false,
+                child: Text.rich(
+                  TextSpan(children: [
+                    TextSpan(text: cont),
+                    if (!expanded) ...[
+                      TextSpan(text: '·', style: AV4.text(15, color: white.withValues(alpha: 0.7))),
+                      TextSpan(text: 'Continue', style: AV4.text(15, weight: FontWeight.w500, color: white.withValues(alpha: 0.9))),
+                    ],
+                  ]),
+                  textAlign: TextAlign.center,
+                  style: EntryPrimaryButton.labelStyle(60),
+                ).withMiddleDotMargins(!expanded),
               ),
             ),
           ),
           const SizedBox(height: 12),
-          Text(hint, textAlign: TextAlign.center, style: css(11, FontWeight.w400, height: 1.625, color: a.onBgSoft)),
+          Text(hint, textAlign: TextAlign.center, style: AV4.text(12, height: 1.5, color: a.onBgSoft)),
         ]),
       ),
     ]);
@@ -344,11 +320,11 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
   Widget _grid2(BuildContext context) {
     final rows = <Widget>[];
     for (var i = 0; i < _langs.length; i += 2) {
-      if (i > 0) rows.add(const SizedBox(height: 12));
+      if (i > 0) rows.add(const SizedBox(height: 10));
       rows.add(IntrinsicHeight(
         child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Expanded(child: _tile(context, _langs[i], i)),
-          const SizedBox(width: 12),
+          const SizedBox(width: 10),
           Expanded(child: i + 1 < _langs.length ? _tile(context, _langs[i + 1], i + 1) : const SizedBox()),
         ]),
       ));
@@ -378,11 +354,11 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
             AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               curve: ACurves.tailwind,
-              padding: const EdgeInsets.all(14), // 16 − 2 px border
+              padding: const EdgeInsets.fromLTRB(12, 16, 12, 14), // 1.5 px border inside
               decoration: BoxDecoration(
-                color: a.surface,
-                borderRadius: BorderRadius.circular(20),
-                border: Border.all(width: 2, color: selected ? a.peach2 : const Color(0x00000000)),
+                color: selected ? a.coralSoft : a.surface,
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(width: 1.5, color: selected ? a.coral : const Color(0x00000000)),
                 boxShadow: a.cardShadow,
               ),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -390,17 +366,18 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
                   margin: const EdgeInsets.only(bottom: 10),
                   clipBehavior: Clip.antiAlias,
                   decoration: BoxDecoration(
-                    // rounded-md = calc(var(--radius) - 2px) = 14px (tailwind.config.ts, --radius 1rem)
-                    borderRadius: BorderRadius.circular(14),
+                    borderRadius: BorderRadius.circular(7),
                     border: Border.all(color: a.line),
-                    boxShadow: [cssShadow(2, 6, 0, const Color(0x14000000))],
                   ),
                   child: Image.asset(flagAsset(lang.flag), width: 36, height: 24, fit: BoxFit.cover, semanticLabel: lang.code),
                 ),
-                Text(lang.nativeLabel, textAlign: TextAlign.center, style: css(13.5, FontWeight.w700, color: a.ink)),
-                const SizedBox(height: 2),
+                Text(lang.nativeLabel,
+                    textAlign: TextAlign.center,
+                    style: AV4.text(15, weight: FontWeight.w600, color: selected ? a.coralText : a.ink, height: 1.3)),
+                const SizedBox(height: 3),
                 Text(cssUppercase(lang.subLabel, ref.read(userStoreProvider).language),
-                    textAlign: TextAlign.center, style: css(9.5, FontWeight.w600, lsEm: 0.06, color: a.inkSoft)),
+                    textAlign: TextAlign.center,
+                    style: AV4.text(10.5, weight: FontWeight.w600, ls: 0.06, color: AV4.soft2(context))),
               ]),
             ),
             if (selected)
@@ -414,11 +391,11 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
                   spring: ASprings.spring(stiffness: 400, damping: 18),
                   child: Container(
                     key: ValueKey('lang-selected-${lang.code}'),
-                    width: 20,
-                    height: 20,
+                    width: 22,
+                    height: 22,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: a.peach2, shape: BoxShape.circle),
-                    child: const AIcon(AIcons.check, size: 12, strokeWidth: 3.5, color: Color(0xFFFFFFFF)),
+                    decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
+                    child: const AIcon(AIcons.check, size: 13, strokeWidth: 3, color: Color(0xFFFFFFFF)),
                   ),
                 ),
               ),
@@ -447,59 +424,59 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
     final countries = filterCountries(_query, _guessed, _selected);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: const EdgeInsets.only(top: 8, bottom: 20),
+        padding: const EdgeInsets.only(bottom: 16),
         child: Row(children: [
           EntryIconButton(
             semanticLabel: startupText(_selected, 'back', 'Back'),
             onTap: () => setState(() => _step = 1),
-            child: const AIcon(AIcons.chevronLeft, size: 18, strokeWidth: 2.5, mirrorInRtl: true),
+            child: AIcon(AIcons.chevronLeft, size: 20, strokeWidth: 1.8, color: a.ink, mirrorInRtl: true),
           ),
+          const SizedBox(width: 8),
           Expanded(
             child: Column(children: [
-              Text(selectCountry, textAlign: TextAlign.center, style: css(17, FontWeight.w800, height: 1.2, color: a.ink)),
-              const SizedBox(height: 2),
+              Semantics(
+                header: true,
+                child: Text(selectCountry,
+                    textAlign: TextAlign.center, style: AV4.text(20, weight: FontWeight.w600, ls: -0.01, height: 1.2, color: a.onBg)),
+              ),
+              const SizedBox(height: 3),
               Text(expanded ? 'ANACAN' : 'SELECT COUNTRY',
-                  textAlign: TextAlign.center, style: css(9, FontWeight.w800, lsEm: 0.14, color: a.onBgSoft)),
+                  textAlign: TextAlign.center, style: AV4.text(10.5, weight: FontWeight.w600, ls: 0.08, color: a.onBgSoft)),
             ]),
           ),
-          const SizedBox(width: 40),
+          const SizedBox(width: 54),
         ]),
       ),
       // Search
       Container(
-        margin: const EdgeInsets.only(bottom: 16),
-        decoration: BoxDecoration(
-          color: a.surface,
-          borderRadius: BorderRadius.circular(16),
-          border: Border.all(color: a.line),
-          boxShadow: a.cardShadow,
-        ),
-        height: 50,
+        margin: const EdgeInsets.only(bottom: 14),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(26), boxShadow: a.cardShadow),
+        height: 52,
         child: Stack(alignment: Alignment.center, children: [
           Positioned.fill(
             child: Padding(
-              padding: const EdgeInsetsDirectional.only(start: 43, end: 15),
+              padding: const EdgeInsetsDirectional.only(start: 48, end: 18),
               child: Center(
                 child: TextField(
                   key: const ValueKey('country-search'),
                   controller: _search,
                   onChanged: (v) => setState(() => _query = v),
                   // text-sm loses to keyboard.css on phones (16px; the 20px line box stays).
-                  style: phoneInputStyle(context, css(14, FontWeight.w400, color: a.ink, height: 1.43), lineHeightPx: 20),
-                  cursorColor: a.ink,
+                  style: phoneInputStyle(context, AV4.text(15, color: a.ink, height: 1.43), lineHeightPx: 20),
+                  cursorColor: a.coral,
                   decoration: InputDecoration(
                     isCollapsed: true,
                     border: InputBorder.none,
                     hintText: searchPlaceholder,
-                    hintStyle: phoneInputStyle(context, css(14, FontWeight.w400, color: context.tokens.shadcn.mutedForeground, height: 1.43), lineHeightPx: 20),
+                    hintStyle: phoneInputStyle(context, AV4.text(15, color: AV4.placeholder(context), height: 1.43), lineHeightPx: 20),
                   ),
                 ),
               ),
             ),
           ),
           PositionedDirectional(
-            start: 16,
-            child: AIcon(AIcons.search, size: 16, strokeWidth: 2.5, color: a.inkFaint),
+            start: 18,
+            child: AIcon(AIcons.search, size: 18, color: a.inkSoft),
           ),
         ]),
       ),
@@ -508,15 +485,15 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 16),
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: a.cardShadow),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
           child: countries.isEmpty
               ? SingleChildScrollView(
                   child: Padding(
                     padding: const EdgeInsets.symmetric(vertical: 48, horizontal: 16),
                     child: Column(children: [
-                      AIcon(AIcons.globe, size: 40, color: a.inkFaint),
+                      V4IconTile(icon: AIcons.globe, tint: a.coralSoft, ink: a.coralText, size: 56, radius: 18, iconSize: 26),
                       const SizedBox(height: 12),
-                      Text(noneFound, textAlign: TextAlign.center, style: css(13, FontWeight.w400, color: a.inkSoft)),
+                      Text(noneFound, textAlign: TextAlign.center, style: AV4.text(14, color: AV4.soft2(context))),
                     ]),
                   ),
                 )
@@ -598,31 +575,31 @@ class _CountryListState extends State<_CountryList> with SingleTickerProviderSta
           behavior: HitTestBehavior.opaque,
           onTap: () => widget.onPick(iso),
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+            padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
             decoration: BoxDecoration(
-              // `var(--a-peach-soft, rgba(255,157,99,0.08))` — the variable is not defined, the fallback applies
-              color: guessed ? const Color(0x14FF9D63) : null,
+              color: guessed ? a.coralSoft : null,
               border: Border(bottom: BorderSide(color: a.line)),
             ),
             child: Row(children: [
               Container(
-                width: 24,
-                height: 16,
+                width: 28,
+                height: 20,
                 margin: const EdgeInsetsDirectional.only(end: 12),
                 clipBehavior: Clip.antiAlias,
-                // rounded-sm = calc(var(--radius) - 4px) = 12px
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(12), border: Border.all(color: a.line)),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(5), border: Border.all(color: a.line)),
                 child: Image.asset(flagAsset(iso), fit: BoxFit.cover, semanticLabel: label),
               ),
               Expanded(
-                child: Text(label, textAlign: TextAlign.start, style: css(13.5, FontWeight.w600, color: a.ink)),
+                child: Text(label,
+                    textAlign: TextAlign.start,
+                    style: AV4.text(15, weight: guessed ? FontWeight.w600 : FontWeight.w500, color: guessed ? a.coralText : a.ink)),
               ),
               if (guessed)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(end: 8),
-                  child: AIcon(AIcons.check, key: const ValueKey('country-guessed'), size: 14, strokeWidth: 3, color: a.peach2),
+                  child: AIcon(AIcons.check, key: const ValueKey('country-guessed'), size: 16, strokeWidth: 2.4, color: a.coral),
                 ),
-              AIcon(AIcons.chevronRight, size: 16, color: a.inkFaint),
+              AIcon(AIcons.chevronRight, size: 18, color: a.inkSoft, mirrorInRtl: true),
             ]),
           ),
         );

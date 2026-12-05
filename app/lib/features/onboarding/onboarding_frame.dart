@@ -11,43 +11,63 @@ import '../../core/i18n/i18n.dart';
 import '../../design/design.dart';
 import 'onboarding_i18n.dart';
 
-/// onboarding.css values that are not tokens.
+/// v4 "Yeni Dizayn" palette and type of the onboarding scope. Colours come from the theme tokens (`context.a`), so
+/// light renders the v4 artboard hexes and dark stays readable.
 abstract final class OnbStyle {
-  /// `.onb-primary` text colour (`color: #302624`, onboarding.css).
-  static const Color primaryInk = Color(0xFF302624);
+  /// Kept for callers: the v4 primary button text colour (white on coral).
+  static const Color primaryInk = V4.white;
 
-  /// `.onb-error` border (`#b54b51`, onboarding.css).
-  static const Color errorBorder = Color(0xFFB54B51);
+  /// `.onb-error` border, now the v4 coral text colour.
+  static const Color errorBorder = V4.primaryText;
 
-  /// `--onb-*` palette of the current theme.
-  static OnboardingTokens of(BuildContext context) => AnacanTokens.of(context).onboarding;
+  /// The onboarding palette mapped onto the v4 tokens: `bg` = soft field fill, `surface` = white card, `ink`,
+  /// `muted` (#6B5A56), `line` (#F1E7E8), `soft` = coral tint, `accent` = coral, `ok` = green ink.
+  static OnboardingTokens of(BuildContext context) {
+    final a = context.a;
+    return OnboardingTokens(
+      bg: AV4.fieldFill(context, inCard: true),
+      surface: a.surface,
+      ink: a.ink,
+      muted: AV4.soft2(context),
+      line: a.line,
+      soft: a.coralSoft,
+      accent: a.coral,
+      ok: a.ok,
+    );
+  }
 
-  /// `.onboarding` base text: Inter (Noto Sans Arabic for ar), 15px, line-height 1.55.
+  /// Text drawn straight on the page (not inside a white card).
+  static Color onBg(BuildContext context) => context.a.onBg;
+  static Color onBgSoft(BuildContext context) => AV4.dark(context) ? context.a.onBgSoft : V4.soft2;
+
+  /// Base text: Plus Jakarta Sans (Noto Sans Arabic for ar), 15px, line-height 1.5.
   static TextStyle base(BuildContext context) {
     final tokens = AnacanTokens.of(context);
     return TextStyle(
       fontFamily: tokens.arabic ? AFonts.notoArabic : AFonts.ui,
-      fontFamilyFallback: tokens.arabic ? const [AFonts.ui, AFonts.inter] : const <String>[AFonts.inter],
+      fontFamilyFallback: tokens.arabic ? AFonts.scopeArabicFallback : AFonts.scopeFallback,
       fontSize: 15,
-      height: 1.55,
+      height: 1.5,
       leadingDistribution: TextLeadingDistribution.even,
-      color: tokens.onboarding.ink,
-      fontWeight: FontWeight.w400,
+      color: onBg(context),
+      fontWeight: FontWeight.w500,
     );
   }
 
-  /// `h1`: clamp(22px, 6vw, 28px) / 850 / -.035em / 1.23.
-  static TextStyle h1(BuildContext context, {double vw = 6, double max = 28}) {
+  /// v4 page title: 26px w600 (-.01em); 22-26 by width.
+  static TextStyle h1(BuildContext context, {double vw = 6.6, double max = 26}) {
     final width = MediaQuery.sizeOf(context).width;
     final size = (width * vw / 100).clamp(22.0, max);
-    return TextStyle(fontSize: size, fontWeight: FontWeight.w800, letterSpacing: em(-0.035, size), height: 1.23, color: of(context).ink);
+    return AV4.text(size, weight: FontWeight.w600, ls: -0.01, height: 1.25, color: onBg(context));
   }
 
-  /// `.onb-sub`.
-  static TextStyle sub(BuildContext context) => TextStyle(fontSize: 14, height: 1.7, color: of(context).muted);
+  /// Sub copy: 14px #6B5A56.
+  static TextStyle sub(BuildContext context) =>
+      AV4.text(14, weight: FontWeight.w500, height: 1.5, color: onBgSoft(context));
 
-  /// `.onb-note`.
-  static TextStyle note(BuildContext context) => TextStyle(fontSize: 11, height: 1.7, color: of(context).muted);
+  /// Small note: 12px soft.
+  static TextStyle note(BuildContext context) =>
+      AV4.text(12, weight: FontWeight.w500, height: 1.5, color: onBgSoft(context));
 
   /// `@media (max-width: 360px)`.
   static bool narrow(BuildContext context) => MediaQuery.sizeOf(context).width <= 360;
@@ -55,7 +75,11 @@ abstract final class OnbStyle {
   /// `@media (max-height: 700px)`.
   static bool short(BuildContext context) => MediaQuery.sizeOf(context).height <= 700;
 
-  static double inline(BuildContext context) => narrow(context) ? 18 : 24;
+  /// v4 page gutter.
+  static double inline(BuildContext context) => narrow(context) ? 16 : 20;
+
+  /// The v4 main action shadow `0 12px 28px rgba(217,58,64,.35)`.
+  static final List<BoxShadow> buttonShadow = [v4Shadow(12, 28, const Color(0x59D93A40))];
 }
 
 /// `.onb-spinner` (lucide Loader2, 1 s linear rotation).
@@ -87,13 +111,23 @@ class _OnbSpinnerState extends State<OnbSpinner> with SingleTickerProviderStateM
   }
 
   @override
-  Widget build(BuildContext context) =>
-      RotationTransition(turns: _c, child: AIcon(AIcons.loaderCircle, size: widget.size, color: widget.color));
+  Widget build(BuildContext context) => RotationTransition(
+    turns: _c,
+    child: AIcon(AIcons.loaderCircle, size: widget.size, color: widget.color),
+  );
 }
 
 /// `OnboardingButton`: `.onb-primary` / `.onb-secondary`.
 class OnboardingButton extends StatelessWidget {
-  const OnboardingButton({super.key, required this.label, required this.onPressed, this.disabled = false, this.busy = false, this.secondary = false, this.testId});
+  const OnboardingButton({
+    super.key,
+    required this.label,
+    required this.onPressed,
+    this.disabled = false,
+    this.busy = false,
+    this.secondary = false,
+    this.testId,
+  });
   final String label;
   final VoidCallback onPressed;
   final bool disabled;
@@ -105,14 +139,21 @@ class OnboardingButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = OnbStyle.of(context);
+    final a = context.a;
     final off = disabled || busy;
-    final fg = secondary ? t.ink : OnbStyle.primaryInk;
+    // v4: primary = solid coral pill 60 (coral shadow), white 16 w600; secondary = coral text link.
+    final fg = secondary ? a.coralText : a.onCoral;
     Widget body = Container(
       width: double.infinity,
-      constraints: BoxConstraints(minHeight: secondary ? 46 : 52),
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
-      decoration: BoxDecoration(color: secondary ? null : t.accent, borderRadius: BorderRadius.circular(999)),
+      constraints: BoxConstraints(minHeight: secondary ? 46 : 60),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
+      decoration: secondary
+          ? null
+          : BoxDecoration(
+              color: a.coral,
+              borderRadius: BorderRadius.circular(30),
+              boxShadow: off ? null : OnbStyle.buttonShadow,
+            ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
@@ -121,13 +162,13 @@ class OnboardingButton extends StatelessWidget {
             child: Text(
               label,
               textAlign: TextAlign.center,
-              style: TextStyle(fontSize: secondary ? 13 : 15, fontWeight: FontWeight.w800, color: fg, height: 1.55),
+              style: AV4.text(secondary ? 14 : 16, weight: FontWeight.w600, color: fg, height: 1.3),
             ),
           ),
         ],
       ),
     );
-    if (off) body = Opacity(opacity: 0.5, child: body);
+    if (off) body = Opacity(opacity: 0.45, child: body);
     return Semantics(
       key: testId == null ? null : ValueKey(testId),
       button: true,
@@ -184,14 +225,15 @@ class _OnboardingFrameState extends ConsumerState<OnboardingFrame> {
 
   @override
   Widget build(BuildContext context) {
-    final t = OnbStyle.of(context);
+    final a = context.a;
     final padding = MediaQuery.paddingOf(context);
     final inline = OnbStyle.inline(context);
     final rtl = widget.language == 'ar';
     final paywallStep = widget.step == 'paywall' || widget.step == 'offer';
+    final dark = AV4.dark(context);
     final header = Container(
-      constraints: const BoxConstraints(minHeight: 60),
-      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
+      constraints: const BoxConstraints(minHeight: 68),
+      padding: EdgeInsets.fromLTRB(inline, 11, inline, 11),
       child: Row(
         children: [
           if (widget.onBack != null)
@@ -203,12 +245,25 @@ class _OnboardingFrameState extends ConsumerState<OnboardingFrame> {
                 behavior: HitTestBehavior.opaque,
                 child: Opacity(
                   opacity: widget.busy ? 0.5 : 1,
-                  child: SizedBox(width: 44, height: 44, child: Center(child: AIcon(AIcons.arrowLeft, size: 21, color: t.ink, mirrorInRtl: true))),
+                  // v4 46px white round back button.
+                  child: Container(
+                    width: 46,
+                    height: 46,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: V4.cardShadow),
+                    child: AIcon(AIcons.arrowLeft, size: 20, strokeWidth: 1.8, color: a.ink, mirrorInRtl: true),
+                  ),
                 ),
               ),
             )
           else
-            Image.asset('assets/images/brand-mark.png', width: 44, height: 44, fit: BoxFit.contain, semanticLabel: 'Anacan'),
+            Image.asset(
+              'assets/images/brand-mark.png',
+              width: 46,
+              height: 46,
+              fit: BoxFit.contain,
+              semanticLabel: 'Anacan',
+            ),
           if (widget.total > 0) ...[
             const SizedBox(width: 14),
             Expanded(
@@ -218,27 +273,37 @@ class _OnboardingFrameState extends ConsumerState<OnboardingFrame> {
                   'total': onboardingNumber(widget.language, widget.total),
                 }),
                 value: '${widget.current}/${widget.total}',
+                // v4 progress: track #F3E9EA, fill 90deg #FF8D89 → #D93A40, height 8.
                 child: ClipRRect(
-                  borderRadius: BorderRadius.circular(20),
+                  borderRadius: BorderRadius.circular(4),
                   child: Container(
-                    height: 5,
-                    color: t.line,
+                    height: 8,
+                    color: dark ? a.line : V4.track,
                     alignment: AlignmentDirectional.centerStart,
                     child: AnimatedFractionallySizedBox(
                       key: const ValueKey('onb-progress'),
                       duration: animationsDisabled(context) ? Duration.zero : const Duration(milliseconds: 250),
                       curve: ACurves.cssEase,
                       widthFactor: (widget.current / widget.total).clamp(0.0, 1.0),
-                      child: Container(decoration: BoxDecoration(color: t.accent, borderRadius: BorderRadius.circular(20))),
+                      child: Container(
+                        decoration: BoxDecoration(
+                          gradient: rtl
+                              ? const LinearGradient(colors: [Color(0xFFD93A40), Color(0xFFFF8D89)])
+                              : V4.progressGradient,
+                          borderRadius: BorderRadius.circular(4),
+                        ),
+                      ),
                     ),
                   ),
                 ),
               ),
             ),
-            const SizedBox(width: 14),
+            const SizedBox(width: 12),
             Text(
               '${onboardingNumber(widget.language, widget.current)}/${onboardingNumber(widget.language, widget.total)}',
-              style: TextStyle(fontSize: 11, color: t.muted, fontFeatures: const [FontFeature.tabularFigures()]),
+              style: AV4
+                  .text(12, weight: FontWeight.w600, color: OnbStyle.onBgSoft(context))
+                  .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
             ),
           ],
         ],
@@ -248,33 +313,39 @@ class _OnboardingFrameState extends ConsumerState<OnboardingFrame> {
       child: SingleChildScrollView(
         key: ValueKey('onb-content-${widget.step}'),
         controller: _scroll,
-        padding: EdgeInsetsDirectional.fromSTEB(inline, 0, inline, paywallStep ? (padding.bottom > 16 ? padding.bottom : 16) : 20),
+        padding: EdgeInsetsDirectional.fromSTEB(
+          inline,
+          4,
+          inline,
+          paywallStep ? (padding.bottom > 16 ? padding.bottom : 16) : 20,
+        ),
         child: widget.child,
       ),
     );
+    // v4 bottom action area: no bar, the 60px coral button floats on the page above the home indicator.
     final footer = widget.footer == null
         ? null
-        : Container(
-            decoration: BoxDecoration(color: t.surface, border: Border(top: BorderSide(color: t.line))),
-            padding: EdgeInsetsDirectional.fromSTEB(inline, 12, inline, padding.bottom > 16 ? padding.bottom : 16),
+        : Padding(
+            padding: EdgeInsetsDirectional.fromSTEB(inline, 8, inline, padding.bottom > 16 ? padding.bottom : 16),
             child: widget.footer,
           );
     return Directionality(
       textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
       child: Material(
-        type: MaterialType.canvas,
-        color: t.surface,
-        child: DefaultTextStyle(
-          style: OnbStyle.base(context),
-          child: Padding(
-            padding: EdgeInsets.only(top: padding.top),
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Column(
-                  key: ValueKey('onboarding-step-${widget.step}'),
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [header, content, ?footer],
+        type: MaterialType.transparency,
+        child: V4AdaptiveBackground(
+          child: DefaultTextStyle(
+            style: OnbStyle.base(context),
+            child: Padding(
+              padding: EdgeInsets.only(top: padding.top),
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Column(
+                    key: ValueKey('onboarding-step-${widget.step}'),
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [header, content, ?footer],
+                  ),
                 ),
               ),
             ),
@@ -307,46 +378,81 @@ class OnbTitle extends StatelessWidget {
         if (subtitle != null)
           Padding(
             padding: EdgeInsets.only(bottom: summary ? 0 : 20),
-            child: Text(subtitle!, style: summary ? OnbStyle.sub(context).copyWith(fontSize: 13, height: 1.55) : OnbStyle.sub(context)),
+            child: Text(
+              subtitle!,
+              style: summary ? OnbStyle.sub(context).copyWith(fontSize: 13, height: 1.55) : OnbStyle.sub(context),
+            ),
           ),
       ],
     );
   }
 }
 
-/// `.onb-list` with check icons (`--onb-ok`, 19px).
+/// `.onb-list`: a v4 white card (radius 28) whose rows carry a green tint check tile.
 class OnbCheckList extends StatelessWidget {
   const OnbCheckList(this.items, {super.key, this.done, this.iconSize = 19, this.muted = false});
   final List<String> items;
 
-  /// `.onb-save-steps li[data-done]`: done items in ink, others muted.
+  /// `.onb-save-steps li[data-done]`: done items in ink with a green tick, others muted.
   final List<bool>? done;
   final double iconSize;
   final bool muted;
 
   @override
   Widget build(BuildContext context) {
-    final t = OnbStyle.of(context);
+    final a = context.a;
+    final soft = AV4.soft2(context);
     return Padding(
-      padding: const EdgeInsets.symmetric(vertical: 20),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          for (var i = 0; i < items.length; i++) ...[
-            if (i > 0) const SizedBox(height: 14),
-            Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Padding(padding: const EdgeInsets.only(top: 3), child: AIcon(AIcons.check, size: iconSize, color: t.ok)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Text(items[i],
-                      style: TextStyle(fontSize: 14, color: done == null ? t.ink : (done![i] ? t.ink : t.muted))),
+      padding: const EdgeInsets.symmetric(vertical: 16),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            for (var i = 0; i < items.length; i++)
+              Container(
+                padding: const EdgeInsets.symmetric(vertical: 12),
+                decoration: BoxDecoration(
+                  border: i == 0 ? null : Border(top: BorderSide(color: a.line)),
                 ),
-              ],
-            ),
+                child: Row(
+                  crossAxisAlignment: CrossAxisAlignment.center,
+                  children: [
+                    Builder(
+                      builder: (context) {
+                        final on = done == null || done![i];
+                        return Container(
+                          width: 28,
+                          height: 28,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: on ? a.green1 : a.surfaceSoft, shape: BoxShape.circle),
+                          child: AIcon(
+                            AIcons.check,
+                            size: iconSize * 0.75,
+                            strokeWidth: 2.4,
+                            color: on ? a.greenInk : soft,
+                          ),
+                        );
+                      },
+                    ),
+                    const SizedBox(width: 12),
+                    Expanded(
+                      child: Text(
+                        items[i],
+                        style: AV4.text(
+                          14,
+                          weight: FontWeight.w500,
+                          height: 1.45,
+                          color: done == null ? a.ink : (done![i] ? a.ink : soft),
+                        ),
+                      ),
+                    ),
+                  ],
+                ),
+              ),
           ],
-        ],
+        ),
       ),
     );
   }
@@ -361,9 +467,13 @@ class OnbNote extends StatelessWidget {
   final bool tight;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: EdgeInsets.symmetric(vertical: tight ? 6 : 10),
-        child: Text(text, textAlign: TextAlign.center, style: OnbStyle.note(context).copyWith(height: tight ? 1.5 : 1.7)),
-      );
+    padding: EdgeInsets.symmetric(vertical: tight ? 6 : 10),
+    child: Text(
+      text,
+      textAlign: TextAlign.center,
+      style: OnbStyle.note(context).copyWith(height: tight ? 1.45 : 1.55),
+    ),
+  );
 }
 
 /// `.onb-feedback`.
@@ -375,10 +485,33 @@ class OnbFeedback extends StatelessWidget {
   final bool compact;
   @override
   Widget build(BuildContext context) => Container(
-        decoration: BoxDecoration(color: OnbStyle.of(context).soft, borderRadius: BorderRadius.circular(14)),
-        padding: compact ? const EdgeInsets.symmetric(horizontal: 12, vertical: 10) : const EdgeInsets.symmetric(horizontal: 15, vertical: 13),
-        child: Text(text, style: const TextStyle(fontSize: 13)),
-      );
+    // v4 info row: radius 24, rgba(255,255,255,.7), 13px #6B5A56.
+    decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(compact ? 20 : 24)),
+    padding: compact
+        ? const EdgeInsets.symmetric(horizontal: 14, vertical: 12)
+        : const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+    child: Row(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(top: 1),
+          child: AIcon(AIcons.info, size: 16, color: context.a.coralText),
+        ),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Text(
+            text,
+            style: AV4.text(
+              13,
+              weight: FontWeight.w500,
+              height: 1.45,
+              color: AV4.dark(context) ? context.a.ink : V4.soft2,
+            ),
+          ),
+        ),
+      ],
+    ),
+  );
 }
 
 /// `.onb-error` (role=alert).
@@ -387,18 +520,34 @@ class OnbError extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Semantics(
-        liveRegion: true,
-        child: Container(
-          margin: const EdgeInsets.only(bottom: 12),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-          decoration: BoxDecoration(
-            color: OnbStyle.of(context).soft,
-            border: Border.all(color: OnbStyle.errorBorder),
-            borderRadius: BorderRadius.circular(13),
+    liveRegion: true,
+    child: Container(
+      margin: const EdgeInsets.only(bottom: 12),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      // v4 coral tint row with a 1px coral edge.
+      decoration: BoxDecoration(
+        color: context.a.coralSoft,
+        border: Border.all(color: context.a.coralText.withValues(alpha: 0.35)),
+        borderRadius: BorderRadius.circular(20),
+      ),
+      child: Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Padding(
+            padding: const EdgeInsets.only(top: 1),
+            child: AIcon(AIcons.circleAlert, size: 16, color: context.a.coralText),
           ),
-          child: Text(text, style: const TextStyle(fontSize: 13)),
-        ),
-      );
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(
+              text,
+              style: AV4.text(13, weight: FontWeight.w500, height: 1.45, color: context.a.ink),
+            ),
+          ),
+        ],
+      ),
+    ),
+  );
 }
 
 /// `.onb-legal` link row.
@@ -408,34 +557,37 @@ class OnbLegalLinks extends StatelessWidget {
   final bool disabled;
   @override
   Widget build(BuildContext context) => Wrap(
-        alignment: WrapAlignment.center,
-        crossAxisAlignment: WrapCrossAlignment.center,
-        spacing: 18,
-        runSpacing: 6,
-        children: [
-          for (final (label, onTap) in links)
-            Semantics(
-              button: true,
-              enabled: !disabled,
-              label: label,
-              excludeSemantics: true,
-              child: GestureDetector(
-                onTap: disabled ? null : onTap,
-                behavior: HitTestBehavior.opaque,
-                child: Opacity(
-                  opacity: disabled ? 0.5 : 1,
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(minHeight: 44),
-                    child: Center(
-                      widthFactor: 1,
-                      child: Text(label, style: const TextStyle(fontSize: 12, decoration: TextDecoration.underline)),
-                    ),
+    alignment: WrapAlignment.center,
+    crossAxisAlignment: WrapCrossAlignment.center,
+    spacing: 18,
+    runSpacing: 6,
+    children: [
+      for (final (label, onTap) in links)
+        Semantics(
+          button: true,
+          enabled: !disabled,
+          label: label,
+          excludeSemantics: true,
+          child: GestureDetector(
+            onTap: disabled ? null : onTap,
+            behavior: HitTestBehavior.opaque,
+            child: Opacity(
+              opacity: disabled ? 0.5 : 1,
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(minHeight: 44),
+                child: Center(
+                  widthFactor: 1,
+                  child: Text(
+                    label,
+                    style: AV4.text(13, weight: FontWeight.w600, color: context.a.coralText),
                   ),
                 ),
               ),
             ),
-        ],
-      );
+          ),
+        ),
+    ],
+  );
 }
 
 /// `currentLanguage()` for widgets that are not given one.

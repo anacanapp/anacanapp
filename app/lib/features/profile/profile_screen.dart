@@ -908,20 +908,26 @@ class _PartnerInfoSheet extends StatelessWidget {
   const _PartnerInfoSheet();
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final maxH = MediaQuery.sizeOf(context).height * 0.85;
     Widget item(AIconData icon, String text, Color color) => Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: s.muted.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(12)),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(color: s.muted, borderRadius: BorderRadius.circular(20)),
           child: Row(children: <Widget>[
-            AIcon(icon, size: 20, color: color),
+            Container(
+              width: 40,
+              height: 40,
+              alignment: Alignment.center,
+              decoration: BoxDecoration(color: s.card, borderRadius: BorderRadius.circular(13)),
+              child: AIcon(icon, size: 20, color: color),
+            ),
             const SizedBox(width: 12),
-            Expanded(child: Text(text, style: Tw.sm.copyWith(color: s.foreground))),
+            Expanded(child: Text(text, style: AV4.text(13.5).copyWith(color: s.foreground))),
           ]),
         );
     Widget heading(String text) => Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Text(text, style: Tw.base.copyWith(fontWeight: FontWeight.w700, color: s.foreground)),
+          child: Text(text, style: AV4.text(15).copyWith(fontWeight: FontWeight.w600, color: s.foreground)),
         );
     return GestureDetector(
       behavior: HitTestBehavior.opaque,
@@ -935,20 +941,20 @@ class _PartnerInfoSheet extends StatelessWidget {
             child: AScope(
               child: Container(
                 constraints: BoxConstraints(maxWidth: 512, maxHeight: maxH),
-                decoration: BoxDecoration(color: s.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+                decoration: BoxDecoration(color: s.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
                 clipBehavior: Clip.antiAlias,
                 child: Column(mainAxisSize: MainAxisSize.min, children: <Widget>[
                   Container(
-                    padding: const EdgeInsets.all(16),
-                    decoration: BoxDecoration(color: s.card, border: Border(bottom: BorderSide(color: s.border))),
+                    padding: const EdgeInsets.fromLTRB(20, 18, 16, 10),
+                    decoration: BoxDecoration(color: s.card),
                     child: Row(children: <Widget>[
-                      Expanded(child: Text(tr('profilescreen_partnyor_rejimi_haqqinda_7eeca8', 'Partnyor Rejimi Haqqında'), style: Tw.lg.copyWith(fontWeight: FontWeight.w700, color: s.foreground))),
+                      Expanded(child: Text(tr('profilescreen_partnyor_rejimi_haqqinda_7eeca8', 'Partnyor Rejimi Haqqında'), style: AV4.text(20, weight: FontWeight.w600, ls: -0.01, color: s.foreground))),
                       PressScale(
                         scale: 0.9,
                         onTap: () => Navigator.of(context).pop(),
                         child: Container(
-                          width: 32,
-                          height: 32,
+                          width: 36,
+                          height: 36,
                           alignment: Alignment.center,
                           decoration: BoxDecoration(color: s.muted, shape: BoxShape.circle),
                           child: AIcon(AIcons.x, size: 16, color: s.foreground),
@@ -966,13 +972,13 @@ class _PartnerInfoSheet extends StatelessWidget {
                             height: 64,
                             margin: const EdgeInsets.only(bottom: 12),
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: s.partner.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(16)),
+                            decoration: BoxDecoration(color: context.a.lav1, borderRadius: BorderRadius.circular(20)),
                             child: AIcon(AIcons.heart, size: 32, color: s.partner),
                           ),
                           Text(
                             tr('profilescreen_partnyor_kodu_ile_heyat_yoldas_2bcf5d', 'Partnyor kodu ilə həyat yoldaşınız tətbiqə qoşularaq hamiləlik səyahətinizə dəstək ola bilər.'),
                             textAlign: TextAlign.center,
-                            style: Tw.base.copyWith(color: s.mutedForeground),
+                            style: AV4.text(15).copyWith(color: s.mutedForeground),
                           ),
                         ]),
                         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
@@ -994,19 +1000,15 @@ class _PartnerInfoSheet extends StatelessWidget {
                           ]),
                         ]),
                         Container(
-                          padding: const EdgeInsets.all(16),
-                          decoration: BoxDecoration(
-                            color: s.primary.withValues(alpha: 0.05),
-                            borderRadius: BorderRadius.circular(16),
-                            border: Border.all(color: s.primary.withValues(alpha: 0.2)),
-                          ),
+                          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                          decoration: BoxDecoration(color: context.a.coralSoft, borderRadius: BorderRadius.circular(24)),
                           child: Text.rich(
                             TextSpan(children: <InlineSpan>[
                               const TextSpan(text: '🔒 '),
-                              TextSpan(text: '${tr('profilescreen_gizlilik', 'Gizlilik')}:', style: TextStyle(fontWeight: FontWeight.w700, color: s.foreground)),
+                              TextSpan(text: '${tr('profilescreen_gizlilik', 'Gizlilik')}:', style: TextStyle(fontWeight: FontWeight.w600, color: s.foreground)),
                               TextSpan(text: ' ${tr('profilescreen_partnyor_sizin_sexsi_qeydlerin_3abbaa', 'Partnyor sizin şəxsi qeydlərinizi, gündəlik mesajlarınızı və ya AI söhbətlərinizi görə bilməz.')}'),
                             ]),
-                            style: Tw.sm.copyWith(color: s.mutedForeground),
+                            style: AV4.text(13.5).copyWith(color: s.mutedForeground),
                           ),
                         ),
                       ]),
@@ -1096,9 +1098,9 @@ class _ChildDialogState extends ConsumerState<_ChildDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final editing = widget.editing != null;
-    final label = Tw.sm.copyWith(fontWeight: FontWeight.w500, color: s.foreground);
+    final label = AV4.text(13.5).copyWith(fontWeight: FontWeight.w500, color: s.foreground);
     Widget choice({required bool active, required VoidCallback onTap, required Widget child, Key? key}) => Expanded(
           child: GestureDetector(
             key: key,
@@ -1107,10 +1109,11 @@ class _ChildDialogState extends ConsumerState<_ChildDialog> {
             child: AnimatedContainer(
               duration: const Duration(milliseconds: 150),
               padding: const EdgeInsets.all(12),
+              // v4 choice tile: soft fill + line; selected = coral tint + coral border.
               decoration: BoxDecoration(
-                color: active ? s.primary.withValues(alpha: 0.1) : null,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: active ? s.primary : s.muted, width: 2),
+                color: active ? context.a.coralSoft : s.muted,
+                borderRadius: BorderRadius.circular(22),
+                border: Border.all(color: active ? s.primary : s.border, width: 1.5),
               ),
               child: child,
             ),
@@ -1145,8 +1148,8 @@ class _ChildDialogState extends ConsumerState<_ChildDialog> {
             DateFieldBox(
               fieldKey: const ValueKey<String>('child-birth'),
               value: _form.birthDate,
-              height: 40,
-              radius: 6,
+              height: 52,
+              radius: 22,
               max: DateTime.tryParse(todayKey()),
               onChanged: (v) => setState(() => _form.birthDate = v),
             ),
@@ -1164,7 +1167,7 @@ class _ChildDialogState extends ConsumerState<_ChildDialog> {
                   child: Column(children: <Widget>[
                     Text(_genders[i].$2, style: const TextStyle(fontSize: 24, height: 32 / 24)),
                     const SizedBox(height: 4),
-                    Text(_genderLabel(_genders[i].$1), style: Tw.xs.copyWith(color: s.foreground)),
+                    Text(_genderLabel(_genders[i].$1), style: AV4.text(12).copyWith(color: s.foreground)),
                   ]),
                 ),
               ],
@@ -1186,7 +1189,7 @@ class _ChildDialogState extends ConsumerState<_ChildDialog> {
                   child: Text(
                     term ? tr('preemie_backfill_term', 'Bəli, vaxtında (37+ həftə)') : tr('preemie_backfill_preterm', 'Vaxtından əvvəl'),
                     textAlign: TextAlign.center,
-                    style: Tw.xs.copyWith(fontWeight: FontWeight.w500, color: s.foreground),
+                    style: AV4.text(12).copyWith(fontWeight: FontWeight.w500, color: s.foreground),
                   ),
                 ),
               ],
@@ -1199,13 +1202,13 @@ class _ChildDialogState extends ConsumerState<_ChildDialog> {
                   const SizedBox(width: 8),
                   Expanded(
                     child: Container(
-                      height: 40,
+                      height: 44,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: s.muted, borderRadius: BorderRadius.circular(12)),
+                      decoration: BoxDecoration(color: s.muted, border: Border.all(color: s.border), borderRadius: BorderRadius.circular(22)),
                       child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                        Text('${_form.gestWeeks}', style: Tw.base.copyWith(fontWeight: FontWeight.w700, color: s.foreground)),
+                        Text('${_form.gestWeeks}', style: AV4.text(15).copyWith(fontWeight: FontWeight.w600, color: s.foreground)),
                         const SizedBox(width: 6),
-                        Text(tr('preemie_backfill_weeks', 'həftəlik doğulub'), style: Tw.xs.copyWith(color: s.mutedForeground)),
+                        Text(tr('preemie_backfill_weeks', 'həftəlik doğulub'), style: AV4.text(12).copyWith(color: s.mutedForeground)),
                       ]),
                     ),
                   ),
@@ -1239,8 +1242,8 @@ class _ConfirmBox extends StatelessWidget {
   const _ConfirmBox({required this.text});
   final String text;
   @override
-  Widget build(BuildContext context) => ShadDialogFrame(maxWidth: 320, inset: 24, radius: 12, children: <Widget>[
-        Text(text, style: Tw.sm.copyWith(color: context.tokens.shadcn.foreground)),
+  Widget build(BuildContext context) => ShadDialogFrame(maxWidth: 320, inset: 24, radius: 28, children: <Widget>[
+        Text(text, style: AV4.text(13.5).copyWith(color: _V4S(context).foreground)),
         Row(mainAxisAlignment: MainAxisAlignment.end, children: <Widget>[
           ShadButton(variant: ShadButtonVariant.ghost, onPressed: () => Navigator.of(context).pop(false), child: const Text('Cancel')),
           const SizedBox(width: 8),
@@ -1254,8 +1257,8 @@ class _LogoutDialog extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final s = context.tokens.shadcn;
-    return ShadDialogFrame(maxWidth: 384, inset: 16, radius: 22, children: <Widget>[
+    final s = _V4S(context);
+    return ShadDialogFrame(maxWidth: 384, inset: 16, radius: 28, children: <Widget>[
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -1296,4 +1299,31 @@ class _LogoutDialog extends StatelessWidget {
       ]),
     ]);
   }
+}
+
+
+/// v4 colours under the old shadcn token names (light: the v4 hexes; dark: the dark theme tokens).
+class _V4S {
+  _V4S(this.c);
+  final BuildContext c;
+  Color get primary => c.a.coral;
+  Color get primaryForeground => c.a.onCoral;
+  Color get foreground => c.a.ink;
+  Color get cardForeground => c.a.ink;
+  Color get mutedForeground => AV4.soft2(c);
+  Color get muted => AV4.fieldFill(c, inCard: true);
+  Color get background => c.a.surface;
+  Color get card => c.a.surface;
+  Color get border => c.a.line;
+  Color get input => c.a.line;
+  Color get destructive => c.a.coralText;
+  Color get destructiveForeground => c.a.onCoral;
+  Color get accent => c.a.coralSoft;
+  Color get secondary => c.a.coralSoft;
+  Color get secondaryForeground => c.a.coralText;
+  Color get partner => c.a.lavInk;
+  Color get ring => c.a.coral;
+  Color get popover => c.a.surface;
+  Color get popoverForeground => c.a.ink;
+  Color get accentForeground => c.a.coralText;
 }

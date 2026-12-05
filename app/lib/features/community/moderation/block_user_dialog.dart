@@ -10,7 +10,7 @@ import '../../../core/i18n/i18n.dart';
 import '../../../design/design.dart';
 import '../../moderation/moderation_queries.dart';
 import '../../moderation/moderator.dart';
-import '../../settings/ui/settings_ui.dart' show ShadButton, ShadButtonVariant, ShadDialogFrame, ShadSelect, showShadDialog, shadTitle, shadDescription, toasts, Tw;
+import '../../settings/ui/settings_ui.dart' show ShadButton, ShadButtonVariant, ShadDialogFrame, ShadSelect, showShadDialog, shadTitle, shadDescription, toasts;
 import '../data/community_env.dart';
 import '../ui/community_widgets.dart';
 import '../ui/text_area.dart';
@@ -82,19 +82,20 @@ class _BlockUserDialogState extends ConsumerState<BlockUserDialog> {
   @override
   Widget build(BuildContext context) {
     final isAdmin = ref.watch(isAdminProvider);
-    final labelStyle = Tw.sm.copyWith(fontWeight: FontWeight.w500, color: context.tokens.shadcn.foreground);
+    final labelStyle = V4.t(14, weight: FontWeight.w500, color: context.a.ink, height: 1.3);
     Widget typeButton(String type, String label, ShadButtonVariant on) => Expanded(
           child: ShadButton(
             variant: _blockType == type ? on : ShadButtonVariant.outline,
             expand: true,
+            pill: true,
             onPressed: () => setState(() => _blockType = type),
             child: Text(label, textAlign: TextAlign.center),
           ),
         );
-    return ShadDialogFrame(radius: 16, maxWidth: 448, inset: 16, children: [
+    return ShadDialogFrame(radius: 28, maxWidth: 448, inset: 16, children: [
       Row(children: [
-        const AIcon(AIcons.ban, size: 20, color: Color(0xFFEF4444)), // text-red-500
-        const SizedBox(width: 8),
+        V4IconTile(icon: AIcons.ban, size: 40, radius: 13, tint: context.a.coralSoft, ink: context.a.bad, iconSize: 19),
+        const SizedBox(width: 12),
         Expanded(child: Text(tr('blockdialog_title', 'İstifadəçini Blokla'), style: shadTitle(context))),
       ]),
       if (widget.userName != null && widget.userName!.isNotEmpty) Text(widget.userName!, style: shadDescription(context)),
@@ -109,15 +110,15 @@ class _BlockUserDialogState extends ConsumerState<BlockUserDialog> {
           _blockType == 'community'
               ? tr('blockdialog_type_community_hint', 'Post, şərh, story və mesaj yaza bilməyəcək — tətbiqin qalan hissəsi işləyəcək')
               : tr('blockdialog_type_full_hint', 'Tətbiqə girəndə tam blok ekranı görəcək, heç nə edə bilməyəcək'),
-          style: px(11, color: context.tokens.shadcn.mutedForeground),
+          style: V4.t(12, color: context.a.inkSoft, height: 1.45),
         ),
       ]),
       VGap(gap: 8, children: [
         Text(tr('blockdialog_duration', 'Müddət'), style: labelStyle),
         ShadSelect<String>(
           value: _duration,
-          height: 40,
-          radius: 6,
+          height: 52,
+          radius: 26,
           options: [
             ('1d', Text(tr('blockdialog_duration_1d', '1 gün'))),
             ('7d', Text(tr('blockdialog_duration_7d', '7 gün'))),
@@ -138,13 +139,14 @@ class _BlockUserDialogState extends ConsumerState<BlockUserDialog> {
       ]),
       Row(children: [
         Expanded(
-          child: ShadButton(variant: ShadButtonVariant.outline, expand: true, onPressed: widget.onClose, child: Text(tr('blockdialog_cancel', 'Ləğv et'))),
+          child: ShadButton(variant: ShadButtonVariant.outline, expand: true, pill: true, onPressed: widget.onClose, child: Text(tr('blockdialog_cancel', 'Ləğv et'))),
         ),
         const SizedBox(width: 12),
         Expanded(
           child: ShadButton(
             variant: ShadButtonVariant.destructive,
             expand: true,
+            pill: true,
             onPressed: _saving ? null : _block,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               _saving ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : const AIcon(AIcons.ban, size: 16, color: Color(0xFFFFFFFF)),

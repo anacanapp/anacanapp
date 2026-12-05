@@ -3,7 +3,6 @@
 //
 // Hero, title card with like / save / comment count, table of contents, article body, editorial sections, tags,
 // author, comments with replies, share dialog and related posts.
-import 'dart:ui' show ImageFilter;
 
 import 'package:cached_network_image/cached_network_image.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -14,7 +13,7 @@ import '../../../core/auth/auth.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../design/design.dart';
 import '../../../state/user_store.dart';
-import '../../settings/ui/settings_ui.dart' show AIconBtn, FadeRise, Tw, px, toasts;
+import '../../settings/ui/settings_ui.dart' show AIconBtn, FadeRise, px, toasts;
 import '../../tools/health_common/health_ui.dart' show LucideFilled;
 import '../copy/blog_copy.dart';
 import '../data/blog_backend.dart';
@@ -221,7 +220,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
           child: Wrap(spacing: 12, runSpacing: 4, crossAxisAlignment: WrapCrossAlignment.center, children: [
             _metaItem(context, AIcons.clock, '${post['reading_time']} ${tr('blogpostdetail_deq_780a5c', 'dəq')}'),
             _metaItem(context, AIcons.eye, '${post['view_count']} ${tr('blogpostdetail_baxis_d4da3e', 'baxış')}'),
-            Text(blogDate(post['created_at'], 'd MMMM yyyy'), style: Tw.sm.copyWith(color: a.inkSoft)),
+            Text(blogDate(post['created_at'], 'd MMMM yyyy'), style: AV4.text(13.5).copyWith(color: a.inkSoft)),
           ]),
         ),
         Container(
@@ -310,7 +309,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                   Text('${post['author_name'] ?? ''}', style: px(16, weight: FontWeight.w600, color: a.coralText)),
-                  Opacity(opacity: 0.75, child: Text(tr('blogpostdetail_meqale_muellifi_1bf996', 'Məqalə müəllifi'), style: Tw.sm.copyWith(color: a.coralText))),
+                  Opacity(opacity: 0.75, child: Text(tr('blogpostdetail_meqale_muellifi_1bf996', 'Məqalə müəllifi'), style: AV4.text(13.5).copyWith(color: a.coralText))),
                 ]),
               ),
             ]),
@@ -422,7 +421,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
     return Row(mainAxisSize: MainAxisSize.min, children: [
       AIcon(icon, size: 16, color: a.inkSoft),
       const SizedBox(width: 4),
-      Text(text, style: Tw.sm.copyWith(color: a.inkSoft)),
+      Text(text, style: AV4.text(13.5).copyWith(color: a.inkSoft)),
     ]);
   }
 
@@ -553,7 +552,7 @@ class _BlogPostDetailState extends ConsumerState<BlogPostDetail> {
   }
 }
 
-/// `rounded-full bg-black/30 backdrop-blur-md` 40×40 floating hero button.
+/// Floating hero button (v4 white circle).
 class _HeroButton extends StatelessWidget {
   const _HeroButton({required this.icon, required this.label, required this.onTap, this.mirror = false});
   final AIconData icon;
@@ -567,17 +566,13 @@ class _HeroButton extends StatelessWidget {
         label: label,
         child: PressScale(
           onTap: onTap,
-          child: ClipOval(
-            child: BackdropFilter(
-              filter: ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-              child: Container(
-                width: 40,
-                height: 40,
-                alignment: Alignment.center,
-                color: const Color(0x4D000000),
-                child: AIcon(icon, size: 20, color: const Color(0xFFFFFFFF), mirrorInRtl: mirror),
-              ),
-            ),
+          // v4 46px white round header button.
+          child: Container(
+            width: 46,
+            height: 46,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: context.a.surface, shape: BoxShape.circle, boxShadow: V4.cardShadow),
+            child: AIcon(icon, size: 20, color: context.a.ink, mirrorInRtl: mirror),
           ),
         ),
       );

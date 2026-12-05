@@ -9,7 +9,7 @@ import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../domain/parenting/parenting.dart' show isParentingPartnerVisible, partnerParentingChild;
 import '../../../state/user_store.dart';
-import '../../settings/ui/settings_ui.dart' show ASky, cssUpper;
+import '../../settings/ui/settings_ui.dart' show cssUpper;
 import '../../tools/parenting/parenting_copy.dart' show pt;
 import '../../tools/shopping/shopping_data.dart' show shoppingItemsProvider;
 import '../data/daily_summary.dart';
@@ -242,9 +242,10 @@ class PartnerTogetherScreen extends ConsumerWidget {
       for (final (id, label) in groups)
         if (visible.any((f) => f.group == id))
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            // v4 section title: 18px w600 (-.01em).
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 8),
-              child: Text(cssUpper(label), style: pText(13, weight: FontWeight.w800, color: a.inkSoft, ls: 0.06)),
+              padding: const EdgeInsets.fromLTRB(2, 0, 2, 12),
+              child: Semantics(header: true, child: Text(label, style: AV4.text(18, weight: FontWeight.w600, color: a.onBg, ls: -0.01, height: 1.25))),
             ),
             _Grid(children: [
               for (final (i, f) in visible.where((f) => f.group == id).indexed) _Tile(feature: f, index: i, onTap: () => onNavigate(f.screen)),
@@ -255,28 +256,25 @@ class PartnerTogetherScreen extends ConsumerWidget {
     return AScope(
       child: ColoredBox(
         color: a.bg,
-        child: Stack(children: [
-          const Positioned(top: 0, left: 0, right: 0, child: ASky()),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
-            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-              ConstrainedBox(
-                constraints: const BoxConstraints(minHeight: 64),
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 12),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
-                      child: Text(cssUpper(tr('partnerv2_sinxron_eyebrow', 'SİNXRON')), style: pText(11, weight: FontWeight.w700, color: a.onBgSoft, ls: 0.1)),
-                    ),
-                    Text(tr('partnerv2_birlikde', 'Birlikdə'), style: pText(19, weight: FontWeight.w700, color: a.onBg, ls: -0.01, height: 1.35)),
-                  ]),
-                ),
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 0, 20, 24),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+            ConstrainedBox(
+              constraints: const BoxConstraints(minHeight: 64),
+              child: Padding(
+                padding: const EdgeInsets.only(top: 14, bottom: 18),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 2),
+                    child: Text(cssUpper(tr('partnerv2_sinxron_eyebrow', 'SİNXRON')), style: AV4.text(11, weight: FontWeight.w600, color: a.onBgSoft, ls: 0.06)),
+                  ),
+                  Text(tr('partnerv2_birlikde', 'Birlikdə'), style: AV4.text(26, weight: FontWeight.w600, color: a.onBg, ls: -0.02, height: 1.25)),
+                ]),
               ),
-              for (var i = 0; i < sections.length; i++) ...[if (i > 0) const SizedBox(height: 20), sections[i]],
-            ]),
-          ),
-        ]),
+            ),
+            for (var i = 0; i < sections.length; i++) ...[if (i > 0) const SizedBox(height: 22), sections[i]],
+          ]),
+        ),
       ),
     );
   }
@@ -325,8 +323,8 @@ class _Tile extends StatelessWidget {
         scale: 0.97,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.all(15),
-          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow),
+          padding: const EdgeInsets.all(16),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
           child: Stack(clipBehavior: Clip.none, children: [
             Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Container(
@@ -334,12 +332,12 @@ class _Tile extends StatelessWidget {
                 height: 44,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(color: f.bg, borderRadius: BorderRadius.circular(14)),
-                child: AIcon(f.icon, size: 19, color: f.ink),
+                child: AIcon(f.icon, size: 20, color: f.ink),
               ),
-              const SizedBox(height: 10),
-              Text(f.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(13.5, weight: FontWeight.w800, color: a.ink)),
-              const SizedBox(height: 1),
-              Text(f.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(11, color: a.inkSoft)),
+              const SizedBox(height: 12),
+              Text(f.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+              const SizedBox(height: 2),
+              Text(f.subtitle, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(12.5, color: AV4.soft2(context))),
               if (f.progress != null)
                 Padding(
                   padding: const EdgeInsets.only(top: 10),
@@ -347,7 +345,7 @@ class _Tile extends StatelessWidget {
                     borderRadius: BorderRadius.circular(999),
                     child: Container(
                       height: 6,
-                      color: a.surfaceSoft,
+                      color: AV4.dark(context) ? a.surfaceSoft : V4.track,
                       alignment: AlignmentDirectional.centerStart,
                       child: TweenAnimationBuilder<double>(
                         tween: Tween(begin: 0, end: (f.progress! / 100).clamp(0, 1)),
@@ -355,7 +353,7 @@ class _Tile extends StatelessWidget {
                         curve: ACurves.cssEaseOut,
                         builder: (context, v, _) => FractionallySizedBox(
                           widthFactor: v,
-                          child: DecoratedBox(decoration: BoxDecoration(gradient: a.gradPeach, borderRadius: BorderRadius.circular(999))),
+                          child: DecoratedBox(decoration: BoxDecoration(gradient: V4.progressGradient, borderRadius: BorderRadius.circular(999))),
                         ),
                       ),
                     ),
@@ -364,16 +362,16 @@ class _Tile extends StatelessWidget {
             ]),
             if (f.badge != null)
               PositionedDirectional(
-                top: -3,
-                end: -3,
+                top: 0,
+                end: 0,
                 child: Container(
-                  padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                  padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
                   decoration: BoxDecoration(color: f.bg, borderRadius: BorderRadius.circular(999)),
-                  child: Text(f.badge!, style: pText(10, weight: FontWeight.w800, color: f.ink)),
+                  child: Text(f.badge!, style: AV4.text(11, weight: FontWeight.w600, color: f.ink, height: 1.1)),
                 ),
               ),
             if (f.badge == null && f.progress == null)
-              PositionedDirectional(bottom: 1, end: -1, child: AIcon(AIcons.chevronRight, size: 14, color: a.inkFaint, mirrorInRtl: true)),
+              PositionedDirectional(top: 12, end: 0, child: AIcon(AIcons.chevronRight, size: 18, color: a.onBgSoft, mirrorInRtl: true)),
           ]),
         ),
       ),

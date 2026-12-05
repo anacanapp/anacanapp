@@ -67,7 +67,7 @@ class CountrySelect extends StatelessWidget {
     final a = context.a;
     final name = countryName(value);
     final auth = triggerStyle == CountryTriggerStyle.authField;
-    final textStyle = auth ? css(16, FontWeight.w400, height: 1.25) : css(13, FontWeight.w400);
+    final textStyle = AV4.text(15, height: 1.25);
     final content = Row(children: [
       Expanded(
         child: name != null
@@ -76,18 +76,19 @@ class CountrySelect extends StatelessWidget {
                   width: 24,
                   height: 16,
                   clipBehavior: Clip.antiAlias,
-                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(3), border: Border.all(color: a.line)),
+                  decoration: BoxDecoration(borderRadius: BorderRadius.circular(4), border: Border.all(color: a.line)),
                   child: Image.asset(flagAsset(value!), fit: BoxFit.cover),
                 ),
-                const SizedBox(width: 8),
+                const SizedBox(width: 10),
                 Expanded(
-                  child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, style: textStyle.copyWith(color: a.ink)),
+                  child: Text(name,
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: textStyle.copyWith(color: a.ink, fontWeight: FontWeight.w500)),
                 ),
               ])
-            : Text(_placeholder, style: textStyle.copyWith(color: a.inkFaint)),
+            : Text(_placeholder, style: textStyle.copyWith(color: AV4.placeholder(context))),
       ),
       const SizedBox(width: 8),
-      AIcon(AIcons.chevronDown, size: 15, color: a.inkFaint),
+      AIcon(AIcons.chevronDown, size: 18, color: a.inkSoft),
     ]);
     return GestureDetector(
       key: const ValueKey('country-select-trigger'),
@@ -97,23 +98,18 @@ class CountrySelect extends StatelessWidget {
         button: true,
         label: name ?? _placeholder,
         child: auth
+            // Inside the auth card: the soft-fill field of [EntryField] (the caller draws the globe icon at start 18).
             ? Container(
-                height: 48,
-                padding: const EdgeInsetsDirectional.only(start: 42, end: 10),
-                decoration: BoxDecoration(
-                  color: a.surfaceSoft,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: const Color(0x00000000), width: 2),
-                ),
+                height: 56,
+                padding: const EdgeInsetsDirectional.only(start: 46, end: 16),
+                decoration: EntryField.decoration(context),
                 child: content,
               )
+            // On the page: white pill, height 56, no border.
             : Container(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                decoration: BoxDecoration(
-                  color: a.surface,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(color: a.lineStrong),
-                ),
+                height: 56,
+                padding: const EdgeInsets.symmetric(horizontal: 20),
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
                 child: content,
               ),
       ),
@@ -138,57 +134,70 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
     final a = context.a;
     final list = filterCountrySelect(_query);
     final mq = MediaQuery.of(context);
+    final keyboard = mq.viewInsets.bottom > 0;
     return AScope(
       child: Padding(
         padding: EdgeInsets.only(bottom: mq.viewInsets.bottom),
         child: Align(
           alignment: Alignment.bottomCenter,
           child: Padding(
-            padding: const EdgeInsets.all(16),
+            padding: EdgeInsets.fromLTRB(16, 16 + mq.padding.top, 16, 16 + (keyboard ? 0 : mq.padding.bottom)),
             child: MotionIn(
               offset: const Offset(0, 40),
               spring: ASprings.spring(damping: 26),
               child: ConstrainedBox(
-                constraints: BoxConstraints(maxWidth: 384, maxHeight: mq.size.height * 0.7),
+                constraints: BoxConstraints(maxWidth: 400, maxHeight: mq.size.height * 0.7),
                 child: Material(
                   type: MaterialType.transparency,
                   child: Container(
                     clipBehavior: Clip.antiAlias,
-                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22)),
+                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
                     child: Column(mainAxisSize: MainAxisSize.min, children: [
-                      Container(
-                        padding: const EdgeInsets.fromLTRB(14, 14, 14, 10),
-                        decoration: BoxDecoration(border: Border(bottom: BorderSide(color: a.line))),
+                      Padding(
+                        padding: const EdgeInsets.fromLTRB(18, 16, 14, 12),
                         child: Column(children: [
                           Padding(
-                            padding: const EdgeInsets.only(bottom: 10),
+                            padding: const EdgeInsets.only(bottom: 12),
                             child: Row(children: [
-                              Expanded(child: Text(widget.title, style: css(14.5, FontWeight.w800, color: a.ink))),
-                              EntryIconButton(
-                                size: 30,
-                                onTap: () => Navigator.of(context).pop(),
-                                child: const AIcon(AIcons.x, size: 14),
+                              Expanded(
+                                child: Text(widget.title,
+                                    style: AV4.text(18, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.25)),
+                              ),
+                              Semantics(
+                                button: true,
+                                child: GestureDetector(
+                                  behavior: HitTestBehavior.opaque,
+                                  onTap: () => Navigator.of(context).pop(),
+                                  child: Container(
+                                    width: 36,
+                                    height: 36,
+                                    alignment: Alignment.center,
+                                    decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), shape: BoxShape.circle),
+                                    child: AIcon(AIcons.x, size: 16, color: a.ink),
+                                  ),
+                                ),
                               ),
                             ]),
                           ),
                           Container(
-                            padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-                            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(12)),
+                            height: 48,
+                            padding: const EdgeInsets.symmetric(horizontal: 16),
+                            decoration: EntryField.decoration(context),
                             child: Row(children: [
-                              AIcon(AIcons.search, size: 14, color: a.inkFaint),
-                              const SizedBox(width: 8),
+                              AIcon(AIcons.search, size: 18, color: a.inkSoft),
+                              const SizedBox(width: 10),
                               Expanded(
                                 child: TextField(
                                   key: const ValueKey('country-select-search'),
                                   autofocus: true,
                                   onChanged: (v) => setState(() => _query = v),
-                                  style: css(14, FontWeight.w400, color: a.ink, height: 1.25),
-                                  cursorColor: a.ink,
+                                  style: AV4.text(15, color: a.ink, height: 1.25),
+                                  cursorColor: a.coral,
                                   decoration: InputDecoration(
                                     isCollapsed: true,
                                     border: InputBorder.none,
                                     hintText: tr('countryselect_axtar', 'Axtar...'),
-                                    hintStyle: css(14, FontWeight.w400, color: context.tokens.shadcn.mutedForeground, height: 1.25),
+                                    hintStyle: AV4.text(15, color: AV4.placeholder(context), height: 1.25),
                                   ),
                                 ),
                               ),
@@ -196,12 +205,13 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                           ),
                         ]),
                       ),
+                      Container(height: 1, color: a.line),
                       Flexible(
                         child: list.isEmpty
                             ? Padding(
-                                padding: const EdgeInsets.all(20),
+                                padding: const EdgeInsets.all(22),
                                 child: Text(tr('countryselect_tapilmadi', 'Ölkə tapılmadı'),
-                                    textAlign: TextAlign.center, style: css(12.5, FontWeight.w400, color: a.inkFaint)),
+                                    textAlign: TextAlign.center, style: AV4.text(13.5, color: AV4.soft2(context))),
                               )
                             : ListView.builder(
                                 shrinkWrap: true,
@@ -214,33 +224,38 @@ class _CountryPickerSheetState extends State<_CountryPickerSheet> {
                                     key: ValueKey('country-option-$iso'),
                                     behavior: HitTestBehavior.opaque,
                                     onTap: () => Navigator.of(context).pop(iso),
-                                    child: Container(
-                                      padding: const EdgeInsets.all(10),
-                                      decoration: BoxDecoration(
-                                        color: selected ? a.peach1 : null,
-                                        borderRadius: BorderRadius.circular(12),
-                                      ),
-                                      child: Row(children: [
-                                        Container(
-                                          width: 26,
-                                          height: 18,
-                                          clipBehavior: Clip.antiAlias,
-                                          decoration: BoxDecoration(
-                                              borderRadius: BorderRadius.circular(3), border: Border.all(color: a.line)),
-                                          child: Image.asset(flagAsset(iso), fit: BoxFit.cover),
+                                    child: Semantics(
+                                      selected: selected,
+                                      child: Container(
+                                        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+                                        decoration: BoxDecoration(
+                                          color: selected ? a.coralSoft : null,
+                                          borderRadius: BorderRadius.circular(18),
                                         ),
-                                        const SizedBox(width: 12),
-                                        Expanded(
-                                          child: Text(name,
-                                              maxLines: 1,
-                                              overflow: TextOverflow.ellipsis,
-                                              style: css(13.5, FontWeight.w600, color: a.ink)),
-                                        ),
-                                        if (selected) ...[
+                                        child: Row(children: [
+                                          Container(
+                                            width: 28,
+                                            height: 20,
+                                            clipBehavior: Clip.antiAlias,
+                                            decoration: BoxDecoration(
+                                                borderRadius: BorderRadius.circular(5), border: Border.all(color: a.line)),
+                                            child: Image.asset(flagAsset(iso), fit: BoxFit.cover),
+                                          ),
                                           const SizedBox(width: 12),
-                                          AIcon(AIcons.check, size: 15, color: a.peach2),
-                                        ],
-                                      ]),
+                                          Expanded(
+                                            child: Text(name,
+                                                maxLines: 1,
+                                                overflow: TextOverflow.ellipsis,
+                                                style: AV4.text(15,
+                                                    weight: selected ? FontWeight.w600 : FontWeight.w500,
+                                                    color: selected ? a.coralText : a.ink)),
+                                          ),
+                                          if (selected) ...[
+                                            const SizedBox(width: 12),
+                                            AIcon(AIcons.check, size: 18, strokeWidth: 2.2, color: a.coral),
+                                          ],
+                                        ]),
+                                      ),
                                     ),
                                   );
                                 },

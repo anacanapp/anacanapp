@@ -20,9 +20,9 @@ import '../../chat/data/chat.dart' show ChatKind, chatError;
 import '../../chat/data/chat_backend.dart' show ChatException, ChatRow;
 import '../../chat/data/partner_messages.dart' show ChatToast;
 import '../../chat/ui/chat_member_picker.dart';
-import '../../chat/ui/chat_widgets.dart' show ChatAvatar, ChatEmpty, ChatIconButton, FullScreenChatLease, charAt0, showChatToast;
+import '../../chat/ui/chat_widgets.dart' show ChatAvatar, ChatEmpty, ChatIconButton, FullScreenChatLease, charAt0, showChatToast, V4ChatRoundButton;
 import '../../chat/ui/conversation_screen.dart';
-import '../../settings/ui/settings_ui.dart' show ALoader, ShadDialogFrame, px, shadTitle, showShadDialog;
+import '../../settings/ui/settings_ui.dart' show ALoader, ShadDialogFrame, shadTitle, showShadDialog;
 import '../data/chat_groups.dart';
 import 'group_widgets.dart';
 
@@ -169,7 +169,6 @@ class _NotMemberScreenState extends ConsumerState<_NotMemberScreen> {
 
   Widget _section(BuildContext context) {
     final a = context.a;
-    final s = context.tokens.shadcn;
     final top = MediaQuery.paddingOf(context).top;
     final state = ref.watch(chatGroupsStateProvider(ChatGroupArgs.single(widget.groupId)));
     final group = state.group;
@@ -181,7 +180,13 @@ class _NotMemberScreenState extends ConsumerState<_NotMemberScreen> {
         : Semantics(
             button: true,
             enabled: onTap != null,
-            child: GestureDetector(onTap: onTap, child: Opacity(opacity: onTap == null ? 0.5 : 1, child: Text(label))),
+            child: GestureDetector(
+              onTap: onTap,
+              child: Opacity(
+                opacity: onTap == null ? 0.45 : 1,
+                child: Text(label, style: V4.t(13, weight: FontWeight.w600, color: a.coralText)),
+              ),
+            ),
           );
 
     List<Widget> body;
@@ -203,16 +208,16 @@ class _NotMemberScreenState extends ConsumerState<_NotMemberScreen> {
         Container(
           width: 80,
           height: 80,
-          decoration: BoxDecoration(color: s.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(24)),
+          decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(26)),
           alignment: Alignment.center,
           child: Text(emoji, style: const TextStyle(fontSize: 36, height: 1)),
         ),
-        Text('${group['name'] ?? ''}', style: px(20, weight: FontWeight.w700, color: a.ink, height: 28 / 20)),
+        Text('${group['name'] ?? ''}', style: V4.t(20, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.3)),
         Row(mainAxisSize: MainAxisSize.min, children: [
           AIcon(public ? AIcons.globe : AIcons.lockKeyhole, size: 13, color: a.inkSoft),
           const SizedBox(width: 4),
           Text('${groupTr(public ? 'group_public' : 'group_private')} · ${group['member_count'] ?? 0} ${groupTr('chat_members', 'üzv')}',
-              style: px(12, color: a.inkSoft, height: 16 / 12)),
+              style: V4.t(12.5, color: a.inkSoft, height: 1.3)),
         ]),
         ConstrainedBox(constraints: const BoxConstraints(maxWidth: 384), child: Text('${group['description'] ?? ''}')),
         ConstrainedBox(
@@ -227,7 +232,7 @@ class _NotMemberScreenState extends ConsumerState<_NotMemberScreen> {
         ),
         if (!blocked) ...(group['access_state'] == 'requested'
             ? [
-                Text(groupTr('group_pending'), style: const TextStyle(fontWeight: FontWeight.w600)),
+                Text(groupTr('group_pending'), style: V4.t(13, weight: FontWeight.w600, color: a.ink)),
                 button(groupTr('common_legv_et', 'Ləğv et'), managing ? null : () => unawaited(widget.onAct('cancel_request'))),
               ]
             : [
@@ -243,22 +248,39 @@ class _NotMemberScreenState extends ConsumerState<_NotMemberScreen> {
               ]),
       ];
     }
+    final bottom = MediaQuery.paddingOf(context).bottom;
     return AScope(
       child: Material(
         type: MaterialType.transparency,
-        child: Container(
-          color: a.bg,
+        child: V4AdaptiveBackground(
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Container(
-              padding: EdgeInsets.fromLTRB(16, top + 10, 16, 12),
-              decoration: BoxDecoration(color: a.navBg, border: Border(bottom: BorderSide(color: a.line))),
+            // v4 header: 46px white back circle + title 22 w600.
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, top + 11, 20, 12),
               child: Row(children: [
-                ChatIconButton(icon: AIcons.arrowLeft, label: tr('common_geri', 'Geri'), onTap: widget.onBack),
-                const SizedBox(width: 12),
-                Text(groupTr('chat_groups', 'Qruplar'), style: px(15, weight: FontWeight.w600, color: a.ink)),
+                V4ChatRoundButton(icon: AIcons.arrowLeft, label: tr('common_geri', 'Geri'), onTap: widget.onBack),
+                const SizedBox(width: 14),
+                Expanded(
+                  child: Semantics(
+                    header: true,
+                    child: Text(groupTr('chat_groups', 'Qruplar'),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(22, weight: FontWeight.w600, color: a.onBg, ls: -0.01, height: 1.25)),
+                  ),
+                ),
               ]),
             ),
-            Expanded(child: SingleChildScrollView(child: ChatEmpty(alert: group == null && !state.loading, children: body))),
+            Expanded(
+              child: SingleChildScrollView(
+                padding: EdgeInsets.fromLTRB(20, 4, 20, 24 + bottom),
+                child: Container(
+                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
+                  child: DefaultTextStyle.merge(
+                    style: V4.t(13, color: AV4.soft2(context), height: 1.5),
+                    child: ChatEmpty(alert: group == null && !state.loading, children: body),
+                  ),
+                ),
+              ),
+            ),
           ]),
         ),
       ),
@@ -291,7 +313,6 @@ class _DetailsDialog extends ConsumerWidget {
     final state = ref.watch(chatGroupsStateProvider(args));
     final group = state.group;
     final userId = ref.watch(authUserProvider)?.id;
-    final s = context.tokens.shadcn;
     if (group == null) return const SizedBox.shrink();
     final public = group['chat_visibility'] == 'public';
     final owner = group['is_owner'] == true;
@@ -319,8 +340,8 @@ class _DetailsDialog extends ConsumerWidget {
         return ShadDialogFrame(maxWidth: 448, inset: 16, children: [
           Text('${group['name'] ?? ''}', style: shadTitle(context)),
           Text('${groupTr(public ? 'group_public' : 'group_private')} · ${groupTr(public ? 'group_public_note' : 'group_private_note')}',
-              style: px(12, color: s.mutedForeground, height: 16 / 12)),
-          if (description != null && description.isNotEmpty) Text(description, style: px(14, color: s.foreground, height: 20 / 14)),
+              style: V4.t(12.5, color: context.a.inkSoft, height: 1.4)),
+          if (description != null && description.isNotEmpty) Text(description, style: V4.t(14, color: context.a.ink, height: 1.45)),
           if (owner)
             Row(children: [
               AButton(
@@ -358,7 +379,7 @@ class _DetailsDialog extends ConsumerWidget {
           else if (visible.isEmpty)
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Text(groupTr('group_no_people'), style: px(12, color: s.mutedForeground, height: 16 / 12)),
+              child: Text(groupTr('group_no_people'), style: V4.t(12.5, color: context.a.inkSoft, height: 1.4)),
             ),
           Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             for (final member in visible)
@@ -375,12 +396,16 @@ class _DetailsDialog extends ConsumerWidget {
               behavior: HitTestBehavior.opaque,
               onTap: managing ? null : () => unawaited(onLeave()),
               child: Container(
-                padding: const EdgeInsets.all(12),
-                decoration: BoxDecoration(border: Border.all(color: s.border), borderRadius: BorderRadius.circular(12)),
+                height: 48,
+                decoration: BoxDecoration(
+                  color: AV4.fieldFill(context, inCard: true),
+                  border: Border.all(color: context.a.line),
+                  borderRadius: BorderRadius.circular(24),
+                ),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  AIcon(AIcons.logOut, size: 16, color: s.foreground),
+                  AIcon(AIcons.logOut, size: 16, color: context.a.ink),
                   const SizedBox(width: 8),
-                  Text(groupTr('chat_leave', 'Qrupdan ayrıl'), style: px(14, color: s.foreground, height: 20 / 14)),
+                  Text(groupTr('chat_leave', 'Qrupdan ayrıl'), style: V4.t(14, weight: FontWeight.w600, color: context.a.ink, height: 1.3)),
                 ]),
               ),
             ),
@@ -393,9 +418,9 @@ class _DetailsDialog extends ConsumerWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: managing ? null : () => unawaited(onDelete()),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                  AIcon(AIcons.trash2, size: 16, color: s.destructive),
+                  AIcon(AIcons.trash2, size: 16, color: context.a.bad),
                   const SizedBox(width: 8),
-                  Text(groupTr('group_delete'), style: px(14, color: s.destructive, height: 20 / 14)),
+                  Text(groupTr('group_delete'), style: V4.t(13, weight: FontWeight.w600, color: context.a.bad, height: 1.3)),
                 ]),
               ),
             ),
@@ -412,7 +437,6 @@ class _DetailsDialog extends ConsumerWidget {
     Widget Function(AIconData icon, String label, VoidCallback onTap, {Color? color}) iconButton,
     Future<void> Function(String message, String action, String target) confirmThen,
   ) {
-    final s = context.tokens.shadcn;
     final id = '${member['user_id']}';
     final name = member['name'] as String?;
     final owner = group['is_owner'] == true;
@@ -420,27 +444,32 @@ class _DetailsDialog extends ConsumerWidget {
     final role = id == group['created_by'] ? groupTr('group_owner') : member['role'] == 'admin' ? groupTr('group_administrator') : '';
     final actions = <Widget>[
       if (memberState == 'requested' && owner) ...[
-        iconButton(AIcons.check, groupTr('group_approve'), () => unawaited(onAct('approve', [id])), color: s.primary),
+        iconButton(AIcons.check, groupTr('group_approve'), () => unawaited(onAct('approve', [id])), color: context.a.coral),
         iconButton(AIcons.x, groupTr('group_reject'), () => unawaited(onAct('reject', [id]))),
       ],
       if (memberState == 'blocked' && owner)
         GestureDetector(
           onTap: () => unawaited(onAct('unblock', [id])),
-          child: Text(groupTr('group_unblock'), style: px(12, color: s.primary, height: 16 / 12)),
+          child: Text(groupTr('group_unblock'), style: V4.t(13, weight: FontWeight.w600, color: context.a.coralText, height: 1.3)),
         ),
       if (memberState == 'invited' && owner) iconButton(AIcons.x, groupTr('group_reject'), () => unawaited(onAct('remove', [id]))),
       if ((memberState == 'requested' || memberState == 'invited') && owner)
-        iconButton(AIcons.ban, groupTr('group_block'), () => unawaited(confirmThen('${groupTr('group_block')}: $name?', 'block', id)), color: s.destructive),
+        iconButton(AIcons.ban, groupTr('group_block'), () => unawaited(confirmThen('${groupTr('group_block')}: $name?', 'block', id)), color: context.a.bad),
     ];
     final manageable = memberState == 'member' && group['can_manage'] == true && id != userId && id != group['created_by'];
     return Row(children: [
-      ChatAvatar(size: 36, url: member['avatar_url'] as String?, fallback: Text(charAt0(name).isNotEmpty ? charAt0(name) : '•')),
-      const SizedBox(width: 8),
+      ChatAvatar(
+        size: 40,
+        url: member['avatar_url'] as String?,
+        fallbackColor: context.a.coralSoft,
+        fallback: Text(charAt0(name).isNotEmpty ? charAt0(name) : '•', style: V4.t(15, weight: FontWeight.w600, color: context.a.coralText)),
+      ),
+      const SizedBox(width: 12),
       Expanded(
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(name != null && name.isNotEmpty ? name : groupTr('chat_member', 'Üzv'),
-              maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w600, color: s.foreground, height: 20 / 14)),
-          Text(role, style: px(11, color: s.primary, height: 1.4)),
+              maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(14.5, weight: FontWeight.w600, color: context.a.ink, height: 1.35)),
+          Text(role, style: V4.t(11.5, weight: FontWeight.w600, color: context.a.coralText, height: 1.4)),
         ]),
       ),
       ...actions,
@@ -456,7 +485,7 @@ class _DetailsDialog extends ConsumerWidget {
             if (owner || member['role'] != 'admin') ...[
               iconButton(AIcons.userX, groupTr('chat_remove_member', 'Üzvü çıxar'),
                   () => unawaited(confirmThen(groupTr('chat_remove_member_confirm', 'Bu üzvü qrupdan çıxarmaq istəyirsiniz?'), 'remove', id))),
-              iconButton(AIcons.ban, groupTr('group_block'), () => unawaited(confirmThen('${groupTr('group_block')}: $name?', 'block', id)), color: s.destructive),
+              iconButton(AIcons.ban, groupTr('group_block'), () => unawaited(confirmThen('${groupTr('group_block')}: $name?', 'block', id)), color: context.a.bad),
             ],
           ]),
         ),
@@ -534,7 +563,6 @@ class _EditDialogState extends ConsumerState<_EditDialog> {
   @override
   Widget build(BuildContext context) {
     final state = ref.watch(chatGroupsStateProvider(widget.args));
-    final s = context.tokens.shadcn;
     return ShadDialogFrame(maxWidth: 448, inset: 16, children: [
       Text(groupTr('group_settings'), style: shadTitle(context)),
       GroupTextField(controller: _name, label: groupTr('chat_group_name', 'Qrupun adı'), maxLength: 80),
@@ -558,12 +586,12 @@ class _EditDialogState extends ConsumerState<_EditDialog> {
               height: 24,
               child: Checkbox(
                 value: _posting == 'admins',
-                activeColor: s.primary,
+                activeColor: context.a.coral,
                 onChanged: (v) => setState(() => _posting = v == true ? 'admins' : 'members'),
               ),
             ),
             const SizedBox(width: 8),
-            Expanded(child: Text(groupTr('group_admins_only'), style: px(14, color: s.foreground, height: 20 / 14))),
+            Expanded(child: Text(groupTr('group_admins_only'), style: V4.t(14, color: context.a.ink, height: 1.4))),
           ]),
         ),
       ),

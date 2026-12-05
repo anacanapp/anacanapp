@@ -141,13 +141,10 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
       );
     }
 
-    final pad = MediaQuery.paddingOf(context);
     final kvkk = widget.kvkk;
-    return Material(type: MaterialType.transparency, child: AScope(
-      child: ColoredBox(
-        color: a.bg,
+    return EntryPage(
         child: SingleChildScrollView(
-          padding: EdgeInsets.only(top: pad.top + 20, bottom: pad.bottom + 20),
+          padding: const EdgeInsets.only(top: 16, bottom: 20),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 480),
@@ -159,7 +156,7 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
                     _header(context),
                     if (kvkk) _kvkkNotice(context),
                     ACard(
-                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 16),
+                      padding: const EdgeInsets.symmetric(vertical: 6, horizontal: 18),
                       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                         _row('terms', ct('consent_terms_label'), true,
                             extra: Padding(
@@ -170,7 +167,7 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
                                   const TextSpan(text: ' · '),
                                   _link(ct('consent_privacy_link'), 'privacy_policy'),
                                 ]),
-                                style: css(12, FontWeight.w400, color: a.inkSoft),
+                                style: AV4.text(12.5, color: AV4.soft2(context), height: 1.5),
                               ),
                             )),
                         _divider(a),
@@ -178,9 +175,9 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
                             ? _row('health_data', KvkkTexts.healthData, true, small: true)
                             : _row('health_data', ct('consent_health_label'), true,
                                 extra: Container(
-                                  margin: const EdgeInsets.only(top: 6),
-                                  padding: const EdgeInsets.all(10),
-                                  decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(14)),
+                                  margin: const EdgeInsets.only(top: 8),
+                                  padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 12),
+                                  decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(16)),
                                   child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                     Padding(
                                       padding: const EdgeInsets.only(top: 1),
@@ -189,7 +186,7 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
                                     const SizedBox(width: 8),
                                     Expanded(
                                       child: Text(ct('consent_health_desc'),
-                                          style: css(11.5, FontWeight.w400, height: 1.45, color: a.inkSoft)),
+                                          style: AV4.text(12, height: 1.45, color: AV4.soft2(context))),
                                     ),
                                   ]),
                                 )),
@@ -202,7 +199,7 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
                                 key: const ValueKey('consent-marketing-kvkk'),
                                 padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
                                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                  Text(KvkkTexts.marketing, style: css(12.5, FontWeight.w500, height: 1.45, color: a.ink)),
+                                  Text(KvkkTexts.marketing, style: AV4.text(13.5, weight: FontWeight.w500, height: 1.45, color: a.ink)),
                                   _badge(false, a),
                                   Padding(
                                     padding: const EdgeInsets.only(top: 10),
@@ -215,12 +212,12 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
                                             _ConsentBox(
                                               key: ValueKey('consent-$kind'),
                                               checked: _choices[kind]!,
-                                              size: 18,
-                                              radius: 6,
+                                              size: 22,
+                                              radius: 7,
                                               onChanged: (v) => _set(kind, v),
                                             ),
                                             const SizedBox(width: 8),
-                                            Text(KvkkTexts.channel(kind), style: css(12.5, FontWeight.w600, color: a.ink)),
+                                            Text(KvkkTexts.channel(kind), style: AV4.text(13.5, weight: FontWeight.w600, color: a.ink)),
                                           ]),
                                         ),
                                     ]),
@@ -230,23 +227,19 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
                             : _row('marketing', ct('consent_marketing_label'), false,
                                 extra: Padding(
                                   padding: const EdgeInsets.only(top: 4),
-                                  child: Text(ct('consent_marketing_desc'), style: css(11.5, FontWeight.w400, color: a.inkSoft)),
+                                  child: Text(ct('consent_marketing_desc'), style: AV4.text(12, height: 1.45, color: AV4.soft2(context))),
                                 )),
                       ]),
                     ),
                     // Medical note
                     Container(
-                      margin: const EdgeInsets.only(top: 14),
-                      padding: const EdgeInsets.all(14),
-                      decoration: BoxDecoration(
-                        color: a.disclaimerBg,
-                        borderRadius: BorderRadius.circular(a.radiusMd),
-                        border: Border.all(color: a.disclaimerBorder),
-                      ),
+                      margin: const EdgeInsets.only(top: 12),
+                      padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                      decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
                       child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
                         Padding(
                           padding: const EdgeInsets.only(top: 1),
-                          child: AIcon(AIcons.stethoscope, size: 16, color: a.disclaimerInk),
+                          child: AIcon(AIcons.stethoscope, size: 16, color: AV4.soft2(context)),
                         ),
                         const SizedBox(width: 10),
                         Expanded(
@@ -255,34 +248,21 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
                               TextSpan(text: '${ct('consent_medical_note')} '),
                               _link(ct('consent_disclaimer_link'), 'disclaimer'),
                             ]),
-                            style: css(12, FontWeight.w400, height: 1.45, color: a.disclaimerInk),
+                            style: AV4.text(12.5, height: 1.45, color: AV4.soft2(context)),
                           ),
                         ),
                       ]),
                     ),
                     const SizedBox(height: 18),
-                    GestureDetector(
-                      key: const ValueKey('consent-continue'),
+                    EntryPrimaryButton(
+                      gestureKey: const ValueKey('consent-continue'),
                       onTap: !_ready || _saving ? null : _submit,
-                      child: Semantics(
-                        button: true,
-                        enabled: _ready && !_saving,
-                        child: AnimatedOpacity(
-                          opacity: !_ready || _saving ? 0.5 : 1,
-                          duration: const Duration(milliseconds: 200),
-                          curve: ACurves.cssEase,
-                          child: Container(
-                            height: 48,
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
-                            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                              if (_saving) ...[const EntryLoader(size: 16, color: Color(0xFFFFFFFF)), const SizedBox(width: 8)],
-                              Text(_saving ? ct('consent_saving') : ct('consent_continue'),
-                                  style: css(14, FontWeight.w700, color: const Color(0xFFFFFFFF), height: 20 / 14)),
-                            ]),
-                          ),
-                        ),
-                      ),
+                      enabled: _ready && !_saving,
+                      dimmed: !_ready || _saving,
+                      child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                        if (_saving) ...[const EntryLoader(size: 18, color: Color(0xFFFFFFFF)), const SizedBox(width: 8)],
+                        Flexible(child: Text(_saving ? ct('consent_saving') : ct('consent_continue'))),
+                      ]),
                     ),
                     const SizedBox(height: 8),
                     GestureDetector(
@@ -292,7 +272,7 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
                         height: 44,
                         alignment: Alignment.center,
                         color: const Color(0x00000000),
-                        child: Text(ct('consent_sign_out'), style: css(14, FontWeight.w600, color: a.inkSoft, height: 20 / 14)),
+                        child: Text(ct('consent_sign_out'), style: AV4.text(14, weight: FontWeight.w600, color: a.coralText, height: 1.25)),
                       ),
                     ),
                   ]),
@@ -301,8 +281,7 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
             ),
           ),
         ),
-      ),
-    ));
+    );
   }
 
   Widget _header(BuildContext context) {
@@ -310,26 +289,27 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
     return Padding(
       padding: const EdgeInsets.fromLTRB(4, 8, 4, 18),
       child: Column(children: [
-        Container(
-          width: 60,
-          height: 60,
-          margin: const EdgeInsets.only(bottom: 14),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(22)),
-          child: AIcon(AIcons.shieldCheck, size: 28, color: a.accentInk),
+        Padding(
+          padding: const EdgeInsets.only(bottom: 16),
+          child: EntryIconTile(
+              icon: AIcons.shieldCheck, tint: a.surface, ink: a.coralText, size: 64, iconSize: 28, radius: 22, shadow: a.cardShadow),
         ),
         Padding(
           padding: const EdgeInsets.only(bottom: 2),
           child: Text(cssUppercase(ct('consent_eyebrow'), ref.read(userStoreProvider).language),
-              textAlign: TextAlign.center, style: css(11, FontWeight.w700, lsEm: 0.1, color: a.onBgSoft)),
+              textAlign: TextAlign.center, style: AV4.text(11, weight: FontWeight.w600, ls: 0.08, color: a.onBgSoft)),
         ),
         Padding(
           padding: const EdgeInsets.only(top: 4, bottom: 8),
-          child: Text(ct('consent_title'), textAlign: TextAlign.center, style: css(22, FontWeight.w800, color: a.ink)),
+          child: Semantics(
+            header: true,
+            child: Text(ct('consent_title'),
+                textAlign: TextAlign.center, style: AV4.text(24, weight: FontWeight.w600, ls: -0.01, height: 1.25, color: a.onBg)),
+          ),
         ),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 360),
-          child: Text(ct('consent_intro'), textAlign: TextAlign.center, style: css(13, FontWeight.w400, color: a.inkSoft)),
+          child: Text(ct('consent_intro'), textAlign: TextAlign.center, style: AV4.text(14, height: 1.5, color: a.onBgSoft)),
         ),
       ]),
     );
@@ -342,16 +322,18 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
       onTap: () => ref.read(kvkkNoticeOpenerProvider)(Uri.parse(KvkkTexts.noticeUrl)),
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 14),
-        decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(a.radiusMd)),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
         child: Row(children: [
+          V4IconTile(icon: AIcons.fileText, tint: a.blue1, ink: a.blueInk, size: 40, radius: 14, iconSize: 18),
+          const SizedBox(width: 12),
           Expanded(
             child: Text(KvkkTexts.noticeLink,
-                style: css(13, FontWeight.w700, color: a.blueInk).copyWith(
-                    decoration: TextDecoration.underline, decorationColor: a.blueInk)),
+                style: AV4.text(13.5, weight: FontWeight.w600, color: a.coralText).copyWith(
+                    decoration: TextDecoration.underline, decorationColor: a.coralText)),
           ),
           const SizedBox(width: 8),
-          AIcon(AIcons.externalLink, size: 15, color: a.blueInk),
+          AIcon(AIcons.externalLink, size: 16, color: a.inkSoft),
         ]),
       ),
     );
@@ -363,7 +345,8 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
     final a = context.a;
     return TextSpan(
       text: label,
-      style: TextStyle(color: a.accentInk, decoration: TextDecoration.underline, decorationColor: a.accentInk),
+      style: TextStyle(
+          color: a.coralText, fontWeight: FontWeight.w600, decoration: TextDecoration.underline, decorationColor: a.coralText),
       recognizer: (TapGestureRecognizer()..onTap = () => setState(() => _doc = type)),
     );
   }
@@ -373,7 +356,7 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
   /// Inline span in a block whose strut is the inherited 16px / 1.5 → a 24px line.
   Widget _badge(bool required, ATokens a) => Text(
         cssUppercase(required ? ct('consent_required') : ct('consent_optional'), ref.read(userStoreProvider).language),
-        style: css(10.5, FontWeight.w700, lsPx: 0.3, height: 24 / 10.5, color: required ? a.accentInk : a.inkFaint),
+        style: AV4.text(11, weight: FontWeight.w600, ls: 0.04, height: 22 / 11, color: required ? a.coralText : AV4.placeholder(context)),
       );
 
   Widget _row(String kind, String label, bool required, {Widget? extra, bool small = false}) {
@@ -382,15 +365,15 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
       behavior: HitTestBehavior.translucent,
       onTap: () => _set(kind, !_choices[kind]!),
       child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 2),
+        padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 2),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Padding(
-            padding: const EdgeInsets.only(top: 2),
+            padding: const EdgeInsets.only(top: 1),
             child: _ConsentBox(
               key: ValueKey('consent-$kind'),
               checked: _choices[kind]!,
-              size: 22,
-              radius: 7,
+              size: 24,
+              radius: 8,
               onChanged: (v) => _set(kind, v),
             ),
           ),
@@ -398,7 +381,7 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Text(label,
-                  style: css(small ? 12.5 : 13.5, small ? FontWeight.w500 : FontWeight.w600, height: 1.45, color: a.ink)),
+                  style: AV4.text(small ? 13.5 : 14.5, weight: small ? FontWeight.w500 : FontWeight.w600, height: 1.45, color: a.ink)),
               _badge(required, a),
               ?extra,
             ]),
@@ -409,7 +392,7 @@ class _ConsentGateScreenState extends ConsumerState<ConsentGateScreen> {
   }
 }
 
-/// Radix checkbox with the gate classes (`border-2 border-[var(--a-peach-2)]`, checked bg peach-2 + white Check).
+/// v4 checkbox: coral fill + white check when on; surface with a 1.5px line border when off.
 class _ConsentBox extends StatelessWidget {
   const _ConsentBox({super.key, required this.checked, required this.size, required this.radius, required this.onChanged});
   final bool checked;
@@ -429,11 +412,11 @@ class _ConsentBox extends StatelessWidget {
           height: size,
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: checked ? a.peach2 : null,
+            color: checked ? a.coral : a.surface,
             borderRadius: BorderRadius.circular(radius),
-            border: Border.all(color: a.peach2, width: 2),
+            border: Border.all(color: checked ? a.coral : a.lineStrong, width: 1.5),
           ),
-          child: checked ? const AIcon(AIcons.check, size: 16, color: Color(0xFFFFFFFF)) : null,
+          child: checked ? AIcon(AIcons.check, size: size * 0.7, strokeWidth: 2.4, color: const Color(0xFFFFFFFF)) : null,
         ),
       ),
     );

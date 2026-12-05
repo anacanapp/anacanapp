@@ -5,7 +5,6 @@ import 'package:material_ui/material_ui.dart' show InputBorder, InputDecoration,
 
 import '../../../design/design.dart';
 import '../../chat/copy/chat_copy.dart' show groupTr;
-import '../../settings/ui/settings_ui.dart' show px;
 
 /// `rounded-full px-4 py-2 text-xs font-semibold` (scope tabs) / `px-3 py-1.5 text-[11px]` (people tabs);
 /// selected: `bg-primary text-primary-foreground`.
@@ -19,7 +18,6 @@ class GroupChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
     return Semantics(
       button: !tab,
       selected: selected,
@@ -29,15 +27,18 @@ class GroupChip extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          padding: small ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6) : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+          // v4 chip: height 44 (34 small, inside dialogs), radius = h/2, 13px w600; selected coral + white.
+          height: small ? 34 : 44,
+          alignment: Alignment.center,
+          padding: EdgeInsets.symmetric(horizontal: small ? 14 : 16),
           decoration: BoxDecoration(
-            color: selected ? s.primary : (small ? s.muted : s.muted.withValues(alpha: 0.5)),
-            borderRadius: BorderRadius.circular(999),
+            color: selected ? context.a.coral : (small ? AV4.fieldFill(context, inCard: true) : context.a.surface),
+            borderRadius: BorderRadius.circular(small ? 17 : 22),
           ),
           child: Text(
             label,
             maxLines: 1,
-            style: px(small ? 11 : 12, weight: small ? FontWeight.w400 : FontWeight.w600, color: selected ? s.primaryForeground : (small ? s.foreground : s.mutedForeground), height: small ? 1.4 : 16 / 12),
+            style: V4.t(13, weight: FontWeight.w600, color: selected ? context.a.onCoral : (small ? context.a.inkSoft : context.a.ink), height: 1.2),
           ),
         ),
       ),
@@ -56,8 +57,7 @@ class GroupTextField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
-    final base = px(14, color: s.foreground, height: 20 / 14);
+    final base = V4.t(15, color: context.a.ink, height: 20 / 15);
     // The `<input>` loses text-sm to keyboard.css on phones (16px, 20px line box); the textarea keeps it.
     final style = multiline ? base : phoneInputStyle(context, base, lineHeightPx: 20);
     return Semantics(
@@ -81,7 +81,7 @@ class GroupTextField extends StatelessWidget {
               border: InputBorder.none,
               counterText: '',
               hintText: placeholder ? label : null,
-              hintStyle: style.copyWith(color: s.mutedForeground),
+              hintStyle: style.copyWith(color: AV4.placeholder(context)),
             ),
           ),
         ),
@@ -100,7 +100,6 @@ class GroupVisibilityOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
     final label = groupTr(public ? 'group_public' : 'group_private');
     final noteText = groupTr(public ? 'group_public_note' : 'group_private_note');
     return Semantics(
@@ -121,15 +120,15 @@ class GroupVisibilityOption extends StatelessWidget {
           child: Column(crossAxisAlignment: note ? CrossAxisAlignment.start : CrossAxisAlignment.center, children: [
             if (note)
               Row(children: [
-                AIcon(public ? AIcons.globe : AIcons.lockKeyhole, size: 16, color: s.foreground),
+                AIcon(public ? AIcons.globe : AIcons.lockKeyhole, size: 16, color: selected ? context.a.coralText : context.a.ink),
                 const SizedBox(width: 8),
-                Flexible(child: Text(label, style: px(14, weight: FontWeight.w600, color: s.foreground, height: 20 / 14))),
+                Flexible(child: Text(label, style: V4.t(14, weight: FontWeight.w600, color: context.a.ink, height: 1.4))),
               ])
             else
-              Text(label, style: px(14, color: s.foreground, height: 20 / 14)),
+              Text(label, style: V4.t(14, weight: FontWeight.w600, color: selected ? context.a.coralText : context.a.ink, height: 1.4)),
             if (note) ...[
               const SizedBox(height: 4),
-              Text(noteText, style: px(12, color: s.mutedForeground, height: 16 / 12)),
+              Text(noteText, style: V4.t(12, color: context.a.inkSoft, height: 1.4)),
             ],
           ]),
         ),

@@ -42,8 +42,8 @@ class GroupPostTags extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final data = ref.watch(groupCardsQuery(ids.join(','))).data ?? const [];
     if (data.isEmpty) return const SizedBox.shrink();
-    final primary = context.tokens.shadcn.primary;
-    final muted = context.tokens.shadcn.mutedForeground;
+    final primary = context.a.coral;
+    final muted = context.a.inkSoft;
     return Padding(
       padding: const EdgeInsets.only(top: 12),
       child: VGap(gap: 8, children: [
@@ -96,7 +96,6 @@ class GroupTagPicker extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final state = ref.watch(chatGroupsProvider(kUnreadGroups));
     final groups = [for (final g in state.groups) if (g['is_owner'] == true) g];
-    final primary = context.tokens.shadcn.primary;
     return VGap(gap: 8, children: [
       Align(
         alignment: AlignmentDirectional.centerStart,
@@ -116,12 +115,13 @@ class GroupTagPicker extends ConsumerWidget {
             CommunityButton(
               onTap: () => onChange([for (final id in value) if (id != g['id']) id]),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-                decoration: BoxDecoration(color: primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(999)),
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(color: context.a.coralSoft, borderRadius: BorderRadius.circular(16)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${g['name']}', style: Tw.xs.copyWith(color: primary)),
+                  Text('${g['name']}', style: V4.t(12.5, weight: FontWeight.w600, color: context.a.coralText, height: 1.2)),
                   const SizedBox(width: 4),
-                  AIcon(AIcons.x, size: 12, color: primary),
+                  AIcon(AIcons.x, size: 12, color: context.a.coralText),
                 ]),
               ),
             ),
@@ -155,16 +155,16 @@ class _GroupTagDialogState extends ConsumerState<_GroupTagDialog> {
   Widget build(BuildContext context) {
     final state = ref.watch(chatGroupsProvider(kUnreadGroups));
     final groups = [for (final g in state.groups) if (g['is_owner'] == true) g];
-    final muted = context.tokens.shadcn.mutedForeground;
+    final muted = context.a.inkSoft;
     return ShadDialogFrame(maxWidth: 448, inset: 16, children: [
       Text(groupTr('group_tag'), style: shadTitle(context)),
-      Text(groupTr('group_tag_note'), style: Tw.xs.copyWith(color: muted)),
+      Text(groupTr('group_tag_note'), style: V4.t(13, color: muted, height: 1.45)),
       if (state.loading)
         const ALoader(size: 20)
       else if (state.error != null)
         CommunityButton(onTap: () => state.refetch(), child: Text(groupTr('chat_retry', 'Yenidən cəhd et')))
       else if (groups.isEmpty)
-        Text(groupTr('chat_no_groups', 'Hələ qrup yoxdur.'), style: Tw.sm.copyWith(color: muted))
+        Text(groupTr('chat_no_groups', 'Hələ qrup yoxdur.'), style: V4.t(14, color: muted, height: 1.45))
       else
         ConstrainedBox(
           constraints: const BoxConstraints(maxHeight: 288),
@@ -183,22 +183,27 @@ class _GroupTagDialogState extends ConsumerState<_GroupTagDialog> {
                     child: Opacity(
                       opacity: enabled ? 1 : 0.5,
                       child: Container(
-                        padding: const EdgeInsets.all(8),
-                        decoration: BoxDecoration(color: context.tokens.shadcn.muted.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(12)),
+                        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+                        decoration: BoxDecoration(
+                          color: checked ? context.a.coralSoft : AV4.fieldFill(context, inCard: true),
+                          border: Border.all(color: checked ? context.a.coral : context.a.line, width: checked ? 1.5 : 1),
+                          borderRadius: BorderRadius.circular(22),
+                        ),
                         child: Row(children: [
                           Container(
-                            width: 16,
-                            height: 16,
+                            width: 22,
+                            height: 22,
                             decoration: BoxDecoration(
-                              color: checked ? context.tokens.shadcn.primary : null,
-                              borderRadius: BorderRadius.circular(3),
-                              border: Border.all(color: checked ? context.tokens.shadcn.primary : muted),
+                              color: checked ? context.a.coral : null,
+                              borderRadius: BorderRadius.circular(7),
+                              border: Border.all(color: checked ? context.a.coral : context.a.lineStrong, width: 1.5),
                             ),
-                            child: checked ? AIcon(AIcons.check, size: 12, color: context.tokens.shadcn.primaryForeground) : null,
+                            alignment: Alignment.center,
+                            child: checked ? AIcon(AIcons.check, size: 13, color: context.a.onCoral) : null,
                           ),
                           const SizedBox(width: 12),
-                          Expanded(child: Text('${g['name']}', style: Tw.sm.copyWith(fontWeight: FontWeight.w600))),
-                          Text(groupTr(g['chat_visibility'] == 'public' ? 'group_public' : 'group_private'), style: px(11, color: muted)),
+                          Expanded(child: Text('${g['name']}', style: V4.t(14.5, weight: FontWeight.w600, color: context.a.ink, height: 1.35))),
+                          Text(groupTr(g['chat_visibility'] == 'public' ? 'group_public' : 'group_private'), style: V4.t(12, color: muted)),
                         ]),
                       ),
                     ),

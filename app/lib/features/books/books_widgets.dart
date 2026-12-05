@@ -4,7 +4,7 @@ import 'package:material_ui/material_ui.dart';
 
 import '../../core/i18n/tr.dart' show trInline;
 import '../../design/design.dart';
-import '../settings/ui/settings_ui.dart' show ALoader, px;
+import '../settings/ui/settings_ui.dart' show ALoader;
 import 'books_catalog.dart';
 
 /// `<img src={bookCover(id)}>` (bundled webp; 910×1287 covers).
@@ -48,20 +48,21 @@ class BooksPrimaryButton extends StatelessWidget {
     final a = context.a;
     final fg = ghost ? a.coralText : const Color(0xFFFFFFFF);
     Widget body = Container(
-      height: 50,
+      height: 52,
       margin: EdgeInsets.only(top: top),
-      decoration: BoxDecoration(color: ghost ? a.coralSoft : a.coral, borderRadius: BorderRadius.circular(16)),
+      // v4 pill: solid coral (ghost: soft coral), radius 26.
+      decoration: BoxDecoration(color: ghost ? a.coralSoft : a.coral, borderRadius: BorderRadius.circular(26)),
       child: IconTheme.merge(
         data: IconThemeData(color: fg, size: 16),
         child: DefaultTextStyle.merge(
-          style: px(14.5, weight: FontWeight.w800, color: fg),
+          style: AV4.text(15, weight: FontWeight.w600, color: fg, height: 1.2),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 8), children[i]],
           ]),
         ),
       ),
     );
-    if (onTap == null) body = Opacity(opacity: 0.5, child: body);
+    if (onTap == null) body = Opacity(opacity: 0.45, child: body);
     return Semantics(button: true, enabled: onTap != null, child: GestureDetector(key: buttonKey, behavior: HitTestBehavior.opaque, onTap: onTap, child: body));
   }
 }
@@ -77,31 +78,26 @@ class BooksPrintGuide extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final dark = context.tokens.isDark;
     return Container(
       margin: const EdgeInsets.only(top: 16),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: a.surface,
-        borderRadius: BorderRadius.circular(18),
-        // `inset 0 0 0 1px var(--a-line)` (dark: rgba(255,255,255,.08))
-        border: Border.all(color: dark ? const Color(0x14FFFFFF) : a.line),
-      ),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 16),
+      // v4 white card: radius 24, card shadow, no border.
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 6),
           child: Row(children: [
             AIcon(AIcons.printer, size: 15, color: a.ink),
             const SizedBox(width: 6),
-            Expanded(child: Text(t('print_title'), style: px(13, weight: FontWeight.w800, color: a.ink))),
+            Expanded(child: Text(t('print_title'), style: AV4.text(15, weight: FontWeight.w600, color: a.ink))),
           ]),
         ),
         for (var i = 1; i <= 6; i++)
           Padding(
             padding: const EdgeInsets.symmetric(vertical: 4),
             child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              SizedBox(width: 18, child: Text('$i.', style: px(12, color: a.inkSoft))),
-              Expanded(child: Text(t('print_$i'), style: px(12, color: a.inkSoft))),
+              SizedBox(width: 18, child: Text('$i.', style: AV4.text(12.5, color: AV4.soft2(context)))),
+              Expanded(child: Text(t('print_$i'), style: AV4.text(12.5, color: AV4.soft2(context), height: 1.45))),
             ]),
           ),
       ]),
@@ -172,11 +168,11 @@ class BooksSheet extends StatelessWidget {
                           key: const ValueKey('books-sheet-close'),
                           onTap: onClose,
                           child: Container(
-                            width: 34,
-                            height: 34,
+                            width: 40,
+                            height: 40,
                             alignment: Alignment.center,
-                            decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
-                            child: AIcon(AIcons.x, size: 16, color: a.ink),
+                            decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: V4.cardShadow),
+                            child: AIcon(AIcons.x, size: 18, color: a.ink),
                           ),
                         ),
                       ),

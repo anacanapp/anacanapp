@@ -136,7 +136,7 @@ class _CommentTextState extends ConsumerState<CommentText> {
   Widget build(BuildContext context) {
     _dispose();
     final opener = ref.watch(communityLinkOpenerProvider);
-    final linkStyle = TextStyle(color: context.tokens.shadcn.primary, decoration: TextDecoration.underline);
+    final linkStyle = TextStyle(color: context.a.coral, decoration: TextDecoration.underline);
     final spans = <InlineSpan>[...widget.prefix];
     for (final s in commentSegments(widget.content, allowLinks: widget.allowLinks)) {
       if (s.kind == CommentLinkKind.text) {

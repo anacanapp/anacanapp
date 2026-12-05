@@ -46,8 +46,9 @@ class RecapHomeCard extends ConsumerWidget {
     final y = year ?? ref.watch(recapHomeYearQuery).data;
     if (y == null || onOpen == null) return const SizedBox.shrink();
     String fill(String s) => s.replaceAll('{year}', '$y');
-    const white = Color(0xFFFFFFFF);
-    // Literal colours: RecapEntry.tsx inline styles.
+    final a = context.a;
+    final dark = AV4.dark(context);
+    // v4 hero card: 150deg white → #FFE6E6 → #F9C4C7 (flat surface in dark), radius 28, coral pill CTA.
     return Padding(
       key: const ValueKey('recap-home-card'),
       padding: const EdgeInsets.only(top: 22),
@@ -56,77 +57,57 @@ class RecapHomeCard extends ConsumerWidget {
         child: Container(
           clipBehavior: Clip.antiAlias,
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(22),
-            gradient: const LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [Color(0xFF3A0F23), Color(0xFFB92B4B), Color(0xFFFF5A5F)],
-              stops: [0, 0.55, 1],
-            ),
-            boxShadow: const [BoxShadow(offset: Offset(0, 10), blurRadius: 28, color: Color(0x47B92B4B))],
+            borderRadius: BorderRadius.circular(28),
+            color: dark ? a.surface : null,
+            gradient: dark ? null : V4.heroGradient,
+            boxShadow: V4.heroShadow,
           ),
           child: Stack(
             children: [
-              const Positioned.fill(
-                child: DecoratedBox(
-                  decoration: BoxDecoration(
-                    gradient: RadialGradient(
-                      center: Alignment.topRight,
-                      radius: 1.3,
-                      colors: [Color(0xFFFFC977), Color(0x00FFC977)],
-                      stops: [0, 0.45],
-                    ),
-                  ),
-                ),
-              ),
               PositionedDirectional(
                 end: 14,
                 bottom: 6,
                 child: Text(
                   '$y',
-                  style: const TextStyle(fontSize: 64, fontWeight: FontWeight.w900, height: 1, color: Color(0x24FFFFFF)),
+                  style: AV4.text(64, weight: FontWeight.w700, height: 1, ls: -0.02, color: a.coral.withValues(alpha: 0.12)),
                 ),
               ),
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 18, 18, 16),
+                padding: const EdgeInsets.all(20),
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Opacity(
-                      opacity: 0.9,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const AIcon(AIcons.sparkles, size: 14, color: white),
-                          const SizedBox(width: 6),
-                          Text(
-                            'ANACAN RECAP $y',
-                            style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w900, letterSpacing: 1.2, color: white),
-                          ),
-                        ],
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AIcon(AIcons.sparkles, size: 14, color: a.coralText),
+                        const SizedBox(width: 6),
+                        Text(
+                          'ANACAN RECAP $y',
+                          style: AV4.text(11, weight: FontWeight.w600, ls: 0.06, color: a.coralText),
+                        ),
+                      ],
                     ),
                     const SizedBox(height: 8),
                     Text(
                       fill(tr('recap_home_title', 'Sənin {year}-n hazırdır ✨')),
-                      style: const TextStyle(fontSize: 21, height: 1.2, fontWeight: FontWeight.w700, color: white),
+                      style: AV4.text(20, height: 1.25, weight: FontWeight.w600, ls: -0.01, color: a.ink),
                     ),
                     const SizedBox(height: 4),
-                    Opacity(
-                      opacity: 0.9,
-                      child: Text(
-                        tr('recap_home_text', 'Bu ilin ən gözəl anları bir videoda. İzlə və paylaş.'),
-                        style: const TextStyle(fontSize: 13, height: 1.4, color: white),
-                      ),
+                    Text(
+                      tr('recap_home_text', 'Bu ilin ən gözəl anları bir videoda. İzlə və paylaş.'),
+                      style: AV4.text(13, height: 1.4, color: AV4.soft2(context)),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 14),
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 8),
-                      decoration: BoxDecoration(color: white, borderRadius: BorderRadius.circular(999)),
+                      height: 44,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 22),
+                      decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(22)),
                       child: Text(
                         tr('recap_home_cta', 'İzlə'),
-                        style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w900, color: Color(0xFFE63E4B)),
+                        style: AV4.text(14, weight: FontWeight.w600, color: a.onCoral, height: 1.2),
                       ),
                     ),
                   ],

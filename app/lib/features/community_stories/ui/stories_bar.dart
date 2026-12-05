@@ -20,7 +20,7 @@ import '../../community/data/community_backend.dart';
 import '../../community/data/community_env.dart' show communityUuidProvider;
 import '../../community/moderation/moderator_widgets.dart' show RestrictionNote;
 import '../../moderation/moderation_queries.dart' show myModerationStatusQuery;
-import '../../settings/ui/settings_ui.dart' show ALoader, px;
+import '../../settings/ui/settings_ui.dart' show ALoader;
 import '../data/stories.dart';
 import '../data/stories_backend.dart';
 import '../data/story_media_picker.dart';
@@ -545,8 +545,9 @@ class _CreateSheet extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final a = context.a;
     final bottom = MediaQuery.paddingOf(context).bottom;
+    // v4 choice tiles: tinted card radius 24, 52px white icon circle, 14px w600 label in the tint ink.
     Widget tile({required String value, required AIconData icon, required String label, required Color tint, required Color iconBg, required Color iconColor}) => PressScale(
           scale: 0.96,
           onTap: () => Navigator.of(context).pop(value),
@@ -555,28 +556,23 @@ class _CreateSheet extends StatelessWidget {
             label: label,
             excludeSemantics: true,
             child: Container(
-              padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(
-                gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [tint.withValues(alpha: 0.05), tint.withValues(alpha: 0.03)]),
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: tint.withValues(alpha: 0.08)),
-              ),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 22),
+              decoration: BoxDecoration(color: tint, borderRadius: BorderRadius.circular(24)),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Container(
-                  width: 48,
-                  height: 48,
+                  width: 52,
+                  height: 52,
                   decoration: BoxDecoration(shape: BoxShape.circle, color: iconBg),
                   alignment: Alignment.center,
-                  child: AIcon(icon, size: 20, color: iconColor),
+                  child: AIcon(icon, size: 22, strokeWidth: 1.7, color: iconColor),
                 ),
                 const SizedBox(height: 12),
-                Text(label, style: px(12, weight: FontWeight.w700, color: s.foreground, height: 16 / 12)),
+                Text(label, style: V4.t(14, weight: FontWeight.w600, color: iconColor, height: 1.3)),
               ]),
             ),
           ),
         );
 
-    const blue = Color(0xFF3B82F6); // blue-500
     return AScope(
       child: Align(
         alignment: Alignment.bottomCenter,
@@ -587,17 +583,17 @@ class _CreateSheet extends StatelessWidget {
             child: Container(
               width: double.infinity,
               padding: EdgeInsets.only(bottom: (bottom > 0 ? bottom : 16) + 90),
-              decoration: BoxDecoration(color: s.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
+              decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Padding(
                   padding: const EdgeInsets.only(top: 12, bottom: 4),
-                  child: Container(width: 36, height: 4, decoration: BoxDecoration(color: s.border.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(999))),
+                  child: Container(width: 40, height: 4, decoration: BoxDecoration(color: a.lineStrong, borderRadius: BorderRadius.circular(999))),
                 ),
                 Padding(
                   padding: const EdgeInsets.fromLTRB(20, 12, 20, 20),
                   child: Column(children: [
                     Row(children: [
-                      Expanded(child: Text(tr('storiesbar_story_elave_et_21f0b9', 'Story Əlavə Et'), style: px(16, weight: FontWeight.w900, color: s.foreground))),
+                      Expanded(child: Text(tr('storiesbar_story_elave_et_21f0b9', 'Story Əlavə Et'), style: V4.t(18, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.3))),
                       Semantics(
                         button: true,
                         label: tr('common_close', 'Bağla'),
@@ -605,11 +601,11 @@ class _CreateSheet extends StatelessWidget {
                         child: GestureDetector(
                           onTap: () => Navigator.of(context).pop(),
                           child: Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(color: s.muted.withValues(alpha: 0.4), shape: BoxShape.circle),
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), shape: BoxShape.circle),
                             alignment: Alignment.center,
-                            child: AIcon(AIcons.x, size: 16, color: s.mutedForeground.withValues(alpha: 0.6)),
+                            child: AIcon(AIcons.x, size: 16, color: a.inkSoft),
                           ),
                         ),
                       ),
@@ -621,9 +617,9 @@ class _CreateSheet extends StatelessWidget {
                           value: 'gallery',
                           icon: AIcons.image,
                           label: tr('untranslated_qalereyadan_w37f0m', 'Qalereyadan'),
-                          tint: s.primary,
-                          iconBg: s.primary.withValues(alpha: 0.1),
-                          iconColor: s.primary.withValues(alpha: 0.6),
+                          tint: a.coralSoft,
+                          iconBg: a.surface,
+                          iconColor: a.coralText,
                         ),
                       ),
                       const SizedBox(width: 12),
@@ -632,9 +628,9 @@ class _CreateSheet extends StatelessWidget {
                           value: 'camera',
                           icon: AIcons.camera,
                           label: tr('untranslated_kamera_qucuxi', 'Kamera'),
-                          tint: blue,
-                          iconBg: blue.withValues(alpha: 0.08),
-                          iconColor: blue.withValues(alpha: 0.6),
+                          tint: a.blue1,
+                          iconBg: a.surface,
+                          iconColor: a.blueInk,
                         ),
                       ),
                     ]),
@@ -657,30 +653,29 @@ class _UploadOverlay extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final a = context.a;
     return AScope(
       child: ColoredBox(
         color: const Color(0x4D000000),
         child: Center(
           child: Container(
-            padding: const EdgeInsets.all(24),
-            decoration: BoxDecoration(
-              color: s.card,
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 20), blurRadius: 25, spreadRadius: -5)],
-            ),
+            // v4 white card: radius 28, lift shadow.
+            padding: const EdgeInsets.symmetric(horizontal: 28, vertical: 24),
+            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.liftShadow),
             child: Column(mainAxisSize: MainAxisSize.min, children: [
-              ALoader(size: 40, color: s.primary),
-              const SizedBox(height: 12),
-              Text(tr('storiesbar_story_yuklenir_a92632', 'Story yüklənir...'), style: px(12, weight: FontWeight.w700, color: s.foreground)),
+              ALoader(size: 40, color: a.coral),
+              const SizedBox(height: 14),
+              Text(tr('storiesbar_story_yuklenir_a92632', 'Story yüklənir...'), style: V4.t(15, weight: FontWeight.w600, color: a.ink)),
               if (escapable) ...[
                 const SizedBox(height: 16),
                 GestureDetector(
                   onTap: onDismiss,
                   child: Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
-                    decoration: BoxDecoration(color: s.muted, borderRadius: BorderRadius.circular(999)),
-                    child: Text(tr('common_close', 'Bağla'), style: px(11, weight: FontWeight.w700, color: s.mutedForeground)),
+                    height: 40,
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 18),
+                    decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(20)),
+                    child: Text(tr('common_close', 'Bağla'), style: V4.t(13, weight: FontWeight.w600, color: a.coralText)),
                   ),
                 ),
               ],

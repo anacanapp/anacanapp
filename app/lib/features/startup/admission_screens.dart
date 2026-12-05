@@ -8,7 +8,53 @@ import 'package:flutter/widgets.dart';
 import '../../core/i18n/app_languages.dart' show materialLocaleFor, normalizeAppLanguage, textDirectionFor;
 import '../../core/i18n/tr.dart' show startupText;
 import '../../design/theme.dart';
+import '../../design/widgets/v4.dart';
 import 'startup_screen.dart' show kBrandMarkAsset;
+
+/// v4 brand block shared by the SDK-free screens: 72 px mark, "Anacan" 24 w600.
+Widget _brand(Color ink) => Column(
+  mainAxisSize: MainAxisSize.min,
+  children: [
+    Container(
+      width: 72,
+      height: 72,
+      decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: V4.heroShadow),
+      child: Image.asset(kBrandMarkAsset, width: 72, height: 72, excludeFromSemantics: true),
+    ),
+    const SizedBox(height: 16),
+    Semantics(
+      header: true,
+      child: Text(
+        'Anacan',
+        style: V4.t(24, weight: FontWeight.w600, ls: -0.01, height: 1.25, color: ink),
+      ),
+    ),
+  ],
+);
+
+/// v4 main action: solid coral pill, height 60, coral shadow, white 16 w600.
+Widget _retryButton(String label, VoidCallback onRetry) => Semantics(
+  button: true,
+  child: GestureDetector(
+    behavior: HitTestBehavior.opaque,
+    onTap: onRetry,
+    child: Container(
+      height: 60,
+      width: double.infinity,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 24),
+      decoration: BoxDecoration(
+        color: V4.primary,
+        borderRadius: BorderRadius.circular(30),
+        boxShadow: [v4Shadow(12, 28, const Color(0x59D93A40))],
+      ),
+      child: Text(
+        label,
+        style: V4.t(16, weight: FontWeight.w600, color: V4.white, height: 1.2),
+      ),
+    ),
+  ),
+);
 
 /// Which message the blocking startup screen shows.
 enum AdmissionScreenKind {
@@ -43,43 +89,38 @@ class AdmissionScreen extends StatelessWidget {
     return Directionality(
       textDirection: textDirectionFor(lang),
       child: DefaultTextStyle(
-        style: body,
+        style: body.copyWith(color: V4.ink),
         textAlign: TextAlign.center,
         child: ColoredBox(
           color: s.background,
-          child: SafeArea(
-            // min-h-screen flex flex-col items-center justify-center gap-4 p-8 text-center
-            child: Center(
-              child: SingleChildScrollView(
-                padding: const EdgeInsets.all(32),
-                child: Column(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Semantics(
-                      header: true,
-                      // text-xl font-semibold
-                      child: Text('Anacan', style: body.copyWith(fontSize: 20, height: 28 / 20, fontWeight: FontWeight.w600)),
-                    ),
-                    const SizedBox(height: 16),
-                    Text(message),
-                    const SizedBox(height: 16),
-                    // rounded-xl bg-primary px-6 py-3 text-primary-foreground
-                    Semantics(
-                      button: true,
-                      child: GestureDetector(
-                        behavior: HitTestBehavior.opaque,
-                        onTap: onRetry,
-                        child: Container(
-                          padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                          decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(12)),
-                          child: Text(
-                            startupText(lang, 'retry', 'Yenidən cəhd et'),
-                            style: body.copyWith(color: s.primaryForeground),
+          child: V4PageBackground(
+            child: SafeArea(
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+                  child: ConstrainedBox(
+                    constraints: const BoxConstraints(maxWidth: 420),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        _brand(V4.ink),
+                        const SizedBox(height: 20),
+                        // White v4 card with the message.
+                        V4Card(
+                          padding: const EdgeInsets.all(20),
+                          child: SizedBox(
+                            width: double.infinity,
+                            child: Text(
+                              message,
+                              style: V4.t(15, weight: FontWeight.w500, color: V4.body, height: 1.5),
+                            ),
                           ),
                         ),
-                      ),
+                        const SizedBox(height: 20),
+                        _retryButton(startupText(lang, 'retry', 'Yenidən cəhd et'), onRetry),
+                      ],
                     ),
-                  ],
+                  ),
                 ),
               ),
             ),
@@ -105,46 +146,34 @@ class RootErrorFallback extends StatelessWidget {
     final s = (dark ? AnacanTokens.dark : AnacanTokens.light).shadcn;
     // fontFamily: system-ui (no bundled family).
     final base = TextStyle(color: s.foreground, fontSize: 16, height: 1.5, decoration: TextDecoration.none);
+    final ink = dark ? const Color(0xFFFFFFFF) : V4.ink;
+    final page = SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 420),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                _brand(ink),
+                const SizedBox(height: 24),
+                _retryButton(startupText(lang, 'retry', 'Yenidən cəhd et'), onRetry),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
     return Directionality(
       textDirection: textDirectionFor(lang),
       child: DefaultTextStyle(
-        style: base,
+        style: base.copyWith(color: ink),
         textAlign: TextAlign.center,
         child: ColoredBox(
           color: s.background,
-          child: Center(
-            child: SingleChildScrollView(
-              padding: const EdgeInsets.all(32),
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  Image.asset(kBrandMarkAsset, width: 72, height: 72, excludeFromSemantics: true),
-                  const SizedBox(height: 16),
-                  Semantics(
-                    header: true,
-                    child: Text('Anacan', style: base.copyWith(fontSize: 20, fontWeight: FontWeight.w700)),
-                  ),
-                  const SizedBox(height: 16),
-                  Semantics(
-                    button: true,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onRetry,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 24, vertical: 12),
-                        // RootErrorBoundary.tsx inline literal #FF5A5F.
-                        decoration: BoxDecoration(color: const Color(0xFFFF5A5F), borderRadius: BorderRadius.circular(12)),
-                        child: Text(
-                          startupText(lang, 'retry', 'Yenidən cəhd et'),
-                          style: base.copyWith(color: const Color(0xFFFFFFFF), fontSize: 15, fontWeight: FontWeight.w600),
-                        ),
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-            ),
-          ),
+          // Light: v4 pink page gradient; dark: the flat dark page.
+          child: dark ? page : V4PageBackground(child: page),
         ),
       ),
     );

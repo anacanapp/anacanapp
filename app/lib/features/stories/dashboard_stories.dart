@@ -244,20 +244,15 @@ class _DashboardStoriesState extends ConsumerState<DashboardStories> {
                             padding: const EdgeInsets.all(3),
                             decoration: BoxDecoration(
                               shape: BoxShape.circle,
-                              color: isSeen ? t.line : null,
-                              gradient: isSeen
-                                  ? null
-                                  : const SweepGradient(
-                                      colors: [Color(0xFFFF5A5F), Color(0xFFFFB37A), Color(0xFFFFD84D), Color(0xFFFF5A5F)],
-                                      transform: GradientRotation((210 - 90) * 3.141592653589793 / 180),
-                                    ),
+                              // v4: solid coral ring for new stories, soft line once seen.
+                              color: isSeen ? t.lineStrong : t.coral,
                             ),
                             child: Container(
                               clipBehavior: Clip.antiAlias,
                               decoration: BoxDecoration(
                                 shape: BoxShape.circle,
                                 color: th.bg,
-                                border: Border.all(color: t.bg, width: 3),
+                                border: Border.all(color: t.surface, width: 3),
                               ),
                               child: LayoutBuilder(
                                 builder: (context, c) {
@@ -289,7 +284,7 @@ class _DashboardStoriesState extends ConsumerState<DashboardStories> {
                             maxLines: 2,
                             overflow: TextOverflow.clip,
                             textAlign: TextAlign.center,
-                            style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, height: 1.15, color: t.inkSoft),
+                            style: AV4.text(11, weight: FontWeight.w500, height: 1.15, color: t.onBg),
                           ),
                         ),
                       ],

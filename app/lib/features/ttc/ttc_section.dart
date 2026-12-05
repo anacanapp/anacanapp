@@ -38,13 +38,12 @@ String _long(DateTime d) => DateFormat.yMMMMd(appLanguage(currentLanguage()).int
 // ── cx-* primitives ──
 
 TextStyle _sub(BuildContext c, {double size = 13, Color? color, FontWeight? weight}) =>
-    TextStyle(fontSize: size, height: 1.45, color: color ?? c.a.inkSoft, fontWeight: weight);
+    AV4.text(size, height: 1.45, color: color ?? AV4.soft2(c), weight: weight ?? FontWeight.w400);
 
 class _CxCard extends StatelessWidget {
-  const _CxCard({required this.child, this.color, this.gradient, this.border = true, this.padding = const EdgeInsets.all(16), this.top = 0});
+  const _CxCard({required this.child, this.color, this.border = true, this.padding = const EdgeInsets.all(18), this.top = 0});
   final Widget child;
   final Color? color;
-  final Gradient? gradient;
   final bool border;
   final EdgeInsets padding;
   final double top;
@@ -55,11 +54,10 @@ class _CxCard extends StatelessWidget {
       margin: EdgeInsets.only(top: top),
       padding: padding,
       decoration: BoxDecoration(
-        color: gradient == null ? (color ?? a.surface) : null,
-        gradient: gradient,
-        border: border ? Border.all(color: a.line) : null,
-        borderRadius: BorderRadius.circular(a.radiusLg),
-        boxShadow: a.cardShadow,
+        color: color ?? a.surface,
+        // v4 card: radius 28, soft coral shadow, no border.
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: V4.cardShadow,
       ),
       child: child,
     );
@@ -80,7 +78,8 @@ class _CxSeg<T> extends StatelessWidget {
     final a = context.a;
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: background ?? a.surfaceSoft, borderRadius: BorderRadius.circular(16), boxShadow: shadow),
+      // v4 segmented: track radius 26 (white .7 on the page, soft fill in a card), active white segment.
+      decoration: BoxDecoration(color: background ?? AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(26), boxShadow: shadow),
       child: Row(children: [
         for (final (i, it) in items.indexed) ...[
           if (i > 0) const SizedBox(width: 4),
@@ -94,21 +93,20 @@ class _CxSeg<T> extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onTap(it.$1),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 38),
+                  constraints: const BoxConstraints(minHeight: 44),
                   alignment: Alignment.center,
                   padding: const EdgeInsets.symmetric(horizontal: 4),
                   decoration: BoxDecoration(
                     color: selected == it.$1 ? a.surface : null,
-                    borderRadius: BorderRadius.circular(12),
-                    boxShadow: selected == it.$1 ? const [BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8)] : null,
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: selected == it.$1 ? V4.cardShadow : null,
                   ),
                   child: Text(it.$2,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(
-                          fontSize: 13,
-                          fontWeight: FontWeight.w700,
-                          color: selected == it.$1 ? (selectedColor?.call(it.$1) ?? a.ink) : a.inkSoft)),
+                      style: AV4.text(13.5,
+                          weight: FontWeight.w600,
+                          color: selected == it.$1 ? (selectedColor?.call(it.$1) ?? a.coralText) : AV4.soft2(context))),
                 ),
               ),
             ),
@@ -125,8 +123,8 @@ class _CxIcon extends StatelessWidget {
   final Color bg;
   @override
   Widget build(BuildContext context) => Container(
-        width: 42,
-        height: 42,
+        width: 44,
+        height: 44,
         alignment: Alignment.center,
         decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14)),
         child: Text(emoji, style: const TextStyle(fontSize: 20)),
@@ -143,11 +141,11 @@ class _CxInputBox extends StatelessWidget {
     final a = context.a;
     return Container(
       width: width,
-      constraints: const BoxConstraints(minHeight: 36),
+      constraints: const BoxConstraints(minHeight: 44),
       alignment: AlignmentDirectional.centerStart,
-      padding: const EdgeInsets.symmetric(horizontal: 8),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(14), border: Border.all(color: a.lineStrong, width: 2)),
-      child: DefaultTextStyle.merge(style: TextStyle(fontSize: 13, color: a.ink), child: child),
+      padding: const EdgeInsets.symmetric(horizontal: 14),
+      decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: a.line)),
+      child: DefaultTextStyle.merge(style: AV4.text(14, color: AV4.neutralInk(context)), child: child),
     );
   }
 }
@@ -356,13 +354,13 @@ class _TtcHomeState extends ConsumerState<_TtcHome> {
             Row(crossAxisAlignment: CrossAxisAlignment.start, mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
               Flexible(
                 child: Text(cssUpper(months != null && months > 0 ? fill(t('eyebrow'), {'n': months + 1}) : t('eyebrow_start')),
-                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w800, letterSpacing: em(0.07, 11), color: a.inkSoft)),
+                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, letterSpacing: em(0.07, 11), color: a.inkSoft)),
               ),
               const SizedBox(width: 12),
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
                 decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(999)),
-                child: Text(t('goal_pill'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: a.lavInk)),
+                child: Text(t('goal_pill'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: a.lavInk)),
               ),
             ]),
             Padding(
@@ -379,10 +377,10 @@ class _TtcHomeState extends ConsumerState<_TtcHome> {
                 },
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Text('${fill(t('cycle_day'), {'n': _picked ?? cycleDay})}${_picked != null ? ' · ${_short(shown)}' : ''}',
-                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: a.inkSoft)),
+                      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: a.inkSoft)),
                   Text(t('chances.$chance'),
-                      style: TextStyle(fontSize: 28, fontWeight: FontWeight.w800, letterSpacing: -0.56, height: 1.15, color: _chanceColor(context, chance))),
-                  Text(t('chance'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: a.inkSoft)),
+                      style: TextStyle(fontSize: 28, fontWeight: FontWeight.w700, letterSpacing: -0.56, height: 1.15, color: _chanceColor(context, chance))),
+                  Text(t('chance'), style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: a.inkSoft)),
                 ]),
               ),
             ),
@@ -422,13 +420,13 @@ class _TtcHomeState extends ConsumerState<_TtcHome> {
               onTap: _openPositive,
               child: _CxCard(
                 border: false,
-                gradient: CssLinearGradient(angle: 135, colors: [a.green1, a.surface]),
+                color: a.green1,
                 child: Row(children: [
                   _CxIcon('🎉', a.surface),
                   const SizedBox(width: 12),
                   Expanded(
                     child: Text('${t('positive_title')} · ${t('positive_switch')}',
-                        style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: a.greenInk)),
+                        style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: a.greenInk)),
                   ),
                 ]),
               ),
@@ -452,11 +450,11 @@ class _TtcHomeState extends ConsumerState<_TtcHome> {
                   child: Container(
                     constraints: const BoxConstraints(minHeight: 80),
                     padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 6),
-                    decoration: BoxDecoration(color: q.$3, borderRadius: BorderRadius.circular(20)),
+                    decoration: BoxDecoration(color: q.$3, borderRadius: BorderRadius.circular(22)),
                     child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
                       Text(q.$1, style: const TextStyle(fontSize: 24, height: 1)),
                       const SizedBox(height: 6),
-                      Text(q.$2, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: a.ink)),
+                      Text(q.$2, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: a.ink)),
                     ]),
                   ),
                 ),
@@ -524,20 +522,20 @@ class _TtcHomeState extends ConsumerState<_TtcHome> {
           top: 12,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-              Flexible(child: Text(t('checklist_title'), style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: a.ink))),
+              Flexible(child: Text(t('checklist_title'), style: AV4.text(17, weight: FontWeight.w600, ls: -0.01, color: a.ink))),
               Text('$done / ${kChecklistKeys.length}', style: _sub(context)),
             ]),
             Container(
               margin: const EdgeInsets.fromLTRB(0, 10, 0, 4),
               height: 8,
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(99)),
+              decoration: BoxDecoration(color: a.lineStrong.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(99)),
               child: Align(
                 alignment: AlignmentDirectional.centerStart,
                 child: AnimatedFractionallySizedBox(
                   duration: const Duration(milliseconds: 300),
                   widthFactor: done / kChecklistKeys.length,
-                  child: Container(decoration: BoxDecoration(color: a.green2, borderRadius: BorderRadius.circular(99))),
+                  child: Container(decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(99))),
                 ),
               ),
             ),
@@ -561,7 +559,7 @@ class _TtcHomeState extends ConsumerState<_TtcHome> {
           border: false,
           color: a.lav1,
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text('✨ ${t('tips_title')}', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, color: a.lavInk)),
+            Text('✨ ${t('tips_title')}', style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w600, color: a.lavInk)),
             Padding(
               padding: const EdgeInsetsDirectional.only(top: 4, start: 18),
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -810,10 +808,10 @@ class _ChecklistRow extends StatelessWidget {
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
                   shape: BoxShape.circle,
-                  color: done ? a.green2 : null,
-                  border: Border.all(color: done ? a.green2 : a.inkFaint, width: 2),
+                  color: done ? a.coral : null,
+                  border: Border.all(color: done ? a.coral : a.lineStrong, width: 2),
                 ),
-                child: done ? const Text('✓', style: TextStyle(fontSize: 13, color: TwColors.white, height: 1)) : null,
+                child: done ? Text('✓', style: TextStyle(fontSize: 13, color: a.onCoral, height: 1)) : null,
               ),
             ),
             const SizedBox(width: 12),
@@ -821,11 +819,11 @@ class _ChecklistRow extends StatelessWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Text(title,
                     style: TextStyle(
-                        fontSize: 14,
-                        fontWeight: FontWeight.w700,
+                        fontSize: 14.5,
+                        fontWeight: FontWeight.w600,
                         color: done ? a.inkSoft : a.ink,
                         decoration: done ? TextDecoration.lineThrough : null)),
-                Padding(padding: const EdgeInsets.only(top: 1), child: Text(desc, style: TextStyle(fontSize: 12, color: a.inkSoft))),
+                Padding(padding: const EdgeInsets.only(top: 1), child: Text(desc, style: AV4.text(12.5, color: AV4.soft2(context)))),
               ]),
             ),
           ]),
@@ -857,7 +855,7 @@ class _BbtCard extends ConsumerWidget {
     return _CxCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
-          Flexible(child: Text('🌡️ ${t('bbt_title')}', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: a.ink))),
+          Flexible(child: Text('🌡️ ${t('bbt_title')}', style: AV4.text(17, weight: FontWeight.w600, ls: -0.01, color: a.ink))),
           Text(t('bbt_chart'), style: _sub(context)),
         ]),
         Padding(
@@ -986,15 +984,15 @@ class _TtcLogSheetState extends ConsumerState<_TtcLogSheet> {
       _intimacy = log?['sexual_activity'] == 'unprotected' || log?['sexual_activity'] == 'protected';
       _test = null;
     }
-    TextStyle field = TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: a.inkSoft);
+    TextStyle field = AV4.text(14, weight: FontWeight.w500, color: a.ink);
     Widget step(String s, double d) => GestureDetector(
           onTap: () => _bump(d),
           child: Container(
             width: 52,
             height: 52,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
-            child: Text(s, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w700, color: a.ink, height: 1)),
+            decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
+            child: Text(s, style: TextStyle(fontSize: 26, fontWeight: FontWeight.w600, color: a.coralText, height: 1)),
           ),
         );
     return ASheet(
@@ -1022,7 +1020,7 @@ class _TtcLogSheetState extends ConsumerState<_TtcLogSheet> {
             SizedBox(
               width: 130,
               child: Text(_temp == null ? '—' : '${_temp!.toStringAsFixed(2)}°',
-                  textAlign: TextAlign.center, style: TextStyle(fontSize: 34, fontWeight: FontWeight.w800, color: _temp == null ? a.inkFaint : a.ink)),
+                  textAlign: TextAlign.center, style: TextStyle(fontSize: 34, fontWeight: FontWeight.w700, color: _temp == null ? a.inkFaint : a.ink)),
             ),
             const SizedBox(width: 16),
             step('+', 0.05),
@@ -1031,12 +1029,12 @@ class _TtcLogSheetState extends ConsumerState<_TtcLogSheet> {
           Row(children: [
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text('💞 ${t('intimacy_title')}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: a.ink)),
+                Text('💞 ${t('intimacy_title')}', style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink)),
                 Text('🔒 ${t('intimacy_desc')}', style: _sub(context)),
               ]),
             ),
             const SizedBox(width: 12),
-            ShadSwitch(checked: _intimacy, checkedColor: a.peach2, semanticLabel: t('intimacy_title'), onChanged: (v) => setState(() => _intimacy = v)),
+            ShadSwitch(checked: _intimacy, checkedColor: a.coral, semanticLabel: t('intimacy_title'), onChanged: (v) => setState(() => _intimacy = v)),
           ]),
           const SizedBox(height: 16),
           Padding(padding: const EdgeInsets.only(bottom: 6), child: Text('🤰 ${t('test_title')} · ${t('test_desc')}', style: field)),
@@ -1123,7 +1121,7 @@ class _PositiveSheetState extends ConsumerState<_PositiveSheet> with SingleTicke
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: a.ink)),
+                Text(title, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: a.ink)),
                 Padding(padding: const EdgeInsets.only(top: 1), child: Text(small, style: TextStyle(fontSize: 12, color: a.inkSoft))),
               ]),
             ),
@@ -1160,7 +1158,7 @@ class _PositiveSheetState extends ConsumerState<_PositiveSheet> with SingleTicke
             li('📅', a.lav1, fill(t('positive_lmp'), {'date': _long(widget.lastPeriodDate)}), fill(t('positive_due'), {'date': _long(_due)})),
             Divider(height: 1, thickness: 1, color: a.line),
             li('🩺', a.green1, t('positive_visit'), t('positive_visit_desc'),
-                trailing: ShadSwitch(checked: _visit, checkedColor: a.peach2, semanticLabel: t('positive_visit'), onChanged: (v) => setState(() => _visit = v))),
+                trailing: ShadSwitch(checked: _visit, checkedColor: a.coral, semanticLabel: t('positive_visit'), onChanged: (v) => setState(() => _visit = v))),
             Divider(height: 1, thickness: 1, color: a.line),
             li('💞', a.pink1, t('positive_partner'), t('positive_partner_desc')),
           ]),

@@ -121,6 +121,21 @@ class V4PageBackground extends StatelessWidget {
   }
 }
 
+/// [V4PageBackground] in light mode; the flat dark page colour (`context.a.bg`) in dark mode. Use it on screens
+/// that also render in dark mode (entry, onboarding, startup, partner ...).
+class V4AdaptiveBackground extends StatelessWidget {
+  const V4AdaptiveBackground({super.key, this.child, this.mid = 300, this.end = 700});
+  final Widget? child;
+  final double mid;
+  final double end;
+
+  @override
+  Widget build(BuildContext context) {
+    if (AnacanTokens.of(context).isDark) return ColoredBox(color: context.a.bg, child: child ?? const SizedBox.expand());
+    return V4PageBackground(mid: mid, end: end, child: child);
+  }
+}
+
 /// White card: radius 28, `0 6px 18px rgba(196,38,46,.07)`.
 class V4Card extends StatelessWidget {
   const V4Card({

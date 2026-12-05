@@ -7,9 +7,10 @@ import '../../design/a_icon.dart';
 import '../../design/icons.g.dart' show AIcons;
 import '../../design/motion.dart' show ACurves, animationsDisabled;
 import '../../design/theme.dart';
+import '../../design/widgets/a_v4.dart';
+import '../../design/widgets/v4.dart';
 import 'app_update/app_update.dart' show openStoreUrl;
 import 'app_update_copy.dart';
-import 'widgets/a_sky.dart';
 
 /// Full-screen forced update (cannot be dismissed). Texts come from the update rule in the user's language; any
 /// missing text uses the built-in 25-language labels.
@@ -54,7 +55,8 @@ String _or(String? a, String b) => (a != null && a.isNotEmpty) ? a : b;
 
 class _ForceUpdateScreenState extends State<ForceUpdateScreen> with TickerProviderStateMixin {
   // initial={{ opacity: 0 }} animate={{ opacity: 1 }} (framer default tween, 300 ms).
-  late final AnimationController _fade = AnimationController(vsync: this, duration: const Duration(milliseconds: 300))..forward();
+  late final AnimationController _fade = AnimationController(vsync: this, duration: const Duration(milliseconds: 300))
+    ..forward();
   // Icon: scale 0.85 → 1 and opacity 0 → 1 with { type: 'spring', stiffness: 220 } (damping 10, mass 1).
   late final AnimationController _spring = AnimationController.unbounded(vsync: this, value: 0);
   bool _started = false;
@@ -97,7 +99,8 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> with TickerProvid
     final lang = widget.language;
     final pad = MediaQuery.paddingOf(context);
     final version = widget.currentVersion;
-    final footer = '${_ios ? 'App Store' : 'Google Play'}'
+    final footer =
+        '${_ios ? 'App Store' : 'Google Play'}'
         '${version != null && version.isNotEmpty ? ' · ${updateText(AppUpdateText.yourVersion, lang)}: $version' : ''}';
 
     final icon = AnimatedBuilder(
@@ -105,22 +108,24 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> with TickerProvid
       builder: (context, child) {
         final v = _spring.value;
         final scale = _reduceTransform ? 1.0 : 0.85 + 0.15 * v;
-        return Opacity(opacity: v.clamp(0.0, 1.0), child: Transform.scale(scale: scale, child: child));
+        return Opacity(
+          opacity: v.clamp(0.0, 1.0),
+          child: Transform.scale(scale: scale, child: child),
+        );
       },
+      // v4 icon tile: white 80 px, radius 26, coral tint inner tile.
       child: Container(
-        width: 76,
-        height: 76,
+        width: 80,
+        height: 80,
         alignment: Alignment.center,
-        decoration: BoxDecoration(
-          borderRadius: BorderRadius.circular(24),
-          // linear-gradient(135deg, var(--a-peach-1), #ffb9ae) — ForceUpdateScreen.tsx literal.
-          gradient: LinearGradient(
-            begin: Alignment.topLeft,
-            end: Alignment.bottomRight,
-            colors: [t.peach1, const Color(0xFFFFB9AE)],
-          ),
+        decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(26), boxShadow: V4.heroShadow),
+        child: Container(
+          width: 56,
+          height: 56,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(color: t.coralSoft, borderRadius: BorderRadius.circular(18)),
+          child: AIcon(AIcons.circleArrowUp, size: 30, strokeWidth: 1.8, color: t.coralText),
         ),
-        child: AIcon(AIcons.circleArrowUp, size: 36, color: t.accentInk),
       ),
     );
 
@@ -134,21 +139,14 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> with TickerProvid
           child: Text(
             _or(widget.title, updateText(AppUpdateText.required, lang)),
             textAlign: TextAlign.center,
-            style: TextStyle(
-              fontSize: 24,
-              fontWeight: FontWeight.w900,
-              letterSpacing: em(-0.02, 24),
-              height: 1.5,
-              leadingDistribution: TextLeadingDistribution.even,
-              color: t.ink,
-            ),
+            style: AV4.text(24, weight: FontWeight.w600, ls: -0.01, height: 1.3, color: t.onBg),
           ),
         ),
         const SizedBox(height: 12),
         Text(
           _or(widget.message, updateText(AppUpdateText.requiredBody, lang)),
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 14.5, height: 1.625, leadingDistribution: TextLeadingDistribution.even, color: t.bodyText),
+          style: AV4.text(15, weight: FontWeight.w500, height: 1.55, color: AV4.soft2(context)),
         ),
         const SizedBox(height: 32),
         Semantics(
@@ -161,20 +159,20 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> with TickerProvid
             onTap: _update,
             child: Opacity(
               opacity: _pressed ? 0.9 : 1,
+              // v4 main action: solid coral pill 60, `0 12px 28px rgba(217,58,64,.35)`.
               child: Container(
                 width: double.infinity,
-                height: 56,
+                height: 60,
                 alignment: Alignment.center,
                 decoration: BoxDecoration(
-                  color: t.peach2,
-                  borderRadius: BorderRadius.circular(999),
-                  // 0 16px 32px -12px rgba(255, 90, 95, 0.6) — ForceUpdateScreen.tsx literal.
-                  boxShadow: const [BoxShadow(color: Color(0x99FF5A5F), offset: Offset(0, 16), blurRadius: 32, spreadRadius: -12)],
+                  color: t.coral,
+                  borderRadius: BorderRadius.circular(30),
+                  boxShadow: [v4Shadow(12, 28, const Color(0x59D93A40))],
                 ),
                 child: Text(
                   _or(widget.buttonLabel, updateText(AppUpdateText.update, lang)),
                   textAlign: TextAlign.center,
-                  style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w700, color: Color(0xFFFFFFFF)),
+                  style: AV4.text(16, weight: FontWeight.w600, height: 1.2, color: t.onCoral),
                 ),
               ),
             ),
@@ -184,7 +182,7 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> with TickerProvid
         Text(
           footer,
           textAlign: TextAlign.center,
-          style: TextStyle(fontSize: 12.5, height: 1.5, color: t.inkSoft),
+          style: AV4.text(12.5, weight: FontWeight.w500, height: 1.5, color: t.onBgSoft),
         ),
       ],
     );
@@ -196,22 +194,15 @@ class _ForceUpdateScreenState extends State<ForceUpdateScreen> with TickerProvid
           scopesRoute: true,
           explicitChildNodes: true,
           label: _or(widget.title, updateText(AppUpdateText.required, lang)),
-          child: ColoredBox(
-            color: t.bg,
-            child: Stack(
-              children: [
-                const Positioned(top: 0, left: 0, right: 0, child: ASky()),
-                Positioned.fill(
-                  child: Padding(
-                    padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom, left: 28, right: 28),
-                    child: Center(
-                      child: SingleChildScrollView(
-                        child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 384), child: body),
-                      ),
-                    ),
-                  ),
+          child: V4AdaptiveBackground(
+            child: Padding(
+              padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom, left: 20, right: 20),
+              child: Center(
+                child: SingleChildScrollView(
+                  padding: const EdgeInsets.symmetric(vertical: 24),
+                  child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 384), child: body),
                 ),
-              ],
+              ),
             ),
           ),
         ),

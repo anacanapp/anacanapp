@@ -5,7 +5,6 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
-import 'community_widgets.dart';
 
 class CommunityTextArea extends StatelessWidget {
   const CommunityTextArea({
@@ -52,8 +51,7 @@ class CommunityTextArea extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
-    final style = px(fontSize, color: context.a.ink, height: 1.5);
+    final style = V4.t(fontSize, color: context.a.ink, height: 1.5);
     Widget field = TextField(
       controller: controller,
       focusNode: focusNode,
@@ -65,12 +63,12 @@ class CommunityTextArea extends StatelessWidget {
       keyboardType: TextInputType.multiline,
       inputFormatters: maxLength == null ? null : [LengthLimitingTextInputFormatter(maxLength)],
       style: style,
-      cursorColor: s.primary,
+      cursorColor: context.a.coral,
       decoration: InputDecoration(
         isCollapsed: true,
         border: InputBorder.none,
         hintText: placeholder,
-        hintStyle: style.copyWith(color: context.a.inkSoft),
+        hintStyle: style.copyWith(color: AV4.placeholder(context)),
       ),
     );
     if (onKey != null) {
@@ -89,9 +87,10 @@ class CommunityTextArea extends StatelessWidget {
         padding: padding,
         decoration: bordered
             ? BoxDecoration(
-                color: background ?? s.background,
-                borderRadius: BorderRadius.circular(radius),
-                border: Border.all(color: borderColor ?? s.input),
+                // v4 in-card text area: soft fill + 1px line, radius >= 22.
+                color: background ?? AV4.fieldFill(context, inCard: true),
+                borderRadius: BorderRadius.circular(radius < 22 ? 22 : radius),
+                border: Border.all(color: borderColor ?? context.a.line),
               )
             : null,
         child: Material(type: MaterialType.transparency, child: field),

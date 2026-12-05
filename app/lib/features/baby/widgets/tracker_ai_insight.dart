@@ -61,7 +61,7 @@ class TrackerAIInsight extends ConsumerWidget {
             child: Row(children: [
               api.limitReached
                   ? const AIcon(AIcons.crown, size: 13, color: Color(0xFFB8860B))
-                  : AIcon(AIcons.sparkles, size: 13, color: t.accentInk),
+                  : AIcon(AIcons.sparkles, size: 14, color: t.coralText),
               const SizedBox(width: 8),
               Expanded(
                 child: Text(
@@ -70,7 +70,7 @@ class TrackerAIInsight extends ConsumerWidget {
                       : api.error
                           ? tr('babyai_error_retry', 'AI analiz alınmadı — yenidən cəhd et')
                           : followupText('ai_$section'),
-                  style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: t.accentInk, height: 1.5),
+                  style: AV4.text(13, weight: FontWeight.w600, color: t.coralText, height: 1.4),
                 ),
               ),
             ]),
@@ -81,7 +81,7 @@ class TrackerAIInsight extends ConsumerWidget {
             child: Row(children: [
               const _Spin(child: AIcon(AIcons.loaderCircle, size: 13)),
               const SizedBox(width: 8),
-              Text(tr('babyai_loading', 'AI analiz edir...'), style: TextStyle(fontSize: 12, color: t.inkSoft, height: 1.5)),
+              Text(tr('babyai_loading', 'AI analiz edir...'), style: AV4.text(13, color: AV4.soft2(context), height: 1.4)),
             ]),
           );
         } else {
@@ -92,12 +92,12 @@ class TrackerAIInsight extends ConsumerWidget {
                 child: Row(children: [
                   const AIcon(AIcons.sparkles, size: 12),
                   const SizedBox(width: 8),
-                  Text(tr('babyai_title', 'AI Analiz'), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: t.inkSoft)),
+                  Text(tr('babyai_title', 'AI Analiz'), style: AV4.text(11.5, weight: FontWeight.w600, color: AV4.soft2(context))),
                   const SizedBox(width: 8),
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
                     decoration: BoxDecoration(color: meta.bg, borderRadius: BorderRadius.circular(999)),
-                    child: Text(tr(meta.key, meta.az), style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, color: meta.color(t))),
+                    child: Text(tr(meta.key, meta.az), style: AV4.text(11, weight: FontWeight.w600, color: meta.color(t))),
                   ),
                   if (api.stale || api.loading || api.error) ...[
                     const Spacer(),
@@ -115,14 +115,14 @@ class TrackerAIInsight extends ConsumerWidget {
                   ],
                 ]),
               ),
-              Text(data!.note, style: TextStyle(fontSize: 12, height: 1.45, color: t.ink)),
+              Text(data!.note, style: AV4.text(13, height: 1.45, color: t.bodyText)),
             ]),
           );
         }
         return Container(
           margin: const EdgeInsets.only(top: 10),
-          padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-          decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(12), border: Border.all(color: t.line)),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(20), border: Border.all(color: t.line)),
           child: content,
         );
       },

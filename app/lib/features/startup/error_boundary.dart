@@ -12,7 +12,11 @@ import 'package:material_ui/material_ui.dart' show Theme;
 
 import '../../core/i18n/language_controller.dart' show appLanguageProvider;
 import '../../core/i18n/tr.dart' show tr;
+import '../../design/a_icon.dart';
+import '../../design/icons.g.dart' show AIcons;
 import '../../design/theme.dart';
+import '../../design/widgets/a_v4.dart';
+import '../../design/widgets/v4.dart';
 
 /// Rebuild request from an error fallback (the root listens and remounts its subtree).
 final errorBoundaryResetProvider = NotifierProvider<ErrorBoundaryReset, int>(ErrorBoundaryReset.new);
@@ -33,53 +37,76 @@ class ErrorBoundaryFallback extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AnacanTokens.of(context).shadcn;
-    final base = (Theme.of(context).textTheme.bodyMedium ?? const TextStyle(fontSize: 16, height: 1.5))
-        .copyWith(color: s.foreground, decoration: TextDecoration.none);
+    final a = context.a;
+    final base = (Theme.of(context).textTheme.bodyMedium ?? const TextStyle(fontSize: 16, height: 1.5)).copyWith(
+      color: a.ink,
+      decoration: TextDecoration.none,
+    );
     final msg = message;
     return DefaultTextStyle(
       style: base,
-      child: ColoredBox(
-        color: s.background,
-        // flex flex-col items-center justify-center min-h-screen p-6
-        child: Padding(
-          padding: const EdgeInsets.all(24),
-          child: Center(
-            child: SingleChildScrollView(
-              child: Column(
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  // text-lg font-semibold mb-2
-                  Text(
-                    tr('errorboundary_xeta_bas_verdi_f22fba', 'Xəta baş verdi'),
-                    textAlign: TextAlign.center,
-                    style: base.copyWith(fontSize: 18, height: 28 / 18, fontWeight: FontWeight.w600),
-                  ),
-                  const SizedBox(height: 8),
-                  // text-sm text-muted-foreground text-center mb-4
-                  Text(
-                    msg != null && msg.isNotEmpty ? msg : tr('errorboundary_namelum_xeta_aa30e7', 'Naməlum xəta'),
-                    textAlign: TextAlign.center,
-                    style: base.copyWith(fontSize: 14, height: 20 / 14, color: s.mutedForeground),
-                  ),
-                  const SizedBox(height: 16),
-                  // px-4 py-2 bg-primary text-primary-foreground rounded-lg text-sm
-                  Semantics(
-                    button: true,
-                    child: GestureDetector(
-                      behavior: HitTestBehavior.opaque,
-                      onTap: onRetry,
-                      child: Container(
-                        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                        decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(16)),
-                        child: Text(
-                          tr('errorboundary_yeniden_cehd_et_d273ac', 'Yenidən cəhd et'),
-                          style: base.copyWith(fontSize: 14, height: 20 / 14, color: s.primaryForeground),
+      child: V4AdaptiveBackground(
+        child: SafeArea(
+          child: Padding(
+            padding: const EdgeInsets.all(20),
+            child: Center(
+              child: SingleChildScrollView(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 420),
+                  // v4 white card: radius 28, padding 20, card shadow.
+                  child: Container(
+                    padding: const EdgeInsets.all(20),
+                    decoration: BoxDecoration(
+                      color: a.surface,
+                      borderRadius: BorderRadius.circular(28),
+                      boxShadow: V4.cardShadow,
+                    ),
+                    child: Column(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        Container(
+                          width: 52,
+                          height: 52,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(16)),
+                          child: AIcon(AIcons.circleAlert, size: 24, strokeWidth: 1.8, color: a.coralText),
                         ),
-                      ),
+                        const SizedBox(height: 14),
+                        Text(
+                          tr('errorboundary_xeta_bas_verdi_f22fba', 'Xəta baş verdi'),
+                          textAlign: TextAlign.center,
+                          style: AV4.text(18, weight: FontWeight.w600, ls: -0.01, height: 1.3, color: a.ink),
+                        ),
+                        const SizedBox(height: 6),
+                        Text(
+                          msg != null && msg.isNotEmpty ? msg : tr('errorboundary_namelum_xeta_aa30e7', 'Naməlum xəta'),
+                          textAlign: TextAlign.center,
+                          style: AV4.text(13, weight: FontWeight.w500, height: 1.5, color: AV4.soft2(context)),
+                        ),
+                        const SizedBox(height: 18),
+                        // v4 primary pill (52 inside a card), solid coral.
+                        Semantics(
+                          button: true,
+                          child: GestureDetector(
+                            behavior: HitTestBehavior.opaque,
+                            onTap: onRetry,
+                            child: Container(
+                              height: 52,
+                              width: double.infinity,
+                              alignment: Alignment.center,
+                              padding: const EdgeInsets.symmetric(horizontal: 20),
+                              decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
+                              child: Text(
+                                tr('errorboundary_yeniden_cehd_et_d273ac', 'Yenidən cəhd et'),
+                                style: AV4.text(15, weight: FontWeight.w600, height: 1.2, color: a.onCoral),
+                              ),
+                            ),
+                          ),
+                        ),
+                      ],
                     ),
                   ),
-                ],
+                ),
               ),
             ),
           ),
@@ -97,6 +124,9 @@ class ConnectedErrorBoundaryFallback extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(appLanguageProvider);
-    return ErrorBoundaryFallback(message: message, onRetry: () => ref.read(errorBoundaryResetProvider.notifier).reset());
+    return ErrorBoundaryFallback(
+      message: message,
+      onRetry: () => ref.read(errorBoundaryResetProvider.notifier).reset(),
+    );
   }
 }

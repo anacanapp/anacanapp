@@ -130,15 +130,15 @@ class _FeedingHistoryPanelState extends ConsumerState<FeedingHistoryPanel> {
       return parts.isNotEmpty ? parts.join(' · ') : tr('feedinghistorypanel_no_records', 'Qeyd yoxdur');
     }
 
-    TextStyle xs(Color c, {FontWeight w = FontWeight.w700}) => TextStyle(fontSize: 12, height: 1.33, fontWeight: w, color: c);
-    TextStyle tiny(Color c) => TextStyle(fontSize: 10, height: 1.5, color: c);
+    TextStyle xs(Color c, {FontWeight w = FontWeight.w600}) => AV4.text(13, weight: w == FontWeight.w700 ? FontWeight.w600 : w, color: c, height: 1.35);
+    TextStyle tiny(Color c) => AV4.text(11.5, color: c, height: 1.4);
 
     Widget tile({required Color bg, required Widget head, required String value, required String sub, required Color ink}) => Container(
-          padding: const EdgeInsets.all(10),
-          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+          padding: const EdgeInsets.all(12),
+          decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
           child: Column(children: [
             Padding(padding: const EdgeInsets.only(bottom: 4), child: head),
-            Text(value, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 1.43, fontWeight: FontWeight.w700, color: ink)),
+            Text(value, textAlign: TextAlign.center, style: AV4.text(18, weight: FontWeight.w700, ls: -0.02, color: ink, height: 1.3)),
             Text(sub, textAlign: TextAlign.center, style: tiny(ink.withValues(alpha: 0.7))),
           ]),
         );
@@ -211,8 +211,8 @@ class _FeedingHistoryPanelState extends ConsumerState<FeedingHistoryPanel> {
     Widget item(FeedingHistoryItem it) {
       if (_deletingId == it.id) {
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(color: t.pink1, borderRadius: BorderRadius.circular(8)),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(color: t.pink1, borderRadius: BorderRadius.circular(18)),
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             Flexible(child: Text(tr('feedinghistorypanel_silmek_isteyirsiniz_77af6b', 'Silmək istəyirsiniz?'), style: xs(t.pinkInk, w: FontWeight.w600))),
             Row(mainAxisSize: MainAxisSize.min, children: [
@@ -225,8 +225,8 @@ class _FeedingHistoryPanelState extends ConsumerState<FeedingHistoryPanel> {
       }
       if (_editingId == it.id) {
         return Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 8),
-          decoration: BoxDecoration(color: t.peach1, borderRadius: BorderRadius.circular(8)),
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(color: t.peach1, borderRadius: BorderRadius.circular(18)),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Text(feedTypeEmoji(it.feedType), style: const TextStyle(fontSize: 14)),
@@ -252,8 +252,8 @@ class _FeedingHistoryPanelState extends ConsumerState<FeedingHistoryPanel> {
       }
       final name = it.feedType == 'solid' && it.notes != null ? it.notes! : feedTypeLabel(it.feedType);
       return Container(
-        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-        decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(8)),
+        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(18)),
         child: Row(children: [
           Text(feedTypeEmoji(it.feedType), style: const TextStyle(fontSize: 14)),
           const SizedBox(width: 8),
@@ -263,7 +263,7 @@ class _FeedingHistoryPanelState extends ConsumerState<FeedingHistoryPanel> {
                 TextSpan(children: [
                   TextSpan(text: name),
                   if (it.feedType == 'formula' && it.notes != null && it.notes!.contains('ml'))
-                    TextSpan(text: ' (${it.notes})', style: TextStyle(fontWeight: FontWeight.w700, color: t.accentInk)),
+                    TextSpan(text: ' (${it.notes})', style: TextStyle(fontWeight: FontWeight.w600, color: t.coralText)),
                 ]),
                 style: xs(t.ink, w: FontWeight.w600),
               ),
@@ -295,24 +295,24 @@ class _FeedingHistoryPanelState extends ConsumerState<FeedingHistoryPanel> {
 
     return Container(
       clipBehavior: Clip.antiAlias,
-      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: t.line), boxShadow: t.cardShadow),
+      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         GestureDetector(
           behavior: HitTestBehavior.opaque,
           onTap: widget.onToggle ?? () => setState(() => _internal = !_internal),
           child: Padding(
-            padding: const EdgeInsets.all(12),
+            padding: const EdgeInsets.all(16),
             child: Row(children: [
               Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(gradient: t.gradPeach, borderRadius: BorderRadius.circular(12)),
-                child: Center(child: AIcon(AIcons.baby, size: 16, color: t.accentInk)),
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: t.coralSoft, borderRadius: BorderRadius.circular(14)),
+                child: Center(child: AIcon(AIcons.baby, size: 20, color: t.coralText)),
               ),
-              const SizedBox(width: 8),
+              const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('feedinghistorypanel_qidalanma_xulasesi_836869', 'Qidalanma xülasəsi'), style: xs(t.ink)),
+                  Text(tr('feedinghistorypanel_qidalanma_xulasesi_836869', 'Qidalanma xülasəsi'), style: AV4.text(15, weight: FontWeight.w600, color: t.ink)),
                   Text(summary(), style: tiny(t.inkSoft)),
                 ]),
               ),
@@ -324,7 +324,7 @@ class _FeedingHistoryPanelState extends ConsumerState<FeedingHistoryPanel> {
                     Text(tr('feedinghistorypanel_bu_gun_7d7f30', 'bu gün'), style: tiny(t.inkSoft)),
                   ]),
                 ),
-              AIcon(expanded ? AIcons.chevronUp : AIcons.chevronDown, size: 16, color: t.inkFaint),
+              AIcon(expanded ? AIcons.chevronUp : AIcons.chevronDown, size: 18, color: t.inkSoft),
             ]),
           ),
         ),
@@ -332,7 +332,7 @@ class _FeedingHistoryPanelState extends ConsumerState<FeedingHistoryPanel> {
           open: expanded,
           duration: const Duration(milliseconds: 200),
           child: Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+            padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (total > 0) ...[
                 AGrid(columns: 2, marginTop: 0, children: tiles),

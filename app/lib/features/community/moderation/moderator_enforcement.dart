@@ -23,7 +23,7 @@ import '../../../state/white_noise_store.dart' show whiteNoiseStoreProvider;
 import '../../moderation/moderation_queries.dart';
 import '../../moderation/moderator.dart';
 import '../../moderation/my_moderation_decisions.dart';
-import '../../settings/ui/settings_ui.dart' show ShadButton, ShadButtonVariant, ShadDialogFrame, shadTitle, shadDescription, Tw;
+import '../../settings/ui/settings_ui.dart' show ShadButton, ShadButtonVariant, ShadDialogFrame, shadTitle, shadDescription;
 import '../data/community_env.dart';
 import '../ui/community_widgets.dart';
 
@@ -286,28 +286,35 @@ class _ModeratorEnforcementState extends ConsumerState<ModeratorEnforcement> {
               identifier: 'moderator-warning',
               child: KeyedSubtree(
                 key: const ValueKey('moderator-warning'),
-                child: ShadDialogFrame(maxWidth: 448, inset: 12, radius: 8, children: [
+                child: ShadDialogFrame(maxWidth: 448, inset: 12, radius: 28, children: [
                   Row(children: [
-                    const AIcon(AIcons.shieldAlert, size: 24, color: Color(0xFFD97706)), // text-amber-600
-                    const SizedBox(width: 8),
+                    V4IconTile(icon: AIcons.shieldAlert, size: 40, radius: 13, tint: context.a.yellow1, ink: context.a.yellowInk, iconSize: 20),
+                    const SizedBox(width: 12),
                     Expanded(child: Text(moderatorText('warning_title', language), style: shadTitle(context))),
                     CommunityButton(
                       label: moderatorText('close', language),
                       onTap: () => _close(userId!, ownerKey, ackKey),
-                      child: AIcon(AIcons.x, size: 16, color: context.tokens.shadcn.mutedForeground),
+                      child: Container(
+                        width: 36,
+                        height: 36,
+                        decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), shape: BoxShape.circle),
+                        alignment: Alignment.center,
+                        child: AIcon(AIcons.x, size: 16, color: context.a.inkSoft),
+                      ),
                     ),
                   ]),
                   Text(moderatorText('warning_body', language), style: shadDescription(context)),
-                  Text(moderatorReason(visible['reason'] as String?, language), style: Tw.base.copyWith(fontWeight: FontWeight.w600)),
-                  Text(moderatorReason(visible['reason'] as String?, language, true), style: Tw.sm.copyWith(height: 1.625)),
+                  Text(moderatorReason(visible['reason'] as String?, language), style: V4.t(16, weight: FontWeight.w600, color: context.a.ink, height: 1.35)),
+                  Text(moderatorReason(visible['reason'] as String?, language, true), style: V4.t(14, color: AV4.soft2(context), height: 1.55)),
                   if ('${visible['detail'] ?? ''}'.isNotEmpty)
                     Container(
-                      padding: const EdgeInsets.all(12),
-                      decoration: BoxDecoration(color: context.tokens.shadcn.muted, borderRadius: BorderRadius.circular(12)),
-                      child: Text('${visible['detail']}', style: Tw.sm),
+                      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+                      decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22)),
+                      child: Text('${visible['detail']}', style: V4.t(14, color: context.a.ink, height: 1.5)),
                     ),
                   ShadButton(
-                    height: 44,
+                    height: 52,
+                    pill: true,
                     expand: true,
                     onPressed: () => _close(userId!, ownerKey, ackKey),
                     child: Text(moderatorText('warning_close', language), textAlign: TextAlign.center),
@@ -346,21 +353,20 @@ class _FullBlock extends ConsumerWidget {
       child: KeyedSubtree(
         key: const ValueKey('moderator-full-block'),
         child: AScope(
-          child: ColoredBox(
-            color: context.a.bg,
+          child: V4AdaptiveBackground(
             child: SafeArea(
               child: Center(
                 child: SingleChildScrollView(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.all(20),
                   child: Column(mainAxisSize: MainAxisSize.min, children: [
-                    AIcon(AIcons.ban, size: 48, color: context.tokens.shadcn.destructive),
+                    V4IconTile(icon: AIcons.ban, size: 80, radius: 28, tint: context.a.surface, ink: context.a.bad, iconSize: 38),
                     const SizedBox(height: 20),
-                    Text(moderatorText('restriction_notice', language), textAlign: TextAlign.center, style: px(20, weight: FontWeight.w700, color: context.a.ink)),
+                    Text(moderatorText('restriction_notice', language), textAlign: TextAlign.center, style: V4.t(22, weight: FontWeight.w600, color: context.a.onBg, ls: -0.01, height: 1.3)),
                     const SizedBox(height: 20),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 448),
                       child: Text(moderatorText('full_restricted', language),
-                          textAlign: TextAlign.center, style: Tw.sm.copyWith(color: context.tokens.shadcn.mutedForeground)),
+                          textAlign: TextAlign.center, style: V4.t(14, color: context.a.onBgSoft, height: 1.55)),
                     ),
                     const SizedBox(height: 20),
                     ConstrainedBox(
@@ -369,9 +375,9 @@ class _FullBlock extends ConsumerWidget {
                         for (final r in restrictions)
                           ACard(
                             child: VGap(gap: 8, children: [
-                              Text(moderatorReason(r['reason'] as String?, language), style: Tw.sm.copyWith(fontWeight: FontWeight.w600)),
-                              if ('${r['detail'] ?? ''}'.isNotEmpty) Text('${r['detail']}', style: Tw.sm),
-                              Text(_expires(r['expires_at']), style: Tw.sm.copyWith(color: context.tokens.shadcn.mutedForeground)),
+                              Text(moderatorReason(r['reason'] as String?, language), style: V4.t(15, weight: FontWeight.w600, color: context.a.ink, height: 1.35)),
+                              if ('${r['detail'] ?? ''}'.isNotEmpty) Text('${r['detail']}', style: V4.t(14, color: AV4.soft2(context), height: 1.5)),
+                              Text(_expires(r['expires_at']), style: V4.t(12.5, color: context.a.inkSoft)),
                             ]),
                           ),
                       ]),
@@ -379,15 +385,17 @@ class _FullBlock extends ConsumerWidget {
                     const SizedBox(height: 20),
                     Wrap(alignment: WrapAlignment.center, spacing: 12, runSpacing: 12, children: [
                       ShadButton(
+                        pill: true,
                         onPressed: onAppeals,
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
-                          AIcon(AIcons.messageSquare, size: 16, color: context.tokens.shadcn.primaryForeground),
+                          AIcon(AIcons.messageSquare, size: 16, color: context.a.onCoral),
                           const SizedBox(width: 8),
                           Text(moderatorText('appeals', language)),
                         ]),
                       ),
                       ShadButton(
                         variant: ShadButtonVariant.outline,
+                        pill: true,
                         onPressed: () => unawaited(ref.read(moderatorSignOutProvider)()),
                         child: Row(mainAxisSize: MainAxisSize.min, children: [
                           const AIcon(AIcons.logOut, size: 16),
@@ -401,7 +409,7 @@ class _FullBlock extends ConsumerWidget {
                       label: moderatorText('contact_support', language),
                       onTap: () => unawaited(launchUrl(Uri.parse('mailto:info@anacan.az')).then((_) {}, onError: (Object _) {})),
                       child: Text(moderatorText('contact_support', language),
-                          style: Tw.sm.copyWith(color: context.tokens.shadcn.primary, decoration: TextDecoration.underline)),
+                          style: V4.t(13, weight: FontWeight.w600, color: context.a.coralText)),
                     ),
                   ]),
                 ),

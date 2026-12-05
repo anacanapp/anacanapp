@@ -4,7 +4,6 @@
 import 'dart:async';
 import 'dart:math' as math;
 import 'dart:typed_data';
-import 'dart:ui' as ui;
 
 import 'package:flutter/services.dart' show HapticFeedback, LengthLimitingTextInputFormatter;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -209,58 +208,54 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
     final insets = MediaQuery.viewInsetsOf(context);
     final ready = _ready;
 
-    final header = ClipRect(
-      child: BackdropFilter(
-        filter: ui.ImageFilter.blur(sigmaX: 12, sigmaY: 12),
-        child: DecoratedBox(
-          decoration: BoxDecoration(
-            color: a.surface.withValues(alpha: a.surface.a * 0.78),
-            border: Border(bottom: BorderSide(color: a.line)),
-          ),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-            child: Row(children: [
-              PressScale(
-                onTap: widget.onBack,
-                child: Semantics(
-                  button: true,
-                  label: tr('common_geri', 'Geri'),
-                  child: SizedBox.square(dimension: 36, child: Center(child: AIcon(AIcons.arrowLeft, size: 22, color: a.coral, mirrorInRtl: true))),
-                ),
-              ),
-              const SizedBox(width: 10),
-              const BabyChatAvatar(),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                  Text('${u('title')} 💛', style: TextStyle(fontSize: 16, fontWeight: FontWeight.w800, color: a.ink, height: 1.5)),
-                  Text(
-                    _typing ? u('typing') : subtitle,
-                    maxLines: 1,
-                    softWrap: false,
-                    overflow: TextOverflow.ellipsis,
-                    style: TextStyle(fontSize: 12, height: 1.5, color: _typing ? a.coral : a.inkSoft, fontWeight: _typing ? FontWeight.w600 : FontWeight.w400),
-                  ),
-                ]),
-              ),
-              if (chip != null) ...[
-                const SizedBox(width: 10),
-                Container(
-                  key: const ValueKey('bc-chip'),
-                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-                  decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(999)),
-                  child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    // `.bc-chip i { background: #3bb273 }` (one-off literal of baby-chat.css).
-                    Container(width: 8, height: 8, decoration: const BoxDecoration(color: Color(0xFF3BB273), shape: BoxShape.circle)),
-                    const SizedBox(width: 5),
-                    Text(chip, style: TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: a.coral, height: 1.5)),
-                  ]),
-                ),
-              ],
-            ]),
+    // v4 header (AnacanAI artboard): 46px white back circle, 46px avatar, title 18 w600, status 12 soft.
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(20, 11, 20, 12),
+      child: Row(children: [
+        PressScale(
+          onTap: widget.onBack,
+          child: Semantics(
+            button: true,
+            label: tr('common_geri', 'Geri'),
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
+              child: Center(child: AIcon(AIcons.arrowLeft, size: 20, strokeWidth: 1.8, color: a.ink, mirrorInRtl: true)),
+            ),
           ),
         ),
-      ),
+        const SizedBox(width: 12),
+        const BabyChatAvatar(),
+        const SizedBox(width: 12),
+        Expanded(
+          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+            Text('${u('title')} 💛', maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(18, weight: FontWeight.w600, color: a.onBg, height: 1.3)),
+            const SizedBox(height: 2),
+            Text(
+              _typing ? u('typing') : subtitle,
+              maxLines: 1,
+              softWrap: false,
+              overflow: TextOverflow.ellipsis,
+              style: V4.t(12, height: 1.3, color: _typing ? a.coralText : a.onBgSoft, weight: _typing ? FontWeight.w600 : FontWeight.w400),
+            ),
+          ]),
+        ),
+        if (chip != null) ...[
+          const SizedBox(width: 10),
+          Container(
+            key: const ValueKey('bc-chip'),
+            height: 30,
+            padding: const EdgeInsets.symmetric(horizontal: 12),
+            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), boxShadow: a.cardShadow),
+            child: Row(mainAxisSize: MainAxisSize.min, children: [
+              Container(width: 7, height: 7, decoration: BoxDecoration(color: a.green2, shape: BoxShape.circle)),
+              const SizedBox(width: 6),
+              Text(chip, style: V4.t(12, weight: FontWeight.w600, color: a.coralText, height: 1.2)),
+            ]),
+          ),
+        ],
+      ]),
     );
 
     final items = <Widget>[
@@ -268,14 +263,14 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
         child: Container(
           margin: const EdgeInsets.only(bottom: 6),
           padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-          decoration: BoxDecoration(color: a.surface.withValues(alpha: a.surface.a * 0.75), borderRadius: BorderRadius.circular(999)),
-          child: Text(dayLabel, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: a.inkSoft, height: 1.5)),
+          decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(999)),
+          child: Text(dayLabel, style: V4.t(11, weight: FontWeight.w600, color: a.onBgSoft, height: 1.5)),
         ),
       ),
       if (chat.thread.isEmpty && !chat.arrived)
         Padding(
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 24),
-          child: Text(u('card_wait'), textAlign: TextAlign.center, style: TextStyle(fontSize: 13.5, color: a.inkSoft, height: 1.5)),
+          child: Text(u('card_wait'), textAlign: TextAlign.center, style: V4.t(13.5, color: a.onBgSoft, height: 1.5)),
         ),
       for (final m in shown) BabyChatBubble(key: ValueKey(m.id), message: m),
       if (_typing) BabyChatTypingBubble(key: const ValueKey('typing'), label: u('typing')),
@@ -283,14 +278,14 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
       if (canShare && !_typing) _shareCard(a, u, ShareChatInput(messages: chat.thread, text: text, subtitle: subtitle, chip: chip, dayLabel: dayLabel, rtl: rtl), text),
       Padding(
         padding: const EdgeInsets.fromLTRB(20, 12, 20, 0),
-        child: Text(u('about'), textAlign: TextAlign.center, style: TextStyle(fontSize: 11, color: a.inkFaint, height: 1.5)),
+        child: Text(u('about'), textAlign: TextAlign.center, style: V4.t(11.5, color: AV4.placeholder(context), height: 1.5)),
       ),
     ];
 
     final list = ListView.separated(
       key: const ValueKey('bc-list'),
       controller: _list,
-      padding: const EdgeInsets.fromLTRB(14, 14, 14, 18),
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 18),
       itemCount: items.length,
       separatorBuilder: (_, _) => const SizedBox(height: 8),
       itemBuilder: (_, i) => items[i],
@@ -298,28 +293,29 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
 
     final canSend = _draft.text.trim().isNotEmpty && !_typing;
     // Taps on the input bar (send) keep the keyboard open; the app-wide KeyboardDismissScope closes it elsewhere.
-    final input = TextFieldTapRegion(child: DecoratedBox(
-      decoration: BoxDecoration(color: a.surface.withValues(alpha: a.surface.a * 0.7), border: Border(top: BorderSide(color: a.line))),
-      child: Padding(
-        padding: EdgeInsets.fromLTRB(12, 10, 12, 10 + (insets.bottom > 0 ? 0 : pad.bottom)),
-        child: Row(children: [
+    // v4 composer pill (AnacanAI artboard): white, height 56, radius 28, 44px round coral send button.
+    final input = TextFieldTapRegion(child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 4, 16, 10 + (insets.bottom > 0 ? 0 : pad.bottom)),
+        child: Container(
+          height: 56,
+          padding: const EdgeInsetsDirectional.fromSTEB(18, 6, 6, 6),
+          decoration: BoxDecoration(
+            color: a.surface,
+            borderRadius: BorderRadius.circular(28),
+            boxShadow: [v4Shadow(8, 24, const Color(0x1F782837))],
+          ),
+          child: Row(children: [
           Expanded(
             child: Container(
               height: 44,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
               alignment: AlignmentDirectional.centerStart,
-              decoration: BoxDecoration(
-                color: a.surface,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: _focus.hasFocus ? a.coral : a.line),
-              ),
               child: Semantics(
                 label: u('placeholder'),
                 textField: true,
                 child: Stack(alignment: AlignmentDirectional.centerStart, children: [
                   if (_draft.text.isEmpty)
                     IgnorePointer(
-                      child: Text(u('placeholder'), maxLines: 1, overflow: TextOverflow.clip, style: phoneInputStyle(context, TextStyle(fontSize: 15, color: a.inkFaint, height: 1.2))),
+                      child: Text(u('placeholder'), maxLines: 1, overflow: TextOverflow.clip, style: phoneInputStyle(context, V4.t(15, color: AV4.placeholder(context), height: 1.2))),
                     ),
                   EditableText(
                     key: const ValueKey('bc-input'),
@@ -328,8 +324,8 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
                     maxLines: 1,
                     inputFormatters: [LengthLimitingTextInputFormatter(300)],
                     // `.bc-input input` (15px) loses to keyboard.css's phone rule.
-                    style: phoneInputStyle(context, TextStyle(fontSize: 15, color: a.ink, height: 1.2)),
-                    cursorColor: a.ink,
+                    style: phoneInputStyle(context, V4.t(15, color: a.ink, height: 1.2)),
+                    cursorColor: a.coral,
                     backgroundCursorColor: a.inkFaint,
                     textInputAction: TextInputAction.send,
                     onSubmitted: (_) => unawaited(_send()),
@@ -349,23 +345,16 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
                 key: const ValueKey('bc-send'),
                 width: 44,
                 height: 44,
-                decoration: BoxDecoration(color: canSend ? a.coral : a.pink1, shape: BoxShape.circle),
-                child: Center(child: AIcon(AIcons.send, size: 19, color: canSend ? const Color(0xFFFFFFFF) : a.coral, mirrorInRtl: true)),
+                decoration: BoxDecoration(color: canSend ? a.coral : a.coral.withValues(alpha: 0.45), shape: BoxShape.circle),
+                child: Center(child: AIcon(AIcons.send, size: 19, color: a.onCoral, mirrorInRtl: true)),
               ),
             ),
           ),
         ]),
-      ),
+        ),
     ));
 
-    return DecoratedBox(
-      decoration: BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [a.bg, Color.lerp(a.bg, a.peach1, 0.2)!],
-        ),
-      ),
+    return V4AdaptiveBackground(
       child: Stack(children: [
         Padding(
           padding: EdgeInsets.only(bottom: insets.bottom),
@@ -396,22 +385,22 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
   Widget _careCard(ATokens a, String Function(String) u) => Container(
         key: const ValueKey('bc-care'),
         margin: const EdgeInsets.only(top: 6),
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-        decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(18)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: a.lav1, borderRadius: BorderRadius.circular(24)),
         child: Semantics(
           container: true,
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(u('care_text'), style: TextStyle(fontSize: 13, fontWeight: FontWeight.w600, height: 1.45, color: a.lavInk)),
+            Text(u('care_text'), style: V4.t(13, weight: FontWeight.w500, height: 1.5, color: a.lavInk)),
             if (widget.onOpenAssistant != null) ...[
               const SizedBox(height: 8),
               PressScale(
                 onTap: widget.onOpenAssistant,
                 child: Container(
-                  height: 36,
-                  padding: const EdgeInsets.symmetric(horizontal: 14),
-                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999)),
+                  height: 40,
+                  padding: const EdgeInsets.symmetric(horizontal: 16),
+                  decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20)),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(u('care_cta'), style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w800, color: a.lavInk)),
+                    Text(u('care_cta'), style: V4.t(13, weight: FontWeight.w600, color: a.lavInk)),
                   ]),
                 ),
               ),
@@ -425,17 +414,17 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
     return Container(
       key: const ValueKey('bc-share'),
       margin: const EdgeInsets.only(top: 10),
-      padding: const EdgeInsets.all(14),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: a.cardShadow),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
         Row(children: [
-          AIcon(AIcons.share2, size: 15, color: a.ink),
-          const SizedBox(width: 6),
-          Flexible(child: Text(u('share_title'), style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: a.ink, height: 1.5))),
+          AIcon(AIcons.share2, size: 17, color: a.coralText),
+          const SizedBox(width: 8),
+          Flexible(child: Text(u('share_title'), style: V4.t(17, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.35))),
         ]),
         Padding(
           padding: const EdgeInsets.only(top: 3, bottom: 10),
-          child: Text(u('share_sub'), style: TextStyle(fontSize: 12, color: a.inkSoft, height: 1.5)),
+          child: Text(u('share_sub'), style: V4.t(13, color: AV4.soft2(context), height: 1.45)),
         ),
         Row(children: [
           Expanded(

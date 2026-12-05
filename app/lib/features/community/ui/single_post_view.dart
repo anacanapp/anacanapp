@@ -38,21 +38,21 @@ class SinglePostView extends ConsumerWidget {
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 36),
         child: Column(children: [
           Container(
-            width: 80,
-            height: 80,
-            decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
+            width: 72,
+            height: 72,
+            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(24)),
             alignment: Alignment.center,
-            child: AIcon(AIcons.fileQuestion, size: 32, color: context.tokens.shadcn.mutedForeground),
+            child: AIcon(AIcons.fileQuestion, size: 30, strokeWidth: 1.7, color: a.coralText),
           ),
           const SizedBox(height: 16),
-          Text(tr('singlepostview_not_found_title', 'Paylaşım tapılmadı'), textAlign: TextAlign.center, style: aListTitle(context)),
+          Text(tr('singlepostview_not_found_title', 'Paylaşım tapılmadı'), textAlign: TextAlign.center, style: V4.t(17, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.3)),
           const SizedBox(height: 4),
           ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 280),
             child: Text(
               tr('singlepostview_not_found_subtitle', 'Bu paylaşım silinmiş ola bilər, ya da onu görmək üçün icazəniz yoxdur.'),
               textAlign: TextAlign.center,
-              style: aListSub(context).copyWith(height: 1.5),
+              style: V4.t(13, color: AV4.soft2(context), height: 1.5),
             ),
           ),
         ]),
@@ -60,9 +60,9 @@ class SinglePostView extends ConsumerWidget {
     } else if (post['moderation_removed_at'] != null) {
       body = ACard(
         child: VGap(gap: 12, children: [
-          Text(moderatorText('removed_marker'), style: px(16, weight: FontWeight.w700, color: a.ink)),
-          Text(moderatorText('removed_body'), style: px(14, color: a.ink)),
-          Text(moderatorReason(post['moderation_reason'] as String?), style: px(14, weight: FontWeight.w500, color: a.ink)),
+          Text(moderatorText('removed_marker'), style: V4.t(17, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.3)),
+          Text(moderatorText('removed_body'), style: V4.t(14, color: AV4.soft2(context), height: 1.5)),
+          Text(moderatorReason(post['moderation_reason'] as String?), style: V4.t(14, weight: FontWeight.w500, color: a.ink, height: 1.45)),
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: AButton(
@@ -86,32 +86,36 @@ class SinglePostView extends ConsumerWidget {
     return SliverMainAxisGroup(slivers: [
       PinnedHeaderSliver(
         child: ColoredBox(
-          color: context.tokens.shadcn.background,
+          color: context.a.bg,
           child: Padding(
-            padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
+            // v4 top bar: 46px white back circle, title 22 w600.
+            padding: const EdgeInsets.fromLTRB(20, 11, 20, 12),
             child: Row(children: [
               CommunityButton(
                 label: tr('common_geri', 'Geri'),
                 tapScale: 0.9,
                 onTap: onBack,
                 child: Container(
-                  width: 36,
-                  height: 36,
-                  decoration: BoxDecoration(color: context.tokens.shadcn.muted.withValues(alpha: 0.4), shape: BoxShape.circle),
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(color: context.a.surface, shape: BoxShape.circle, boxShadow: context.a.cardShadow),
                   alignment: Alignment.center,
-                  child: AIcon(AIcons.arrowLeft, size: 16, color: context.tokens.shadcn.foreground, mirrorInRtl: true),
+                  child: AIcon(AIcons.arrowLeft, size: 20, strokeWidth: 1.8, color: context.a.ink, mirrorInRtl: true),
                 ),
               ),
-              const SizedBox(width: 12),
+              const SizedBox(width: 14),
               Expanded(
-                child: Text(tr('singlepostview_title', 'Paylaşım'),
-                    maxLines: 1, overflow: TextOverflow.ellipsis, style: px(16, weight: FontWeight.w900, color: context.tokens.shadcn.foreground, height: 1.25)),
+                child: Semantics(
+                  header: true,
+                  child: Text(tr('singlepostview_title', 'Paylaşım'),
+                      maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(22, weight: FontWeight.w600, color: context.a.onBg, ls: -0.01, height: 1.25)),
+                ),
               ),
             ]),
           ),
         ),
       ),
-      SliverPadding(padding: const EdgeInsets.fromLTRB(16, 12, 16, 96), sliver: SliverToBoxAdapter(child: body)),
+      SliverPadding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 96), sliver: SliverToBoxAdapter(child: body)),
     ]);
   }
 }

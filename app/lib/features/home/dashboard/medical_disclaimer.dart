@@ -38,30 +38,26 @@ class MedicalDisclaimer extends ConsumerWidget {
     final body = text(ref.watch(homeEmergencyNumberProvider));
     final t = context.a;
     if (variant == MedicalDisclaimerVariant.inline) {
-      return Text('⚕️ $body', style: TextStyle(fontSize: 11, height: 1.625, color: AnacanTokens.of(context).shadcn.mutedForeground));
+      return Text('⚕️ $body', style: AV4.text(12, height: 1.5, color: AV4.soft2(context)));
     }
-    // Anacan redesign frosted disclaimer card.
+    // v4 info row: translucent white, radius 24, no border.
     return Container(
       key: const ValueKey('medical-disclaimer'),
       margin: const EdgeInsets.only(top: 24),
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      decoration: BoxDecoration(
-        color: t.disclaimerBg,
-        borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: t.disclaimerBorder),
-      ),
+      decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
       child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Padding(
             padding: const EdgeInsets.only(top: 1),
-            child: AIcon(AIcons.stethoscope, size: 15, color: t.disclaimerInk),
+            child: AIcon(AIcons.stethoscope, size: 16, color: t.coralText),
           ),
           const SizedBox(width: 10),
           Expanded(
             child: Text(
               body,
-              style: TextStyle(fontSize: 10.5, height: 1.55, color: t.disclaimerInk, leadingDistribution: TextLeadingDistribution.even),
+              style: AV4.text(12, height: 1.5, color: AV4.soft2(context)),
             ),
           ),
         ],

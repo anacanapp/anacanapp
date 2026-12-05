@@ -170,7 +170,7 @@ class _SummaryCard extends StatelessWidget {
         color: a.surface,
         borderRadius: BorderRadius.circular(24),
         boxShadow: V4.cardShadow,
-        border: Border.all(color: recent ? a.blue2 : const Color(0x00000000), width: 1.5),
+        border: Border.all(color: recent ? a.coral : const Color(0x00000000), width: 1.5),
       ),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Container(
@@ -181,8 +181,8 @@ class _SummaryCard extends StatelessWidget {
             if (recent)
               Container(
                 padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
-                decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(999)),
-                child: Text(tr('dailysummaryscreen_en_son_473654', 'Ən son'), style: pText(10.5, weight: FontWeight.w600, color: a.blueInk)),
+                decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
+                child: Text(tr('dailysummaryscreen_en_son_473654', 'Ən son'), style: AV4.text(11, weight: FontWeight.w600, color: a.coralText)),
               ),
           ]),
         ),
@@ -226,8 +226,8 @@ class _SummaryCard extends StatelessWidget {
                 for (final s in symptoms)
                   Container(
                     padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
-                    decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999), border: Border.all(color: const Color(0x00000000))),
-                    child: Text(_symptomLabel(s), style: pText(11.5, weight: FontWeight.w600, color: a.inkSoft)),
+                    decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
+                    child: Text(_symptomLabel(s), style: AV4.text(12, weight: FontWeight.w600, color: a.coralText)),
                   ),
               ]),
             ],

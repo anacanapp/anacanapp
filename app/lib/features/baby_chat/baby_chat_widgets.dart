@@ -18,7 +18,7 @@ class BabyChatAvatar extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     return SizedBox.square(
-      dimension: 44,
+      dimension: 46,
       child: Stack(clipBehavior: Clip.none, children: [
         Container(
           decoration: BoxDecoration(color: a.lav1, shape: BoxShape.circle),
@@ -45,13 +45,13 @@ class BabyChatAvatar extends StatelessWidget {
 BoxDecoration babyBubbleDecoration(ATokens a, {required bool mom, Color? background, bool shadow = true}) => BoxDecoration(
       color: background ?? (mom ? a.coral : a.surface),
       borderRadius: BorderRadiusDirectional.only(
-        topStart: const Radius.circular(20),
-        topEnd: const Radius.circular(20),
-        bottomStart: Radius.circular(mom ? 20 : 6),
-        bottomEnd: Radius.circular(mom ? 6 : 20),
+        topStart: const Radius.circular(22),
+        topEnd: const Radius.circular(22),
+        bottomStart: Radius.circular(mom ? 22 : 6),
+        bottomEnd: Radius.circular(mom ? 6 : 22),
       ),
-      // `0 2px 8px rgba(160, 80, 80, 0.08)` (one-off literal of baby-chat.css).
-      boxShadow: shadow ? const [BoxShadow(color: Color.fromRGBO(160, 80, 80, 0.08), offset: Offset(0, 2), blurRadius: 8)] : null,
+      // v4 bubble shadow `0 4px 14px rgba(196,38,46,.06)` (AnacanAI artboard).
+      boxShadow: shadow ? [v4Shadow(4, 14, const Color(0x0FC4262E))] : null,
     );
 
 /// One message with framer's pop-in (`scale 0.85 → 1, y 8 → 0`, spring 420 / 28).
@@ -97,7 +97,7 @@ class _BabyChatBubbleState extends State<BabyChatBubble> with SingleTickerProvid
           child: Padding(
             padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             child: Text(widget.message.text,
-                style: TextStyle(fontSize: 15, height: 1.4, color: mom ? const Color(0xFFFFFFFF) : a.ink)),
+                style: V4.t(14.5, height: 1.5, color: mom ? a.onCoral : a.ink)),
           ),
         ),
       );
@@ -221,15 +221,19 @@ class BabyChatPillButton extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Opacity(
-          opacity: onTap == null || disabledLook ? 0.7 : 1,
+          opacity: onTap == null || disabledLook ? 0.45 : 1,
           child: Container(
-            height: 42,
-            decoration: BoxDecoration(color: primary ? a.coral : a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+            height: 48,
+            decoration: BoxDecoration(
+              color: primary ? a.coral : AV4.fieldFill(context, inCard: true),
+              border: primary ? null : Border.all(color: a.line),
+              borderRadius: BorderRadius.circular(24),
+            ),
             alignment: Alignment.center,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
               icon,
               const SizedBox(width: 6),
-              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: fg))),
+              Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(14, weight: FontWeight.w600, color: fg, height: 1.2))),
             ]),
           ),
         ),
@@ -273,20 +277,20 @@ class BabyChatShareSheet extends StatelessWidget {
                   child: Container(
                     key: const ValueKey('bc-sheet'),
                     width: double.infinity,
-                    padding: EdgeInsets.fromLTRB(16, 16, 16, 20 + media.padding.bottom),
-                    decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+                    padding: EdgeInsets.fromLTRB(20, 20, 20, 20 + media.padding.bottom),
+                    decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
                     child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       Row(children: [
-                        Expanded(child: Text(title, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: a.ink))),
+                        Expanded(child: Text(title, style: V4.t(17, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.3))),
                         GestureDetector(
                           onTap: onClose,
                           child: Semantics(
                             button: true,
                             label: tr('common_bagla', 'Bağla'),
                             child: Container(
-                              width: 34,
-                              height: 34,
-                              decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
+                              width: 40,
+                              height: 40,
+                              decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), shape: BoxShape.circle),
                               child: Center(child: AIcon(AIcons.x, size: 18, color: a.ink)),
                             ),
                           ),

@@ -146,11 +146,11 @@ class _PartnerCareCardState extends ConsumerState<PartnerCareCard> {
           child: Opacity(
             opacity: opacity,
             child: Container(
-              height: 42,
+              height: 44,
               padding: padding,
-              decoration: BoxDecoration(color: gradient == null ? background : null, gradient: gradient, borderRadius: BorderRadius.circular(999)),
+              decoration: BoxDecoration(color: gradient == null ? background : null, gradient: gradient, borderRadius: BorderRadius.circular(22)),
               child: DefaultTextStyle.merge(
-                style: pText(12.5, weight: weight, color: color),
+                style: AV4.text(13, weight: weight.value >= 800 ? FontWeight.w700 : FontWeight.w600, color: color),
                 child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [Flexible(child: child)]),
               ),
             ),
@@ -169,14 +169,14 @@ class _PartnerCareCardState extends ConsumerState<PartnerCareCard> {
                   width: 44,
                   height: 44,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.blue1, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(14)),
                   child: const Text('💙', style: TextStyle(fontSize: 20)),
                 ),
                 const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(partnerName, maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(14.5, weight: FontWeight.w800, color: a.ink)),
-                    Text(todayLine, style: pText(11, color: a.inkSoft)),
+                    Text(partnerName, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
+                    Text(todayLine, style: AV4.text(12.5, color: AV4.soft2(context))),
                   ]),
                 ),
                 if (widget.onOpenSharing != null) ...[
@@ -187,27 +187,27 @@ class _PartnerCareCardState extends ConsumerState<PartnerCareCard> {
                     onTap: widget.onOpenSharing,
                     scale: 1,
                     child: Container(
-                      width: 34,
-                      height: 34,
+                      width: 40,
+                      height: 40,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.btnBorder)),
-                      child: AIcon(AIcons.settings2, size: 14, color: a.ink),
+                      decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
+                      child: AIcon(AIcons.settings2, size: 18, color: a.ink),
                     ),
                   ),
                 ],
               ]),
-              const SizedBox(height: 12),
+              const SizedBox(height: 14),
               Row(children: [
                 Expanded(
                   child: pill(
                     key: const ValueKey('care-card-thanks'),
                     onTap: _thanking ? null : () => unawaited(_sendThankYou(partner)),
                     opacity: _thanking ? 0.6 : 1,
-                    background: a.blue1,
-                    color: a.blueInk,
+                    background: a.coralSoft,
+                    color: a.coralText,
                     expand: true,
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      AIcon(AIcons.handHeart, size: 15, color: a.blueInk),
+                      AIcon(AIcons.handHeart, size: 16, color: a.coralText),
                       const SizedBox(width: 6),
                       Flexible(child: Text(tr('partnerv2_tesekkur_et', 'Təşəkkür et'), maxLines: 1, overflow: TextOverflow.ellipsis)),
                     ]),
@@ -226,7 +226,7 @@ class _PartnerCareCardState extends ConsumerState<PartnerCareCard> {
                       ? tr('partnerv2_xulase_gonderildi_badge', 'Bugünkü xülasə göndərildi')
                       : tr('partnerv2_xulaseni_gonder', 'Bugünkü xülasəni partnyoruma göndər'),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    AIcon(alreadySent ? AIcons.check : AIcons.send, size: 15, color: alreadySent ? a.greenInk : a.lavInk),
+                    AIcon(alreadySent ? AIcons.check : AIcons.send, size: 16, color: alreadySent ? a.greenInk : a.lavInk),
                     const SizedBox(width: 6),
                     Text(feature37Text('ph_summary')),
                   ]),
@@ -236,12 +236,12 @@ class _PartnerCareCardState extends ConsumerState<PartnerCareCard> {
                   key: const ValueKey('care-card-sos'),
                   onTap: () => setState(() => _sosOpen = true),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
-                  background: a.surface,
-                  gradient: a.alertBg,
-                  color: a.alertInk,
+                  // SOS stays urgent: solid red (red-600) with white text.
+                  background: const Color(0xFFDC2626),
+                  color: const Color(0xFFFFFFFF),
                   weight: FontWeight.w800,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    AIcon(AIcons.siren, size: 15, color: a.alertInk),
+                    const AIcon(AIcons.siren, size: 16, color: Color(0xFFFFFFFF)),
                     const SizedBox(width: 6),
                     Text(trInline('PartnerCareCard.tsx', 'SOS')),
                   ]),

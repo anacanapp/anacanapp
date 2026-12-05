@@ -13,7 +13,6 @@ import '../../../design/design.dart';
 import '../../settings/ui/settings_ui.dart' show ATopbar, ShadSwitch, toasts;
 import '../data/partner_backend.dart';
 import '../partner_copy.dart';
-import 'partner_ui.dart';
 
 /// `PrefKey`s in display order with their copy keys and tints.
 const List<(String, String, String)> kPartnerPushRows = [
@@ -95,21 +94,22 @@ class _PartnerNotificationsScreenState extends ConsumerState<PartnerNotification
     Widget row({required Key key, required AIconData icon, Color? bg, Gradient? gradient, required Color ink, required String title, required String sub, required Widget control, required bool first}) =>
         Container(
           key: key,
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: a.line))),
           child: Row(children: [
             Container(
-              width: 36,
-              height: 36,
+              width: 44,
+              height: 44,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: bg, gradient: gradient, borderRadius: BorderRadius.circular(12)),
-              child: AIcon(icon, size: 16, color: ink),
+              decoration: BoxDecoration(color: bg, gradient: gradient, borderRadius: BorderRadius.circular(14)),
+              child: AIcon(icon, size: 20, color: ink),
             ),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(title, style: pText(13.5, weight: FontWeight.w700, color: a.ink)),
-                Text(sub, style: pText(11, color: a.inkSoft)),
+                Text(title, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                const SizedBox(height: 2),
+                Text(sub, style: AV4.text(12.5, color: AV4.soft2(context), height: 1.4)),
               ]),
             ),
             const SizedBox(width: 12),
@@ -118,19 +118,20 @@ class _PartnerNotificationsScreenState extends ConsumerState<PartnerNotification
         );
 
     return AScope(
+      // v4: transparent in light (the shell's pink gradient shows through), flat `--a-bg` in dark.
       child: ColoredBox(
-        color: a.bg,
+        color: AV4.dark(context) ? a.bg : const Color(0x00000000),
         child: SingleChildScrollView(
-          padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
+          padding: EdgeInsets.fromLTRB(20, 0, 20, 96 + MediaQuery.paddingOf(context).bottom),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             ATopbar(onBack: widget.onBack, eyebrow: feature37Text('pp_settings'), title: feature37Text('pn_title')),
             Padding(
-              padding: const EdgeInsets.fromLTRB(4, 0, 4, 12),
-              child: Text(feature37Text('pn_sub'), style: pText(12.5, color: a.inkSoft)),
+              padding: const EdgeInsets.fromLTRB(2, 0, 2, 14),
+              child: Text(feature37Text('pn_sub'), style: AV4.text(13.5, color: AV4.soft2(context), height: 1.45)),
             ),
             Container(
               clipBehavior: Clip.antiAlias,
-              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow),
+              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
               child: Column(children: [
                 for (var i = 0; i < kPartnerPushRows.length; i++)
                   () {
@@ -156,8 +157,8 @@ class _PartnerNotificationsScreenState extends ConsumerState<PartnerNotification
                 row(
                   key: const ValueKey('pn-sos'),
                   icon: AIcons.siren,
-                  gradient: a.alertBg,
-                  ink: a.alertInk,
+                  bg: a.coralSoft,
+                  ink: a.coralText,
                   title: feature37Text('pn_sos'),
                   sub: feature37Text('pn_sos_sub'),
                   first: false,
@@ -165,12 +166,15 @@ class _PartnerNotificationsScreenState extends ConsumerState<PartnerNotification
                 ),
               ]),
             ),
-            Padding(
-              padding: const EdgeInsets.fromLTRB(4, 12, 4, 0),
+            // v4 info row: rgba(255,255,255,.7), radius 24, icon 16.
+            Container(
+              margin: const EdgeInsets.only(top: 14),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
               child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.info, size: 13, color: a.inkSoft)),
-                const SizedBox(width: 8),
-                Expanded(child: Text(feature37Text('pn_inbox_note'), style: pText(11.5, color: a.inkSoft))),
+                Padding(padding: const EdgeInsets.only(top: 1), child: AIcon(AIcons.info, size: 16, color: AV4.soft2(context))),
+                const SizedBox(width: 10),
+                Expanded(child: Text(feature37Text('pn_inbox_note'), style: AV4.text(12.5, color: AV4.soft2(context), height: 1.45))),
               ]),
             ),
           ]),

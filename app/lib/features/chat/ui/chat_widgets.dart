@@ -19,7 +19,7 @@ import '../../../shell/feature_registry.dart' show ShellPlaceholder;
 import '../../../shell/nav/shell_controller.dart';
 import '../../moderation/moderation_queries.dart' show myModerationStatusQuery;
 import '../../moderation/moderator.dart' show moderatorText;
-import '../../settings/ui/settings_ui.dart' show px, toasts;
+import '../../settings/ui/settings_ui.dart' show toasts;
 import '../data/partner_messages.dart' show ChatToast;
 
 /// `toast({ title, description, variant })` through the Radix toaster.
@@ -87,7 +87,7 @@ class ChatAvatar extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final fallbackBox = Container(
-      color: fallbackColor ?? context.tokens.shadcn.muted,
+      color: fallbackColor ?? context.a.surfaceSoft,
       alignment: Alignment.center,
       child: fallback,
     );
@@ -164,6 +164,59 @@ class ChatIconButtonCustom extends StatelessWidget {
   }
 }
 
+/// v4 46px white header circle (V4RoundButton look, theme colours so it reads in dark) with the chat button
+/// semantics (label, enabled, excluded children).
+class V4ChatRoundButton extends StatelessWidget {
+  const V4ChatRoundButton({super.key, required this.icon, required this.label, this.onTap, this.enabled = true, this.size = 46, this.badge = false});
+  final AIconData icon;
+  final String label;
+  final VoidCallback? onTap;
+  final bool enabled;
+  final double size;
+  final bool badge;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    return Semantics(
+      container: true,
+      button: true,
+      enabled: enabled,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        behavior: HitTestBehavior.opaque,
+        onTap: enabled ? onTap : null,
+        child: Opacity(
+          opacity: enabled ? 1 : 0.45,
+          child: SizedBox(
+            width: size,
+            height: size,
+            child: Stack(clipBehavior: Clip.none, children: [
+              Positioned.fill(
+                child: DecoratedBox(
+                  decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
+                  child: Center(child: AIcon(icon, size: 20, strokeWidth: 1.8, color: a.ink, mirrorInRtl: icon == AIcons.arrowLeft)),
+                ),
+              ),
+              if (badge)
+                PositionedDirectional(
+                  top: 10,
+                  end: 11,
+                  child: Container(
+                    width: 9,
+                    height: 9,
+                    decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle, border: Border.all(color: a.surface, width: 2)),
+                  ),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
 /// `.chat-notice` (8/12 padding, ink-soft 12px, centred).
 class ChatNotice extends StatelessWidget {
   const ChatNotice({super.key, required this.child, this.onTap, this.enabled = true, this.textAlign = TextAlign.center});
@@ -172,7 +225,7 @@ class ChatNotice extends StatelessWidget {
   final bool enabled;
   final TextAlign textAlign;
 
-  static TextStyle style(BuildContext context) => px(12, color: context.a.inkSoft);
+  static TextStyle style(BuildContext context) => V4.t(12.5, color: context.a.onBgSoft, height: 1.5);
 
   @override
   Widget build(BuildContext context) {
@@ -204,7 +257,7 @@ class ChatEmpty extends StatelessWidget {
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 45, horizontal: 16),
           child: DefaultTextStyle.merge(
-            style: px(13, color: context.a.inkSoft),
+            style: V4.t(13, color: context.a.onBgSoft, height: 1.5),
             textAlign: TextAlign.center,
             child: Column(mainAxisSize: MainAxisSize.min, children: [
               for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(height: 10), children[i]],
@@ -249,16 +302,12 @@ class _RestrictionNote extends ConsumerWidget {
     return Semantics(
       liveRegion: true,
       child: Container(
-        padding: const EdgeInsets.all(12),
-        decoration: BoxDecoration(
-          color: const Color(0xFFFFFBEB),
-          border: Border.all(color: const Color(0xFFFDE68A)),
-          borderRadius: BorderRadius.circular(12),
-        ),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: context.a.yellow1, borderRadius: BorderRadius.circular(24)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          const Padding(padding: EdgeInsets.only(top: 2), child: AIcon(AIcons.shieldAlert, size: 18)),
-          const SizedBox(width: 8),
-          Expanded(child: Text(moderatorText('message_restricted'), style: px(14, height: 1.625))),
+          Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.shieldAlert, size: 18, color: context.a.yellowInk)),
+          const SizedBox(width: 10),
+          Expanded(child: Text(moderatorText('message_restricted'), style: V4.t(13, color: context.a.yellowInk, height: 1.5))),
         ]),
       ),
     );
@@ -324,7 +373,7 @@ class _ChatLinkTextState extends ConsumerState<ChatLinkText> {
         spans.add(TextSpan(
           text: text,
           recognizer: recognizer,
-          style: TextStyle(color: context.tokens.shadcn.primary, decoration: TextDecoration.underline),
+          style: TextStyle(color: context.a.coral, decoration: TextDecoration.underline),
         ));
         if (trail[2]!.isNotEmpty) spans.add(TextSpan(text: trail[2]));
       }
@@ -348,8 +397,8 @@ class _DefaultPhotoViewer extends StatelessWidget {
       child: Stack(children: [
         Positioned.fill(child: InteractiveViewer(maxScale: 4, child: Center(child: Image.network(url, fit: BoxFit.contain)))),
         PositionedDirectional(
-          top: top + 12,
-          end: 12,
+          top: top + 11,
+          end: 20,
           child: Semantics(
             container: true,
             button: true,
@@ -358,11 +407,11 @@ class _DefaultPhotoViewer extends StatelessWidget {
             child: GestureDetector(
               onTap: onClose,
               child: Container(
-                width: 40,
-                height: 40,
+                width: 46,
+                height: 46,
                 decoration: const BoxDecoration(color: Color(0x33FFFFFF), shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: const AIcon(AIcons.x, size: 22, color: Color(0xFFFFFFFF)),
+                child: const AIcon(AIcons.x, size: 20, strokeWidth: 1.8, color: Color(0xFFFFFFFF)),
               ),
             ),
           ),

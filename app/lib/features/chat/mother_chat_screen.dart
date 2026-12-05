@@ -5,7 +5,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import '../../core/auth/auth.dart';
 import '../../core/cache/cache.dart';
 import '../../design/design.dart';
-import '../settings/ui/settings_ui.dart' show ALoader, px;
+import '../settings/ui/settings_ui.dart' show ALoader;
 import 'copy/chat_copy.dart';
 import 'data/chat.dart' show ChatKind;
 import 'data/chat_backend.dart';
@@ -48,19 +48,21 @@ class MotherChatScreen extends ConsumerWidget {
     final top = MediaQuery.paddingOf(context).top;
     return FullScreenChatLease(
       child: AScope(
-        child: Container(
-          color: a.bg,
+        child: V4AdaptiveBackground(
+          child: Container(
           constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-            Container(
-              padding: EdgeInsets.fromLTRB(16, top + 10, 16, 12),
-              decoration: BoxDecoration(color: a.navBg, border: Border(bottom: BorderSide(color: a.line))),
+            Padding(
+              padding: EdgeInsets.fromLTRB(20, top + 11, 20, 12),
               child: Row(children: [
-                ChatIconButton(icon: AIcons.arrowLeft, label: chatTr('common_geri', 'Geri'), onTap: onBack),
-                const SizedBox(width: 12),
+                V4ChatRoundButton(icon: AIcons.arrowLeft, label: chatTr('common_geri', 'Geri'), onTap: onBack),
+                const SizedBox(width: 14),
                 Expanded(
-                  child: Text(chatTr('bottomnav_mesajlar', 'Mesajlar'),
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: px(15, weight: FontWeight.w700, color: a.ink)),
+                  child: Semantics(
+                    header: true,
+                    child: Text(chatTr('bottomnav_mesajlar', 'Mesajlar'),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(22, weight: FontWeight.w600, color: a.onBg, ls: -0.01, height: 1.25)),
+                  ),
                 ),
               ]),
             ),
@@ -83,6 +85,7 @@ class MotherChatScreen extends ConsumerWidget {
               ],
             ]),
           ]),
+        ),
         ),
       ),
     );

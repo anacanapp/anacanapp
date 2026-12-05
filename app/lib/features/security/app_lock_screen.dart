@@ -94,10 +94,9 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
     return AScope(
       child: Material(
         type: MaterialType.transparency,
-        child: ColoredBox(
-          color: a.bg,
+        // v4: the pink page gradient (flat page colour in dark), no watercolor sky.
+        child: V4AdaptiveBackground(
           child: Stack(children: <Widget>[
-            const Positioned(top: 0, left: 0, right: 0, child: ASky()),
             Positioned.fill(
               child: Padding(
                 padding: EdgeInsets.fromLTRB(24, mq.padding.top, 24, mq.padding.bottom + 20),
@@ -115,11 +114,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                               height: 64,
                               clipBehavior: Clip.antiAlias,
                               alignment: Alignment.center,
-                              decoration: BoxDecoration(
-                                gradient: a.gradPeach,
-                                borderRadius: BorderRadius.circular(20),
-                                boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x80D96C4A), offset: Offset(0, 14), blurRadius: 28, spreadRadius: -12)],
-                              ),
+                              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
                               child: Image.asset('assets/images/brand-mark.png', width: 40, height: 40, fit: BoxFit.contain),
                             ),
                             PositionedDirectional(
@@ -129,17 +124,17 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                                 width: 28,
                                 height: 28,
                                 alignment: Alignment.center,
-                                decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
-                                child: AIcon(AIcons.lock, size: 13, color: a.accentInk),
+                                decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle, border: Border.all(color: a.surface, width: 2)),
+                                child: AIcon(AIcons.lock, size: 13, color: a.onCoral),
                               ),
                             ),
                           ]),
                         ),
                       ),
-                      Text(tr('applock_title', 'Tətbiq kilidlidir'), textAlign: TextAlign.center, style: px(20, weight: FontWeight.w800, color: a.ink, ls: -0.01)),
+                      Text(tr('applock_title', 'Tətbiq kilidlidir'), textAlign: TextAlign.center, style: AV4.text(22, weight: FontWeight.w600, color: a.onBg, ls: -0.01)),
                       Padding(
                         padding: const EdgeInsets.only(top: 4, bottom: 32),
-                        child: Text(tr('applock_subtitle', 'Davam etmək üçün PIN daxil edin'), textAlign: TextAlign.center, style: px(12.5, color: a.inkSoft)),
+                        child: Text(tr('applock_subtitle', 'Davam etmək üçün PIN daxil edin'), textAlign: TextAlign.center, style: AV4.text(14, color: a.onBgSoft, height: 1.4)),
                       ),
                       PinPad(onComplete: _handlePin, showBiometric: _bioReady, onBiometric: _handleBiometric),
                       const SizedBox(height: 32),
@@ -150,7 +145,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                             GestureDetector(
                               key: const ValueKey<String>('applock-forgot'),
                               onTap: () => setState(() => _confirmForgot = true),
-                              child: Text(tr('applock_forgot', 'PIN-i unutmusunuz?'), style: px(12.5, weight: FontWeight.w600, color: a.inkSoft)),
+                              child: Text(tr('applock_forgot', 'PIN-i unutmusunuz?'), style: AV4.text(13, weight: FontWeight.w600, color: a.coralText)),
                             ),
                           if (_confirmForgot)
                             FadeRise(
@@ -161,7 +156,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                                   child: Text(
                                     tr('applock_forgot_desc', 'Kilid sıfırlanacaq və hesabdan çıxacaqsınız. Yenidən daxil olduqdan sonra PIN təyin edə bilərsiniz.'),
                                     textAlign: TextAlign.center,
-                                    style: px(11.5, color: a.inkSoft),
+                                    style: AV4.text(12.5, color: a.onBgSoft, height: 1.45),
                                   ),
                                 ),
                                 const SizedBox(height: 8),
@@ -169,10 +164,11 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                                   key: const ValueKey<String>('applock-reset'),
                                   onTap: _handleForgot,
                                   child: Container(
-                                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-                                    decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(999)),
+                                    constraints: const BoxConstraints(minHeight: 44),
+                                    padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+                                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
                                     child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                                      AIcon(AIcons.logOut, size: 14, color: a.alertInk),
+                                      AIcon(AIcons.logOut, size: 16, color: a.coralText),
                                       const SizedBox(width: 6),
                                       Flexible(
                                         child: Text(
@@ -180,7 +176,7 @@ class _AppLockScreenState extends ConsumerState<AppLockScreen> {
                                           maxLines: 2,
                                           overflow: TextOverflow.ellipsis,
                                           textAlign: TextAlign.center,
-                                          style: px(12.5, weight: FontWeight.w700, color: a.alertInk),
+                                          style: AV4.text(13.5, weight: FontWeight.w600, color: a.coralText),
                                         ),
                                       ),
                                     ]),

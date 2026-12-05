@@ -119,9 +119,10 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
         label: label,
         onTap: onTap,
         child: Container(
-          width: 44,
-          height: 44,
-          decoration: const BoxDecoration(color: Color(0x80000000), shape: BoxShape.circle), // bg-black/50
+          // v4 46px round header button, translucent on the immersive black viewer.
+          width: 46,
+          height: 46,
+          decoration: const BoxDecoration(color: Color(0x33FFFFFF), shape: BoxShape.circle),
           alignment: Alignment.center,
           child: child,
         ),
@@ -163,15 +164,17 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
           ),
         ),
         Positioned(
-          top: padding.top + 16,
-          left: 16,
-          right: 16,
+          top: padding.top + 11,
+          left: 20,
+          right: 20,
           child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
             _roundButton(label: tr('common_bagla', 'Bağla'), onTap: widget.onClose, child: const AIcon(AIcons.x, size: 20, color: white)),
             Container(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-              decoration: BoxDecoration(color: const Color(0x80000000), borderRadius: BorderRadius.circular(999)),
-              child: Text('${_index + 1} / ${widget.photos.length}', style: px(14, weight: FontWeight.w500, color: white, height: 1.4)),
+              height: 34,
+              alignment: Alignment.center,
+              padding: const EdgeInsets.symmetric(horizontal: 14),
+              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(999)),
+              child: Text('${_index + 1} / ${widget.photos.length}', style: V4.t(13, weight: FontWeight.w600, color: white, height: 1.2)),
             ),
             _roundButton(
               label: 'Zoom',
@@ -203,12 +206,12 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
           right: 0,
           bottom: 0,
           child: Container(
-            padding: EdgeInsets.fromLTRB(16, 16, 16, (padding.bottom == 0 ? 20 : padding.bottom) + 56),
+            padding: EdgeInsets.fromLTRB(20, 16, 20, (padding.bottom == 0 ? 20 : padding.bottom) + 56),
             decoration: const BoxDecoration(
               gradient: LinearGradient(begin: Alignment.bottomCenter, end: Alignment.topCenter, colors: [Color(0xCC000000), Color(0x00000000)]),
             ),
             child: Row(children: [
-              Expanded(child: _footerButton(icon: AIcons.share2, label: tr('photogalleryviewer_paylas_b4be3b', 'Paylaş'), onTap: _share)),
+              Expanded(child: _footerButton(icon: AIcons.share2, label: tr('photogalleryviewer_paylas_b4be3b', 'Paylaş'), onTap: _share, primary: true)),
               const SizedBox(width: 12),
               Expanded(
                 child: _footerButton(
@@ -225,25 +228,25 @@ class _PhotoGalleryViewerState extends ConsumerState<PhotoGalleryViewer> {
     );
   }
 
-  Widget _footerButton({required AIconData icon, required String label, VoidCallback? onTap, bool busy = false}) {
+  Widget _footerButton({required AIconData icon, required String label, VoidCallback? onTap, bool busy = false, bool primary = false}) {
     const white = Color(0xFFFFFFFF);
     return CommunityButton(
       label: label,
       onTap: onTap,
       enabled: onTap != null,
       child: Opacity(
-        opacity: onTap == null ? 0.5 : 1,
+        opacity: onTap == null ? 0.45 : 1,
+        // v4 pills: solid coral primary, translucent white secondary (height 52, radius 26).
         child: Container(
-          height: 56,
+          height: 52,
           decoration: BoxDecoration(
-            color: const Color(0x80000000),
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: const Color(0x33FFFFFF)),
+            color: primary ? V4.primary : const Color(0x33FFFFFF),
+            borderRadius: BorderRadius.circular(26),
           ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
             busy ? const ALoader(size: 20, color: white) : AIcon(icon, size: 20, color: white),
             const SizedBox(width: 8),
-            Text(label, style: px(14, weight: FontWeight.w500, color: white, height: 1.2)),
+            Text(label, style: V4.t(15, weight: FontWeight.w600, color: white, height: 1.2)),
           ]),
         ),
       ),

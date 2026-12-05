@@ -141,7 +141,7 @@ class PremiumBlurGate extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     if (ref.watch(subscriptionProvider).isPremium && !forceLock) return child;
     final t = context.a;
-    final s = AnacanTokens.of(context).shadcn;
+    final s = _V4S(context);
     final heading = title ?? tr('premiumgate_default_title', 'Bu bölmə Premium-dadır');
     final sigma = (blurPx[blur] ?? 7) / 2;
     // The teaser is a neutral skeleton (`bg-muted` bars), never the real content.
@@ -466,7 +466,7 @@ class _PremiumToolBoundaryState extends ConsumerState<PremiumToolBoundary> {
     // isPremium includes a confirmed offline grant: a failed check never shows the paywall to a payer.
     if (sub.isPremium || _unlocked) return widget.child;
     if (sub.loading && !sub.entitlementReady) {
-      final primary = AnacanTokens.of(context).shadcn.primary;
+      final primary = _V4S(context).primary;
       // `min-h-screen flex items-center justify-center` (the tool area may have unbounded height).
       return SizedBox(
         height: MediaQuery.sizeOf(context).height,
@@ -509,4 +509,31 @@ class _FullScreenLayerState extends State<_FullScreenLayer> {
       child: const SizedBox.shrink(),
     );
   }
+}
+
+
+/// v4 colours under the old shadcn token names (light: the v4 hexes; dark: the dark theme tokens).
+class _V4S {
+  _V4S(this.c);
+  final BuildContext c;
+  Color get primary => c.a.coral;
+  Color get primaryForeground => c.a.onCoral;
+  Color get foreground => c.a.ink;
+  Color get cardForeground => c.a.ink;
+  Color get mutedForeground => AV4.soft2(c);
+  Color get muted => AV4.fieldFill(c, inCard: true);
+  Color get background => c.a.surface;
+  Color get card => c.a.surface;
+  Color get border => c.a.line;
+  Color get input => c.a.line;
+  Color get destructive => c.a.coralText;
+  Color get destructiveForeground => c.a.onCoral;
+  Color get accent => c.a.coralSoft;
+  Color get secondary => c.a.coralSoft;
+  Color get secondaryForeground => c.a.coralText;
+  Color get partner => c.a.lavInk;
+  Color get ring => c.a.coral;
+  Color get popover => c.a.surface;
+  Color get popoverForeground => c.a.ink;
+  Color get accentForeground => c.a.coralText;
 }

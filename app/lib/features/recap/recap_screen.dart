@@ -29,8 +29,8 @@ typedef _Json = Map<String, Object?>;
 
 // One-off literals of RecapScreen.tsx inline styles (the player has its own dark palette).
 const Color _screenBg = Color(0xFF12040C);
-const Color _coral = Color(0xFFFF5A5F);
-const Color _coralInk = Color(0xFFE63E4B);
+const Color _coral = V4.primary; // v4 primary #D93A40
+const Color _coralInk = V4.primaryText; // v4 #C4262E
 const Color _white = Color(0xFFFFFFFF);
 const Color _iconBtnBg = Color.fromRGBO(0, 0, 0, 0.35);
 const Color _bigIconBg = Color.fromRGBO(0, 0, 0, 0.4);
@@ -353,7 +353,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> with SingleTickerProv
                                                 ? rt('recap_unavailable')
                                                 : rt('recap_loading'),
                                         textAlign: TextAlign.center,
-                                        style: const TextStyle(fontWeight: FontWeight.w800),
+                                        style: const TextStyle(fontWeight: FontWeight.w600),
                                       ),
                                     ),
                             ),
@@ -394,7 +394,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> with SingleTickerProv
                                 decoration: BoxDecoration(color: _badgeBg, borderRadius: BorderRadius.circular(999)),
                                 child: Padding(
                                   padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                                  child: Text(rt('recap_preview_badge'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w800)),
+                                  child: Text(rt('recap_preview_badge'), style: const TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
                                 ),
                               ),
                             ),
@@ -458,8 +458,8 @@ class _RecapScreenState extends ConsumerState<RecapScreen> with SingleTickerProv
                                 label: rt('recap_share_image'),
                                 background: canRecord ? null : _coral,
                                 color: canRecord ? _ghostInk : _white,
-                                minHeight: canRecord ? 38 : 46,
-                                fontSize: canRecord ? 13 : 14,
+                                minHeight: canRecord ? 44 : 52,
+                                fontSize: canRecord ? 13 : 15,
                                 onTap: enabled ? () => unawaited(_exportImage()) : null,
                               ),
                             ],
@@ -540,7 +540,7 @@ class _RecapScreenState extends ConsumerState<RecapScreen> with SingleTickerProv
           child: Column(
             mainAxisAlignment: MainAxisAlignment.center,
             children: [
-              Text(fillRecap(rt('recap_rendering'), {'pct': '$pct%'}), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700)),
+              Text(fillRecap(rt('recap_rendering'), {'pct': '$pct%'}), textAlign: TextAlign.center, style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w600)),
               const SizedBox(height: 14),
               LayoutBuilder(builder: (context, c) {
                 final w = math.min(c.maxWidth * 0.7, 320.0);
@@ -601,8 +601,8 @@ class _IconButton extends StatelessWidget {
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
           child: Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             decoration: const BoxDecoration(color: _iconBtnBg, shape: BoxShape.circle),
             alignment: Alignment.center,
             child: AIcon(icon, size: size, color: _white),
@@ -612,7 +612,7 @@ class _IconButton extends StatelessWidget {
 }
 
 class _PillButton extends StatelessWidget {
-  const _PillButton({super.key, this.icon, this.iconSize = 18, required this.label, this.background, required this.color, this.onTap, this.minHeight = 46, this.fontSize = 14});
+  const _PillButton({super.key, this.icon, this.iconSize = 18, required this.label, this.background, required this.color, this.onTap, this.minHeight = 52, this.fontSize = 15});
   final AIconData? icon;
   final double iconSize;
   final String label;
@@ -629,18 +629,22 @@ class _PillButton extends StatelessWidget {
         child: GestureDetector(
           onTap: onTap,
           behavior: HitTestBehavior.opaque,
-          child: Container(
+          // v4 pill: solid fill, no gradient; disabled = same colour at .45.
+          child: Opacity(
+            opacity: onTap == null ? 0.45 : 1,
+            child: Container(
             constraints: BoxConstraints(minHeight: minHeight),
-            padding: const EdgeInsets.symmetric(horizontal: 16),
-            decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(999)),
+            padding: const EdgeInsets.symmetric(horizontal: 18),
+            decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(minHeight / 2)),
             alignment: Alignment.center,
             child: Row(
               mainAxisSize: MainAxisSize.min,
               children: [
                 if (icon != null) ...[AIcon(icon!, size: iconSize, color: color), const SizedBox(width: 8)],
-                Flexible(child: Text(label, style: TextStyle(color: color, fontWeight: FontWeight.w800, fontSize: fontSize))),
+                Flexible(child: Text(label, style: AV4.text(fontSize, weight: FontWeight.w600, color: color, height: 1.2))),
               ],
             ),
+          ),
           ),
         ),
       );

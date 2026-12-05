@@ -13,7 +13,6 @@ import '../../core/i18n/tr.dart';
 import '../../core/offline/connectivity.dart' show onlineStatusProvider;
 import '../../design/design.dart';
 import '../../native/purchases/subscription.dart' show subscriptionProvider, refetchSubscription;
-import '../premium/a_sky.dart';
 import '../settings/ui/settings_ui.dart' show ARingSpinner;
 import 'ai_chat_inputs.dart';
 import 'ai_chat_screen.dart';
@@ -187,11 +186,10 @@ class _Locked extends StatelessWidget {
     ];
     // HTML collapses the whitespace of the source string.
     String collapse(String s) => s.replaceAll(RegExp(r'\s+'), ' ').trim();
-    return ColoredBox(
+    // v4: adaptive page background instead of the old sky decoration.
+    return V4AdaptiveBackground(
       key: const ValueKey('ai-gate-locked'),
-      color: a.bg,
       child: Stack(children: [
-        const Positioned(top: 0, left: 0, right: 0, child: IgnorePointer(child: ASky())),
         SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 32, 20, 112),
           child: Center(

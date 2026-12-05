@@ -19,13 +19,22 @@ const Map<String, ({String file, String name})> companions = {
 typedef CompanionPose = String;
 
 /// `companionSrc(stage, pose)` — also used by home screens and empty states.
-String companionAsset(String stage, CompanionPose pose) => 'assets/images/onboarding/${companions[stage]!.file}-$pose.webp';
+String companionAsset(String stage, CompanionPose pose) =>
+    'assets/images/onboarding/${companions[stage]!.file}-$pose.webp';
 
 /// 'hero' | 'compact' | 'tiny' | 'option'
 enum CompanionSize { hero, compact, tiny, option }
 
 class OnboardingCompanion extends StatelessWidget {
-  const OnboardingCompanion({super.key, required this.stage, this.pose = 'welcome', required this.language, this.size = CompanionSize.hero, this.inFamily = false, this.inSummary = false});
+  const OnboardingCompanion({
+    super.key,
+    required this.stage,
+    this.pose = 'welcome',
+    required this.language,
+    this.size = CompanionSize.hero,
+    this.inFamily = false,
+    this.inSummary = false,
+  });
   final String stage;
   final CompanionPose pose;
   final String language;
@@ -119,7 +128,6 @@ class OnboardingFamily extends StatelessWidget {
   final String language;
   @override
   Widget build(BuildContext context) {
-    final t = OnbStyle.of(context);
     return Padding(
       padding: const EdgeInsets.only(top: 18, bottom: 20),
       child: Row(
@@ -135,7 +143,11 @@ class OnboardingFamily extends StatelessWidget {
                   children: [
                     OnboardingCompanion(stage: stage, language: language, inFamily: true),
                     const SizedBox(height: 9),
-                    Text(lifeStageName(stage, language), textAlign: TextAlign.center, style: TextStyle(fontSize: 10, color: t.muted)),
+                    Text(
+                      lifeStageName(stage, language),
+                      textAlign: TextAlign.center,
+                      style: AV4.text(12, weight: FontWeight.w600, color: OnbStyle.onBgSoft(context)),
+                    ),
                   ],
                 ),
               ),
@@ -149,7 +161,13 @@ class OnboardingFamily extends StatelessWidget {
 
 /// `OnboardingBenefits` (`data-testid="onboarding-benefits"`).
 class OnboardingBenefits extends StatelessWidget {
-  const OnboardingBenefits({super.key, required this.stage, required this.page, required this.language, this.margin = const EdgeInsets.only(top: 12, bottom: 16)});
+  const OnboardingBenefits({
+    super.key,
+    required this.stage,
+    required this.page,
+    required this.language,
+    this.margin = const EdgeInsets.only(top: 12, bottom: 16),
+  });
   final String stage;
   final OnboardingFeaturePage page;
   final String language;
@@ -157,34 +175,42 @@ class OnboardingBenefits extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = OnbStyle.of(context);
+    final a = context.a;
     final short = OnbStyle.short(context);
     final items = onboardingFeatures(stage, page, language);
+    // v4 white card (radius 28) with list rows split by 1px lines and green tint checks.
     return Container(
       key: const ValueKey('onboarding-benefits'),
       margin: margin,
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
-      decoration: BoxDecoration(color: t.bg, border: Border.all(color: t.line), borderRadius: BorderRadius.circular(16)),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 6),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           for (final (i, item) in items.indexed)
             Container(
               key: ValueKey('feature-${item.key}'),
-              constraints: BoxConstraints(minHeight: short ? 34 : 38),
-              padding: EdgeInsets.symmetric(vertical: short ? 5 : 7),
-              decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: t.line))),
+              constraints: BoxConstraints(minHeight: short ? 40 : 46),
+              padding: EdgeInsets.symmetric(vertical: short ? 7 : 10),
+              decoration: BoxDecoration(
+                border: i == 0 ? null : Border(top: BorderSide(color: a.line)),
+              ),
               child: Row(
                 children: [
                   Container(
-                    width: 24,
-                    height: 24,
-                    decoration: BoxDecoration(color: t.surface, shape: BoxShape.circle),
+                    width: 26,
+                    height: 26,
+                    decoration: BoxDecoration(color: a.green1, shape: BoxShape.circle),
                     alignment: Alignment.center,
-                    child: AIcon(AIcons.check, size: 15, strokeWidth: 2.5, color: t.ok),
+                    child: AIcon(AIcons.check, size: 14, strokeWidth: 2.6, color: a.greenInk),
                   ),
-                  const SizedBox(width: 10),
-                  Expanded(child: Text(item.label, style: const TextStyle(fontSize: 13, height: 1.45))),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Text(
+                      item.label,
+                      style: AV4.text(14, weight: FontWeight.w500, height: 1.4, color: a.ink),
+                    ),
+                  ),
                 ],
               ),
             ),

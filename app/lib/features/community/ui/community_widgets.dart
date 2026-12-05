@@ -177,7 +177,7 @@ class _ASkeletonState extends State<ASkeleton> with SingleTickerProviderStateMix
               height: widget.height,
               width: widget.width,
               decoration: BoxDecoration(
-                color: context.tokens.shadcn.muted,
+                color: context.a.surfaceSoft,
                 shape: widget.circle ? BoxShape.circle : BoxShape.rectangle,
                 borderRadius: widget.circle ? null : BorderRadius.circular(widget.radius),
               ),

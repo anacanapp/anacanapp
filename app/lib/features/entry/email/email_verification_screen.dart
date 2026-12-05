@@ -126,43 +126,37 @@ class _EmailVerificationScreenState extends ConsumerState<EmailVerificationScree
     final language = ref.watch(userStoreProvider.select((s) => s.language));
     final t = emailVerificationText(language.isEmpty ? 'az' : language);
     final a = context.a;
-    final pad = MediaQuery.paddingOf(context);
     final invalid = _error != null && _error != 'rate_limited';
     final parts = t['subtitle']!.split('{email}');
     final canConfirm = _busy == null && _code.text.length == 6;
     final canResend = _wait <= 0 && _busy == null;
 
-    return Material(
-      type: MaterialType.transparency,
-      child: AScope(
-        child: ColoredBox(
-          color: a.bg,
-          child: Padding(
-            padding: EdgeInsets.only(top: pad.top),
-            child: Center(
+    return EntryPage(
+      child: Center(
               child: SingleChildScrollView(
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(maxWidth: 440),
                   child: Padding(
-                    padding: const EdgeInsets.symmetric(vertical: 32, horizontal: 20),
+                    padding: const EdgeInsets.symmetric(vertical: 28, horizontal: 20),
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       MotionIn(
                         offset: const Offset(0, 14),
                         child: ACard(
-                          padding: const EdgeInsets.all(24),
+                          padding: const EdgeInsets.fromLTRB(20, 24, 20, 20),
                           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                             Center(
-                              child: Container(
-                                width: 56,
-                                height: 56,
-                                margin: const EdgeInsets.only(bottom: 14),
-                                alignment: Alignment.center,
-                                decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(18)),
-                                child: AIcon(AIcons.mailCheck, size: 26, color: a.peach2),
+                              child: Padding(
+                                padding: const EdgeInsets.only(bottom: 16),
+                                child: EntryIconTile(
+                                    icon: AIcons.mailCheck, tint: a.coralSoft, ink: a.coralText, size: 64, iconSize: 28),
                               ),
                             ),
-                            Text(_done ? t['verified']! : t['title']!,
-                                textAlign: TextAlign.center, style: css(21, FontWeight.w900, color: a.ink)),
+                            Semantics(
+                              header: true,
+                              child: Text(_done ? t['verified']! : t['title']!,
+                                  textAlign: TextAlign.center,
+                                  style: AV4.text(22, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.25)),
+                            ),
                             if (!_done) ...[
                               Padding(
                                 padding: const EdgeInsets.only(top: 8, bottom: 4),
@@ -175,22 +169,22 @@ class _EmailVerificationScreenState extends ConsumerState<EmailVerificationScree
                                     if (parts.length > 1) TextSpan(text: parts[1]),
                                   ]),
                                   textAlign: TextAlign.center,
-                                  style: css(14, FontWeight.w400, color: a.bodyText),
+                                  style: AV4.text(14, color: a.bodyText, height: 1.5),
                                 ),
                               ),
                               Padding(
                                 padding: const EdgeInsets.only(bottom: 18),
                                 child: Text(t['why']!,
-                                    textAlign: TextAlign.center, style: css(12, FontWeight.w400, height: 1.45, color: a.inkSoft)),
+                                    textAlign: TextAlign.center, style: AV4.text(12.5, height: 1.45, color: AV4.soft2(context))),
                               ),
                               Directionality(
                                 textDirection: TextDirection.ltr,
                                 child: Container(
-                                  padding: const EdgeInsets.symmetric(vertical: 12, horizontal: 6),
+                                  padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 6),
                                   decoration: BoxDecoration(
-                                    color: a.surfaceSoft,
-                                    borderRadius: BorderRadius.circular(16),
-                                    border: Border.all(width: 2, color: invalid ? a.peach2 : const Color(0x00000000)),
+                                    color: AV4.fieldFill(context, inCard: true),
+                                    borderRadius: BorderRadius.circular(24),
+                                    border: invalid ? Border.all(width: 1.5, color: a.coral) : Border.all(color: a.line),
                                   ),
                                   child: TextField(
                                     key: const ValueKey('email-code'),
@@ -201,13 +195,14 @@ class _EmailVerificationScreenState extends ConsumerState<EmailVerificationScree
                                     autofillHints: const [AutofillHints.oneTimeCode],
                                     textAlign: TextAlign.center,
                                     inputFormatters: [FilteringTextInputFormatter.digitsOnly, LengthLimitingTextInputFormatter(6)],
-                                    style: css(30, FontWeight.w800, lsPx: 12, color: a.ink, height: 1.2),
-                                    cursorColor: a.ink,
+                                    style: AV4.text(30, weight: FontWeight.w700, color: a.ink, height: 1.2).copyWith(letterSpacing: 12),
+                                    cursorColor: a.coral,
                                     decoration: InputDecoration(
                                       isCollapsed: true,
                                       border: InputBorder.none,
                                       hintText: '••••••',
-                                      hintStyle: css(30, FontWeight.w800, lsPx: 12, color: context.tokens.shadcn.mutedForeground, height: 1.2),
+                                      hintStyle: AV4.text(30, weight: FontWeight.w700, color: AV4.placeholder(context), height: 1.2)
+                                          .copyWith(letterSpacing: 12),
                                       semanticCounterText: t['code_label'],
                                     ),
                                     onChanged: (value) {
@@ -226,27 +221,24 @@ class _EmailVerificationScreenState extends ConsumerState<EmailVerificationScree
                                   child: Text(
                                     _error != null ? (t[_error!] ?? t['send_failed']!) : _notice == 'sent' ? '${t['sent']} ✓' : '',
                                     textAlign: TextAlign.center,
-                                    style: css(13, FontWeight.w600, color: _error != null ? a.alertInk : a.greenInk),
+                                    style: AV4.text(13, weight: FontWeight.w600, color: _error != null ? a.alertInk : a.greenInk),
                                   ),
                                 ),
                               ),
-                              GestureDetector(
-                                key: const ValueKey('email-confirm'),
+                              EntryPrimaryButton(
+                                gestureKey: const ValueKey('email-confirm'),
+                                height: 52,
                                 onTap: canConfirm ? () => _confirm() : null,
-                                child: Opacity(
-                                  opacity: canConfirm ? 1 : 0.6,
-                                  child: Container(
-                                    padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 18),
-                                    decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
-                                    child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-                                      if (_busy == 'confirm') ...[
-                                        const EntryLoader(size: 16, color: Color(0xFFFFFFFF)),
-                                        const SizedBox(width: 6),
-                                      ],
-                                      Text(' ${t['confirm']}', style: context.aText.aCtaBtn),
-                                    ]),
-                                  ),
-                                ),
+                                enabled: canConfirm,
+                                dimmed: !canConfirm,
+                                animate: false,
+                                child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
+                                  if (_busy == 'confirm') ...[
+                                    const EntryLoader(size: 16, color: Color(0xFFFFFFFF)),
+                                    const SizedBox(width: 6),
+                                  ],
+                                  Text(' ${t['confirm']}'),
+                                ]),
                               ),
                               GestureDetector(
                                 key: const ValueKey('email-resend'),
@@ -257,18 +249,19 @@ class _EmailVerificationScreenState extends ConsumerState<EmailVerificationScree
                                   padding: const EdgeInsets.all(12),
                                   alignment: Alignment.center,
                                   child: _busy == 'send'
-                                      ? EntryLoader(size: 15, color: a.peach2)
+                                      ? EntryLoader(size: 15, color: a.coral)
                                       : Text(
                                           _wait > 0 ? t['resend_in']!.replaceFirst('{s}', '$_wait') : t['resend']!,
                                           textAlign: TextAlign.center,
-                                          style: css(14, FontWeight.w700, color: _wait > 0 ? a.inkFaint : a.peach2),
+                                          style: AV4.text(14,
+                                              weight: FontWeight.w600, color: _wait > 0 ? AV4.placeholder(context) : a.coralText),
                                         ),
                                 ),
                               ),
                               Padding(
                                 padding: const EdgeInsets.only(top: 4),
                                 child: Text(t['spam_hint']!,
-                                    textAlign: TextAlign.center, style: css(12, FontWeight.w400, height: 1.45, color: a.inkSoft)),
+                                    textAlign: TextAlign.center, style: AV4.text(12, height: 1.45, color: AV4.soft2(context))),
                               ),
                             ],
                           ]),
@@ -282,8 +275,8 @@ class _EmailVerificationScreenState extends ConsumerState<EmailVerificationScree
                             padding: const EdgeInsets.only(top: 18),
                             child: Text(t['wrong_email']!,
                                 textAlign: TextAlign.center,
-                                style: css(13, FontWeight.w600, color: a.inkSoft)
-                                    .copyWith(decoration: TextDecoration.underline, decorationColor: a.inkSoft)),
+                                style: AV4.text(13, weight: FontWeight.w600, color: a.onBgSoft, height: 1.5)
+                                    .copyWith(decoration: TextDecoration.underline, decorationColor: a.onBgSoft)),
                           ),
                         ),
                     ]),
@@ -291,9 +284,6 @@ class _EmailVerificationScreenState extends ConsumerState<EmailVerificationScree
                 ),
               ),
             ),
-          ),
-        ),
-      ),
     );
   }
 }

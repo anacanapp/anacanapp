@@ -70,11 +70,12 @@ class RedFlagBanner extends ConsumerWidget {
           child: PressScale(
             scale: 0.98,
             child: Container(
-              padding: const EdgeInsets.all(14),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              // v4 alert row: coral tint, radius 24, no border; urgent gets the coral shadow.
               decoration: BoxDecoration(
-                gradient: t.alertBg,
-                borderRadius: BorderRadius.circular(t.radiusMd),
-                border: Border.all(color: const Color(0x59B1275B), width: 1.5), // RedFlagBanner.tsx literal
+                color: t.coralSoft,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: urgent ? V4.heroShadow : V4.cardShadow,
               ),
               child: Row(
                 children: [
@@ -82,8 +83,8 @@ class RedFlagBanner extends ConsumerWidget {
                     width: 44,
                     height: 44,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(shape: BoxShape.circle, color: urgent ? t.pinkInk : t.chipOverlay),
-                    child: AIcon(AIcons.heartPulse, size: 19, color: urgent ? const Color(0xFFFFFFFF) : t.alertInk),
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: urgent ? t.coral : t.surface),
+                    child: AIcon(AIcons.heartPulse, size: 20, color: urgent ? t.onCoral : t.coralText),
                   ),
                   const SizedBox(width: 12),
                   Expanded(
@@ -93,7 +94,7 @@ class RedFlagBanner extends ConsumerWidget {
                       children: [
                         Text(
                           '${urgent ? tr('rfb_urgent_title', 'Təzyiq təhlükəli səviyyədədir!') : tr('rfb_warning_title', 'Təzyiqiniz yüksəkdir')} (${n(sys)}/${n(dia)})',
-                          style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w800, color: t.alertInk, height: 1.5),
+                          style: AV4.text(14.5, weight: FontWeight.w600, color: t.accentInk, height: 1.4),
                         ),
                         Padding(
                           padding: const EdgeInsets.only(top: 1),
@@ -101,14 +102,14 @@ class RedFlagBanner extends ConsumerWidget {
                             urgent
                                 ? tr('rfb_urgent_sub', 'Dərhal həkimə müraciət edin — ətraflı üçün toxunun')
                                 : tr('rfb_warning_sub', 'Preeklampsiya riski — bu gün həkiminizlə danışın'),
-                            style: TextStyle(fontSize: 11.5, color: t.alertSoft, height: 1.5),
+                            style: AV4.text(12.5, color: AV4.soft2(context), height: 1.45),
                           ),
                         ),
                       ],
                     ),
                   ),
                   const SizedBox(width: 12),
-                  AIcon(AIcons.chevronRight, size: 16, color: t.alertInk, mirrorInRtl: true),
+                  AIcon(AIcons.chevronRight, size: 18, color: t.coralText, mirrorInRtl: true),
                 ],
               ),
             ),

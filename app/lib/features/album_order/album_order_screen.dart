@@ -15,7 +15,7 @@ import '../../core/i18n/tr.dart';
 import '../../design/design.dart';
 import '../../services/native/media_natives.dart' show pickAlbumProof;
 import '../../services/native/mobile_host.dart' show isMobileHost;
-import '../settings/ui/settings_ui.dart' show AIconBtn, ALoader, ShadInput, px, toasts;
+import '../settings/ui/settings_ui.dart' show ALoader, ShadInput, toasts;
 import 'album_order_backend.dart';
 import 'coupon_input.dart';
 import 'coupons.dart';
@@ -152,25 +152,25 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
     }
   }
 
-  TextStyle _label(BuildContext context) => px(11.5, weight: FontWeight.w600, color: context.a.inkSoft);
-  TextStyle _sectionTitle(BuildContext context) => px(13.5, weight: FontWeight.w700, color: context.a.ink);
+  TextStyle _label(BuildContext context) => AV4.text(14, weight: FontWeight.w500, color: context.a.ink);
+  TextStyle _sectionTitle(BuildContext context) => AV4.text(17, weight: FontWeight.w600, ls: -0.01, color: context.a.ink);
 
   Widget _field(BuildContext context, String label, TextEditingController c, {String? placeholder, bool multiline = false, Key? key, TextInputType? keyboard}) {
     final a = context.a;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(label, style: _label(context)),
-      const SizedBox(height: 4),
+      const SizedBox(height: 8),
       ShadInput(
         fieldKey: key,
         controller: c,
         placeholder: placeholder,
         onChanged: (_) => setState(() {}),
-        height: 44,
-        radius: 12,
+        height: 52,
+        radius: 22,
         maxLines: multiline ? null : 1,
         keyboardType: keyboard,
-        background: a.surface,
-        borderColor: a.lineStrong,
+        background: AV4.fieldFill(context, inCard: true),
+        borderColor: a.line,
         textColor: a.ink,
         style: multiline ? const TextStyle(fontSize: 14, height: 20 / 14) : null,
       ),
@@ -182,8 +182,14 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
     return ACard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(children: [
-          AIcon(icon, size: 15, color: a.accentInk),
-          const SizedBox(width: 8),
+          Container(
+            width: 36,
+            height: 36,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(12)),
+            child: AIcon(icon, size: 18, color: a.coralText),
+          ),
+          const SizedBox(width: 10),
           Expanded(child: Text(title, style: _sectionTitle(context))),
         ]),
         for (final c in children) ...[SizedBox(height: gap), c],
@@ -202,23 +208,23 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
 
     final form = <Widget>[
       Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusMd), boxShadow: a.cardShadow, border: Border.all(color: a.peach1, width: 1.5)),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(info.emoji, style: const TextStyle(fontSize: 30, height: 36 / 30)),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(info.title, style: px(13.5, weight: FontWeight.w800, color: a.ink))),
-              Text(info.description, style: px(11.5, color: a.inkSoft, height: 1.625)),
+              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(info.title, style: AV4.text(17, weight: FontWeight.w600, color: a.ink))),
+              Text(info.description, style: AV4.text(13, color: AV4.soft2(context), height: 1.5)),
               Padding(
                 padding: const EdgeInsets.only(top: 8),
                 child: Wrap(spacing: 6, runSpacing: 6, children: [
                   for (final f in info.features)
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
-                      decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
-                      child: Text('✓ $f', style: px(10, weight: FontWeight.w600, color: a.accentInk)),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                      decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
+                      child: Text('✓ $f', style: AV4.text(11.5, weight: FontWeight.w600, color: a.coralText)),
                     ),
                 ]),
               ),
@@ -227,16 +233,17 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
         ]),
       ),
       Container(
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(color: a.disclaimerBg, borderRadius: BorderRadius.circular(14), border: Border.all(color: a.disclaimerBorder)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        // v4 info row: translucent white, radius 24.
+        decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.info, size: 15, color: a.disclaimerStrong)),
+          Padding(padding: const EdgeInsets.only(top: 1), child: AIcon(AIcons.info, size: 16, color: a.coralText)),
           const SizedBox(width: 8),
           Expanded(
             child: Text(
               tr('albumorderscreen_qiymet_albom_novu_ve_sehife_sa_1b53a3',
                   'Qiymət albom növü və səhifə sayına görə dəyişir. Sifarişdən sonra sizinlə əlaqə saxlanılacaq və dəqiq qiymət bildiriləcək.'),
-              style: px(11, color: a.disclaimerInk, height: 1.625),
+              style: AV4.text(12.5, color: AV4.soft2(context), height: 1.5),
             ),
           ),
         ]),
@@ -255,9 +262,9 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
           fieldKey: const ValueKey('album-notes'),
           controller: _notes,
           maxLines: null,
-          radius: 12,
-          background: a.surface,
-          borderColor: a.lineStrong,
+          radius: 22,
+          background: AV4.fieldFill(context, inCard: true),
+          borderColor: a.line,
           textColor: a.ink,
           style: const TextStyle(fontSize: 14, height: 20 / 14),
           placeholder: tr('albumorderscreen_xususi_istekler_mesaj_ve_s_isteye_bagli_ba89dd', 'Xüsusi istəklər, mesaj və s. (istəyə bağlı)'),
@@ -279,21 +286,21 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
         ),
       ]),
       Container(
-        padding: const EdgeInsets.all(13),
-        decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(color: a.blue1, borderRadius: BorderRadius.circular(24)),
         child: Row(children: [
           Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(12)),
-            child: AIcon(AIcons.package, size: 19, color: a.blueInk),
+            decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(14)),
+            child: AIcon(AIcons.package, size: 20, color: a.blueInk),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('albumorderscreen_catdirilma_e955cf', 'Çatdırılma'), style: px(13, weight: FontWeight.w700, color: a.blueInk)),
-              Text(tr('albumorderscreen_baki_daxili_pulsuz_catdirilma_regionlar__2851a6', 'Bakı daxili pulsuz çatdırılma. Regionlar üçün əlavə haqqı bildiriləcək.'), style: px(11, color: a.blueInk)),
+              Text(tr('albumorderscreen_catdirilma_e955cf', 'Çatdırılma'), style: AV4.text(14, weight: FontWeight.w600, color: a.blueInk)),
+              Text(tr('albumorderscreen_baki_daxili_pulsuz_catdirilma_regionlar__2851a6', 'Bakı daxili pulsuz çatdırılma. Regionlar üçün əlavə haqqı bildiriləcək.'), style: AV4.text(12.5, color: a.blueInk, height: 1.4)),
             ]),
           ),
         ]),
@@ -308,14 +315,13 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
         ]),
       ),
     );
-    return ColoredBox(
-      color: a.bg,
+    return V4AdaptiveBackground(
       child: LayoutBuilder(builder: (context, c) {
         if (!c.hasBoundedHeight) {
           // Inside the Tools tab (a box in the shell's scroll view): the page flows and the submit bar closes it.
           return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             _header(context),
-            Padding(padding: const EdgeInsets.fromLTRB(16, 16, 16, 16), child: formColumn),
+            Padding(padding: const EdgeInsets.fromLTRB(20, 4, 20, 16), child: formColumn),
             _bottomBar(context, canSubmit, 0),
           ]);
         }
@@ -326,7 +332,7 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
               Expanded(
                 child: SingleChildScrollView(
                   key: const ValueKey('album-order-scroll'),
-                  padding: EdgeInsets.fromLTRB(16, 16, 16, 112 + bottom),
+                  padding: EdgeInsets.fromLTRB(20, 4, 20, 112 + bottom),
                   child: formColumn,
                 ),
               ),
@@ -339,26 +345,13 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
   }
 
   Widget _header(BuildContext context) {
-    final a = context.a;
-    return ClipRect(
-      child: BackdropFilter(
-        filter: ImageFilter.blur(sigmaX: 18, sigmaY: 18),
-        child: Container(
-          decoration: BoxDecoration(color: a.navBg, border: Border(bottom: BorderSide(color: a.line))),
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-          child: Row(children: [
-            AIconBtn(onTap: widget.onBack, tapScale: 0.95, semanticLabel: tr('common_geri', 'Geri'), icon: const AIcon(AIcons.arrowLeft, size: 16, mirrorInRtl: true)),
-            const SizedBox(width: 12),
-            AIcon(AIcons.shoppingBag, size: 18, color: a.accentInk),
-            const SizedBox(width: 8),
-            Expanded(
-              child: Semantics(
-                header: true,
-                child: Text(tr('albumorderscreen_fiziki_albom_sifarisi_c27c8a', 'Fiziki Albom Sifarişi'), style: px(16, weight: FontWeight.w800, color: a.ink, ls: -0.01)),
-              ),
-            ),
-          ]),
-        ),
+    // v4 pushed-page header: 46px white round back button + 22px title.
+    return Padding(
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      child: V4TopBar(
+        onBack: widget.onBack,
+        backLabel: tr('common_geri', 'Geri'),
+        title: tr('albumorderscreen_fiziki_albom_sifarisi_c27c8a', 'Fiziki Albom Sifarişi'),
       ),
     );
   }
@@ -375,19 +368,19 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
         onTap: () => setState(() => _paymentMethod = m.methodKey),
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          padding: const EdgeInsets.all(13),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(
-            color: on ? a.peach1 : a.surfaceSoft,
-            borderRadius: BorderRadius.circular(16),
-            border: Border.all(color: on ? a.peach2 : const Color(0x00000000), width: 2),
+            color: on ? a.coralSoft : AV4.fieldFill(context, inCard: true),
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: on ? a.coral : a.line, width: 1.5),
           ),
           child: Row(children: [
-            AIcon(AIcons.dynamic(m.icon, fallback: AIcons.creditCard), size: 19, color: a.accentInk),
+            AIcon(AIcons.dynamic(m.icon, fallback: AIcons.creditCard), size: 20, color: a.coralText),
             const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(m.label, style: px(13, weight: FontWeight.w600, color: on ? a.accentInk : a.ink)),
-                if (m.description != null) Text(m.description!, style: px(11, color: a.inkSoft)),
+                Text(m.label, style: AV4.text(14.5, weight: FontWeight.w600, color: on ? a.coralText : a.ink)),
+                if (m.description != null) Text(m.description!, style: AV4.text(12.5, color: AV4.soft2(context))),
               ]),
             ),
             if (on)
@@ -395,7 +388,7 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
                 width: 20,
                 height: 20,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.peach2, shape: BoxShape.circle),
+                decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
                 child: const AIcon(AIcons.check, size: 12, color: Color(0xFFFFFFFF), strokeWidth: 3),
               ),
           ]),
@@ -418,23 +411,23 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
           if (mounted) setState(() => _proof = file);
         },
         child: CustomPaint(
-          painter: _DashedBorder(color: a.lineStrong, radius: 16, width: 2),
+          painter: _DashedBorder(color: a.lineStrong, radius: 24, width: 1.5),
           child: Container(
-            padding: const EdgeInsets.all(13),
-            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(16)),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24)),
             child: Row(children: [
               Container(
-                width: 40,
-                height: 40,
+                width: 44,
+                height: 44,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(12)),
-                child: AIcon(AIcons.upload, size: 16, color: a.accentInk),
+                decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(14)),
+                child: AIcon(AIcons.upload, size: 18, color: a.coralText),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(proof?.name ?? tr('albumorderscreen_fayl_secin_6b7641', 'Fayl seçin'), maxLines: 1, overflow: TextOverflow.ellipsis, style: px(13, weight: FontWeight.w600, color: a.ink)),
-                  Text(tr('albumorderscreen_jpg_png_ve_ya_pdf_db04d6', 'JPG, PNG və ya PDF'), style: px(10, color: a.inkSoft)),
+                  Text(proof?.name ?? tr('albumorderscreen_fayl_secin_6b7641', 'Fayl seçin'), maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(14.5, weight: FontWeight.w600, color: a.ink)),
+                  Text(tr('albumorderscreen_jpg_png_ve_ya_pdf_db04d6', 'JPG, PNG və ya PDF'), style: AV4.text(12, color: AV4.soft2(context))),
                 ]),
               ),
               if (proof != null)
@@ -458,8 +451,9 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
       child: BackdropFilter(
         filter: ImageFilter.blur(sigmaX: 14, sigmaY: 14),
         child: Container(
-          padding: EdgeInsets.fromLTRB(16, 16, 16, 16 + bottom),
-          decoration: BoxDecoration(color: a.navBg, border: Border(top: BorderSide(color: a.line))),
+          padding: EdgeInsets.fromLTRB(20, 12, 20, 16 + bottom),
+          // v4: soft page-coloured fade behind the floating action, no hard top line.
+          decoration: BoxDecoration(color: a.bg.withValues(alpha: 0.85)),
           child: Center(
             child: ConstrainedBox(
               constraints: const BoxConstraints(maxWidth: 448),
@@ -470,20 +464,16 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
                   key: const ValueKey('album-submit'),
                   onTap: canSubmit ? _submit : null,
                   child: Opacity(
-                    opacity: canSubmit ? 1 : 0.5,
+                    opacity: canSubmit ? 1 : 0.45,
                     child: Container(
-                      height: 48,
-                      decoration: BoxDecoration(
-                        color: a.peach2,
-                        borderRadius: BorderRadius.circular(999),
-                        // 0 14px 28px -12px rgba(217, 108, 74, 0.55) (AlbumOrderScreen.tsx submit button)
-                        boxShadow: const [BoxShadow(color: Color(0x8CD96C4A), offset: Offset(0, 14), blurRadius: 28, spreadRadius: -12)],
-                      ),
+                      height: 60,
+                      // v4 main bottom action: solid coral pill, coral shadow.
+                      decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(30), boxShadow: canSubmit ? a.coralShadow : null),
                       child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                         if (_submitting) ...[const ALoader(size: 20, color: Color(0xFFFFFFFF)), const SizedBox(width: 8)],
                         Text(
                           _submitting ? tr('albumorderscreen_gonderilir_1d548c', 'Göndərilir...') : tr('albumorderscreen_sifarisi_gonder_41d5a1', 'Sifarişi Göndər'),
-                          style: px(16, weight: FontWeight.w700, color: const Color(0xFFFFFFFF)),
+                          style: AV4.text(16, weight: FontWeight.w600, color: const Color(0xFFFFFFFF)),
                         ),
                       ]),
                     ),
@@ -509,8 +499,7 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
   }
 
   Widget _successBody(BuildContext context, ATokens a) {
-    return ColoredBox(
-      color: a.bg,
+    return V4AdaptiveBackground(
       child: Center(
         child: SingleChildScrollView(
           padding: const EdgeInsets.all(24),
@@ -529,22 +518,22 @@ class _AlbumOrderScreenState extends ConsumerState<AlbumOrderScreen> {
               ),
             ),
             const SizedBox(height: 16),
-            Text(tr('albumorderscreen_sifarisiniz_qebul_edildi_8a131d', 'Sifarişiniz qəbul edildi! 🎉'), textAlign: TextAlign.center, style: px(19, weight: FontWeight.w800, color: a.ink)),
+            Text(tr('albumorderscreen_sifarisiniz_qebul_edildi_8a131d', 'Sifarişiniz qəbul edildi! 🎉'), textAlign: TextAlign.center, style: AV4.text(22, weight: FontWeight.w600, ls: -0.01, color: a.ink)),
             const SizedBox(height: 8),
-            Text(tr('albumorderscreen_sifaris_nomreniz_tezlikle_gonderilecek_9398b5', 'Sifariş nömrəniz tezliklə göndəriləcək.'), textAlign: TextAlign.center, style: px(13, color: a.inkSoft)),
+            Text(tr('albumorderscreen_sifaris_nomreniz_tezlikle_gonderilecek_9398b5', 'Sifariş nömrəniz tezliklə göndəriləcək.'), textAlign: TextAlign.center, style: AV4.text(14, color: AV4.soft2(context))),
             const SizedBox(height: 4),
             Text(tr('albumorderscreen_elaqe_saxlanilacaq_ve_qiymet_barede_melu_0b90e4', 'Əlaqə saxlanılacaq və qiymət barədə məlumat veriləcək.'),
-                textAlign: TextAlign.center, style: px(11.5, color: a.inkFaint)),
+                textAlign: TextAlign.center, style: AV4.text(12.5, color: AV4.placeholder(context))),
             const SizedBox(height: 24),
             GestureDetector(
               key: const ValueKey('album-success-back'),
               onTap: widget.onBack,
               child: Container(
-                height: 40,
-                padding: const EdgeInsets.symmetric(horizontal: 32),
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 36),
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
-                child: Text(tr('albumorderscreen_geri_qayit_ff66c2', 'Geri qayıt'), style: px(14, weight: FontWeight.w500, color: const Color(0xFFFFFFFF))),
+                decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
+                child: Text(tr('albumorderscreen_geri_qayit_ff66c2', 'Geri qayıt'), style: AV4.text(15, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
               ),
             ),
           ]),

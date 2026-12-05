@@ -402,32 +402,46 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
       ]);
 
   Widget _option({required Key key, required bool pressed, required bool disabled, required VoidCallback onTap, Widget? leading, required String label, String? sub, bool check = false}) {
-    final o = OnbStyle.of(context);
-    final fg = pressed ? o.surface : o.ink;
-    Widget body = Container(
+    final a = context.a;
+    // v4 option card: white, radius 24, card shadow. Selected = 1.5px coral border + coral tint, coral check.
+    Widget body = AnimatedContainer(
+      duration: animationsDisabled(context) ? Duration.zero : const Duration(milliseconds: 160),
       constraints: const BoxConstraints(minHeight: 64),
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      padding: EdgeInsets.symmetric(horizontal: 16, vertical: leading != null ? 10 : 14),
       decoration: BoxDecoration(
-        color: pressed ? o.ink : o.surface,
-        border: Border.all(color: pressed ? o.ink : o.line, width: 1.5),
-        borderRadius: BorderRadius.circular(17),
+        color: pressed ? a.coralSoft : a.surface,
+        border: Border.all(color: pressed ? a.coral : const Color(0x00000000), width: 1.5),
+        borderRadius: BorderRadius.circular(24),
+        boxShadow: V4.cardShadow,
       ),
       child: Row(children: [
         if (leading != null) ...[leading, const SizedBox(width: 12)],
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Text(label, style: TextStyle(fontWeight: FontWeight.w700, color: fg)),
+            Text(label, style: AV4.text(15, weight: FontWeight.w600, height: 1.35, color: pressed ? a.coralText : a.ink)),
             if (sub != null)
               Padding(
                 padding: const EdgeInsets.only(top: 3),
-                child: Text(sub, style: TextStyle(fontSize: 12, height: 1.65, fontWeight: FontWeight.w400, color: pressed ? fg : o.muted)),
+                child: Text(sub, style: AV4.text(12.5, weight: FontWeight.w500, height: 1.45, color: AV4.soft2(context))),
               ),
           ]),
         ),
-        if (check) ...[const SizedBox(width: 12), AIcon(AIcons.check, size: 19, color: fg)],
+        const SizedBox(width: 12),
+        // Radio-style mark: coral disc with a white tick when selected, an empty ring otherwise.
+        Container(
+          width: 24,
+          height: 24,
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            shape: BoxShape.circle,
+            color: check ? a.coral : null,
+            border: check ? null : Border.all(color: a.lineStrong, width: 1.5),
+          ),
+          child: check ? AIcon(AIcons.check, size: 13, strokeWidth: 3, color: a.onCoral) : null,
+        ),
       ]),
     );
-    if (disabled) body = Opacity(opacity: 0.5, child: body);
+    if (disabled) body = Opacity(opacity: 0.45, child: body);
     return Semantics(
       key: key,
       button: true,
@@ -461,7 +475,7 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
             ? const ['sleep', 'feeding', 'milestones']
             : const ['track', 'symptoms', 'health'];
     final stageTitle = draft.stage != null ? t('stage_${draft.stage}') : '';
-    final o = OnbStyle.of(context);
+    final a = context.a;
 
     late Widget content;
     Widget? footer = OnboardingButton(label: t('next'), onPressed: _next, busy: _busy);
@@ -521,28 +535,31 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
                 padding: const EdgeInsets.only(bottom: 10),
                 child: Text(t('welcome_eyebrow').toUpperCase(),
                     textAlign: TextAlign.center,
-                    style: TextStyle(fontSize: 10, letterSpacing: em(0.11, 10), height: 1.7, color: o.muted, fontWeight: FontWeight.w700)),
+                    style: AV4.text(11, weight: FontWeight.w600, ls: 0.08, height: 1.5, color: a.coralText)),
               ),
               DefaultTextStyle.merge(textAlign: TextAlign.center, child: OnbTitle(t('welcome_title'), subtitle: t('welcome_sub'))),
             ]),
             Padding(
               padding: const EdgeInsets.symmetric(vertical: 20),
-              child: Row(children: [
+              child: IntrinsicHeight(
+                child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 for (final (i, (icon, key)) in const [(AIcons.calendarDays, 'feature_tracking'), (AIcons.layoutGrid, 'feature_tools'), (AIcons.heartHandshake, 'feature_community')].indexed) ...[
                   if (i > 0) const SizedBox(width: 8),
                   Expanded(
+                    // v4 small white card with a coral tint icon tile.
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 14),
-                      decoration: BoxDecoration(color: o.bg, borderRadius: BorderRadius.circular(14)),
+                      padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 14),
+                      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
                       child: Column(children: [
-                        AIcon(icon, size: 22, color: o.ink),
+                        V4IconTile(tint: a.coralSoft, ink: a.coralText, size: 40, radius: 13, child: AIcon(icon, size: 20, strokeWidth: 1.7, color: a.coralText)),
                         const SizedBox(height: 8),
-                        Text(t(key), textAlign: TextAlign.center, style: const TextStyle(fontSize: 11)),
+                        Text(t(key), textAlign: TextAlign.center, style: AV4.text(12, weight: FontWeight.w600, height: 1.3, color: a.ink)),
                       ]),
                     ),
                   ),
                 ],
               ]),
+              ),
             ),
             OnbNote(t('own_pace')),
           ]);
@@ -662,9 +679,14 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
                   width: 106,
                   height: 106,
                   child: Stack(alignment: Alignment.center, children: [
-                    CustomPaint(size: const Size(106, 106), painter: _RingPainter(_progress / 100, o.line, o.accent)),
+                    Container(
+                      width: 106,
+                      height: 106,
+                      decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: V4.cardShadow),
+                    ),
+                    CustomPaint(size: const Size(106, 106), painter: _RingPainter(_progress / 100, AV4.dark(context) ? a.line : V4.track, a.coral)),
                     Text('${onboardingNumber(language, _progress)}%',
-                        style: const TextStyle(fontSize: 19, fontWeight: FontWeight.w700, fontFeatures: [FontFeature.tabularFigures()])),
+                        style: AV4.text(22, weight: FontWeight.w700, ls: -0.02, color: a.ink).copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
                   ]),
                 ),
               ),
@@ -786,11 +808,12 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
       );
 
   Widget _chip(String text) {
-    final o = OnbStyle.of(context);
+    final a = context.a;
+    // v4 status pill: white, radius 999, coral text 12px w600.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: o.bg, border: Border.all(color: o.line), borderRadius: BorderRadius.circular(999)),
-      child: Text(text, style: const TextStyle(fontSize: 11)),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), boxShadow: V4.cardShadow),
+      child: Text(text, style: AV4.text(12, weight: FontWeight.w600, height: 1.2, color: a.coralText)),
     );
   }
 }

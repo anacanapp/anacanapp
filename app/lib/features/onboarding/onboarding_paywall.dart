@@ -195,7 +195,7 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
       }
     });
 
-    final o = OnbStyle.of(context);
+    final a = context.a;
     final ext = ref.watch(paywallExtensionsProvider);
 
     Widget prices(StorePlan value) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -207,67 +207,103 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
       final pressed = _plan == kind;
       final off = busy || value == null || waiting;
       final discount = value != null && value.price < value.renewalPrice;
-      Widget body = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
+      final soft = AV4.soft2(context);
+      // v4 plan card (as the Premium modal): white, radius 24, card shadow; selected = 2px coral ring + coral radio.
+      Widget body = AnimatedContainer(
+        duration: animationsDisabled(context) ? Duration.zero : const Duration(milliseconds: 200),
+        curve: ACurves.cssEase,
+        padding: const EdgeInsets.fromLTRB(16, 16, 16, 14),
         decoration: BoxDecoration(
-          color: pressed ? o.bg : null,
-          border: Border.all(color: pressed ? o.ink : o.line, width: 2),
-          borderRadius: BorderRadius.circular(14),
+          color: a.surface,
+          border: Border.all(color: pressed ? a.coral : const Color(0x00000000), width: 2),
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: V4.cardShadow,
         ),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.start,
-          children: [
-            if (kind == widget.initialPlan)
-              Container(
-                margin: const EdgeInsets.only(bottom: 6),
-                padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 3),
-                decoration: BoxDecoration(color: o.ink, borderRadius: BorderRadius.circular(15)),
-                child: Text(t('recommended'), style: TextStyle(fontSize: 10, height: 1.4, color: o.surface)),
-              ),
-            DefaultTextStyle.merge(
-              style: const TextStyle(fontWeight: FontWeight.w800, height: 1.4),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(t(kind)),
-                const SizedBox(height: 4),
-                if (discount)
-                  Opacity(
-                    opacity: 0.7,
-                    child: Text(t('per_year', {'price': value.renewalPriceString}),
-                        style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w400, decoration: TextDecoration.lineThrough)),
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 22,
+            height: 22,
+            margin: const EdgeInsets.only(top: 1),
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              shape: BoxShape.circle,
+              color: pressed ? a.coral : null,
+              border: pressed ? null : Border.all(color: a.lineStrong, width: 2),
+            ),
+            child: pressed ? AIcon(AIcons.check, size: 12, strokeWidth: 3.5, color: a.onCoral) : null,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            flex: 3,
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(t(kind), style: AV4.text(15, weight: FontWeight.w600, height: 1.3, color: a.ink)),
+              if (discount)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(value.introUncertain == true ? _uncertain(value) : t('first_year', {'price': value.priceString}),
+                      style: AV4.text(12, weight: FontWeight.w500, height: 1.4, color: soft)),
+                ),
+              if (value != null)
+                Padding(
+                  padding: const EdgeInsets.only(top: 3),
+                  child: Text(
+                    kind == 'yearly'
+                        ? t('equivalent_month', {'price': formatCurrency(widget.language, value.price / 12, value.currency)})
+                        : t('flexible_plan'),
+                    style: AV4.text(12, weight: FontWeight.w500, height: 1.4, color: soft),
                   ),
-                Text(value != null ? t(kind == 'yearly' ? 'per_year' : 'per_month', {'price': value.priceString}) : t('price_unavailable')),
+                ),
+            ]),
+          ),
+          const SizedBox(width: 10),
+          Flexible(
+            flex: 2,
+            child: Align(
+              alignment: AlignmentDirectional.topEnd,
+              child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
+                if (discount)
+                  Text(t('per_year', {'price': value.renewalPriceString}),
+                      textAlign: TextAlign.end,
+                      style: AV4.text(12, weight: FontWeight.w500, color: a.inkSoft).copyWith(decoration: TextDecoration.lineThrough)),
+                Text(
+                  value != null ? t(kind == 'yearly' ? 'per_year' : 'per_month', {'price': value.priceString}) : t('price_unavailable'),
+                  textAlign: TextAlign.end,
+                  style: AV4.text(17, weight: FontWeight.w600, ls: -0.02, height: 1.3, color: a.ink),
+                ),
               ]),
             ),
-            if (discount)
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: Text(value.introUncertain == true ? _uncertain(value) : t('first_year', {'price': value.priceString}),
-                    style: TextStyle(fontSize: 11, height: 1.5, color: o.muted)),
-              ),
-            if (value != null)
-              Padding(
-                padding: const EdgeInsets.only(top: 5),
-                child: Text(
-                  kind == 'yearly'
-                      ? t('equivalent_month', {'price': formatCurrency(widget.language, value.price / 12, value.currency)})
-                      : t('flexible_plan'),
-                  style: TextStyle(fontSize: 11, height: 1.5, color: o.muted),
-                ),
-              ),
-          ],
-        ),
+          ),
+        ]),
       );
-      if (off) body = Opacity(opacity: 0.5, child: body);
+      if (off) body = Opacity(opacity: 0.45, child: body);
       return Semantics(
         key: ValueKey('plan-$kind'),
         button: true,
         toggled: pressed,
         enabled: !off,
-        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: off ? null : () => _setPlan(kind), child: body),
+        child: GestureDetector(
+          behavior: HitTestBehavior.opaque,
+          onTap: off ? null : () => _setPlan(kind),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 10),
+            child: Stack(clipBehavior: Clip.none, children: [
+              body,
+              if (kind == widget.initialPlan)
+                PositionedDirectional(
+                  top: -10,
+                  end: 16,
+                  child: Container(
+                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 3),
+                    decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
+                    child: Text(t('recommended'), style: AV4.text(11, weight: FontWeight.w600, ls: 0.04, height: 1.4, color: a.onCoral)),
+                  ),
+                ),
+            ]),
+          ),
+        ),
       );
     }
 
-    final narrowPlans = MediaQuery.sizeOf(context).width <= 359;
     Widget status;
     if (waiting) {
       status = OnbFeedback(t('purchase_pending'), compact: true);
@@ -276,33 +312,30 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
     } else if (iap.isLoading) {
       status = OnbNote(t('loading_prices'));
     } else if (widget.mode == 'offer' && monthly != null) {
+      // v4 offer card: white radius 28 with a coral ring, a coral tint coffee tile and the big price.
       status = Container(
         margin: const EdgeInsets.symmetric(vertical: 12),
-        padding: const EdgeInsets.all(14),
-        decoration: BoxDecoration(color: o.bg, border: Border.all(color: o.line, width: 1.5), borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.all(18),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), border: Border.all(color: a.coral, width: 2), boxShadow: V4.cardShadow),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          AIcon(AIcons.coffee, size: 28, color: o.accent),
-          const SizedBox(width: 12),
+          V4IconTile(tint: a.coralSoft, ink: a.coralText, size: 52, radius: 16, child: AIcon(AIcons.coffee, size: 26, strokeWidth: 1.8, color: a.coralText)),
+          const SizedBox(width: 14),
           Flexible(
             child: Text(
               t('per_month', {'price': monthly.priceString}),
               key: const ValueKey('onb-offer-price'),
-              style: TextStyle(fontSize: (MediaQuery.sizeOf(context).width * 0.07).clamp(26.0, 32.0), height: 1.25, fontWeight: FontWeight.w800),
+              style: AV4.text((MediaQuery.sizeOf(context).width * 0.07).clamp(26.0, 30.0), weight: FontWeight.w700, ls: -0.02, height: 1.25, color: a.ink),
             ),
           ),
         ]),
       );
     } else if (widget.mode == 'paywall') {
-      final cards = [card('yearly', yearly), card('monthly', monthly)];
-      status = narrowPlans
-          ? Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [cards[0], const SizedBox(height: 8), cards[1]])
-          : IntrinsicHeight(
-              child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                Expanded(child: cards[0]),
-                const SizedBox(width: 8),
-                Expanded(child: cards[1]),
-              ]),
-            );
+      // Stacked full-width plan rows, as in the v4 Premium modal.
+      status = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        card('yearly', yearly),
+        const SizedBox(height: 10),
+        card('monthly', monthly),
+      ]);
     } else {
       status = OnbFeedback(t('store_unavailable'), compact: true);
     }
@@ -323,7 +356,14 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
               label: t('close'),
               child: GestureDetector(
                 onTap: busy ? null : () => _close(monthly, waiting),
-                child: SizedBox(width: 44, height: 44, child: Center(child: AIcon(AIcons.x, size: 21, color: o.ink))),
+                // v4 white round close button (Premium modal).
+                child: Container(
+                  width: 44,
+                  height: 44,
+                  alignment: Alignment.center,
+                  decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: V4.cardShadow),
+                  child: AIcon(AIcons.x, size: 18, strokeWidth: 1.8, color: a.ink),
+                ),
               ),
             ),
             if (platform != 'web')
@@ -342,7 +382,7 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
         status,
         if (widget.mode == 'offer' && !waiting) OnbNote(t('once_only')),
         if (errorText != null) OnbError(errorText),
-        const SizedBox(height: 12),
+        const SizedBox(height: 18),
         if (waiting)
           OnboardingButton(label: t('refresh_status'), onPressed: _refresh, busy: busy)
         else if (platform != 'web')

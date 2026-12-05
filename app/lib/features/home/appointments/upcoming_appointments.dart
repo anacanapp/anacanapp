@@ -68,7 +68,7 @@ class UpcomingAppointments extends ConsumerWidget {
                 key: const ValueKey('upcoming-empty'),
                 first: true,
                 onTap: () => open(context),
-                leading: AGradIcon(gradient: t.gradPeach, foreground: t.accentInk, child: const AIcon(AIcons.plus, size: 17)),
+                leading: AListIcon(background: t.coralSoft, foreground: t.coralText, child: const AIcon(AIcons.plus, size: 20)),
                 title: '',
                 subtitle: null,
                 trailing: null,
@@ -111,7 +111,7 @@ class UpcomingAppointments extends ConsumerWidget {
         ),
         child: Row(
           children: [
-            AGradIcon(gradient: t.gradPeach, foreground: t.accentInk, child: const AIcon(AIcons.calendar, size: 17)),
+            AListIcon(background: t.coralSoft, foreground: t.coralText, child: const AIcon(AIcons.calendar, size: 20)),
             const SizedBox(width: 13),
             Expanded(
               child: Column(

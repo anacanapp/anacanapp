@@ -242,7 +242,7 @@ class _BlogCard extends StatelessWidget {
         child: Container(
           width: width,
           clipBehavior: Clip.antiAlias,
-          decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(t.radiusLg), boxShadow: t.cardShadow),
+          decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(t.radiusLg), boxShadow: V4.cardShadow),
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
@@ -269,7 +269,7 @@ class _BlogCard extends StatelessWidget {
                             const SizedBox(width: 4),
                             Text(
                               '${post['reading_time'] ?? ''} ${tr('recentblogposts_deq_780a5c', 'dəq')}',
-                              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: t.ink, height: 1.5),
+                              style: AV4.text(11, weight: FontWeight.w600, color: t.ink, height: 1.5),
                             ),
                           ],
                         ),
@@ -295,7 +295,7 @@ class _BlogCard extends StatelessWidget {
                             post.str('title') ?? '',
                             maxLines: 2,
                             overflow: TextOverflow.ellipsis,
-                            style: TextStyle(fontSize: 14.5, fontWeight: FontWeight.w700, height: 1.3, color: t.ink),
+                            style: AV4.text(15, weight: FontWeight.w600, height: 1.3, color: t.ink),
                           ),
                           if (excerpt != null && excerpt.isNotEmpty) ...[
                             const SizedBox(height: 5),
@@ -303,7 +303,7 @@ class _BlogCard extends StatelessWidget {
                               excerpt,
                               maxLines: 2,
                               overflow: TextOverflow.ellipsis,
-                              style: TextStyle(fontSize: 12.5, height: 1.45, color: t.inkSoft),
+                              style: AV4.text(12.5, height: 1.45, color: AV4.soft2(context)),
                             ),
                           ],
                         ],

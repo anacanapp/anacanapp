@@ -170,17 +170,18 @@ class AppointmentSheetState extends ConsumerState<AppointmentSheet> {
       ],
     );
 
+    // v4 field inside the white sheet: soft fill, 1px line, radius 22.
     BoxDecoration inputBox({bool invalid = false}) => BoxDecoration(
-      color: t.surface,
-      borderRadius: BorderRadius.circular(14),
-      boxShadow: [BoxShadow(color: invalid ? t.bad : t.line, spreadRadius: invalid ? 2 : 1)],
+      color: AV4.fieldFill(context, inCard: true),
+      borderRadius: BorderRadius.circular(22),
+      border: Border.all(color: invalid ? t.bad : t.line, width: invalid ? 1.5 : 1),
     );
 
     Widget textInput(TextEditingController c, String placeholder, {int maxLength = 120, bool multiline = false, bool invalid = false, Key? key}) =>
         Container(
-          constraints: BoxConstraints(minHeight: multiline ? 76 : 48),
+          constraints: BoxConstraints(minHeight: multiline ? 86 : 52),
           decoration: inputBox(invalid: invalid),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
           child: TextField(
             key: key,
             controller: c,
@@ -192,7 +193,7 @@ class AppointmentSheetState extends ConsumerState<AppointmentSheet> {
             style: x.a3FieldInput,
             decoration: InputDecoration.collapsed(
               hintText: placeholder,
-              hintStyle: x.a3FieldInput.copyWith(color: t.inkFaint),
+              hintStyle: x.a3FieldInput.copyWith(color: AV4.placeholder(context)),
             ).copyWith(counterText: ''),
           ),
         );
@@ -202,11 +203,11 @@ class AppointmentSheetState extends ConsumerState<AppointmentSheet> {
       behavior: HitTestBehavior.opaque,
       onTap: onTap,
       child: Container(
-        height: 48,
+        height: 52,
         alignment: AlignmentDirectional.centerStart,
-        padding: const EdgeInsets.symmetric(horizontal: 14),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         decoration: inputBox(),
-        child: Text(value.isEmpty ? '--:--' : value, style: x.a3FieldInput.copyWith(color: value.isEmpty ? t.inkFaint : t.ink)),
+        child: Text(value.isEmpty ? '--:--' : value, style: x.a3FieldInput.copyWith(color: value.isEmpty ? AV4.placeholder(context) : t.ink)),
       ),
     );
 
@@ -235,14 +236,10 @@ class AppointmentSheetState extends ConsumerState<AppointmentSheet> {
                     key: const ValueKey('appt-delete'),
                     onTap: saving ? null : _remove,
                     child: Container(
-                      constraints: const BoxConstraints(minHeight: 48),
-                      padding: const EdgeInsets.symmetric(horizontal: 16),
-                      decoration: BoxDecoration(
-                        color: t.surface,
-                        borderRadius: BorderRadius.circular(999),
-                        boxShadow: [BoxShadow(color: t.lineStrong, spreadRadius: 1)],
-                      ),
-                      child: AIcon(AIcons.trash2, size: 18, color: t.ink),
+                      constraints: const BoxConstraints(minHeight: 52, minWidth: 52),
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: t.coralSoft, borderRadius: BorderRadius.circular(26)),
+                      child: AIcon(AIcons.trash2, size: 18, color: t.coralText),
                     ),
                   ),
                 ),
@@ -294,19 +291,20 @@ class AppointmentSheetState extends ConsumerState<AppointmentSheet> {
                     child: AnimatedContainer(
                       duration: const Duration(milliseconds: 200),
                       curve: ACurves.ease,
-                      height: 40,
-                      padding: const EdgeInsets.symmetric(horizontal: 14),
+                      height: 44,
+                      padding: const EdgeInsets.symmetric(horizontal: 16),
+                      // v4 chip: white (soft fill inside the sheet) / coral when selected.
                       decoration: BoxDecoration(
-                        color: _type == type.id ? t.ink : t.surface,
-                        border: Border.all(color: _type == type.id ? t.ink : t.line),
-                        borderRadius: BorderRadius.circular(999),
+                        color: _type == type.id ? t.coral : AV4.fieldFill(context, inCard: true),
+                        border: Border.all(color: _type == type.id ? t.coral : t.line),
+                        borderRadius: BorderRadius.circular(22),
                       ),
                       child: Row(
                         mainAxisSize: MainAxisSize.min,
                         children: [
                           Text(
                             '${type.icon} ${rd(type.key)}',
-                            style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: _type == type.id ? t.bg : t.inkSoft),
+                            style: AV4.text(13, weight: FontWeight.w600, color: _type == type.id ? t.onCoral : AV4.neutralInk(context)),
                           ),
                         ],
                       ),
@@ -336,7 +334,7 @@ class AppointmentSheetState extends ConsumerState<AppointmentSheet> {
             onTap: () => setState(() => _remind = !_remind),
             child: Container(
               padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-              decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(18), boxShadow: t.cardShadow),
+              decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), border: Border.all(color: t.line), borderRadius: BorderRadius.circular(22)),
               child: Row(
                 children: [
                   AListIcon(small: true, background: t.yellow1, foreground: t.yellowInk, child: const AIcon(AIcons.bell, size: 16)),
@@ -363,7 +361,7 @@ class AppointmentSheetState extends ConsumerState<AppointmentSheet> {
                     height: 28,
                     padding: const EdgeInsets.all(3),
                     alignment: _remind ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
-                    decoration: BoxDecoration(color: _remind ? t.coralStrong : t.lineStrong, borderRadius: BorderRadius.circular(999)),
+                    decoration: BoxDecoration(color: _remind ? t.coral : AV4.switchOff(context), borderRadius: BorderRadius.circular(999)),
                     child: Container(
                       width: 22,
                       height: 22,

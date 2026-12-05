@@ -12,7 +12,6 @@ import '../../../core/data/data.dart' show dbProvider;
 import '../../../core/i18n/i18n.dart';
 import '../../../design/design.dart';
 import '../../../state/state.dart';
-import '../../settings/ui/settings_ui.dart';
 
 /// Persists the choice server-side (`user_preferences` upsert on `user_id`); throws on failure.
 typedef LanguagePreferenceWriter = Future<void> Function(String userId, String language);
@@ -141,7 +140,7 @@ class _LanguagePickerModalState extends ConsumerState<LanguagePickerModal> {
     final langs = remote != null && remote.isNotEmpty
         ? [for (final l in remote) (code: l.code, native: l.nativeName)]
         : [for (final l in kAppLanguages) (code: l.code, native: l.nativeName)];
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final a = context.a;
     final maxH = MediaQuery.sizeOf(context).height * 0.85;
     return GestureDetector(
@@ -175,7 +174,7 @@ class _LanguagePickerModalState extends ConsumerState<LanguagePickerModal> {
                       if (_loadError)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 12),
-                          child: Semantics(liveRegion: true, child: Text(tr('language_bundle_retry', 'Dil yüklənmədi. Yenidən cəhd edin.'), style: Tw.sm.copyWith(color: s.destructive))),
+                          child: Semantics(liveRegion: true, child: Text(tr('language_bundle_retry', 'Dil yüklənmədi. Yenidən cəhd edin.'), style: AV4.text(13.5).copyWith(color: s.destructive))),
                         ),
                       Flexible(
                         child: ListView.separated(
@@ -236,4 +235,31 @@ class _LanguagePickerModalState extends ConsumerState<LanguagePickerModal> {
       ),
     );
   }
+}
+
+
+/// v4 colours under the old shadcn token names (light: the v4 hexes; dark: the dark theme tokens).
+class _V4S {
+  _V4S(this.c);
+  final BuildContext c;
+  Color get primary => c.a.coral;
+  Color get primaryForeground => c.a.onCoral;
+  Color get foreground => c.a.ink;
+  Color get cardForeground => c.a.ink;
+  Color get mutedForeground => AV4.soft2(c);
+  Color get muted => AV4.fieldFill(c, inCard: true);
+  Color get background => c.a.surface;
+  Color get card => c.a.surface;
+  Color get border => c.a.line;
+  Color get input => c.a.line;
+  Color get destructive => c.a.coralText;
+  Color get destructiveForeground => c.a.onCoral;
+  Color get accent => c.a.coralSoft;
+  Color get secondary => c.a.coralSoft;
+  Color get secondaryForeground => c.a.coralText;
+  Color get partner => c.a.lavInk;
+  Color get ring => c.a.coral;
+  Color get popover => c.a.surface;
+  Color get popoverForeground => c.a.ink;
+  Color get accentForeground => c.a.coralText;
 }

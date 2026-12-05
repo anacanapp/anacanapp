@@ -59,20 +59,16 @@ class LockOfferSheetBody extends ConsumerWidget {
                   width: 84,
                   height: 84,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: <Color>[a.peach1, a.lav1]),
-                    borderRadius: BorderRadius.circular(28),
-                    boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x8CD96C4A), offset: Offset(0, 16), blurRadius: 30, spreadRadius: -16)],
-                  ),
-                  child: AIcon(AIcons.shieldCheck, size: 40, strokeWidth: 1.8, color: a.peach2),
+                  decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(28)),
+                  child: AIcon(AIcons.shieldCheck, size: 40, strokeWidth: 1.8, color: a.coralText),
                 ),
               ),
             ),
           ),
-          Text(t('subtitle'), textAlign: TextAlign.center, style: px(13, color: a.inkSoft, height: 1.45)),
+          Text(t('subtitle'), textAlign: TextAlign.center, style: AV4.text(14, color: AV4.soft2(context), height: 1.45)),
           Container(
-            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 4),
-            decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+            padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+            decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), border: Border.all(color: a.line), borderRadius: BorderRadius.circular(24)),
             child: Column(children: <Widget>[
               for (var i = 0; i < rows.length; i++)
                 FadeRise(
@@ -83,8 +79,8 @@ class LockOfferSheetBody extends ConsumerWidget {
                     decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: a.line))),
                     child: Row(children: <Widget>[
                       Container(
-                        width: 42,
-                        height: 42,
+                        width: 44,
+                        height: 44,
                         alignment: Alignment.center,
                         decoration: BoxDecoration(color: rows[i].bg, borderRadius: BorderRadius.circular(14)),
                         child: AIcon(rows[i].icon, size: 20, color: rows[i].fg),
@@ -92,8 +88,8 @@ class LockOfferSheetBody extends ConsumerWidget {
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                          Text(rows[i].title, style: px(14, weight: FontWeight.w700, color: a.ink)),
-                          Text(rows[i].line, style: px(12.5, color: a.inkSoft, height: 1.45)),
+                          Text(rows[i].title, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                          Text(rows[i].line, style: AV4.text(12.5, color: AV4.soft2(context), height: 1.45)),
                         ]),
                       ),
                     ]),

@@ -66,7 +66,7 @@ class _LeadSheetRoute extends PopupRoute<void> {
   final WidgetBuilder builder;
 
   @override
-  Color? get barrierColor => const Color(0xCC000000); // shadcn sheet overlay bg-black/80
+  Color? get barrierColor => const Color(0x802A1A1F); // v4 sheet overlay
   @override
   bool get barrierDismissible => true;
   @override
@@ -174,19 +174,21 @@ class _LeadFormSheetState extends ConsumerState<LeadFormSheet> {
   }
 
   Widget _pill(String label, VoidCallback onTap, {double horizontal = 24}) {
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        padding: EdgeInsets.symmetric(horizontal: horizontal, vertical: 10),
-        decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(999)),
-        child: Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: s.primaryForeground)),
+        height: 52,
+        alignment: Alignment.center,
+        padding: EdgeInsets.symmetric(horizontal: horizontal),
+        decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(26)),
+        child: Text(label, style: AV4.text(15, weight: FontWeight.w600, color: s.primaryForeground)),
       ),
     );
   }
 
   Widget _formBody(PublicLeadForm form) {
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final brand = form.sponsorName;
     final intro = form.copy['intro'];
     final failure = _submitError == null ? null : (RegExp('RATE_LIMITED').hasMatch('$_submitError') ? 'error_rate' : 'error_generic');
@@ -197,7 +199,7 @@ class _LeadFormSheetState extends ConsumerState<LeadFormSheet> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text('${_t('sponsored')} · $brand', style: TextStyle(fontSize: 11, color: s.mutedForeground)),
           const SizedBox(height: 4),
-          Text(form.copy['title'] ?? '', style: TextStyle(fontSize: 18, height: 1.375, fontWeight: FontWeight.w600, color: s.foreground)),
+          Text(form.copy['title'] ?? '', style: AV4.text(20, height: 1.3, weight: FontWeight.w600, ls: -0.01, color: s.foreground)),
           if (intro != null && intro.isNotEmpty) ...[
             const SizedBox(height: 4),
             Text(intro, style: TextStyle(fontSize: 14, color: s.mutedForeground)),
@@ -213,8 +215,8 @@ class _LeadFormSheetState extends ConsumerState<LeadFormSheet> {
         key: const ValueKey<String>('lead-consent'),
         onTap: () => setState(() => _consent = !_consent),
         child: Container(
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: s.muted.withValues(alpha: 0.6), borderRadius: BorderRadius.circular(12)),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+          decoration: BoxDecoration(color: s.muted, border: Border.all(color: s.border), borderRadius: BorderRadius.circular(22)),
           child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             Container(
               width: 20,
@@ -222,7 +224,7 @@ class _LeadFormSheetState extends ConsumerState<LeadFormSheet> {
               margin: const EdgeInsets.only(top: 2),
               decoration: BoxDecoration(
                 color: _consent ? s.primary : s.background,
-                borderRadius: BorderRadius.circular(4),
+                borderRadius: BorderRadius.circular(6),
                 border: Border.all(color: _errors.containsKey('consent') ? s.destructive : (_consent ? s.primary : s.border)),
               ),
               child: _consent ? AIcon(AIcons.check, size: 14, color: s.primaryForeground) : null,
@@ -258,23 +260,23 @@ class _LeadFormSheetState extends ConsumerState<LeadFormSheet> {
         Semantics(
           liveRegion: true,
           child: Container(
-            padding: const EdgeInsets.all(10),
-            decoration: BoxDecoration(color: s.destructive.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(8)),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(color: context.a.coralSoft, borderRadius: BorderRadius.circular(18)),
             child: Text(_t(failure), style: TextStyle(fontSize: 12, color: s.destructive)),
           ),
         ),
       ],
       const SizedBox(height: 16),
       Opacity(
-        opacity: _pending ? 0.6 : 1,
+        opacity: _pending ? 0.45 : 1,
         child: GestureDetector(
           key: const ValueKey<String>('lead-submit'),
           onTap: _pending ? null : () => unawaited(_send()),
           child: Container(
-            constraints: const BoxConstraints(minHeight: 48),
+            constraints: const BoxConstraints(minHeight: 52),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(999)),
-            child: Text(_pending ? _t('sending') : _t('submit'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w600, color: s.primaryForeground)),
+            decoration: BoxDecoration(color: s.primary, borderRadius: BorderRadius.circular(26), boxShadow: context.a.coralShadow),
+            child: Text(_pending ? _t('sending') : _t('submit'), style: AV4.text(15, weight: FontWeight.w600, color: s.primaryForeground)),
           ),
         ),
       ),
@@ -283,14 +285,15 @@ class _LeadFormSheetState extends ConsumerState<LeadFormSheet> {
   }
 
   Widget _field(PublicLeadForm form, LeadField field) {
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final error = _errors[field.key];
     final ltr = field.key == 'phone' || field.key == 'email';
     final input = ShadInput(
       fieldKey: ValueKey<String>('lead-${field.key}'),
       controller: _controller(field.key),
-      height: 48,
-      radius: 12,
+      height: 52,
+      radius: 22,
+      background: s.muted,
       borderColor: error != null ? s.destructive : s.border,
       keyboardType: field.key == 'phone' ? TextInputType.phone : field.key == 'email' ? TextInputType.emailAddress : TextInputType.text,
       inputFormatters: [LengthLimitingTextInputFormatter(field.key.startsWith('question_') ? 500 : 254)],
@@ -312,7 +315,7 @@ class _LeadFormSheetState extends ConsumerState<LeadFormSheet> {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final media = MediaQuery.of(context);
     final form = _form;
     Widget body;
@@ -363,11 +366,7 @@ class _LeadFormSheetState extends ConsumerState<LeadFormSheet> {
         child: Container(
           key: const ValueKey<String>('brand-lead-sheet'),
           width: double.infinity,
-          decoration: BoxDecoration(
-            color: s.background,
-            borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
-            border: Border(top: BorderSide(color: s.border)),
-          ),
+          decoration: BoxDecoration(color: s.background, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
           child: Stack(children: [
             SingleChildScrollView(padding: EdgeInsets.fromLTRB(20, 24, 20, 24 + media.padding.bottom), child: body),
             PositionedDirectional(
@@ -378,7 +377,13 @@ class _LeadFormSheetState extends ConsumerState<LeadFormSheet> {
                 label: _t('close'),
                 child: GestureDetector(
                   onTap: () => Navigator.of(context).maybePop(),
-                  child: Opacity(opacity: 0.7, child: AIcon(AIcons.x, size: 16, color: s.foreground)),
+                  child: Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: s.muted, shape: BoxShape.circle),
+                    child: AIcon(AIcons.x, size: 16, color: s.foreground),
+                  ),
                 ),
               ),
             ),
@@ -387,4 +392,26 @@ class _LeadFormSheetState extends ConsumerState<LeadFormSheet> {
       ),
     );
   }
+}
+
+
+/// v4 colours under the old shadcn token names (light: the v4 hexes; dark: the dark theme tokens).
+class _V4S {
+  _V4S(this.c);
+  final BuildContext c;
+  Color get primary => c.a.coral;
+  Color get primaryForeground => c.a.onCoral;
+  Color get foreground => c.a.ink;
+  Color get cardForeground => c.a.ink;
+  Color get mutedForeground => AV4.soft2(c);
+  Color get muted => AV4.fieldFill(c, inCard: true);
+  Color get background => c.a.surface;
+  Color get card => c.a.surface;
+  Color get border => c.a.line;
+  Color get input => c.a.line;
+  Color get destructive => c.a.coralText;
+  Color get destructiveForeground => c.a.onCoral;
+  Color get accent => c.a.coralSoft;
+  Color get secondary => c.a.coralSoft;
+  Color get secondaryForeground => c.a.coralText;
 }

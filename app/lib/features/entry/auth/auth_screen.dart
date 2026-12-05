@@ -23,9 +23,6 @@ enum AuthMode { login, register, forgotPassword }
 
 enum PartnerAuthMode { login, register }
 
-/// `#63acdf`: the partner form's focus colour (AuthScreen.tsx fieldClsBlue) and `rgba(99,172,223,…)` shadows.
-const Color _partnerBlue = Color(0xFF63ACDF);
-
 String _messageOf(Object? error) {
   if (error == null) return '';
   if (error is String) return error;
@@ -309,25 +306,13 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     _setLoading(false);
   }
 
+
   // ── Build ───────────────────────────────────────────────────────────────
 
   @override
   Widget build(BuildContext context) {
     ref.watch(userStoreProvider.select((s) => s.language));
-    final a = context.a;
-    final pad = MediaQuery.paddingOf(context);
-    return Material(type: MaterialType.transparency, child: AScope(
-      child: ColoredBox(
-        color: a.bg,
-        child: Padding(
-          padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-          child: Stack(children: [
-            EntrySky(key: ValueKey(_partnerView), clouds: _partnerView ? 3 : 5),
-            Positioned.fill(child: _partnerView ? _partner(context) : _main(context)),
-          ]),
-        ),
-      ),
-    ));
+    return EntryPage(child: _partnerView ? _partner(context) : _main(context));
   }
 
   Widget _centered(Widget child, EdgeInsets padding) => SingleChildScrollView(
@@ -352,30 +337,27 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           offset: const Offset(0, -12),
           duration: const Duration(milliseconds: 400),
           child: Padding(
-            padding: const EdgeInsets.only(bottom: 24),
+            padding: const EdgeInsets.only(bottom: 22),
             child: Column(children: [
               Container(
-                width: 64,
-                height: 64,
-                margin: const EdgeInsets.only(bottom: 12),
+                width: 72,
+                height: 72,
+                margin: const EdgeInsets.only(bottom: 14),
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(
-                  shape: BoxShape.circle,
-                  boxShadow: [cssShadow(14, 28, -12, const Color(0x40D96C4A))], // AuthScreen.tsx brand shadow
-                ),
+                decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: V4.heroShadow),
                 child: logoUrl != null
                     ? CachedNetworkImage(
                         imageUrl: logoUrl,
                         fit: BoxFit.contain,
-                        errorWidget: (_, _, _) => const BrandMark(size: 64),
+                        errorWidget: (_, _, _) => const BrandMark(size: 72),
                         placeholder: (_, _) => const SizedBox(),
                       )
-                    : const BrandMark(size: 64),
+                    : const BrandMark(size: 72),
               ),
-              Text('Anacan', style: css(26, FontWeight.w900, lsEm: -0.03, color: a.ink)),
-              const SizedBox(height: 2),
+              Text('Anacan', style: AV4.text(30, weight: FontWeight.w600, ls: -0.02, color: a.onBg, height: 1.15)),
+              const SizedBox(height: 6),
               Text(tr('authscreen_bedeninle_harmoniyada_ol_ac87bc', 'Bədəninlə harmoniyada ol'),
-                  textAlign: TextAlign.center, style: css(12, FontWeight.w600, color: a.onBgSoft)),
+                  textAlign: TextAlign.center, style: AV4.text(14, weight: FontWeight.w500, color: a.onBgSoft)),
             ]),
           ),
         ),
@@ -384,21 +366,18 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
           delay: const Duration(milliseconds: 200),
           duration: const Duration(milliseconds: 500),
           child: ACard(
+            padding: const EdgeInsets.all(20),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               if (_mode != AuthMode.forgotPassword)
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: Align(
-                    alignment: AlignmentDirectional.centerStart,
-                    child: ASegmentedTabs<AuthMode>(
-                      style: ASegmentedStyle.aTabs,
-                      selected: _mode,
-                      onChanged: (m) => setState(() => _mode = m),
-                      items: [
-                        ASegmentItem(AuthMode.login, tr('authscreen_giris_1ffbd7', 'Giriş')),
-                        ASegmentItem(AuthMode.register, tr('authscreen_qeydiyyat', 'Qeydiyyat')),
-                      ],
-                    ),
+                  child: _AuthSegmented<AuthMode>(
+                    selected: _mode,
+                    onChanged: (m) => setState(() => _mode = m),
+                    items: [
+                      (AuthMode.login, tr('authscreen_giris_1ffbd7', 'Giriş')),
+                      (AuthMode.register, tr('authscreen_qeydiyyat', 'Qeydiyyat')),
+                    ],
                   ),
                 ),
               PresenceSwitcher(
@@ -410,31 +389,32 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               MotionIn(
                 delay: const Duration(milliseconds: 500),
                 child: Padding(
-                  padding: const EdgeInsets.only(top: 28),
+                  padding: const EdgeInsets.only(top: 24),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     Padding(
-                      padding: const EdgeInsets.only(bottom: 20),
+                      padding: const EdgeInsets.only(bottom: 18),
                       child: Row(children: [
-                        Expanded(child: Container(height: 1, color: a.lineStrong)),
-                        const SizedBox(width: 16),
-                        Text(tr('authscreen_ve_ya_c50561', 'və ya'), style: css(13, FontWeight.w500, color: a.inkSoft)),
-                        const SizedBox(width: 16),
-                        Expanded(child: Container(height: 1, color: a.lineStrong)),
+                        Expanded(child: Container(height: 1, color: a.line)),
+                        const SizedBox(width: 14),
+                        Text(tr('authscreen_ve_ya_c50561', 'və ya'),
+                            style: AV4.text(13, weight: FontWeight.w500, color: AV4.soft2(context))),
+                        const SizedBox(width: 14),
+                        Expanded(child: Container(height: 1, color: a.line)),
                       ]),
                     ),
                     _SocialButton(
                       key: const ValueKey('auth-google'),
                       enabled: !_loading && config.googleLoginReady,
                       onTap: _google,
-                      icon: SvgPicture.string(_googleSvg, width: 16, height: 16), // shadcn Button [&_svg]:size-4 beats w-6
+                      icon: SvgPicture.string(_googleSvg, width: 18, height: 18),
                       label: tr('authscreen_google_ile_davam_et', 'Google ilə davam et'),
                     ),
-                    const SizedBox(height: 12),
+                    const SizedBox(height: 10),
                     _SocialButton(
                       key: const ValueKey('auth-apple'),
                       enabled: !_loading && config.appleConfigured,
                       onTap: _apple,
-                      icon: SvgPicture.string(_appleSvg, width: 16, height: 16, colorFilter: ColorFilter.mode(a.ink, BlendMode.srcIn)),
+                      icon: SvgPicture.string(_appleSvg, width: 18, height: 18, colorFilter: ColorFilter.mode(a.ink, BlendMode.srcIn)),
                       label: tr('authscreen_apple_ile_davam_et', 'Apple ilə davam et'),
                     ),
                     if (!config.googleLoginReady || !config.appleConfigured)
@@ -444,74 +424,63 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                           tr('auth_social_provider_pending',
                               'Deaktiv giriş üsulları bu Azure önizləməsində hələ qoşulmayıb. E-mail və şifrədən istifadə edə bilərsiniz.'),
                           textAlign: TextAlign.center,
-                          style: css(12, FontWeight.w400, height: 16 / 12, color: context.tokens.shadcn.mutedForeground),
+                          style: AV4.text(12, color: AV4.soft2(context), height: 1.4),
                         ),
                       ),
                   ]),
                 ),
               ),
-              // Partner section button
-              MotionIn(
-                delay: const Duration(milliseconds: 600),
-                child: Padding(
-                  padding: const EdgeInsets.only(top: 24),
-                  child: GestureDetector(
-                    key: const ValueKey('auth-partner-section'),
-                    onTap: () => setState(() {
-                      _partnerView = true;
-                      _resetForm();
-                    }),
-                    child: Container(
-                      padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
-                      decoration: BoxDecoration(
-                        color: a.blue1,
-                        borderRadius: BorderRadius.circular(20),
-                        border: Border.all(color: _partnerBlue.withValues(alpha: 0.4), width: 1.5),
-                      ),
-                      child: Row(children: [
-                        Container(
-                          width: 40,
-                          height: 40,
-                          alignment: Alignment.center,
-                          decoration: BoxDecoration(
-                            color: a.blue2,
-                            borderRadius: BorderRadius.circular(14),
-                            boxShadow: [cssShadow(8, 16, -8, _partnerBlue.withValues(alpha: 0.6))],
-                          ),
-                          child: const AIcon(AIcons.users, size: 18, color: Color(0xFFFFFFFF)),
-                        ),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            Text(tr('authscreen_partnyor_bolmesi_ed393a', 'Partnyor Bölməsi'),
-                                style: css(13.5, FontWeight.w800, color: a.blueInk)),
-                            Text(tr('authscreen_xaniminizla_baglanmaq_ucun_d7b234', 'Xanımınızla bağlanmaq üçün'),
-                                style: css(11, FontWeight.w400, color: a.blueInk)),
-                          ]),
-                        ),
-                        AIcon(AIcons.arrowRight, size: 18, color: a.blueInk, mirrorInRtl: true),
-                      ]),
-                    ),
-                  ),
-                ),
-              ),
             ]),
           ),
         ),
-        _terms(context, a.accentInk),
+        // Partner section: v4 list card
+        MotionIn(
+          delay: const Duration(milliseconds: 600),
+          child: Padding(
+            padding: const EdgeInsets.only(top: 14),
+            child: GestureDetector(
+              key: const ValueKey('auth-partner-section'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() {
+                _partnerView = true;
+                _resetForm();
+              }),
+              child: Container(
+                padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
+                child: Row(children: [
+                  V4IconTile(icon: AIcons.users, tint: a.blue1, ink: a.blueInk, size: 44, radius: 14, iconSize: 20),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                      Text(tr('authscreen_partnyor_bolmesi_ed393a', 'Partnyor Bölməsi'),
+                          style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                      const SizedBox(height: 2),
+                      Text(tr('authscreen_xaniminizla_baglanmaq_ucun_d7b234', 'Xanımınızla bağlanmaq üçün'),
+                          style: AV4.text(12.5, color: AV4.soft2(context))),
+                    ]),
+                  ),
+                  const SizedBox(width: 8),
+                  AIcon(AIcons.chevronRight, size: 18, color: a.inkSoft, mirrorInRtl: true),
+                ]),
+              ),
+            ),
+          ),
+        ),
+        _terms(context),
       ]),
-      const EdgeInsets.fromLTRB(20, 40, 20, 32),
+      const EdgeInsets.fromLTRB(20, 28, 20, 28),
     );
   }
 
-  Widget _terms(BuildContext context, Color linkColor) {
+  Widget _terms(BuildContext context) {
     final a = context.a;
-    final base = css(11.5, FontWeight.w400, color: a.onBgSoft);
-    final link = base.copyWith(color: linkColor, fontWeight: FontWeight.w600);
+    final base = AV4.text(12, color: a.onBgSoft, height: 1.5);
+    final link = base.copyWith(color: a.coralText, fontWeight: FontWeight.w600);
     return MotionIn(
       delay: const Duration(milliseconds: 600),
       child: Padding(
-        padding: const EdgeInsets.fromLTRB(16, 24, 16, 0),
+        padding: const EdgeInsets.fromLTRB(16, 20, 16, 0),
         child: Text.rich(
           TextSpan(children: [
             TextSpan(text: '${tr('authscreen_davam_etmekle_7dba26', 'Davam etməklə')} '),
@@ -537,10 +506,10 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       );
 
   List<Widget> _spaced(List<Widget> items) => [
-        for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 16), _item(i, items[i])],
+        for (var i = 0; i < items.length; i++) ...[if (i > 0) const SizedBox(height: 12), _item(i, items[i])],
       ];
 
-  Widget _passwordField(Color focus) {
+  Widget _passwordField() {
     final a = context.a;
     return EntryField(
       fieldKey: const ValueKey('auth-password'),
@@ -548,34 +517,31 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
       controller: _password,
       placeholder: tr('authscreen_sifre_6771ac', 'Şifrə'),
       obscure: !_showPassword,
-      focusColor: focus,
       autofillHints: const [AutofillHints.password],
       onSubmitted: (_) => _partnerView ? _partnerSubmit() : _mainSubmit(),
       trailing: GestureDetector(
         key: const ValueKey('auth-toggle-password'),
         onTap: () => setState(() => _showPassword = !_showPassword),
-        child: AIcon(_showPassword ? AIcons.eyeOff : AIcons.eye, size: 20, color: a.inkFaint),
+        child: AIcon(_showPassword ? AIcons.eyeOff : AIcons.eye, size: 18, color: a.inkSoft),
       ),
     );
   }
 
-  Widget _emailField(Color focus) => EntryField(
+  Widget _emailField() => EntryField(
         fieldKey: const ValueKey('auth-email'),
         icon: AIcons.mail,
         controller: _email,
         placeholder: trInline('AuthScreen.tsx', 'E-mail'),
-        focusColor: focus,
         keyboardType: TextInputType.emailAddress,
         autofillHints: const [AutofillHints.email],
         onSubmitted: (_) => _partnerView ? _partnerSubmit() : _mainSubmit(),
       );
 
-  Widget _nameField(Color focus) => EntryField(
+  Widget _nameField() => EntryField(
         fieldKey: const ValueKey('auth-name'),
         icon: AIcons.user,
         controller: _name,
         placeholder: tr('authscreen_adiniz_b3e84a', 'Adınız'),
-        focusColor: focus,
         textCapitalization: TextCapitalization.words,
         autofillHints: const [AutofillHints.name],
         onSubmitted: (_) => _partnerView ? _partnerSubmit() : _mainSubmit(),
@@ -591,47 +557,31 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
         placeholder: tr('authscreen_olke_secin', 'Ölkə seçin'),
         triggerStyle: CountryTriggerStyle.authField,
       ),
-      PositionedDirectional(start: 16, child: IgnorePointer(child: AIcon(AIcons.globe, size: 20, color: a.inkFaint))),
+      PositionedDirectional(start: 18, child: IgnorePointer(child: AIcon(AIcons.globe, size: 18, color: a.inkSoft))),
     ]);
   }
 
-  Widget _submitButton({required String label, required Color color, required Color shadow}) => Padding(
-        padding: const EdgeInsets.only(top: 8),
-        child: GestureDetector(
-          key: const ValueKey('auth-submit'),
+  Widget _submitButton({required String label}) => Padding(
+        padding: const EdgeInsets.only(top: 6),
+        child: EntryPrimaryButton(
+          gestureKey: const ValueKey('auth-submit'),
           onTap: _loading ? null : (_partnerView ? _partnerSubmit : _mainSubmit),
-          child: Semantics(
-            button: true,
-            enabled: !_loading,
-            child: AnimatedOpacity(
-              duration: const Duration(milliseconds: 300),
-              curve: ACurves.tailwind,
-              opacity: _loading ? 0.7 : 1,
-              child: Container(
-                height: 52,
-                alignment: Alignment.center,
-                decoration: BoxDecoration(
-                  color: color,
-                  borderRadius: BorderRadius.circular(999),
-                  boxShadow: [cssShadow(16, 32, -12, shadow)],
-                ),
-                child: _loading
-                    ? const EntryRingSpinner()
-                    : Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text(label, style: css(16, FontWeight.w700, color: const Color(0xFFFFFFFF), height: 1.25)),
-                        const SizedBox(width: 8),
-                        // shadcn Button [&_svg]:size-4 overrides the arrow's w-5 h-5
-                        const AIcon(AIcons.arrowRight, size: 16, color: Color(0xFFFFFFFF), mirrorInRtl: true),
-                      ]),
-              ),
-            ),
-          ),
+          enabled: !_loading,
+          dimmed: _loading,
+          dimmedOpacity: 0.7,
+          animate: false,
+          child: _loading
+              ? const EntryRingSpinner()
+              : Row(mainAxisSize: MainAxisSize.min, children: [
+                  Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis)),
+                  const SizedBox(width: 8),
+                  const AIcon(AIcons.arrowRight, size: 18, color: Color(0xFFFFFFFF), mirrorInRtl: true),
+                ]),
         ),
       );
 
   Widget _mainForm(BuildContext context, {Key? key}) {
     final a = context.a;
-    final focus = a.peach2;
     final promo = promoText(ref.watch(userStoreProvider.select((s) => s.language)));
     final submitLabel = switch (_mode) {
       AuthMode.login => tr('authscreen_daxil_ol', 'Daxil ol'),
@@ -641,24 +591,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final items = <Widget>[
       if (_mode == AuthMode.forgotPassword) ...[
         Padding(
-          padding: const EdgeInsets.only(bottom: 8), // mb-6 on top of the 16px gap
+          padding: const EdgeInsets.only(bottom: 8),
           child: Stack(children: [
             SizedBox(
               width: double.infinity,
               child: Column(children: [
-                Container(
-                  width: 64,
-                  height: 64,
-                  margin: const EdgeInsets.only(bottom: 16),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle),
-                  child: AIcon(AIcons.lock, size: 28, color: a.accentInk),
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 14),
+                  child: EntryIconTile(icon: AIcons.lock, tint: a.coralSoft, ink: a.coralText, size: 64, iconSize: 28),
                 ),
                 Text(tr('authscreen_sifreni_berpa_et_1d1ae1', 'Şifrəni Bərpa Et'),
-                    textAlign: TextAlign.center, style: css(19, FontWeight.w800, lsEm: -0.01, color: a.ink)),
-                const SizedBox(height: 4),
+                    textAlign: TextAlign.center,
+                    style: AV4.text(20, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.25)),
+                const SizedBox(height: 6),
                 Text(tr('authscreen_e_mail_unvaniniza_berpa_linki__20b085', 'E-mail ünvanınıza bərpa linki göndəriləcək'),
-                    textAlign: TextAlign.center, style: css(13, FontWeight.w400, color: a.inkSoft)),
+                    textAlign: TextAlign.center, style: AV4.text(13, color: AV4.soft2(context), height: 1.45)),
               ]),
             ),
             PositionedDirectional(
@@ -670,21 +617,24 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 child: GestureDetector(
                   key: const ValueKey('auth-forgot-back'),
                   onTap: () => setState(() => _mode = AuthMode.login),
-                  child: Padding(
-                    padding: const EdgeInsets.all(8),
-                    child: AIcon(AIcons.arrowLeft, size: 20, color: a.inkSoft, mirrorInRtl: true),
+                  child: Container(
+                    width: 40,
+                    height: 40,
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), shape: BoxShape.circle),
+                    child: AIcon(AIcons.arrowLeft, size: 18, color: a.ink, mirrorInRtl: true),
                   ),
                 ),
               ),
             ),
           ]),
         ),
-        _emailField(focus),
+        _emailField(),
       ] else ...[
-        if (_mode == AuthMode.register) _nameField(focus),
-        _emailField(focus),
+        if (_mode == AuthMode.register) _nameField(),
+        _emailField(),
         if (_mode == AuthMode.register) _countryField(),
-        _passwordField(focus),
+        _passwordField(),
         if (_mode == AuthMode.register)
           EntryField(
             fieldKey: const ValueKey('auth-promo'),
@@ -692,7 +642,6 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             controller: _promo,
             placeholder: promo['field_placeholder'],
             semanticLabel: promo['profile_title'],
-            focusColor: focus,
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [_PromoFormatter()],
             onSubmitted: (_) => _mainSubmit(),
@@ -703,12 +652,15 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             child: GestureDetector(
               key: const ValueKey('auth-forgot'),
               onTap: () => setState(() => _mode = AuthMode.forgotPassword),
-              child: Text(tr('authscreen_sifreni_unutdunuz_f70bc9', 'Şifrəni unutdunuz?'),
-                  style: css(13, FontWeight.w600, color: a.accentInk)),
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 2, horizontal: 4),
+                child: Text(tr('authscreen_sifreni_unutdunuz_f70bc9', 'Şifrəni unutdunuz?'),
+                    style: AV4.text(13, weight: FontWeight.w600, color: a.coralText)),
+              ),
             ),
           ),
       ],
-      _submitButton(label: submitLabel, color: a.peach2, shadow: const Color(0x99D96C4A)),
+      _submitButton(label: submitLabel),
     ];
     return AutofillGroup(key: key, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _spaced(items)));
   }
@@ -719,7 +671,7 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
     final a = context.a;
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Padding(
-        padding: const EdgeInsets.fromLTRB(20, 16, 20, 8),
+        padding: const EdgeInsets.fromLTRB(20, 11, 20, 8),
         child: Row(children: [
           EntryIconButton(
             semanticLabel: tr('common_geri', 'Geri'),
@@ -727,27 +679,21 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               _partnerView = false;
               _resetForm();
             }),
-            child: const AIcon(AIcons.arrowLeft, size: 16, strokeWidth: 2.5, mirrorInRtl: true),
+            child: AIcon(AIcons.arrowLeft, size: 20, strokeWidth: 1.8, color: a.ink, mirrorInRtl: true),
           ),
-          const SizedBox(width: 12),
-          Container(
-            width: 40,
-            height: 40,
-            alignment: Alignment.center,
-            decoration: BoxDecoration(
-              gradient: a.gradBlue,
-              borderRadius: BorderRadius.circular(14),
-              boxShadow: [cssShadow(10, 20, -10, _partnerBlue.withValues(alpha: 0.6))],
-            ),
-            child: AIcon(AIcons.users, size: 18, color: a.blueInk),
-          ),
-          const SizedBox(width: 12),
+          const SizedBox(width: 14),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(tr('authscreen_partnyor_bolmesi_ed393a', 'Partnyor Bölməsi'),
-                  style: css(15.5, FontWeight.w800, height: 1.2, color: a.ink)),
+              Semantics(
+                header: true,
+                child: Text(tr('authscreen_partnyor_bolmesi_ed393a', 'Partnyor Bölməsi'),
+                    maxLines: 2,
+                    overflow: TextOverflow.ellipsis,
+                    style: AV4.text(22, weight: FontWeight.w600, ls: -0.01, height: 1.25, color: a.onBg)),
+              ),
+              const SizedBox(height: 2),
               Text(tr('authscreen_xaniminizla_birlikde_bu_seyahete_qosulun_fa14d9', 'Xanımınızla birlikdə bu səyahətə qoşulun'),
-                  style: css(11, FontWeight.w400, color: a.inkSoft)),
+                  style: AV4.text(13, color: a.onBgSoft)),
             ]),
           ),
         ]),
@@ -760,20 +706,17 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
               delay: const Duration(milliseconds: 200),
               duration: const Duration(milliseconds: 500),
               child: ACard(
+                padding: const EdgeInsets.all(20),
                 child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   Padding(
                     padding: const EdgeInsets.only(bottom: 20),
-                    child: Align(
-                      alignment: AlignmentDirectional.centerStart,
-                      child: ASegmentedTabs<PartnerAuthMode>(
-                        style: ASegmentedStyle.aTabs,
-                        selected: _partnerMode,
-                        onChanged: (m) => setState(() => _partnerMode = m),
-                        items: [
-                          ASegmentItem(PartnerAuthMode.register, tr('authscreen_qeydiyyat', 'Qeydiyyat')),
-                          ASegmentItem(PartnerAuthMode.login, tr('authscreen_giris_1ffbd7', 'Giriş')),
-                        ],
-                      ),
+                    child: _AuthSegmented<PartnerAuthMode>(
+                      selected: _partnerMode,
+                      onChanged: (m) => setState(() => _partnerMode = m),
+                      items: [
+                        (PartnerAuthMode.register, tr('authscreen_qeydiyyat', 'Qeydiyyat')),
+                        (PartnerAuthMode.login, tr('authscreen_giris_1ffbd7', 'Giriş')),
+                      ],
                     ),
                   ),
                   PresenceSwitcher(
@@ -784,9 +727,9 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
                 ]),
               ),
             ),
-            _terms(context, a.blueInk),
+            _terms(context),
           ]),
-          const EdgeInsets.fromLTRB(20, 16, 20, 32),
+          const EdgeInsets.fromLTRB(20, 12, 20, 28),
         ),
       ),
     ]);
@@ -794,33 +737,28 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
 
   Widget _partnerForm(BuildContext context, {Key? key}) {
     final a = context.a;
-    const focus = _partnerBlue;
     final register = _partnerMode == PartnerAuthMode.register;
     final items = <Widget>[
       Padding(
-        padding: const EdgeInsets.only(bottom: 16),
+        padding: const EdgeInsets.only(bottom: 8),
         child: Column(children: [
-          Container(
-            width: 56,
-            height: 56,
-            margin: const EdgeInsets.only(bottom: 12),
-            alignment: Alignment.center,
-            decoration: BoxDecoration(color: a.blue1, shape: BoxShape.circle),
-            child: AIcon(AIcons.heart, size: 26, color: a.blueInk),
+          Padding(
+            padding: const EdgeInsets.only(bottom: 12),
+            child: EntryIconTile(icon: AIcons.heart, tint: a.blue1, ink: a.blueInk, size: 56, iconSize: 26, radius: 28),
           ),
           Text(
             register
                 ? tr('authscreen_xaniminizin_paylasdigi_kodu_da_6384d2', 'Xanımınızın paylaşdığı kodu daxil edərək qeydiyyatdan keçin')
                 : tr('authscreen_movcud_hesabinizla_partnyor_ki_f43a87', 'Mövcud hesabınızla partnyor kimi daxil olun'),
             textAlign: TextAlign.center,
-            style: css(13, FontWeight.w400, color: a.inkSoft),
+            style: AV4.text(13.5, color: AV4.soft2(context), height: 1.45),
           ),
         ]),
       ),
-      if (register) _nameField(focus),
-      _emailField(focus),
+      if (register) _nameField(),
+      _emailField(),
       if (register) _countryField(),
-      _passwordField(focus),
+      _passwordField(),
       if (register)
         Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           EntryField(
@@ -828,23 +766,80 @@ class _AuthScreenState extends ConsumerState<AuthScreen> {
             icon: AIcons.sparkles,
             controller: _partnerCode,
             placeholder: trInline('AuthScreen.tsx', 'ANACAN-XXXX'),
-            focusColor: focus,
             textCapitalization: TextCapitalization.characters,
             inputFormatters: [_UpperCaseFormatter()],
-            style: css(16, FontWeight.w400, color: a.ink, height: 1.25, lsEm: 0.1).copyWith(fontFamily: 'monospace', fontFamilyFallback: const ['Menlo', 'Courier New', 'Inter']),
+            style: AV4.text(15, color: a.ink, height: 1.25, ls: 0.1)
+                .copyWith(fontFamily: 'monospace', fontFamilyFallback: const ['Menlo', 'Courier New', 'Inter']),
             onSubmitted: (_) => _partnerSubmit(),
           ),
           const SizedBox(height: 8),
           Text(tr('authscreen_partnyor_kodu_xaniminizin_prof_101165', 'Partnyor kodu xanımınızın profilində tapıla bilər'),
-              textAlign: TextAlign.center, style: css(11.5, FontWeight.w400, color: a.inkSoft)),
+              textAlign: TextAlign.center, style: AV4.text(12, color: AV4.soft2(context))),
         ]),
       _submitButton(
         label: register ? tr('authscreen_qeydiyyatdan_kec_433379', 'Qeydiyyatdan keç') : tr('authscreen_daxil_ol', 'Daxil ol'),
-        color: a.blue2,
-        shadow: _partnerBlue.withValues(alpha: 0.65),
       ),
     ];
     return AutofillGroup(key: key, child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: _spaced(items)));
+  }
+}
+
+/// v4 segmented control inside a white card: soft-fill track (height 52, padding 4, radius 26), equal segments,
+/// the active one white (surface) with coral text 14px w600, the others transparent soft text.
+class _AuthSegmented<T> extends StatelessWidget {
+  const _AuthSegmented({super.key, required this.items, required this.selected, required this.onChanged});
+  final List<(T, String)> items;
+  final T selected;
+  final ValueChanged<T> onChanged;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    final reduce = animationsDisabled(context);
+    return Container(
+      height: 52,
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(
+        color: AV4.fieldFill(context, inCard: true),
+        borderRadius: BorderRadius.circular(26),
+        border: Border.all(color: a.line),
+      ),
+      child: Row(children: [
+        for (var i = 0; i < items.length; i++) ...[
+          if (i > 0) const SizedBox(width: 4),
+          Expanded(
+            child: Semantics(
+              selected: items[i].$1 == selected,
+              button: true,
+              child: GestureDetector(
+                behavior: HitTestBehavior.opaque,
+                onTap: () => onChanged(items[i].$1),
+                child: AnimatedContainer(
+                  duration: reduce ? Duration.zero : const Duration(milliseconds: 150),
+                  curve: ACurves.cssEase,
+                  alignment: Alignment.center,
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  decoration: BoxDecoration(
+                    color: items[i].$1 == selected ? a.surface : const Color(0x00000000),
+                    borderRadius: BorderRadius.circular(22),
+                    boxShadow: items[i].$1 == selected ? V4.cardShadow : null,
+                  ),
+                  child: Text(
+                    items[i].$2,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AV4.text(14,
+                        weight: FontWeight.w600,
+                        color: items[i].$1 == selected ? a.coralText : AV4.soft2(context),
+                        height: 1.2),
+                  ),
+                ),
+              ),
+            ),
+          ),
+        ],
+      ]),
+    );
   }
 }
 
@@ -865,18 +860,24 @@ class _SocialButton extends StatelessWidget {
         enabled: enabled,
         label: label,
         child: Opacity(
-          opacity: enabled ? 1 : 0.5, // shadcn Button disabled:opacity-50
+          opacity: enabled ? 1 : 0.45,
           child: Container(
-            height: 48,
+            height: 52,
+            padding: const EdgeInsets.symmetric(horizontal: 16),
             decoration: BoxDecoration(
               color: a.surface,
-              borderRadius: BorderRadius.circular(999),
+              borderRadius: BorderRadius.circular(26),
               border: Border.all(color: a.lineStrong),
             ),
             child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
               icon,
-              const SizedBox(width: 12),
-              Text(label, style: css(14, FontWeight.w500, color: a.ink, height: 20 / 14)),
+              const SizedBox(width: 10),
+              Flexible(
+                child: Text(label,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: AV4.text(15, weight: FontWeight.w600, color: a.ink, height: 1.25)),
+              ),
             ]),
           ),
         ),

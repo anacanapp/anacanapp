@@ -169,66 +169,62 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
 
   @override
   Widget build(BuildContext context) {
-    final s = AnacanTokens.of(context).shadcn;
     final dark = AnacanTokens.of(context).isDark;
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final header = Container(
-      padding: const EdgeInsets.all(24),
-      decoration: const BoxDecoration(
-        // `bg-gradient-to-br from-[#FF8D89] via-[#FF5A5F] to-[#E2464B]` (BirthOnboardingModal.tsx)
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFF8D89), Color(0xFFFF5A5F), Color(0xFFE2464B)]),
-      ),
-      child: Stack(children: [
-        Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(children: [
-            Container(
-              width: 56,
-              height: 56,
-              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(16)),
-              alignment: Alignment.center,
-              child: const AIcon(AIcons.baby, size: 28, color: Colors.white),
-            ),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(tr('birthonboardingmodal_tebrik_edirik_4dc427', 'Təbrik edirik! 🎉'), style: const TextStyle(fontSize: 20, height: 28 / 20, fontWeight: FontWeight.w700, color: Colors.white)),
-                Text(
-                  _multiple
-                      ? tr('birthonboardingmodal_korpeleriniz_haqqinda_melumat', 'Körpələriniz haqqında məlumat verin')
-                      : tr('birthonboardingmodal_korpeniz_haqqinda_melumat_verin_7560c6', 'Körpəniz haqqında məlumat verin'),
-                  style: const TextStyle(fontSize: 14, height: 20 / 14, color: Color(0xCCFFFFFF)),
-                ),
-              ]),
-            ),
-          ]),
-          const SizedBox(height: 16),
-          Row(children: [
-            for (var i = 0; i < totalSteps; i++) ...[
-              if (i > 0) const SizedBox(width: 6),
-              Expanded(
-                child: AnimatedContainer(
-                  duration: const Duration(milliseconds: 150),
-                  height: 6,
-                  decoration: BoxDecoration(color: i < _step ? Colors.white : const Color(0x4DFFFFFF), borderRadius: BorderRadius.circular(999)),
-                ),
+    final a = context.a;
+    final soft = AV4.soft2(context);
+    final fill = AV4.fieldFill(context, inCard: true);
+    // v4 sheet header: coral tint icon tile, title 20 w600, sub 13 soft, round close, segmented coral progress.
+    final header = Padding(
+      padding: const EdgeInsets.fromLTRB(20, 20, 20, 4),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          Container(
+            width: 52,
+            height: 52,
+            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(16)),
+            alignment: Alignment.center,
+            child: AIcon(AIcons.baby, size: 26, strokeWidth: 1.8, color: a.coralText),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              Text(tr('birthonboardingmodal_tebrik_edirik_4dc427', 'Təbrik edirik! 🎉'),
+                  style: AV4.text(20, weight: FontWeight.w600, ls: -0.01, height: 1.3, color: a.ink)),
+              const SizedBox(height: 2),
+              Text(
+                _multiple
+                    ? tr('birthonboardingmodal_korpeleriniz_haqqinda_melumat', 'Körpələriniz haqqında məlumat verin')
+                    : tr('birthonboardingmodal_korpeniz_haqqinda_melumat_verin_7560c6', 'Körpəniz haqqında məlumat verin'),
+                style: AV4.text(13, weight: FontWeight.w500, height: 1.4, color: soft),
               ),
-            ],
-          ]),
-        ]),
-        PositionedDirectional(
-          top: -8,
-          end: -8,
-          child: GestureDetector(
+            ]),
+          ),
+          const SizedBox(width: 8),
+          GestureDetector(
             onTap: widget.onClose,
             child: Container(
-              width: 32,
-              height: 32,
-              decoration: const BoxDecoration(color: Color(0x33FFFFFF), shape: BoxShape.circle),
+              width: 36,
+              height: 36,
+              decoration: BoxDecoration(color: fill, shape: BoxShape.circle),
               alignment: Alignment.center,
-              child: const AIcon(AIcons.x, size: 16, color: Colors.white),
+              child: AIcon(AIcons.x, size: 16, strokeWidth: 1.8, color: a.ink),
             ),
           ),
-        ),
+        ]),
+        const SizedBox(height: 16),
+        Row(children: [
+          for (var i = 0; i < totalSteps; i++) ...[
+            if (i > 0) const SizedBox(width: 6),
+            Expanded(
+              child: AnimatedContainer(
+                duration: const Duration(milliseconds: 150),
+                height: 6,
+                decoration: BoxDecoration(color: i < _step ? a.coral : (dark ? a.line : V4.track), borderRadius: BorderRadius.circular(999)),
+              ),
+            ),
+          ],
+        ]),
       ]),
     );
 
@@ -236,15 +232,16 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
           padding: const EdgeInsets.only(bottom: 16),
           child: Column(children: [
             Container(
-              width: 64,
-              height: 64,
+              width: 60,
+              height: 60,
               margin: const EdgeInsets.only(bottom: 12),
-              decoration: BoxDecoration(color: dark ? TwColors.pink950.withValues(alpha: 0.5) : TwColors.pink100, shape: BoxShape.circle),
+              decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
               alignment: Alignment.center,
-              child: AIcon(icon, size: 32, color: TwColors.pink500),
+              child: AIcon(icon, size: 28, strokeWidth: 1.8, color: a.coralText),
             ),
-            Text(title, style: TextStyle(fontSize: 18, height: 28 / 18, fontWeight: FontWeight.w700, color: s.foreground)),
-            Text(sub, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 20 / 14, color: s.mutedForeground)),
+            Text(title, textAlign: TextAlign.center, style: AV4.text(18, weight: FontWeight.w600, ls: -0.01, height: 1.35, color: a.ink)),
+            const SizedBox(height: 2),
+            Text(sub, textAlign: TextAlign.center, style: AV4.text(13.5, weight: FontWeight.w500, height: 1.45, color: soft)),
           ]),
         );
 
@@ -258,40 +255,43 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
             textAlign: center ? TextAlign.center : TextAlign.start,
             keyboardType: numeric ? const TextInputType.numberWithOptions(decimal: true) : null,
             // `text-lg` loses to keyboard.css on phones: max(16px, 1em) of the 16px dialog.
-            style: TextStyle(fontSize: phoneInputFontSize(context, fontSize), fontWeight: center ? FontWeight.w500 : FontWeight.w400, color: s.foreground),
+            style: AV4.text(phoneInputFontSize(context, fontSize), weight: FontWeight.w500, color: a.ink, height: 1.3),
+            cursorColor: a.coral,
+            // v4 in-card field: soft fill, 1px line, radius 22; coral focus ring.
             decoration: InputDecoration(
               hintText: placeholder,
-              hintStyle: TextStyle(color: s.mutedForeground),
+              hintStyle: AV4.text(phoneInputFontSize(context, fontSize), weight: FontWeight.w500, color: AV4.placeholder(context), height: 1.3),
               filled: true,
-              fillColor: s.background,
-              contentPadding: EdgeInsetsDirectional.only(start: icon != null ? 40 : 12, end: 12),
-              prefixIcon: icon != null ? Padding(padding: const EdgeInsetsDirectional.only(start: 12, end: 8), child: AIcon(icon, size: 16, color: s.mutedForeground)) : null,
+              fillColor: fill,
+              contentPadding: EdgeInsetsDirectional.only(start: icon != null ? 40 : 18, end: 18),
+              prefixIcon: icon != null ? Padding(padding: const EdgeInsetsDirectional.only(start: 14, end: 8), child: AIcon(icon, size: 18, color: soft)) : null,
               prefixIconConstraints: const BoxConstraints(minWidth: 0, minHeight: 0),
-              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(TwRadius.md), borderSide: BorderSide(color: s.input)),
-              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(TwRadius.md), borderSide: BorderSide(color: s.ring, width: 2)),
+              enabledBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide(color: a.line)),
+              focusedBorder: OutlineInputBorder(borderRadius: BorderRadius.circular(22), borderSide: BorderSide(color: a.coral, width: 1.5)),
             ),
           ),
         );
 
     Widget genderButtons(_Baby baby) => Row(children: [
           for (final (i, (value, label, emoji, bg, border)) in [
-            ('boy', tr('birthonboardingmodal_oglan_e9715e', 'Oğlan'), '👦', dark ? TwColors.blue950.withValues(alpha: 0.5) : TwColors.blue100, TwColors.blue300),
-            ('girl', tr('birthonboardingmodal_qiz_79bf6b', 'Qız'), '👧', dark ? TwColors.pink950.withValues(alpha: 0.5) : TwColors.pink100, TwColors.pink300),
+            ('boy', tr('birthonboardingmodal_oglan_e9715e', 'Oğlan'), '👦', a.blue1, a.blueInk),
+            ('girl', tr('birthonboardingmodal_qiz_79bf6b', 'Qız'), '👧', a.coralSoft, a.coral),
           ].indexed) ...[
             if (i > 0) const SizedBox(width: 12),
             Expanded(
               child: PressScale(
                 onTap: () => setState(() => baby.gender = value),
+                // v4 big choice: selected = 1.5px tint border + tint bg; idle = soft fill with a 1px line.
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.all(14),
                   decoration: BoxDecoration(
-                    color: baby.gender == value ? bg : s.muted.withValues(alpha: 0.5),
-                    border: Border.all(color: baby.gender == value ? border : Colors.transparent, width: 2),
-                    borderRadius: BorderRadius.circular(TwRadius.xl),
+                    color: baby.gender == value ? bg : fill,
+                    border: Border.all(color: baby.gender == value ? border : a.line, width: baby.gender == value ? 1.5 : 1),
+                    borderRadius: BorderRadius.circular(22),
                   ),
                   child: Column(children: [
-                    Padding(padding: EdgeInsets.only(bottom: _multiple ? 4 : 8), child: Text(emoji, style: TextStyle(fontSize: _multiple ? 24 : 30))),
-                    Text(label, style: const TextStyle(fontSize: 14, fontWeight: FontWeight.w500)),
+                    Padding(padding: EdgeInsets.only(bottom: _multiple ? 4 : 6), child: Text(emoji, style: TextStyle(fontSize: _multiple ? 24 : 30))),
+                    Text(label, style: AV4.text(14, weight: FontWeight.w600, color: baby.gender == value ? border : a.ink)),
                   ]),
                 ),
               ),
@@ -315,16 +315,17 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
               final picked = await showDatePicker(context: context, initialDate: _birthDate ?? now, firstDate: DateTime(2020, 1, 1), lastDate: now);
               if (picked != null) setState(() => _birthDate = picked);
             },
+            // v4 date field inside the card: soft fill, 1px line, radius 22, leading icon 18 soft.
             child: Container(
               height: 56,
-              padding: const EdgeInsets.symmetric(horizontal: 16),
-              decoration: BoxDecoration(color: s.background, border: Border.all(color: s.input), borderRadius: BorderRadius.circular(TwRadius.md)),
+              padding: const EdgeInsets.symmetric(horizontal: 18),
+              decoration: BoxDecoration(color: fill, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(22)),
               child: Row(children: [
-                const AIcon(AIcons.calendar, size: 20, color: TwColors.pink500),
-                const SizedBox(width: 12),
+                AIcon(AIcons.calendar, size: 18, color: soft),
+                const SizedBox(width: 10),
                 Text(
                   _birthDate != null ? formatDatePattern(_birthDate!, 'd MMMM yyyy', language: locale) : tr('birthonboardingmodal_tarix_secin_3377b4', 'Tarix seçin'),
-                  style: TextStyle(fontSize: 16, fontWeight: FontWeight.w500, color: _birthDate == null ? s.mutedForeground : s.foreground),
+                  style: AV4.text(15, weight: FontWeight.w500, color: _birthDate == null ? AV4.placeholder(context) : a.ink),
                 ),
               ]),
             ),
@@ -345,10 +346,10 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
                   Container(
                     margin: EdgeInsets.only(top: i > 0 ? 12 : 0),
                     padding: _multiple ? const EdgeInsets.all(12) : EdgeInsets.zero,
-                    decoration: _multiple ? BoxDecoration(border: Border.all(color: s.border.withValues(alpha: 0.6)), borderRadius: BorderRadius.circular(16)) : null,
+                    decoration: _multiple ? BoxDecoration(border: Border.all(color: a.line), borderRadius: BorderRadius.circular(22)) : null,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       if (_multiple)
-                        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_nth(i), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: TwColors.pink500))),
+                        Padding(padding: const EdgeInsets.only(bottom: 8), child: Text(_nth(i), style: AV4.text(12, weight: FontWeight.w600, color: a.coralText))),
                       input(baby.name, (v) => setState(() => baby.name = v),
                           placeholder: tr('birthonboardingmodal_korpenin_adini_daxil_edin_7deaac', 'Körpənin adını daxil edin'),
                           height: _multiple ? 48 : 56,
@@ -371,23 +372,30 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
               child: PressScale(
                 scale: 0.98,
                 onTap: () => setState(() => _delivery = o.value),
+                // v4 option row: selected = 1.5px coral border + coral tint; emoji in a tint tile.
                 child: Container(
-                  padding: const EdgeInsets.all(16),
+                  padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
                   decoration: BoxDecoration(
-                    color: _delivery == o.value ? (dark ? TwColors.pink950.withValues(alpha: 0.3) : TwColors.pink50) : s.muted.withValues(alpha: 0.5),
-                    border: Border.all(color: _delivery == o.value ? TwColors.pink300 : Colors.transparent, width: 2),
-                    borderRadius: BorderRadius.circular(TwRadius.xl),
+                    color: _delivery == o.value ? a.coralSoft : fill,
+                    border: Border.all(color: _delivery == o.value ? a.coral : a.line, width: _delivery == o.value ? 1.5 : 1),
+                    borderRadius: BorderRadius.circular(22),
                   ),
                   child: Row(children: [
-                    Text(o.emoji, style: const TextStyle(fontSize: 24)),
-                    const SizedBox(width: 16),
+                    Container(
+                      width: 44,
+                      height: 44,
+                      alignment: Alignment.center,
+                      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(14)),
+                      child: Text(o.emoji, style: const TextStyle(fontSize: 22)),
+                    ),
+                    const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(o.label, style: TextStyle(fontWeight: FontWeight.w600, color: s.foreground)),
-                        Text(o.description, style: TextStyle(fontSize: 12, color: s.mutedForeground)),
+                        Text(o.label, style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
+                        Text(o.description, style: AV4.text(12, weight: FontWeight.w500, color: soft)),
                       ]),
                     ),
-                    if (_delivery == o.value) const AIcon(AIcons.check, size: 20, color: TwColors.pink500),
+                    if (_delivery == o.value) AIcon(AIcons.check, size: 20, strokeWidth: 2.4, color: a.coralText),
                   ]),
                 ),
               ),
@@ -398,9 +406,9 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
         final kq = tr('birthonboardingmodal_ceki_kq_2f7555', 'Çəki (kq)');
         final sm = tr('birthonboardingmodal_boy_sm_3bc841', 'Boy (sm)');
         Widget kv(String k, String v) => Text.rich(TextSpan(children: [
-              TextSpan(text: k, style: TextStyle(color: s.mutedForeground)),
-              TextSpan(text: v, style: TextStyle(color: s.foreground, fontWeight: FontWeight.w500)),
-            ]), style: const TextStyle(fontSize: 14));
+              TextSpan(text: k, style: TextStyle(color: soft, fontWeight: FontWeight.w500)),
+              TextSpan(text: v, style: TextStyle(color: a.ink, fontWeight: FontWeight.w600)),
+            ]), style: AV4.text(14));
         content = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           stepHead(AIcons.sparkles, tr('birthonboardingmodal_dogum_olculeri_674a98', 'Doğum ölçüləri'), tr('birthonboardingmodal_isteye_bagli_sonra_da_elave_ede_bilersin_ade2f0', 'İstəyə bağlı - sonra da əlavə edə bilərsiniz')),
           ConstrainedBox(
@@ -411,12 +419,12 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
                   Container(
                     margin: EdgeInsets.only(top: i > 0 ? 12 : 0),
                     padding: _multiple ? const EdgeInsets.all(12) : EdgeInsets.zero,
-                    decoration: _multiple ? BoxDecoration(border: Border.all(color: s.border.withValues(alpha: 0.6)), borderRadius: BorderRadius.circular(16)) : null,
+                    decoration: _multiple ? BoxDecoration(border: Border.all(color: a.line), borderRadius: BorderRadius.circular(22)) : null,
                     child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                       if (_multiple)
                         Padding(
                           padding: const EdgeInsets.only(bottom: 8),
-                          child: Text(baby.name.trim().isNotEmpty ? baby.name.trim() : _nth(i), style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: TwColors.pink500)),
+                          child: Text(baby.name.trim().isNotEmpty ? baby.name.trim() : _nth(i), style: AV4.text(12, weight: FontWeight.w600, color: a.coralText)),
                         ),
                       Row(children: [
                         for (final (j, (label, value, icon, hint, set)) in [
@@ -426,7 +434,7 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
                           if (j > 0) const SizedBox(width: 12),
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                              Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(label, style: TextStyle(fontSize: 12, color: s.mutedForeground))),
+                              Padding(padding: const EdgeInsets.only(bottom: 6), child: Text(label, style: AV4.text(13, weight: FontWeight.w500, color: a.ink))),
                               input(value, (v) => setState(() => set(v)), placeholder: hint, height: 48, fontSize: 16, center: false, icon: icon, numeric: true),
                             ]),
                           ),
@@ -440,27 +448,28 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
           Container(
             margin: const EdgeInsets.only(top: 16),
             padding: const EdgeInsets.all(16),
-            decoration: BoxDecoration(color: dark ? TwColors.pink950.withValues(alpha: 0.3) : TwColors.pink50, borderRadius: BorderRadius.circular(TwRadius.xl)),
+            // v4 coral tint summary card.
+            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
             child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(
                 padding: const EdgeInsets.only(bottom: 8),
                 child: Row(children: [
-                  const AIcon(AIcons.baby, size: 16, color: TwColors.pink500),
+                  AIcon(AIcons.baby, size: 16, color: a.coralText),
                   const SizedBox(width: 8),
-                  Text(tr('birthonboardingmodal_xulase_029c8a', 'Xülasə'), style: TextStyle(fontWeight: FontWeight.w600, color: s.foreground)),
+                  Text(tr('birthonboardingmodal_xulase_029c8a', 'Xülasə'), style: AV4.text(15, weight: FontWeight.w600, color: a.ink)),
                 ]),
               ),
               for (final (i, baby) in _babies.indexed)
                 Container(
                   margin: EdgeInsets.only(top: i > 0 ? 10 : 0),
                   padding: EdgeInsets.only(top: i > 0 ? 10 : 0),
-                  decoration: i > 0 ? BoxDecoration(border: Border(top: BorderSide(color: (dark ? TwColors.pink800 : TwColors.pink200).withValues(alpha: dark ? 0.3 : 0.5)))) : null,
+                  decoration: i > 0 ? BoxDecoration(border: Border(top: BorderSide(color: a.coralText.withValues(alpha: 0.18)))) : null,
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                     if (_multiple)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 4),
                         child: Text(baby.name.trim().isNotEmpty ? baby.name.trim() : _nth(i),
-                            style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: dark ? TwColors.pink400 : TwColors.pink600)),
+                            style: AV4.text(12, weight: FontWeight.w600, color: a.coralText)),
                       ),
                     Row(children: [
                       Expanded(child: kv(tr('untranslated_ad_w3td2c', 'Ad:'), baby.name)),
@@ -478,7 +487,7 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
               Container(
                 margin: const EdgeInsets.only(top: 10),
                 padding: const EdgeInsets.only(top: 10),
-                decoration: BoxDecoration(border: Border(top: BorderSide(color: (dark ? TwColors.pink800 : TwColors.pink200).withValues(alpha: dark ? 0.3 : 0.5)))),
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: a.coralText.withValues(alpha: 0.18)))),
                 child: Row(children: [
                   Expanded(
                     child: kv(tr('untranslated_tarix_15qhck', 'Tarix:'), _birthDate != null ? formatDatePattern(_birthDate!, 'd MMM yyyy', language: locale) : '-'),
@@ -493,32 +502,30 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
     }
 
     Widget button(String label, VoidCallback? onTap, {bool outline = false, AIconData? leading, AIconData? trailing, bool spinner = false}) {
-      final fg = outline ? s.foreground : Colors.white;
+      // v4 buttons in a card: primary solid coral pill 52; secondary coral tint pill with coral text.
+      final fg = outline ? a.coralText : a.onCoral;
       Widget body = Container(
-        height: 48,
+        height: 52,
         decoration: BoxDecoration(
-          color: outline ? s.background : null,
-          border: outline ? Border.all(color: s.input) : null,
-          // `bg-gradient-to-r from-[#FF7A7E] to-[#FF5A5F]` (BirthOnboardingModal.tsx)
-          gradient: outline ? null : const LinearGradient(colors: [Color(0xFFFF7A7E), Color(0xFFFF5A5F)]),
-          borderRadius: BorderRadius.circular(TwRadius.md),
+          color: outline ? a.coralSoft : a.coral,
+          borderRadius: BorderRadius.circular(26),
         ),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
           if (spinner)
-            const SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: Colors.white))
+            SizedBox(width: 20, height: 20, child: CircularProgressIndicator(strokeWidth: 2, color: a.onCoral))
           else ...[
             if (leading != null) ...[AIcon(leading, size: 16, color: fg, mirrorInRtl: leading == AIcons.chevronLeft), const SizedBox(width: 4)],
-            Text(label, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: fg)),
+            Text(label, style: AV4.text(15, weight: FontWeight.w600, color: fg, height: 1.2)),
             if (trailing != null) ...[const SizedBox(width: 4), AIcon(trailing, size: 16, color: fg, mirrorInRtl: true)],
           ],
         ]),
       );
-      if (onTap == null) body = Opacity(opacity: 0.5, child: body);
+      if (onTap == null) body = Opacity(opacity: 0.45, child: body);
       return Expanded(child: GestureDetector(onTap: onTap, child: body));
     }
 
     final footer = Padding(
-      padding: const EdgeInsets.fromLTRB(24, 0, 24, 24),
+      padding: const EdgeInsets.fromLTRB(20, 0, 20, 20),
       child: Row(children: [
         if (_step > 1) ...[
           button(tr('common_geri', 'Geri'), () => setState(() => _step--), outline: true, leading: AIcons.chevronLeft),
@@ -531,7 +538,8 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
       ]),
     );
 
-    return Center(
+    return SafeArea(
+      child: Center(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: AnimatedBuilder(
@@ -542,15 +550,17 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
           ),
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 448),
+            // v4 white card, radius 28.
             child: Material(
-              color: s.card,
-              borderRadius: BorderRadius.circular(TwRadius.r3xl),
+              color: a.surface,
+              borderRadius: BorderRadius.circular(28),
               clipBehavior: Clip.antiAlias,
-              elevation: 24,
+              elevation: 0,
+              shadowColor: const Color(0x00000000),
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 header,
                 Padding(
-                  padding: const EdgeInsets.all(24),
+                  padding: const EdgeInsets.fromLTRB(20, 18, 20, 20),
                   child: AnimatedSwitcher(
                     duration: const Duration(milliseconds: 300),
                     transitionBuilder: (child, animation) => FadeTransition(
@@ -565,6 +575,7 @@ class _BirthOnboardingModalState extends ConsumerState<BirthOnboardingModal> wit
             ),
           ),
         ),
+      ),
       ),
     );
   }

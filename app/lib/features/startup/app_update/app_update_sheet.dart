@@ -10,26 +10,17 @@ import '../../../design/a_icon.dart';
 import '../../../design/icons.g.dart' show AIcons;
 import '../../../design/motion.dart' show animationsDisabled;
 import '../../../design/theme.dart';
+import '../../../design/widgets/a_v4.dart';
+import '../../../design/widgets/real_view_insets.dart';
+import '../../../design/widgets/v4.dart';
 import '../app_update_copy.dart';
 import 'app_update.dart';
 
 String _or(String? a, String b) => (a != null && a.isNotEmpty) ? a : b;
 
-TextStyle _s(double size, FontWeight w, Color color, {double height = 1.5, double? ls}) => TextStyle(
-      fontSize: size,
-      fontWeight: w,
-      height: height,
-      leadingDistribution: TextLeadingDistribution.even,
-      letterSpacing: ls == null ? null : em(ls, size),
-      color: color,
-    );
-
-/// `.app-update-icon` / ForceUpdateScreen gradient: linear-gradient(135deg, var(--a-peach-1), #ffb9ae).
-LinearGradient _peachGradient(ATokens t) => LinearGradient(
-      begin: Alignment.topLeft,
-      end: Alignment.bottomRight,
-      colors: [t.peach1, const Color(0xFFFFB9AE)],
-    );
+/// v4 text (Plus Jakarta via the inherited UI font). [ls] in em.
+TextStyle _s(double size, FontWeight w, Color color, {double height = 1.5, double? ls}) =>
+    AV4.text(size, weight: w, color: color, height: height, ls: ls ?? 0);
 
 /// Soft update: a bottom sheet with the rule's title, what's new and Update / Later.
 class AppUpdateSheet extends StatefulWidget {
@@ -91,23 +82,20 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> with SingleTickerProvid
     final sheet = Container(
       width: double.infinity,
       constraints: const BoxConstraints(maxWidth: 560),
-      padding: EdgeInsets.fromLTRB(22, 10, 22, 18 + bottom),
+      padding: EdgeInsets.fromLTRB(20, 10, 20, 16 + bottom),
       decoration: BoxDecoration(
         color: t.surface,
-        borderRadius: const BorderRadius.vertical(top: Radius.circular(24)),
+        borderRadius: const BorderRadius.vertical(top: Radius.circular(28)),
       ),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Center(
-            child: Opacity(
-              opacity: 0.6,
-              child: Container(
-                width: 38,
-                height: 4,
-                decoration: BoxDecoration(color: t.inkFaint, borderRadius: BorderRadius.circular(4)),
-              ),
+            child: Container(
+              width: 40,
+              height: 5,
+              decoration: BoxDecoration(color: t.lineStrong, borderRadius: BorderRadius.circular(999)),
             ),
           ),
           const SizedBox(height: 16),
@@ -117,19 +105,22 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> with SingleTickerProvid
                 width: 48,
                 height: 48,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), gradient: _peachGradient(t)),
-                child: AIcon(AIcons.arrowUp, size: 22, strokeWidth: 2.6, color: t.accentInk),
+                decoration: BoxDecoration(borderRadius: BorderRadius.circular(15), color: t.coralSoft),
+                child: AIcon(AIcons.arrowUp, size: 22, strokeWidth: 2, color: t.coralText),
               ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    Semantics(header: true, child: Text(title, style: _s(19, FontWeight.w900, t.ink, ls: -0.01))),
+                    Semantics(
+                      header: true,
+                      child: Text(title, style: _s(20, FontWeight.w600, t.ink, ls: -0.01, height: 1.25)),
+                    ),
                     const SizedBox(height: 2),
                     Text(
                       '${version != null && version.isNotEmpty ? '$version → ' : ''}${d.targetVersion} · $store',
-                      style: _s(12.5, FontWeight.w400, t.inkSoft),
+                      style: _s(12.5, FontWeight.w500, AV4.soft2(context)),
                     ),
                   ],
                 ),
@@ -140,12 +131,12 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> with SingleTickerProvid
           if (d.body != null && d.body!.isNotEmpty)
             Padding(
               padding: const EdgeInsets.only(top: 4, bottom: 10),
-              child: Text(d.body!, style: _s(14.5, FontWeight.w400, t.bodyText)),
+              child: Text(d.body!, style: _s(14.5, FontWeight.w500, t.bodyText)),
             ),
           if (items.isNotEmpty) ...[
             Padding(
               padding: const EdgeInsets.only(top: 6, bottom: 8),
-              child: Text(updateText(AppUpdateText.whatsNew, lang), style: _s(13, FontWeight.w800, t.inkSoft)),
+              child: Text(updateText(AppUpdateText.whatsNew, lang), style: _s(15, FontWeight.w600, t.ink, ls: -0.01)),
             ),
             Padding(
               padding: const EdgeInsets.only(bottom: 18),
@@ -157,17 +148,16 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> with SingleTickerProvid
                     Row(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
+                        // v4 green tint check (#E7F4EA / #2F7A45).
                         Container(
-                          width: 19,
-                          height: 19,
-                          margin: const EdgeInsets.only(top: 1),
+                          width: 22,
+                          height: 22,
                           alignment: Alignment.center,
-                          // .app-update-list li > span literals (#e2f5ec / #1f8a5b).
-                          decoration: const BoxDecoration(color: Color(0xFFE2F5EC), shape: BoxShape.circle),
-                          child: const AIcon(AIcons.check, size: 11, strokeWidth: 3.2, color: Color(0xFF1F8A5B)),
+                          decoration: BoxDecoration(color: t.green1, shape: BoxShape.circle),
+                          child: AIcon(AIcons.check, size: 12, strokeWidth: 2.6, color: t.greenInk),
                         ),
-                        const SizedBox(width: 9),
-                        Expanded(child: Text(items[i], style: _s(14.5, FontWeight.w400, t.ink, height: 1.4))),
+                        const SizedBox(width: 10),
+                        Expanded(child: Text(items[i], style: _s(14, FontWeight.w500, t.ink, height: 1.45))),
                       ],
                     ),
                   ],
@@ -177,26 +167,31 @@ class _AppUpdateSheetState extends State<AppUpdateSheet> with SingleTickerProvid
           ],
           _PressButton(
             onTap: widget.onUpdate,
+            // v4 main action: solid coral pill 60 with the coral shadow.
             child: Container(
-              height: 52,
+              height: 60,
               alignment: Alignment.center,
               decoration: BoxDecoration(
-                color: t.peach2,
-                borderRadius: BorderRadius.circular(999),
-                // 0 14px 28px -14px rgba(255, 90, 95, .8)
-                boxShadow: const [BoxShadow(color: Color(0xCCFF5A5F), offset: Offset(0, 14), blurRadius: 28, spreadRadius: -14)],
+                color: t.coral,
+                borderRadius: BorderRadius.circular(30),
+                boxShadow: [v4Shadow(12, 28, const Color(0x59D93A40))],
               ),
-              child: Text(_or(d.button, updateText(AppUpdateText.update, lang)),
-                  style: _s(16, FontWeight.w800, const Color(0xFFFFFFFF))),
+              child: Text(
+                _or(d.button, updateText(AppUpdateText.update, lang)),
+                style: _s(16, FontWeight.w600, t.onCoral, height: 1.2),
+              ),
             ),
           ),
-          const SizedBox(height: 4),
+          const SizedBox(height: 6),
           _PressButton(
             onTap: widget.onLater,
             child: Container(
-              height: 44,
+              height: 48,
               alignment: Alignment.center,
-              child: Text(_or(d.later, updateText(AppUpdateText.later, lang)), style: _s(14.5, FontWeight.w700, t.inkSoft)),
+              child: Text(
+                _or(d.later, updateText(AppUpdateText.later, lang)),
+                style: _s(14, FontWeight.w600, t.coralText),
+              ),
             ),
           ),
         ],
@@ -240,9 +235,9 @@ class _PressButton extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) => Semantics(
-        button: true,
-        child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: child),
-      );
+    button: true,
+    child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: child),
+  );
 }
 
 /// Home-screen strip for banner rules and soft rules after "Later". Closing hides it while it stays mounted.
@@ -269,32 +264,37 @@ class _AppUpdateBannerState extends State<AppUpdateBanner> {
       liveRegion: true,
       child: Container(
         margin: const EdgeInsets.only(bottom: 12),
-        padding: const EdgeInsetsDirectional.fromSTEB(11, 9, 8, 9),
-        decoration: BoxDecoration(color: t.ink, borderRadius: BorderRadius.circular(18)),
+        padding: const EdgeInsetsDirectional.fromSTEB(12, 10, 8, 10),
+        // v4 small white card: radius 24, card shadow.
+        decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
         child: Row(
           children: [
             Container(
-              width: 30,
-              height: 30,
+              width: 36,
+              height: 36,
               alignment: Alignment.center,
-              decoration: BoxDecoration(color: t.peach2, borderRadius: BorderRadius.circular(10)),
-              child: const AIcon(AIcons.arrowUp, size: 16, strokeWidth: 2.8, color: Color(0xFFFFFFFF)),
+              decoration: BoxDecoration(color: t.coralSoft, borderRadius: BorderRadius.circular(12)),
+              child: AIcon(AIcons.arrowUp, size: 18, strokeWidth: 2, color: t.coralText),
             ),
             const SizedBox(width: 10),
             Expanded(
               child: Text(
                 _or(widget.decision.title, updateText(AppUpdateText.banner, lang)),
-                style: _s(13.5, FontWeight.w600, t.bg, height: 1.3),
+                style: _s(13.5, FontWeight.w600, t.ink, height: 1.3),
               ),
             ),
             const SizedBox(width: 10),
             _PressButton(
               onTap: widget.onUpdate,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 7),
-                decoration: BoxDecoration(color: t.bg, borderRadius: BorderRadius.circular(999)),
-                child: Text(_or(widget.decision.button, updateText(AppUpdateText.update, lang)),
-                    style: _s(13, FontWeight.w800, t.ink)),
+                height: 36,
+                alignment: Alignment.center,
+                padding: const EdgeInsets.symmetric(horizontal: 14),
+                decoration: BoxDecoration(color: t.coral, borderRadius: BorderRadius.circular(18)),
+                child: Text(
+                  _or(widget.decision.button, updateText(AppUpdateText.update, lang)),
+                  style: _s(13, FontWeight.w600, t.onCoral, height: 1.2),
+                ),
               ),
             ),
             const SizedBox(width: 10),
@@ -304,7 +304,11 @@ class _AppUpdateBannerState extends State<AppUpdateBanner> {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: () => setState(() => _closed = true),
-                child: SizedBox(width: 30, height: 30, child: Center(child: AIcon(AIcons.x, size: 16, color: t.inkFaint))),
+                child: SizedBox(
+                  width: 30,
+                  height: 30,
+                  child: Center(child: AIcon(AIcons.x, size: 16, color: t.inkSoft)),
+                ),
               ),
             ),
           ],
@@ -360,24 +364,29 @@ class _AppUpdateSheetHostState extends State<AppUpdateSheetHost> {
   Widget build(BuildContext context) {
     return OverlayPortal(
       controller: _portal,
-      overlayChildBuilder: (context) => Consumer(builder: (context, ref, _) {
-        final s = ref.watch(appUpdateProvider);
-        final d = s.decision;
-        if (!s.showSheet || d == null) return const SizedBox.shrink();
-        final controller = ref.read(appUpdateProvider.notifier);
-        return Positioned.fill(
-          child: AppUpdateSheet(
-            decision: d,
-            currentVersion: s.currentVersion,
-            language: ref.watch(appLanguageProvider),
-            onUpdate: () {
-              controller.later();
-              controller.openStore();
-            },
-            onLater: controller.later,
-          ),
-        );
-      }),
+      overlayChildBuilder: (context) => Consumer(
+        builder: (context, ref, _) {
+          final s = ref.watch(appUpdateProvider);
+          final d = s.decision;
+          if (!s.showSheet || d == null) return const SizedBox.shrink();
+          final controller = ref.read(appUpdateProvider.notifier);
+          // Drawn through an OverlayPortal: read the real view insets (home indicator).
+          return RealViewInsets(
+            child: Positioned.fill(
+              child: AppUpdateSheet(
+                decision: d,
+                currentVersion: s.currentVersion,
+                language: ref.watch(appLanguageProvider),
+                onUpdate: () {
+                  controller.later();
+                  controller.openStore();
+                },
+                onLater: controller.later,
+              ),
+            ),
+          );
+        },
+      ),
       child: const SizedBox.shrink(),
     );
   }

@@ -287,7 +287,7 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
                   width: 48,
                   height: 48,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(gradient: a.gradBlue, shape: BoxShape.circle),
+                  decoration: BoxDecoration(color: a.blue1, shape: BoxShape.circle),
                   child: const Text('👨', style: TextStyle(fontSize: 24, height: 32 / 24)),
                 ),
                 const SizedBox(width: 12),
@@ -373,8 +373,9 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
                   scale: 1,
                   onTap: _premium,
                   child: Container(
-                    padding: const EdgeInsets.all(14),
-                    decoration: BoxDecoration(gradient: a.gradYellow, borderRadius: BorderRadius.circular(16)),
+                    constraints: const BoxConstraints(minHeight: 52),
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+                    decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(26)),
                     child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                       AIcon(AIcons.crown, size: 15, color: a.warnInk),
                       const SizedBox(width: 8),
@@ -493,21 +494,22 @@ class _PartnerSharingScreenState extends ConsumerState<PartnerSharingScreen> {
             scale: 0.98,
             onTap: () => unawaited(_confirmUnlink()),
             child: Container(
-              padding: const EdgeInsets.all(14),
-              decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(16)),
+              // v4 list card (radius 24, white, card shadow) with a coral destructive tint.
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
               child: Row(children: [
                 Container(
-                  width: 40,
-                  height: 40,
+                  width: 44,
+                  height: 44,
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(13)),
-                  child: AIcon(AIcons.unlink, size: 17, color: a.alertInk),
+                  decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(14)),
+                  child: AIcon(AIcons.unlink, size: 19, color: a.coralText),
                 ),
-                const SizedBox(width: 16),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Text(tr('partnerv2_baglantini_kes', 'Bağlantını kəs'), style: pText(13.5, weight: FontWeight.w600, color: a.alertInk)),
-                    Text(tr('partnerv2_baglantini_kes_sub', 'Partnyor bütün girişini itirəcək'), style: pText(11, color: a.alertSoft)),
+                    Text(tr('partnerv2_baglantini_kes', 'Bağlantını kəs'), style: AV4.text(15, weight: FontWeight.w600, color: a.coralText)),
+                    Text(tr('partnerv2_baglantini_kes_sub', 'Partnyor bütün girişini itirəcək'), style: AV4.text(12.5, color: AV4.soft2(context))),
                   ]),
                 ),
               ]),

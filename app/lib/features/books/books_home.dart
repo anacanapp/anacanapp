@@ -62,7 +62,7 @@ class BooksHomeCard extends ConsumerWidget {
             },
             child: Container(
               padding: const EdgeInsets.all(18),
-              decoration: BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: a.line)),
+              decoration: BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
               child: Row(children: [
                 ExcludeSemantics(
                   child: SizedBox(
@@ -92,13 +92,13 @@ class BooksHomeCard extends ConsumerWidget {
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                     Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+                      padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
                       decoration: BoxDecoration(color: tint.solid, borderRadius: BorderRadius.circular(999)),
-                      child: Text('${t('recommended')} · ${t('age_$age')}', style: px(10, weight: FontWeight.w800, color: const Color(0xFFFFFFFF))),
+                      child: Text('${t('recommended')} · ${t('age_$age')}', style: px(10, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
-                      child: Text(title, style: px(14.5, weight: FontWeight.w800, color: a.ink, height: 1.25)),
+                      child: Text(title, style: px(14.5, weight: FontWeight.w600, color: a.ink, height: 1.25)),
                     ),
                     Padding(
                       padding: const EdgeInsets.only(top: 3),
@@ -107,7 +107,7 @@ class BooksHomeCard extends ConsumerWidget {
                     Padding(
                       padding: const EdgeInsets.only(top: 6),
                       child: Row(mainAxisSize: MainAxisSize.min, children: [
-                        Text(t('reco_cta'), style: px(12, weight: FontWeight.w800, color: tint.ink)),
+                        Text(t('reco_cta'), style: px(12, weight: FontWeight.w600, color: tint.ink)),
                         const SizedBox(width: 2),
                         AIcon(AIcons.chevronRight, size: 14, color: tint.ink, mirrorInRtl: true),
                       ]),
@@ -175,7 +175,7 @@ class BooksHomeCarousel extends ConsumerWidget {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    Text(tr('dash_books_all', 'Hamısı'), style: px(12.5, weight: FontWeight.w700, color: a.coralText)),
+                    Text(tr('dash_books_all', 'Hamısı'), style: px(12.5, weight: FontWeight.w600, color: a.coralText)),
                     const SizedBox(width: 2),
                     AIcon(AIcons.chevronRight, size: 14, color: a.coralText, mirrorInRtl: true),
                   ]),
@@ -212,7 +212,7 @@ class BooksHomeCarousel extends ConsumerWidget {
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Container(
                                 padding: const EdgeInsets.all(6),
-                                decoration: BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(14), boxShadow: a.cardShadow),
+                                decoration: BoxDecoration(color: tint.bg, borderRadius: BorderRadius.circular(18), boxShadow: V4.cardShadow),
                                 child: BookCover(
                                   books[i].id,
                                   radius: 9,
@@ -222,10 +222,10 @@ class BooksHomeCarousel extends ConsumerWidget {
                               const SizedBox(height: 4),
                               Padding(
                                 padding: const EdgeInsets.only(top: 4),
-                                child: Text(books[i].title, maxLines: 2, overflow: TextOverflow.ellipsis, style: px(12.5, weight: FontWeight.w800, color: a.onBg, height: 1.25)),
+                                child: Text(books[i].title, maxLines: 2, overflow: TextOverflow.ellipsis, style: px(12.5, weight: FontWeight.w600, color: a.onBg, height: 1.25)),
                               ),
                               const SizedBox(height: 4),
-                              Text(ageLabel, style: px(11, weight: FontWeight.w800, color: tint.ink)),
+                              Text(ageLabel, style: px(11, weight: FontWeight.w600, color: tint.ink)),
                             ]),
                           ),
                         ),

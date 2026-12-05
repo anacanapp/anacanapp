@@ -157,105 +157,119 @@ class OnboardingFields extends StatelessWidget {
   }
 
   Widget _childCard(BuildContext context, int index, OnboardingChild child, String now) {
-    final o = OnbStyle.of(context);
-    // `<fieldset class="onb-child"><legend>`: the legend sits on the top border (cutting it), the 16 px padding
-    // starts below the legend.
-    const legendHalf = 21.7 / 2;
-    return Stack(
+    final a = context.a;
+    // v4 white card (radius 28, padding 18) titled with the child number; its fields use the in-card fill.
+    return Container(
       key: ValueKey('child-$index'),
-      children: [
-        Container(
-          margin: const EdgeInsets.only(top: legendHalf),
-          padding: const EdgeInsets.fromLTRB(16, 16 + legendHalf, 16, 16),
-          decoration: BoxDecoration(
-            border: Border.all(color: o.line),
-            borderRadius: BorderRadius.circular(18),
-          ),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              OnbTextField(
-                fieldKey: ValueKey('onb-child-name-$index'),
-                label: t('child_name'),
-                value: child.name,
-                maxLength: 80,
-                disabled: disabled,
-                onChanged: (v) => _updateChild(index, child.copyWith(name: v)),
+      padding: const EdgeInsets.all(18),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
+      child: OnbInCard(
+        child: Column(
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Padding(
+              padding: const EdgeInsets.only(bottom: 14),
+              child: Text(
+                t('child_number', {'n': onboardingNumber(language, index + 1)}),
+                style: AV4.text(17, weight: FontWeight.w600, ls: -0.01, height: 1.3, color: a.ink),
               ),
-              const SizedBox(height: 16),
-              OnbDateField(
-                fieldKey: ValueKey('onb-birth-$index'),
-                label: t('birth_date'),
-                value: child.birthDate,
-                language: language,
-                max: now,
-                disabled: disabled,
-                onChange: (v) => _updateChild(index, child.copyWith(birthDate: v)),
-              ),
-              const SizedBox(height: 16),
-              OnbFieldset(
-                legend: t('gender'),
-                child: OnbChips(
-                  children: [
-                    for (final gender in const ['girl', 'boy'])
-                      OnbChip(
-                        key: ValueKey('child-$index-gender-$gender'),
-                        label: t(gender),
-                        pressed: child.gender == gender,
-                        disabled: disabled,
-                        trailingCheck: child.gender == gender,
-                        onTap: () => _updateChild(index, child.copyWith(gender: gender)),
-                      ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 16),
-              OnbFieldset(
-                legend: t('term_question'),
-                child: OnbChips(
-                  children: [
-                    for (final term in const ['term', 'preterm', ''])
-                      OnbChip(
-                        key: ValueKey('child-$index-term-${term.isEmpty ? 'unknown' : term}'),
-                        label: t(term.isEmpty ? 'unknown' : term),
-                        pressed: child.term == term,
-                        disabled: disabled,
-                        onTap: () => _updateChild(index, child.copyWith(term: term)),
-                      ),
-                  ],
-                ),
-              ),
-              if (child.term == 'preterm') ...[
-                const SizedBox(height: 16),
-                OnbCounter(
-                  id: 'onb-gestation-$index',
-                  label: t('gestation'),
-                  value: child.gestationalWeeks,
-                  min: 22,
-                  max: 36,
-                  language: language,
-                  disabled: disabled,
-                  onChange: (v) => _updateChild(index, child.copyWith(gestationalWeeks: v)),
-                ),
-              ],
-            ],
-          ),
-        ),
-        PositionedDirectional(
-          top: 0,
-          start: 16,
-          child: Container(
-            color: o.surface,
-            padding: const EdgeInsets.symmetric(horizontal: 8),
-            child: Text(
-              t('child_number', {'n': onboardingNumber(language, index + 1)}),
-              style: const TextStyle(fontSize: 14, height: 1.55, fontWeight: FontWeight.w800),
             ),
-          ),
+            OnbTextField(
+              fieldKey: ValueKey('onb-child-name-$index'),
+              label: t('child_name'),
+              value: child.name,
+              maxLength: 80,
+              disabled: disabled,
+              onChanged: (v) => _updateChild(index, child.copyWith(name: v)),
+            ),
+            const SizedBox(height: 16),
+            OnbDateField(
+              fieldKey: ValueKey('onb-birth-$index'),
+              label: t('birth_date'),
+              value: child.birthDate,
+              language: language,
+              max: now,
+              disabled: disabled,
+              onChange: (v) => _updateChild(index, child.copyWith(birthDate: v)),
+            ),
+            const SizedBox(height: 16),
+            OnbFieldset(
+              legend: t('gender'),
+              child: OnbChips(
+                children: [
+                  for (final gender in const ['girl', 'boy'])
+                    OnbChip(
+                      key: ValueKey('child-$index-gender-$gender'),
+                      label: t(gender),
+                      pressed: child.gender == gender,
+                      disabled: disabled,
+                      trailingCheck: child.gender == gender,
+                      onTap: () => _updateChild(index, child.copyWith(gender: gender)),
+                    ),
+                ],
+              ),
+            ),
+            const SizedBox(height: 16),
+            OnbFieldset(
+              legend: t('term_question'),
+              child: OnbChips(
+                children: [
+                  for (final term in const ['term', 'preterm', ''])
+                    OnbChip(
+                      key: ValueKey('child-$index-term-${term.isEmpty ? 'unknown' : term}'),
+                      label: t(term.isEmpty ? 'unknown' : term),
+                      pressed: child.term == term,
+                      disabled: disabled,
+                      onTap: () => _updateChild(index, child.copyWith(term: term)),
+                    ),
+                ],
+              ),
+            ),
+            if (child.term == 'preterm') ...[
+              const SizedBox(height: 16),
+              OnbCounter(
+                id: 'onb-gestation-$index',
+                label: t('gestation'),
+                value: child.gestationalWeeks,
+                min: 22,
+                max: 36,
+                language: language,
+                disabled: disabled,
+                onChange: (v) => _updateChild(index, child.copyWith(gestationalWeeks: v)),
+              ),
+            ],
+          ],
         ),
-      ],
+      ),
     );
   }
+}
+
+/// Marks onboarding fields drawn inside a white card: they use the soft field fill with a 1px line instead of the
+/// white pill of the page.
+class OnbInCard extends InheritedWidget {
+  const OnbInCard({super.key, required super.child});
+  static bool of(BuildContext context) => context.dependOnInheritedWidgetOfExactType<OnbInCard>() != null;
+  @override
+  bool updateShouldNotify(OnbInCard oldWidget) => false;
+}
+
+/// v4 field label: 14px w500, 8 above the field. On the page it uses the page ink, inside a card the card ink.
+TextStyle _labelStyle(BuildContext context) => AV4.text(
+  14,
+  weight: FontWeight.w500,
+  height: 1.35,
+  color: OnbInCard.of(context) ? context.a.ink : OnbStyle.onBg(context),
+);
+
+/// v4 field box: white pill (radius 28, no border) on the page; soft fill + 1px line (radius 22) inside a card.
+BoxDecoration _fieldBox(BuildContext context) {
+  final inCard = OnbInCard.of(context);
+  return BoxDecoration(
+    color: AV4.fieldFill(context, inCard: inCard),
+    borderRadius: BorderRadius.circular(inCard ? 22 : 28),
+    border: inCard ? Border.all(color: context.a.line) : null,
+  );
 }
 
 /// `.onb-fieldset` with its legend.
@@ -268,8 +282,8 @@ class OnbFieldset extends StatelessWidget {
     crossAxisAlignment: CrossAxisAlignment.stretch,
     children: [
       Padding(
-        padding: const EdgeInsets.only(bottom: 9),
-        child: Text(legend, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
+        padding: const EdgeInsets.only(bottom: 10),
+        child: Text(legend, style: _labelStyle(context)),
       ),
       child,
     ],
@@ -283,9 +297,17 @@ class OnbChips extends StatelessWidget {
   Widget build(BuildContext context) => Wrap(spacing: 8, runSpacing: 8, children: children);
 }
 
-/// `.onb-chips button` (aria-pressed → ink background).
+/// v4 choice chip: height 44, radius 22, 14px w600. Idle = white (soft fill inside a card) with neutral ink;
+/// pressed = solid coral with white text.
 class OnbChip extends StatelessWidget {
-  const OnbChip({super.key, required this.label, required this.pressed, required this.onTap, this.disabled = false, this.trailingCheck = false});
+  const OnbChip({
+    super.key,
+    required this.label,
+    required this.pressed,
+    required this.onTap,
+    this.disabled = false,
+    this.trailingCheck = false,
+  });
   final String label;
   final bool pressed;
   final VoidCallback onTap;
@@ -293,26 +315,32 @@ class OnbChip extends StatelessWidget {
   final bool trailingCheck;
   @override
   Widget build(BuildContext context) {
-    final o = OnbStyle.of(context);
-    final fg = pressed ? o.surface : o.ink;
+    final a = context.a;
+    final inCard = OnbInCard.of(context);
+    final fg = pressed ? a.onCoral : AV4.neutralInk(context);
     Widget body = Container(
-      constraints: const BoxConstraints(minHeight: 44, minWidth: 44),
-      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+      constraints: const BoxConstraints(minHeight: 44, minWidth: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
       decoration: BoxDecoration(
-        color: pressed ? o.ink : null,
-        border: Border.all(color: pressed ? o.ink : o.line, width: 1.5),
-        borderRadius: BorderRadius.circular(20),
+        color: pressed ? a.coral : AV4.fieldFill(context, inCard: inCard),
+        border: !pressed && inCard ? Border.all(color: a.line) : null,
+        borderRadius: BorderRadius.circular(22),
       ),
       child: Row(
         mainAxisSize: MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(label, style: TextStyle(fontSize: 13, color: fg)),
-          if (trailingCheck) ...[const SizedBox(width: 7), AIcon(AIcons.check, size: 14, color: fg)],
+          Flexible(
+            child: Text(
+              label,
+              style: AV4.text(14, weight: FontWeight.w600, color: fg, height: 1.2),
+            ),
+          ),
+          if (trailingCheck) ...[const SizedBox(width: 7), AIcon(AIcons.check, size: 14, strokeWidth: 2.4, color: fg)],
         ],
       ),
     );
-    if (disabled) body = Opacity(opacity: 0.5, child: body);
+    if (disabled) body = Opacity(opacity: 0.45, child: body);
     return Semantics(
       button: true,
       toggled: pressed,
@@ -323,24 +351,26 @@ class OnbChip extends StatelessWidget {
 }
 
 InputDecoration _inputDecoration(BuildContext context) {
-  final o = OnbStyle.of(context);
+  final a = context.a;
+  final inCard = OnbInCard.of(context);
+  final radius = BorderRadius.circular(inCard ? 22 : 28);
   OutlineInputBorder border(Color c) => OutlineInputBorder(
-    borderRadius: BorderRadius.circular(14),
-    borderSide: BorderSide(color: c, width: 1.5),
+    borderRadius: radius,
+    borderSide: inCard ? BorderSide(color: c) : BorderSide.none,
   );
   return InputDecoration(
     isDense: true,
     filled: true,
-    fillColor: o.bg,
+    fillColor: AV4.fieldFill(context, inCard: inCard),
     counterText: '',
-    contentPadding: const EdgeInsets.symmetric(horizontal: 14, vertical: 14),
-    enabledBorder: border(o.line),
-    disabledBorder: border(o.line),
+    contentPadding: const EdgeInsets.symmetric(horizontal: 20, vertical: 18),
+    enabledBorder: border(a.line),
+    disabledBorder: border(a.line),
     focusedBorder: OutlineInputBorder(
-      borderRadius: BorderRadius.circular(14),
-      borderSide: BorderSide(color: o.ink, width: 3),
+      borderRadius: radius,
+      borderSide: BorderSide(color: a.coral, width: 1.5),
     ),
-    border: border(o.line),
+    border: border(a.line),
   );
 }
 
@@ -386,22 +416,22 @@ class _OnbTextFieldState extends State<OnbTextField> {
 
   @override
   Widget build(BuildContext context) {
-    final o = OnbStyle.of(context);
+    final a = context.a;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(widget.label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 7),
+        Text(widget.label, style: _labelStyle(context)),
+        const SizedBox(height: 8),
         ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 52),
+          constraints: const BoxConstraints(minHeight: 56),
           child: TextField(
             key: widget.fieldKey,
             controller: _c,
             enabled: !widget.disabled,
             maxLength: widget.maxLength,
             autofillHints: widget.autofillHints,
-            style: TextStyle(fontSize: 16, color: o.ink),
-            cursorColor: o.ink,
+            style: AV4.text(16, weight: FontWeight.w500, color: a.ink, height: 1.3),
+            cursorColor: a.coral,
             decoration: _inputDecoration(context),
             onChanged: widget.onChanged,
             onSubmitted: (_) => widget.onSubmitted?.call(),
@@ -459,33 +489,46 @@ class OnbDateField extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final o = OnbStyle.of(context);
+    final a = context.a;
+    // v4 date field: pill height 56, leading calendar icon 18 soft, value 15px.
     Widget field = Container(
       key: fieldKey,
-      constraints: const BoxConstraints(minHeight: 52),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
       alignment: AlignmentDirectional.centerStart,
-      decoration: BoxDecoration(
-        color: o.bg,
-        border: Border.all(color: o.line, width: 1.5),
-        borderRadius: BorderRadius.circular(14),
-      ),
-      child: Directionality(
-        textDirection: TextDirection.ltr,
-        child: Text(value.isEmpty ? '' : onboardingDate(language, value), style: TextStyle(fontSize: 16, color: o.ink)),
+      decoration: _fieldBox(context),
+      child: Row(
+        children: [
+          AIcon(AIcons.calendar, size: 18, strokeWidth: 1.7, color: AV4.soft2(context)),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Directionality(
+              textDirection: TextDirection.ltr,
+              child: Text(
+                value.isEmpty ? '' : onboardingDate(language, value),
+                textAlign: Directionality.of(context) == TextDirection.rtl ? TextAlign.right : TextAlign.left,
+                style: AV4.text(15, weight: FontWeight.w500, color: a.ink, height: 1.3),
+              ),
+            ),
+          ),
+        ],
       ),
     );
-    if (disabled) field = Opacity(opacity: 0.5, child: field);
+    if (disabled) field = Opacity(opacity: 0.45, child: field);
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 7),
+        Text(label, style: _labelStyle(context)),
+        const SizedBox(height: 8),
         Semantics(
           textField: true,
           label: label,
           value: value,
-          child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: disabled ? null : () => _pick(context), child: field),
+          child: GestureDetector(
+            behavior: HitTestBehavior.opaque,
+            onTap: disabled ? null : () => _pick(context),
+            child: field,
+          ),
         ),
       ],
     );
@@ -516,19 +559,22 @@ class OnbCounter extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final o = OnbStyle.of(context);
+    final a = context.a;
+    final inCard = OnbInCard.of(context);
     Widget button(AIconData icon, String semantic, bool off, VoidCallback onTap) {
+      // v4 round 44 button: soft fill on the white row.
       Widget b = Container(
         width: 44,
         height: 44,
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          border: Border.all(color: o.line),
-          borderRadius: BorderRadius.circular(12),
+          color: AV4.fieldFill(context, inCard: true),
+          shape: BoxShape.circle,
+          border: Border.all(color: a.line),
         ),
-        child: AIcon(icon, size: 17, color: o.ink),
+        child: AIcon(icon, size: 18, strokeWidth: 2, color: a.coralText),
       );
-      if (off) b = Opacity(opacity: 0.5, child: b);
+      if (off) b = Opacity(opacity: 0.45, child: b);
       return Semantics(
         button: true,
         enabled: !off,
@@ -540,37 +586,64 @@ class OnbCounter extends StatelessWidget {
     final controls = Row(
       mainAxisSize: MainAxisSize.min,
       children: [
-        button(AIcons.minus, onboardingText(language, 'decrease', {'field': label}), disabled || value <= min, () => onChange(value - 1)),
-        const SizedBox(width: 8),
+        button(
+          AIcons.minus,
+          onboardingText(language, 'decrease', {'field': label}),
+          disabled || value <= min,
+          () => onChange(value - 1),
+        ),
+        const SizedBox(width: 10),
         ConstrainedBox(
-          constraints: const BoxConstraints(minWidth: 28),
+          constraints: const BoxConstraints(minWidth: 32),
           child: Text(
             onboardingNumber(language, value),
             key: ValueKey(id),
             textAlign: TextAlign.center,
-            style: const TextStyle(fontSize: 17, fontWeight: FontWeight.w800, fontFeatures: [FontFeature.tabularFigures()]),
+            style: AV4
+                .text(20, weight: FontWeight.w700, ls: -0.02, color: a.ink)
+                .copyWith(fontFeatures: const [FontFeature.tabularFigures()]),
           ),
         ),
-        const SizedBox(width: 8),
-        button(AIcons.plus, onboardingText(language, 'increase', {'field': label}), disabled || value >= max, () => onChange(value + 1)),
+        const SizedBox(width: 10),
+        button(
+          AIcons.plus,
+          onboardingText(language, 'increase', {'field': label}),
+          disabled || value >= max,
+          () => onChange(value + 1),
+        ),
       ],
     );
-    final text = Text(label, style: const TextStyle(fontSize: 13));
-    if (OnbStyle.narrow(context)) {
-      return Column(crossAxisAlignment: CrossAxisAlignment.start, children: [text, const SizedBox(height: 12), controls]);
-    }
-    return Row(
-      children: [
-        Expanded(child: text),
-        const SizedBox(width: 12),
-        controls,
-      ],
+    final text = Text(
+      label,
+      style: AV4.text(14, weight: FontWeight.w500, height: 1.35, color: a.ink),
+    );
+    final Widget row = OnbStyle.narrow(context)
+        ? Column(crossAxisAlignment: CrossAxisAlignment.start, children: [text, const SizedBox(height: 12), controls])
+        : Row(
+            children: [
+              Expanded(child: text),
+              const SizedBox(width: 12),
+              controls,
+            ],
+          );
+    if (inCard) return row;
+    // On the page: a v4 small white card (radius 24, padding 14x16).
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
+      child: row,
     );
   }
 }
 
 class _DeliverySelect extends StatelessWidget {
-  const _DeliverySelect({required this.label, required this.value, required this.options, required this.onChange, this.disabled = false});
+  const _DeliverySelect({
+    required this.label,
+    required this.value,
+    required this.options,
+    required this.onChange,
+    this.disabled = false,
+  });
   final String label;
   final String value;
   final List<(String, String)> options;
@@ -579,28 +652,27 @@ class _DeliverySelect extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final o = OnbStyle.of(context);
+    final a = context.a;
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
-        Text(label, style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w600)),
-        const SizedBox(height: 7),
+        Text(label, style: _labelStyle(context)),
+        const SizedBox(height: 8),
         Container(
           key: const ValueKey('onb-delivery'),
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
-          decoration: BoxDecoration(
-            color: o.bg,
-            border: Border.all(color: o.line, width: 1.5),
-            borderRadius: BorderRadius.circular(14),
-          ),
+          constraints: const BoxConstraints(minHeight: 56),
+          padding: const EdgeInsets.symmetric(horizontal: 20),
+          decoration: _fieldBox(context),
           child: DropdownButtonHideUnderline(
             child: DropdownButton<String>(
               value: value,
               isExpanded: true,
-              dropdownColor: o.surface,
-              icon: const SizedBox.shrink(),
-              style: TextStyle(fontSize: 16, color: o.ink, fontFamily: OnbStyle.base(context).fontFamily),
+              dropdownColor: a.surface,
+              borderRadius: BorderRadius.circular(22),
+              icon: AIcon(AIcons.chevronDown, size: 18, color: AV4.soft2(context)),
+              style: AV4
+                  .text(15, weight: FontWeight.w500, color: a.ink, height: 1.3)
+                  .copyWith(fontFamily: OnbStyle.base(context).fontFamily),
               onChanged: disabled ? null : (v) => onChange(v ?? ''),
               items: [for (final (v, text) in options) DropdownMenuItem(value: v, child: Text(text))],
             ),

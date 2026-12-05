@@ -81,20 +81,23 @@ class _PartnerLinkFormState extends ConsumerState<PartnerLinkForm> {
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text(feature37Text('partner_link_title'), style: pText(14, weight: FontWeight.w800, color: a.ink)),
+            child: Text(feature37Text('partner_link_title'), style: AV4.text(17, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
           ),
           Padding(
-            padding: const EdgeInsets.only(bottom: 10),
-            child: Text(feature37Text('partner_link_hint'), style: pText(12, color: a.inkSoft)),
+            padding: const EdgeInsets.only(bottom: 12),
+            child: Text(feature37Text('partner_link_hint'), style: AV4.text(13, color: AV4.soft2(context), height: 1.45)),
           ),
           Material(
             type: MaterialType.transparency,
+            // v4 field inside a white card: soft fill, 1px line (coral on focus), radius 24, height 52.
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+              constraints: const BoxConstraints(minHeight: 52),
+              alignment: AlignmentDirectional.centerStart,
+              padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
               decoration: BoxDecoration(
-                color: a.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: _focus.hasFocus ? a.peach2 : a.lineStrong),
+                color: AV4.fieldFill(context, inCard: true),
+                borderRadius: BorderRadius.circular(24),
+                border: Border.all(color: _focus.hasFocus ? a.coral : a.line),
               ),
               child: TextField(
                 key: const ValueKey('partner-link-code'),
@@ -114,7 +117,7 @@ class _PartnerLinkFormState extends ConsumerState<PartnerLinkForm> {
                   border: InputBorder.none,
                   counterText: '',
                   hintText: trInline('PartnerLinkForm.tsx', 'ANACAN-XXXXXX'),
-                  hintStyle: inputStyle.copyWith(color: a.inkFaint),
+                  hintStyle: inputStyle.copyWith(color: AV4.placeholder(context)),
                 ),
               ),
             ),
@@ -125,25 +128,27 @@ class _PartnerLinkFormState extends ConsumerState<PartnerLinkForm> {
               child: Semantics(
                 liveRegion: true,
                 // var(--a-coral-strong, #d93a40)
-                child: Text(_error!, style: pText(12.5, weight: FontWeight.w600, color: a.coralStrong)),
+                child: Text(_error!, style: AV4.text(13, weight: FontWeight.w600, color: a.coralStrong)),
               ),
             ),
-          const SizedBox(height: 12),
+          const SizedBox(height: 14),
           PartnerTap(
             onTap: disabled ? null : _submit,
             scale: 1,
             child: Opacity(
-              opacity: disabled ? 0.6 : 1,
+              opacity: disabled ? 0.45 : 1,
+              // v4 primary pill in a card: 52, #D93A40, white 15 w600.
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-                decoration: BoxDecoration(color: a.peach2, borderRadius: BorderRadius.circular(999)),
+                height: 52,
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
                 child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                   // .a-btn-solid: white text on --a-peach-2
                   const AIcon(AIcons.link2, size: 17, color: Color(0xFFFFFFFF)),
                   const SizedBox(width: 8),
                   Flexible(
                     child: Text(feature37Text('partner_link_submit'),
-                        style: pText(12, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+                        style: AV4.text(15, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
                   ),
                 ]),
               ),

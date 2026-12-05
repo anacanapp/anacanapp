@@ -17,7 +17,6 @@ import '../../../design/design.dart';
 import '../../../native/purchases/purchases_providers.dart' show currentStorePlatform;
 import '../../../native/purchases/subscription.dart' show subscriptionProvider;
 import '../../../shell/shell.dart';
-import '../../settings/ui/settings_ui.dart' show Tw;
 import '../../../state/user_store.dart';
 import '../brand_ads.dart';
 import '../brand_measurement.dart';
@@ -51,12 +50,6 @@ final bannerMeasurementRpcProvider = Provider<BrandRpc>((ref) => (name, args) as
         return (data: null, error: error);
       }
     });
-
-/// Tailwind `shadow-lg`.
-const List<BoxShadow> _shadowLg = [
-  BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3),
-  BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -4),
-];
 
 /// The banners [placement] may show to this user (premium tier, platform, `is_premium_only`).
 List<Banner> visibleBanners(List<Banner> banners, {required bool isPremium, required String platform}) {
@@ -306,7 +299,6 @@ class _MeasuredBannerState extends ConsumerState<MeasuredBanner> with WidgetsBin
       if (mounted) _sync();
     });
     final banner = widget.banner;
-    final s = context.tokens.shadcn;
     final v3 = banner.measurementVersion == 3;
     final sponsor = banner.sponsorName;
     Widget child;
@@ -344,7 +336,7 @@ class _MeasuredBannerState extends ConsumerState<MeasuredBanner> with WidgetsBin
     }
     return Column(key: _node, crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       if (sponsor != null && sponsor.isNotEmpty && !(v3 && banner.bannerType == 'native'))
-        Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(sponsor, style: TextStyle(fontSize: 10, color: s.mutedForeground))),
+        Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(sponsor, style: AV4.text(11, weight: FontWeight.w500, color: AV4.soft2(context)))),
       child,
     ]);
   }
@@ -379,35 +371,32 @@ class _NativeBannerState extends State<NativeBanner> {
         scale: _pressed ? 0.98 : 1,
         duration: const Duration(milliseconds: 150),
         child: Container(
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
+          // v4 card: the advertiser colour as a flat fill (no gradient), radius 24, card shadow.
           decoration: BoxDecoration(
-            borderRadius: BorderRadius.circular(16),
-            gradient: LinearGradient(
-              begin: Alignment.topLeft,
-              end: Alignment.bottomRight,
-              colors: [_cssColor(bgHex, const Color(0xFFF48155)), _cssColor(adjustBannerColor(bgHex, -20), const Color(0xFF000000))],
-            ),
-            boxShadow: _shadowLg,
+            borderRadius: BorderRadius.circular(24),
+            color: _cssColor(bgHex, const Color(0xFFF48155)),
+            boxShadow: V4.cardShadow,
           ),
           child: Row(children: [
             Container(
-              width: 48,
-              height: 48,
-              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(12)),
+              width: 44,
+              height: 44,
+              decoration: BoxDecoration(color: const Color(0x33FFFFFF), borderRadius: BorderRadius.circular(14)),
               alignment: Alignment.center,
               child: AIcon(AIcons.sparkles, size: 24, color: textColor),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(banner.title, style: Tw.base.copyWith(fontWeight: FontWeight.w600, color: textColor)),
+                Text(banner.title, style: AV4.text(15, weight: FontWeight.w600, color: textColor)),
                 if (description != null && description.isNotEmpty)
-                  Opacity(opacity: 0.9, child: Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: Tw.sm.copyWith(color: textColor))),
+                  Opacity(opacity: 0.9, child: Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(13, color: textColor))),
               ]),
             ),
             const SizedBox(width: 16),
             if (wide && banner.buttonText != null && banner.buttonText!.isNotEmpty) ...[
-              Text(banner.buttonText!, style: Tw.sm.copyWith(fontWeight: FontWeight.w500, color: textColor)),
+              Text(banner.buttonText!, style: AV4.text(13, weight: FontWeight.w600, color: textColor)),
               const SizedBox(width: 4),
             ],
             banner.linkType == 'external'
@@ -436,7 +425,7 @@ class ImageBanner extends StatelessWidget {
       onTap: onTap,
       child: Container(
         clipBehavior: Clip.antiAlias,
-        decoration: BoxDecoration(borderRadius: BorderRadius.circular(16), boxShadow: _shadowLg),
+        decoration: BoxDecoration(borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
         child: Stack(children: [
           Semantics(
             image: true,

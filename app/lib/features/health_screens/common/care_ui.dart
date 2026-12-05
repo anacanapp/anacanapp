@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
-import '../../settings/ui/settings_ui.dart' show ASky, cssUpper, px;
+import '../../settings/ui/settings_ui.dart' show cssUpper, px;
 
 /// `.cx-page` + `.cx-wrap` (max 28rem, padding 0 18 110) over the `.a-sky` with two clouds; scrolls itself.
 class CxPage extends StatelessWidget {
@@ -17,7 +17,6 @@ class CxPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final dark = AV4.dark(context);
     final scroll = SingleChildScrollView(
       child: Center(
         child: ConstrainedBox(
@@ -29,17 +28,9 @@ class CxPage extends StatelessWidget {
         ),
       ),
     );
-    // v4: the viewport-fixed peach gradient in light; the dark page keeps its colour and sky.
+    // v4: the viewport-fixed peach gradient in light, the v4 dark page in dark.
     return AScope(
-      child: dark
-          ? ColoredBox(
-              color: context.a.bg,
-              child: Stack(children: [
-                const Positioned(top: 0, left: 0, right: 0, child: ASky(clouds: 2)),
-                Positioned.fill(child: scroll),
-              ]),
-            )
-          : V4PageBackground(child: scroll),
+      child: V4AdaptiveBackground(child: scroll),
     );
   }
 }

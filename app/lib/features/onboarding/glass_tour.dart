@@ -9,7 +9,6 @@
 // [TourTargets] (the Tools hub attaches `TourTargets.key('tool-<id>')`, `'tools-free'`, `'tools-premium'`).
 
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -32,20 +31,12 @@ abstract final class TourTargets {
 
 String _fill(String text, Map<String, Object?> vars) => text.replaceAllMapped(RegExp(r'\{(\w+)\}'), (m) => '${vars[m[1]] ?? ''}');
 
-/// glass-tour.css colours (literal rgba values).
+/// v4 tour colours: dims behind the white cards (the tour itself takes the theme tokens).
 abstract final class _Gt {
-  static const Color glassLight = Color.fromRGBO(255, 255, 255, 0.82);
-  static const Color glassDark = Color.fromRGBO(28, 30, 38, 0.84);
-  static const Color glassLightSolid = Color.fromRGBO(255, 255, 255, 0.96);
-  static const Color glassDarkSolid = Color.fromRGBO(40, 42, 50, 0.97);
-  static const Color edgeLight = Color.fromRGBO(255, 255, 255, 0.75);
-  static const Color edgeDark = Color.fromRGBO(255, 255, 255, 0.16);
-  static const Color inkLight = Color(0xFF2B2523);
-  static const Color dimLight = Color.fromRGBO(40, 20, 30, 0.36);
-  static const Color dimDark = Color.fromRGBO(0, 0, 0, 0.55);
-  static const Color wrapLight = Color.fromRGBO(255, 228, 222, 0.55);
-  static const Color wrapDark = Color.fromRGBO(10, 10, 16, 0.6);
-  static const Color kickDark = Color(0xFFFFB3B0);
+  static const Color dimLight = Color.fromRGBO(42, 26, 31, 0.40);
+  static const Color dimDark = Color.fromRGBO(0, 0, 0, 0.60);
+  static const Color wrapLight = Color.fromRGBO(42, 26, 31, 0.40);
+  static const Color wrapDark = Color.fromRGBO(0, 0, 0, 0.62);
 }
 
 class GlassTour extends ConsumerStatefulWidget {
@@ -270,61 +261,54 @@ class _GlassTourState extends ConsumerState<GlassTour> {
   Widget build(BuildContext context) {
     final tokens = AnacanTokens.of(context);
     final dark = tokens.isDark;
-    final ink = dark ? const Color(0xFFFFFFFF) : _Gt.inkLight;
-    return AScope(
-      child: DefaultTextStyle.merge(
-        style: TextStyle(color: ink),
-        child: Material(type: MaterialType.transparency, child: _sub.kind == 'card' ? _card(context, dark, ink) : _coach(context, dark, ink)),
+    final ink = context.a.ink;
+    // Drawn in the root overlay: read the real view insets for the safe area.
+    return RealViewInsets(
+      child: AScope(
+        child: DefaultTextStyle.merge(
+          style: AV4.text(14, color: ink),
+          child: Builder(
+            builder: (context) =>
+                Material(type: MaterialType.transparency, child: _sub.kind == 'card' ? _card(context, dark, ink) : _coach(context, dark, ink)),
+          ),
+        ),
       ),
     );
   }
 
+  /// v4 white card (radius 28 for the full card, 26 for the coach), hero shadow. No glass blur.
   Widget _glass({required Widget child, required BorderRadius radius, required EdgeInsets padding, required bool dark}) {
-    final blur = AnacanTokens.of(context).blurEnabled;
-    final panel = Container(
+    final a = context.a;
+    return Container(
       padding: padding,
       decoration: BoxDecoration(
-        color: blur ? (dark ? _Gt.glassDark : _Gt.glassLight) : (dark ? _Gt.glassDarkSolid : _Gt.glassLightSolid),
+        color: a.surface,
         borderRadius: radius,
-        border: Border.all(color: dark ? _Gt.edgeDark : _Gt.edgeLight),
-        boxShadow: [BoxShadow(color: Color.fromRGBO(0, 0, 0, dark ? 0.7 : 0.45), offset: const Offset(0, 24), blurRadius: 48, spreadRadius: -24)],
+        boxShadow: [v4Shadow(16, 40, Color.fromRGBO(42, 26, 31, dark ? 0.45 : 0.18))],
       ),
       child: child,
     );
-    if (!blur) return panel;
-    return ClipRRect(
-      borderRadius: radius,
-      child: BackdropFilter(
-        filter: ui.ImageFilter.compose(outer: ColorFilter.matrix(saturateMatrix(1.8)), inner: ui.ImageFilter.blur(sigmaX: 15, sigmaY: 15)),
-        child: panel,
-      ),
-    );
   }
 
+  /// v4 buttons: primary = solid coral pill (coral shadow); ghost = coral tint pill with coral text. The Premium
+  /// CTA ('gold') is the same solid coral pill (no gradients on primary buttons).
   Widget _btn(String label, VoidCallback? onTap, {String variant = 'primary', bool full = false}) {
-    final dark = AnacanTokens.of(context).isDark;
-    final (Gradient? gradient, Color? color, Color fg, List<BoxShadow> shadow) = switch (variant) {
-      'ghost' => (null, dark ? const Color.fromRGBO(255, 255, 255, 0.14) : const Color.fromRGBO(255, 255, 255, 0.6), dark ? Colors.white : _Gt.inkLight, const <BoxShadow>[]),
-      'gold' => (
-          const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE7A3), Color(0xFFF6C453)]),
-          null,
-          const Color(0xFF5A3A00),
-          const [BoxShadow(color: Color.fromRGBO(246, 196, 83, 0.9), offset: Offset(0, 10), blurRadius: 22, spreadRadius: -10)],
-        ),
-      _ => (
-          const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color.fromRGBO(255, 110, 114, 0.97), Color.fromRGBO(255, 90, 95, 0.97)]),
-          null,
-          Colors.white,
-          const [BoxShadow(color: Color.fromRGBO(255, 90, 95, 0.8), offset: Offset(0, 10), blurRadius: 22, spreadRadius: -10)],
-        ),
-    };
+    final a = context.a;
+    final ghost = variant == 'ghost';
+    final fg = ghost ? a.coralText : a.onCoral;
     Widget body = Container(
       width: full ? double.infinity : null,
-      padding: full ? const EdgeInsets.all(15) : const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-      decoration: BoxDecoration(gradient: gradient, color: color, borderRadius: BorderRadius.circular(full ? 16 : 14), boxShadow: shadow),
-      child: Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: full ? 15 : 14, fontWeight: FontWeight.w700, color: fg)),
+      height: full ? 52 : 44,
+      alignment: Alignment.center,
+      padding: const EdgeInsets.symmetric(horizontal: 20),
+      decoration: BoxDecoration(
+        color: ghost ? a.coralSoft : a.coral,
+        borderRadius: BorderRadius.circular(full ? 26 : 22),
+        boxShadow: ghost || onTap == null ? null : [v4Shadow(8, 20, const Color(0x40D93A40))],
+      ),
+      child: Text(label, textAlign: TextAlign.center, style: AV4.text(full ? 15 : 14, weight: FontWeight.w600, height: 1.2, color: fg)),
     );
-    if (onTap == null) body = Opacity(opacity: 0.6, child: body);
+    if (onTap == null) body = Opacity(opacity: 0.45, child: body);
     return Semantics(button: true, child: GestureDetector(onTap: onTap, child: body));
   }
 
@@ -333,31 +317,28 @@ class _GlassTourState extends ConsumerState<GlassTour> {
         child: GestureDetector(
           onTap: onTap,
           child: Padding(
-            padding: const EdgeInsets.all(6),
-            child: Opacity(opacity: 0.72, child: Text(label, textAlign: TextAlign.center, style: const TextStyle(fontSize: 13.5))),
+            padding: const EdgeInsets.all(8),
+            child: Text(label, textAlign: TextAlign.center, style: AV4.text(13, weight: FontWeight.w600, color: context.a.coralText)),
           ),
         ),
       );
 
   Widget _card(BuildContext context, bool dark, Color ink) {
     final padding = MediaQuery.paddingOf(context);
-    final blur = AnacanTokens.of(context).blurEnabled;
     late final Widget card;
     String art = '';
     switch (_sub.copy) {
       case 'welcome':
         card = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text(tr('obtour_welcome_kick', 'Planın hazırdır'),
-              style: TextStyle(fontSize: 12, fontWeight: FontWeight.w700, color: dark ? _Gt.kickDark : (context.a.accentInk))),
-          const SizedBox(height: 4),
-          Text(_fill(tr('obtour_welcome_title', 'Xoş gəldin, {name}!'), {'name': widget.name}),
-              style: TextStyle(fontSize: 24, height: 1.15, letterSpacing: em(-0.03, 24), fontWeight: FontWeight.w800)),
+          Text(tr('obtour_welcome_kick', 'Planın hazırdır').toUpperCase(),
+              style: AV4.text(11, weight: FontWeight.w600, ls: 0.08, color: context.a.coralText)),
           const SizedBox(height: 6),
-          Opacity(
-            opacity: 0.82,
-            child: Text(tr('obtour_welcome_text', 'Sənə əsas yerləri göstərək: alətlər, Anacan AI və İcma. Təxminən 40 saniyə.'), style: const TextStyle(fontSize: 14, height: 1.45)),
-          ),
-          const SizedBox(height: 14),
+          Text(_fill(tr('obtour_welcome_title', 'Xoş gəldin, {name}!'), {'name': widget.name}),
+              style: AV4.text(24, weight: FontWeight.w600, ls: -0.01, height: 1.2, color: ink)),
+          const SizedBox(height: 6),
+          Text(tr('obtour_welcome_text', 'Sənə əsas yerləri göstərək: alətlər, Anacan AI və İcma. Təxminən 40 saniyə.'),
+              style: AV4.text(14, weight: FontWeight.w500, height: 1.45, color: AV4.soft2(context))),
+          const SizedBox(height: 18),
           _btn(tr('obtour_start', 'Başlayaq'), _next, full: true),
           const SizedBox(height: 10),
           _link(tr('obtour_later', 'Sonra, özüm baxaram'), () => _finish('skipped')),
@@ -378,44 +359,42 @@ class _GlassTourState extends ConsumerState<GlassTour> {
           widget.stage == 'flow' ? ('💊', tr('obtour_prem_b4_flow', 'Vitamin və qidalanma izləmə')) : ('👨‍👩‍👧', tr('obtour_prem_b4', 'Partnyor hesabı')),
           ('🚫', tr('obtour_prem_b5', 'Reklamsız təcrübə')),
         ];
-        final itemBg = dark ? const Color.fromRGBO(255, 255, 255, 0.08) : const Color.fromRGBO(255, 255, 255, 0.6);
-        final itemEdge = dark ? const Color.fromRGBO(255, 255, 255, 0.14) : _Gt.edgeLight;
+        final a = context.a;
         card = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
           Align(
             alignment: AlignmentDirectional.centerStart,
             child: Container(
-              margin: const EdgeInsets.only(bottom: 8),
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-              decoration: BoxDecoration(
-                borderRadius: BorderRadius.circular(999),
-                gradient: const LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [Color(0xFFFFE7A3), Color(0xFFF6C453)]),
-              ),
+              margin: const EdgeInsets.only(bottom: 10),
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 5),
+              // v4 amber status pill.
+              decoration: BoxDecoration(borderRadius: BorderRadius.circular(999), color: a.yellow1),
               child: Text('👑 ${tr('obtour_premium_badge', 'Anacan Premium')}',
-                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w800, color: Color(0xFF6A4500))),
+                  style: AV4.text(12, weight: FontWeight.w600, color: a.yellowInk)),
             ),
           ),
-          Text(tr('obtour_premium_title', 'Daha çoxunu açın'), style: TextStyle(fontSize: 24, height: 1.15, letterSpacing: em(-0.03, 24), fontWeight: FontWeight.w800)),
+          Text(tr('obtour_premium_title', 'Daha çoxunu açın'), style: AV4.text(24, weight: FontWeight.w600, ls: -0.01, height: 1.2, color: ink)),
           const SizedBox(height: 6),
-          Opacity(opacity: 0.82, child: Text(tr('obtour_premium_text', 'Ödənişsiz plan sizdə qalır. Premium ilə əlavə olaraq:'), style: const TextStyle(fontSize: 14, height: 1.45))),
-          const SizedBox(height: 14),
-          for (final (icon, text) in items)
+          Text(tr('obtour_premium_text', 'Ödənişsiz plan sizdə qalır. Premium ilə əlavə olaraq:'),
+              style: AV4.text(14, weight: FontWeight.w500, height: 1.45, color: AV4.soft2(context))),
+          const SizedBox(height: 12),
+          // v4 list rows: emoji in a coral tint tile, rows split by 1px lines.
+          for (final (i, (icon, text)) in items.indexed)
             Container(
-              margin: const EdgeInsets.only(bottom: 7),
-              padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 9),
-              decoration: BoxDecoration(color: itemBg, border: Border.all(color: itemEdge), borderRadius: BorderRadius.circular(14)),
+              padding: const EdgeInsets.symmetric(vertical: 8),
+              decoration: BoxDecoration(border: i == 0 ? null : Border(top: BorderSide(color: a.line))),
               child: Row(children: [
                 Container(
-                  width: 30,
-                  height: 30,
-                  decoration: BoxDecoration(color: dark ? const Color.fromRGBO(255, 255, 255, 0.14) : const Color.fromRGBO(255, 255, 255, 0.6), borderRadius: BorderRadius.circular(10)),
+                  width: 36,
+                  height: 36,
+                  decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(12)),
                   alignment: Alignment.center,
-                  child: Text(icon),
+                  child: Text(icon, style: const TextStyle(fontSize: 16)),
                 ),
-                const SizedBox(width: 10),
-                Expanded(child: Text(text, style: const TextStyle(fontSize: 13))),
+                const SizedBox(width: 12),
+                Expanded(child: Text(text, style: AV4.text(14, weight: FontWeight.w500, height: 1.35, color: ink))),
               ]),
             ),
-          const SizedBox(height: 9),
+          const SizedBox(height: 14),
           _btn(tr('obtour_premium_cta', 'Premium-a bax'), () {
             _finish('done');
             widget.onPremium();
@@ -426,19 +405,17 @@ class _GlassTourState extends ConsumerState<GlassTour> {
       default:
         art = '✨';
         card = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          Text(tr('obtour_final_title', 'Hazırsınız!'), style: TextStyle(fontSize: 24, height: 1.15, letterSpacing: em(-0.03, 24), fontWeight: FontWeight.w800)),
+          Text(tr('obtour_final_title', 'Hazırsınız!'), style: AV4.text(24, weight: FontWeight.w600, ls: -0.01, height: 1.2, color: ink)),
           const SizedBox(height: 6),
-          Opacity(
-            opacity: 0.82,
-            child: Text(tr('obtour_final_text', 'Hər şey yerindədir. Sualınız olsa, Anacan AI həmişə buradadır.'), style: const TextStyle(fontSize: 14, height: 1.45)),
-          ),
-          const SizedBox(height: 14),
+          Text(tr('obtour_final_text', 'Hər şey yerindədir. Sualınız olsa, Anacan AI həmişə buradadır.'),
+              style: AV4.text(14, weight: FontWeight.w500, height: 1.45, color: AV4.soft2(context))),
+          const SizedBox(height: 18),
           _btn(tr('obtour_final_cta', 'Başla'), () => _finish('done'), full: true),
         ]);
     }
-    Widget wrap = Container(
+    final Widget wrap = Container(
       color: dark ? _Gt.wrapDark : _Gt.wrapLight,
-      padding: EdgeInsets.fromLTRB(12, 0, 12, 16 + padding.bottom),
+      padding: EdgeInsets.fromLTRB(16, padding.top, 16, 16 + padding.bottom),
       child: Column(children: [
         Expanded(
           child: Center(
@@ -447,18 +424,10 @@ class _GlassTourState extends ConsumerState<GlassTour> {
         ),
         ConstrainedBox(
           constraints: const BoxConstraints(maxWidth: 460),
-          child: _glass(child: card, radius: BorderRadius.circular(32), padding: const EdgeInsets.fromLTRB(20, 22, 20, 18), dark: dark),
+          child: _glass(child: card, radius: BorderRadius.circular(28), padding: const EdgeInsets.fromLTRB(20, 22, 20, 16), dark: dark),
         ),
       ]),
     );
-    if (blur) {
-      wrap = ClipRect(
-        child: BackdropFilter(
-          filter: ui.ImageFilter.compose(outer: ColorFilter.matrix(saturateMatrix(1.5)), inner: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9)),
-          child: wrap,
-        ),
-      );
-    }
     return Semantics(scopesRoute: true, explicitChildNodes: true, child: wrap);
   }
 
@@ -484,30 +453,28 @@ class _GlassTourState extends ConsumerState<GlassTour> {
     }
     final counted = countedSteps(widget.plan);
     final stepNo = widget.plan.take(_si + 1).where((s) => s.id != 'welcome' && s.id != 'final').length;
-    final whereBg = dark ? const Color.fromRGBO(255, 255, 255, 0.12) : const Color.fromRGBO(255, 255, 255, 0.55);
-    final whereEdge = dark ? const Color.fromRGBO(255, 255, 255, 0.16) : _Gt.edgeLight;
-    final pushBg = dark ? const Color.fromRGBO(255, 255, 255, 0.08) : const Color.fromRGBO(255, 255, 255, 0.42);
-    final pushEdge = dark ? const Color.fromRGBO(255, 255, 255, 0.14) : _Gt.edgeLight;
+    final a = context.a;
 
     final coach = Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-      Opacity(
-        opacity: 0.78,
-        child: Padding(
-          padding: const EdgeInsets.only(bottom: 6),
-          child: Row(children: [
-            Expanded(child: Text(_fill(tr('obtour_step', '{n} / {total}'), {'n': stepNo, 'total': counted}), style: const TextStyle(fontSize: 11.5))),
-            if (_step.subs.length > 1)
-              Row(children: [
-                for (var k = 0; k < _step.subs.length; k++) ...[
-                  if (k > 0) const SizedBox(width: 4),
-                  Opacity(
-                    opacity: k == _ui ? 1 : 0.25,
-                    child: Container(width: k == _ui ? 16 : 6, height: 6, decoration: BoxDecoration(color: ink, borderRadius: BorderRadius.circular(3))),
-                  ),
-                ],
-              ]),
-          ]),
-        ),
+      Padding(
+        padding: const EdgeInsets.only(bottom: 8),
+        child: Row(children: [
+          Expanded(
+            child: Text(_fill(tr('obtour_step', '{n} / {total}'), {'n': stepNo, 'total': counted}),
+                style: AV4.text(12, weight: FontWeight.w600, color: AV4.soft2(context))),
+          ),
+          if (_step.subs.length > 1)
+            Row(children: [
+              for (var k = 0; k < _step.subs.length; k++) ...[
+                if (k > 0) const SizedBox(width: 4),
+                Container(
+                  width: k == _ui ? 16 : 6,
+                  height: 6,
+                  decoration: BoxDecoration(color: k == _ui ? a.coral : a.lineStrong, borderRadius: BorderRadius.circular(3)),
+                ),
+              ],
+            ]),
+        ]),
       ),
       if (copy.where != null)
         Align(
@@ -515,24 +482,25 @@ class _GlassTourState extends ConsumerState<GlassTour> {
           child: Container(
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-            decoration: BoxDecoration(color: whereBg, border: Border.all(color: whereEdge), borderRadius: BorderRadius.circular(999)),
-            child: Text('📍 ${copy.where}', style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w700, color: dark ? _Gt.kickDark : context.a.accentInk)),
+            // v4 status pill: coral tint, coral text 12 w600.
+            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
+            child: Text('📍 ${copy.where}', style: AV4.text(12, weight: FontWeight.w600, color: a.coralText)),
           ),
         ),
       Padding(
         padding: const EdgeInsets.only(bottom: 4),
-        child: Text(copy.title, style: TextStyle(fontSize: 17, height: 1.25, fontWeight: FontWeight.w800, letterSpacing: em(-0.02, 17))),
+        child: Text(copy.title, style: AV4.text(18, weight: FontWeight.w600, ls: -0.01, height: 1.25, color: ink)),
       ),
       if (copy.text.isNotEmpty)
         Padding(
           padding: const EdgeInsets.only(bottom: 12),
-          child: Opacity(opacity: 0.82, child: Text(copy.text, style: const TextStyle(fontSize: 13.5, height: 1.45))),
+          child: Text(copy.text, style: AV4.text(13.5, weight: FontWeight.w500, height: 1.45, color: AV4.soft2(context))),
         ),
       if (sub.kind == 'push')
         Container(
           margin: const EdgeInsets.only(top: 2, bottom: 10),
-          padding: const EdgeInsets.all(12),
-          decoration: BoxDecoration(color: pushBg, border: Border.all(color: pushEdge), borderRadius: BorderRadius.circular(16)),
+          padding: const EdgeInsets.all(10),
+          decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), border: Border.all(color: a.line), borderRadius: BorderRadius.circular(22)),
           child: Row(children: [
             Expanded(child: _btn(tr('obtour_push_no', 'İndi yox'), _busy ? null : _next, variant: 'ghost')),
             const SizedBox(width: 8),
@@ -558,7 +526,7 @@ class _GlassTourState extends ConsumerState<GlassTour> {
             onTap: () => _finish('skipped'),
             child: Padding(
               padding: const EdgeInsets.symmetric(vertical: 8),
-              child: Opacity(opacity: 0.7, child: Text(tr('obtour_skip', 'Turu bağla'), style: const TextStyle(fontSize: 13))),
+              child: Text(tr('obtour_skip', 'Turu bağla'), style: AV4.text(13, weight: FontWeight.w600, color: a.coralText)),
             ),
           ),
         ),
@@ -593,7 +561,7 @@ class _GlassTourState extends ConsumerState<GlassTour> {
             child: Semantics(
               liveRegion: true,
               label: copy.title,
-              child: _glass(child: coach, radius: BorderRadius.circular(26), padding: const EdgeInsets.fromLTRB(16, 15, 16, 14), dark: dark),
+              child: _glass(child: coach, radius: BorderRadius.circular(26), padding: const EdgeInsets.fromLTRB(18, 16, 18, 14), dark: dark),
             ),
           ),
         ),

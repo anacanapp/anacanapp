@@ -56,10 +56,10 @@ class _BabyChatCardState extends ConsumerState<BabyChatCard> {
           child: ConstrainedBox(
             constraints: BoxConstraints(maxWidth: c.maxWidth * 0.92),
             child: DecoratedBox(
-              decoration: babyBubbleDecoration(a, mom: false, background: a.surfaceSoft, shadow: false),
+              decoration: babyBubbleDecoration(a, mom: false, background: AV4.fieldFill(context, inCard: true), shadow: false),
               child: Padding(
                 padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                child: Text(text, style: TextStyle(fontSize: 15, height: 1.4, color: a.ink)),
+                child: Text(text, style: V4.t(14.5, height: 1.5, color: a.ink)),
               ),
             ),
           ),
@@ -88,10 +88,10 @@ class _BabyChatCardState extends ConsumerState<BabyChatCard> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Text('${u('title')} 💛', style: TextStyle(fontSize: 15, fontWeight: FontWeight.w900, color: a.ink, height: 1.5)),
+                      Text('${u('title')} 💛', style: V4.t(17, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.35)),
                       Text(
                         unread ? u('card_new') : u('week').replaceAll('{n}', '${chat.facts.week}'),
-                        style: TextStyle(fontSize: 12, height: 1.5, fontWeight: unread ? FontWeight.w700 : FontWeight.w500, color: unread ? a.coral : a.inkSoft),
+                        style: V4.t(12.5, height: 1.45, weight: unread ? FontWeight.w600 : FontWeight.w500, color: unread ? a.coralText : a.inkSoft),
                       ),
                     ]),
                   ),
@@ -103,18 +103,18 @@ class _BabyChatCardState extends ConsumerState<BabyChatCard> {
                 else
                   Padding(
                     padding: const EdgeInsets.only(top: 10),
-                    child: Text(u('card_wait'), style: TextStyle(fontSize: 13, color: a.inkSoft, height: 1.5)),
+                    child: Text(u('card_wait'), style: V4.t(13, color: AV4.soft2(context), height: 1.5)),
                   ),
                 if (unread || chat.arrived)
                   Padding(
                     padding: const EdgeInsets.only(top: 12),
                     child: Row(children: [
                       Container(
-                        height: 40,
-                        padding: const EdgeInsets.symmetric(horizontal: 18),
+                        height: 44,
+                        padding: const EdgeInsets.symmetric(horizontal: 20),
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(999)),
-                        child: Text(u('card_cta'), style: const TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: Color(0xFFFFFFFF))),
+                        decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(22)),
+                        child: Text(u('card_cta'), style: V4.t(14, weight: FontWeight.w600, color: a.onCoral, height: 1.2)),
                       ),
                     ]),
                   ),

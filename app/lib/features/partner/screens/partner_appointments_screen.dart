@@ -12,7 +12,6 @@ import '../../../design/design.dart';
 import '../../../domain/dates/local_date.dart';
 import '../../settings/ui/settings_ui.dart' show FadeRise;
 import '../data/partner_data.dart';
-import '../ui/partner_ui.dart';
 import 'data/screens_backend.dart';
 import 'screens_format.dart';
 import 'screens_ui.dart';
@@ -136,9 +135,9 @@ class _AppointmentRow extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         decoration: BoxDecoration(
           color: a.surface,
-          borderRadius: BorderRadius.circular(16),
+          borderRadius: BorderRadius.circular(24),
           boxShadow: V4.cardShadow,
-          border: Border.all(color: isToday ? a.blue2 : const Color(0x00000000), width: 1.5),
+          border: Border.all(color: isToday ? a.coral : const Color(0x00000000), width: 1.5),
         ),
         child: Row(children: [
           Container(
@@ -152,21 +151,21 @@ class _AppointmentRow extends StatelessWidget {
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
               Row(children: [
-                Flexible(child: Text('${row['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(13.5, weight: FontWeight.w600, color: a.ink))),
+                Flexible(child: Text('${row['title'] ?? ''}', maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(15, weight: FontWeight.w600, color: a.ink))),
                 if (isToday) ...[
                   const SizedBox(width: 8),
                   Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 2),
-                    decoration: BoxDecoration(color: a.blue2, borderRadius: BorderRadius.circular(999)),
-                    child: Text(tr('partnerv2_bu_gun', 'Bu gün'), style: pText(9.5, weight: FontWeight.w600, color: const Color(0xFFFFFFFF))),
+                    padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
+                    decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
+                    child: Text(tr('partnerv2_bu_gun', 'Bu gün'), style: AV4.text(11, weight: FontWeight.w600, color: a.coralText, height: 1.1)),
                   ),
                 ],
               ]),
-              Padding(padding: const EdgeInsets.only(top: 1), child: Text(when, style: pText(11.5, color: a.inkSoft))),
+              Padding(padding: const EdgeInsets.only(top: 2), child: Text(when, style: AV4.text(12.5, color: AV4.soft2(context)))),
               if (description != null && description.isNotEmpty)
                 Padding(
                   padding: const EdgeInsets.only(top: 1),
-                  child: Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: pText(11, color: a.inkFaint)),
+                  child: Text(description, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(12, color: AV4.placeholder(context))),
                 ),
             ]),
           ),

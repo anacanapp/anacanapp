@@ -7,7 +7,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design/design.dart';
 import '../../../shell/shell.dart';
 import '../../../state/user_store.dart';
-import '../../settings/ui/settings_ui.dart' show ShadButton, ShadButtonVariant, ShadDialogFrame, Tw, px, shadDescription, shadTitle, showShadDialog, toasts;
+import '../../settings/ui/settings_ui.dart' show ShadButton, ShadButtonVariant, ShadDialogFrame, px, shadDescription, shadTitle, showShadDialog, toasts;
 import '../copy/blog_copy.dart';
 import 'blog_ui.dart';
 
@@ -74,9 +74,9 @@ class _BlogShareDialogState extends ConsumerState<BlogShareDialog> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
                 AIcon(value == 'website' ? AIcons.globe : AIcons.smartphone, size: 20, color: a.ink),
                 const SizedBox(height: 8),
-                Text(t(value == 'website' ? 'share_website' : 'share_app'), style: Tw.sm.copyWith(fontWeight: FontWeight.w600, color: a.ink)),
+                Text(t(value == 'website' ? 'share_website' : 'share_app'), style: AV4.text(13.5).copyWith(fontWeight: FontWeight.w600, color: a.ink)),
                 const SizedBox(height: 4),
-                Text(t(value == 'website' ? 'share_website_description' : 'share_app_description'), style: Tw.xs.copyWith(color: a.ink)),
+                Text(t(value == 'website' ? 'share_website_description' : 'share_app_description'), style: AV4.text(12).copyWith(color: a.ink)),
               ]),
             ),
           ),
@@ -84,7 +84,7 @@ class _BlogShareDialogState extends ConsumerState<BlogShareDialog> {
       );
     }
 
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     return ShadDialogFrame(
       maxWidth: 448,
       inset: 16,
@@ -113,7 +113,7 @@ class _BlogShareDialogState extends ConsumerState<BlogShareDialog> {
           ),
         ]),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [option('website'), const SizedBox(width: 12), option('app')]),
-        Directionality(textDirection: TextDirection.ltr, child: Text(url, key: const ValueKey('share-url'), style: Tw.xs.copyWith(color: s.foreground))),
+        Directionality(textDirection: TextDirection.ltr, child: Text(url, key: const ValueKey('share-url'), style: AV4.text(12).copyWith(color: s.foreground))),
         if (widget.blog != null)
           ShadButton(
             variant: ShadButtonVariant.outline,
@@ -148,4 +148,31 @@ class _BlogShareDialogState extends ConsumerState<BlogShareDialog> {
       ],
     );
   }
+}
+
+
+/// v4 colours under the old shadcn token names (light: the v4 hexes; dark: the dark theme tokens).
+class _V4S {
+  _V4S(this.c);
+  final BuildContext c;
+  Color get primary => c.a.coral;
+  Color get primaryForeground => c.a.onCoral;
+  Color get foreground => c.a.ink;
+  Color get cardForeground => c.a.ink;
+  Color get mutedForeground => AV4.soft2(c);
+  Color get muted => AV4.fieldFill(c, inCard: true);
+  Color get background => c.a.surface;
+  Color get card => c.a.surface;
+  Color get border => c.a.line;
+  Color get input => c.a.line;
+  Color get destructive => c.a.coralText;
+  Color get destructiveForeground => c.a.onCoral;
+  Color get accent => c.a.coralSoft;
+  Color get secondary => c.a.coralSoft;
+  Color get secondaryForeground => c.a.coralText;
+  Color get partner => c.a.lavInk;
+  Color get ring => c.a.coral;
+  Color get popover => c.a.surface;
+  Color get popoverForeground => c.a.ink;
+  Color get accentForeground => c.a.coralText;
 }

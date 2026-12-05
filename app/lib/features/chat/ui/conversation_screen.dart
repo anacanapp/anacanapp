@@ -428,7 +428,6 @@ class _ConversationState extends ConsumerState<_Conversation> {
   }
 
   Widget _section(BuildContext context) {
-    final a = context.a;
     final insets = MediaQuery.viewInsetsOf(context);
     final photo = _photo;
     Widget content;
@@ -451,13 +450,15 @@ class _ConversationState extends ConsumerState<_Conversation> {
       child: AScope(
         child: Material(
           type: MaterialType.transparency,
-          child: Container(
-            color: a.bg,
-            padding: EdgeInsets.only(bottom: insets.bottom),
-            child: Stack(children: [
-              Positioned.fill(child: content),
-              if (photo != null) Positioned.fill(child: ref.watch(chatPhotoViewerProvider)(context, photo.url, () => _setState(() => _photo = null))),
-            ]),
+          // v4 page background (pink gradient in light, flat page colour in dark).
+          child: V4AdaptiveBackground(
+            child: Padding(
+              padding: EdgeInsets.only(bottom: insets.bottom),
+              child: Stack(children: [
+                Positioned.fill(child: content),
+                if (photo != null) Positioned.fill(child: ref.watch(chatPhotoViewerProvider)(context, photo.url, () => _setState(() => _photo = null))),
+              ]),
+            ),
           ),
         ),
       ),
@@ -529,11 +530,11 @@ class _ConversationState extends ConsumerState<_Conversation> {
     final a = context.a;
     final top = MediaQuery.paddingOf(context).top;
     final isGroup = w.kind == ChatKind.group;
-    return Container(
-      padding: EdgeInsets.fromLTRB(16, top + 10, 16, 12),
-      decoration: BoxDecoration(color: a.navBg, border: Border(bottom: BorderSide(color: a.line))),
+    // v4 header (AnacanAI artboard): 46px white back circle, 46px avatar, title 18 w600, status 12 soft.
+    return Padding(
+      padding: EdgeInsets.fromLTRB(20, top + 11, 20, 12),
       child: Row(children: [
-        ChatIconButton(
+        V4ChatRoundButton(
           icon: AIcons.arrowLeft,
           label: tr('common_geri', 'Geri'),
           onTap: () {
@@ -552,14 +553,19 @@ class _ConversationState extends ConsumerState<_Conversation> {
               behavior: HitTestBehavior.opaque,
               onTap: () => isGroup ? w.onDetails?.call() : _setState(() => _profile = w.target),
               child: Row(children: [
-                ChatAvatar(size: 40, url: w.avatar, fallback: Text(charAt0(w.title).isNotEmpty ? charAt0(w.title) : '💬')),
-                const SizedBox(width: 10),
+                ChatAvatar(
+                  size: 46,
+                  url: w.avatar,
+                  fallbackColor: a.coralSoft,
+                  fallback: Text(charAt0(w.title).isNotEmpty ? charAt0(w.title) : '💬', style: V4.t(18, weight: FontWeight.w600, color: a.coralText)),
+                ),
+                const SizedBox(width: 12),
                 Expanded(
                   child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    Text(w.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(15, weight: FontWeight.w700, color: a.ink)),
+                    Text(w.title, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(18, weight: FontWeight.w600, color: a.onBg, height: 1.3)),
                     const SizedBox(height: 2),
                     Text(w.subtitle != null && w.subtitle!.isNotEmpty ? w.subtitle! : groupTr('chat_profile_hint', 'Profilə baxmaq üçün toxunun'),
-                        style: px(11, color: a.inkSoft)),
+                        maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, color: a.onBgSoft, height: 1.3)),
                   ]),
                 ),
               ]),
@@ -568,7 +574,7 @@ class _ConversationState extends ConsumerState<_Conversation> {
         ),
         if (isGroup) ...[
           const SizedBox(width: 12),
-          ChatIconButton(icon: AIcons.ellipsis, label: groupTr('chat_group_details', 'Qrup məlumatları'), onTap: w.onDetails),
+          V4ChatRoundButton(icon: AIcons.ellipsis, label: groupTr('chat_group_details', 'Qrup məlumatları'), onTap: w.onDetails),
         ],
       ]),
     );
@@ -599,8 +605,13 @@ class _ConversationState extends ConsumerState<_Conversation> {
         ])
       else if (chat.messages.isEmpty)
         ChatEmpty(children: [
-          ChatAvatar(size: 64, url: w.avatar, fallback: Text(charAt0(w.title))),
-          Text(w.title, style: px(13, weight: FontWeight.w700, color: a.inkSoft)),
+          ChatAvatar(
+            size: 64,
+            url: w.avatar,
+            fallbackColor: a.coralSoft,
+            fallback: Text(charAt0(w.title), style: V4.t(24, weight: FontWeight.w600, color: a.coralText)),
+          ),
+          Text(w.title, style: V4.t(15, weight: FontWeight.w600, color: a.onBg)),
           Text(groupTr('chat_empty', 'İlk mesajı göndərin. Söhbət buradan başlayır.')),
         ]),
       for (var i = 0; i < chat.messages.length; i++) _message(context, chat, i, reactionsByMessage[chat.messages[i].id] ?? const []),
@@ -608,7 +619,7 @@ class _ConversationState extends ConsumerState<_Conversation> {
     return ListView.builder(
       controller: _scroller,
       reverse: true,
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 18),
+      padding: const EdgeInsets.fromLTRB(20, 8, 20, 18),
       itemCount: items.length,
       itemBuilder: (context, index) => Center(
         child: ConstrainedBox(constraints: const BoxConstraints(maxWidth: 760), child: items[items.length - 1 - index]),
@@ -634,10 +645,13 @@ class _ConversationState extends ConsumerState<_Conversation> {
     final isGroup = w.kind == ChatKind.group;
     final sticker = message.messageType == 'text' ? stickerFromMessage(message.content) : null;
     final mediaType = ChatMediaType.tryParse(message.messageType);
-    final textStyle = px(14, color: a.ink, height: 1.55);
+    final fg = own ? a.onCoral : a.ink;
+    final fgSoft = own ? a.onCoral.withValues(alpha: 0.82) : a.inkSoft;
+    final textStyle = V4.t(14, color: fg, height: 1.5);
     final textBuilder = ref.watch(chatTextBuilderProvider);
     final rtl = Directionality.of(context) == TextDirection.rtl;
-    final r18 = const Radius.circular(18), r5 = const Radius.circular(5);
+    // v4 bubbles (AnacanAI artboard): radius 22 with a 6px tail corner.
+    final r18 = const Radius.circular(22), r5 = const Radius.circular(6);
     final ownShape = !rtl;
     BorderRadius radius(bool own) => (own == ownShape)
         ? BorderRadius.only(topLeft: r18, topRight: r18, bottomLeft: r18, bottomRight: r5)
@@ -663,11 +677,11 @@ class _ConversationState extends ConsumerState<_Conversation> {
       bubble = Opacity(
         opacity: 0.7,
         child: Container(
-          padding: const EdgeInsets.fromLTRB(12, 9, 12, 6),
+          padding: const EdgeInsets.fromLTRB(16, 11, 16, 7),
           decoration: BoxDecoration(
-            color: own ? a.peach1 : a.surface,
-            border: Border.all(color: own ? const Color(0x00000000) : a.line),
+            color: own ? a.coral : a.surface,
             borderRadius: radius(own),
+            boxShadow: own ? null : a.cardShadow,
           ),
           child: Text(chatFeature37Text('chat_deleted'), style: textStyle.copyWith(fontStyle: FontStyle.italic)),
         ),
@@ -681,7 +695,7 @@ class _ConversationState extends ConsumerState<_Conversation> {
               padding: const EdgeInsets.only(bottom: 4),
               child: Text(
                 (author?['name'] as String?)?.isNotEmpty == true ? author!['name'] as String : groupTr('chat_member', 'Üzv'),
-                style: px(11, weight: FontWeight.w700, color: a.accentInk),
+                style: V4.t(12, weight: FontWeight.w600, color: a.coralText),
               ),
             ),
           ),
@@ -689,6 +703,7 @@ class _ConversationState extends ConsumerState<_Conversation> {
           GestureDetector(
             onTap: () => _scrollToMessage(quoted.id),
             child: _ReplyPreview(
+              onCoral: own,
               title: quoted.senderId == chat.actor
                   ? groupTr('chat_you', 'Siz')
                   : ((chat.authors[quoted.senderId]?['name'] as String?)?.isNotEmpty == true ? chat.authors[quoted.senderId]!['name'] as String : w.title),
@@ -716,22 +731,23 @@ class _ConversationState extends ConsumerState<_Conversation> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(minHeight: 14),
             child: DefaultTextStyle.merge(
-              style: px(9, color: a.inkSoft),
+              style: V4.t(10, weight: FontWeight.w500, color: fgSoft, height: 1.5),
               child: Row(mainAxisSize: MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.end, children: [
                 if (message.editedAt != null && message.editedAt!.isNotEmpty) ...[
-                  Opacity(opacity: 0.75, child: Text(chatFeature37Text('chat_edited'), style: px(10.5, color: a.inkSoft).copyWith(fontStyle: FontStyle.italic))),
+                  Opacity(opacity: 0.75, child: Text(chatFeature37Text('chat_edited'), style: V4.t(10.5, color: fgSoft).copyWith(fontStyle: FontStyle.italic))),
                   const SizedBox(width: 8),
                 ],
                 Text(localeTimeHm(created)),
                 if (own && !isGroup) ...[
                   const SizedBox(width: 4),
                   // text-sky-600 (Tailwind) for the read ticks
-                  message.isRead ? const AIcon(AIcons.checkCheck, size: 13, color: Color(0xFF0284C7)) : AIcon(AIcons.check, size: 12, color: a.inkSoft),
+                  message.isRead ? AIcon(AIcons.checkCheck, size: 13, color: fg) : AIcon(AIcons.check, size: 12, color: fgSoft),
                 ],
                 const SizedBox(width: 4),
                 ChatIconButton(
                   icon: AIcons.ellipsis,
                   small: true,
+                  color: fgSoft,
                   label: groupTr('chat_message_actions', 'Mesaj seçimləri'),
                   onTap: () => _setState(() {
                     _actionsFor = _actionsFor == message.id ? null : message.id;
@@ -750,11 +766,10 @@ class _ConversationState extends ConsumerState<_Conversation> {
           decoration: sticker != null
               ? null
               : BoxDecoration(
-                  color: own ? a.peach1 : a.surface,
-                  border: Border.all(color: own ? const Color(0x00000000) : a.line),
+                  color: own ? a.coral : a.surface,
                   borderRadius: radius(own),
-                  // 0 2px 5px rgb(0 0 0 / 2%)
-                  boxShadow: const [BoxShadow(color: Color(0x05000000), offset: Offset(0, 2), blurRadius: 5)],
+                  // v4: 0 4px 14px rgba(196,38,46,.06)
+                  boxShadow: [v4Shadow(4, 14, const Color(0x0FC4262E))],
                 ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: body),
         ),
@@ -779,13 +794,14 @@ class _ConversationState extends ConsumerState<_Conversation> {
                   child: GestureDetector(
                     onTap: chat.reacting ? null : () => _chat.react(message.id, selected ? null : emoji).catchError(_reportFailure),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
+                      padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 3),
                       decoration: BoxDecoration(
-                        color: selected ? a.peach1 : a.surface,
-                        border: Border.all(color: selected ? a.peach2 : a.line),
-                        borderRadius: BorderRadius.circular(20),
+                        color: selected ? a.coralSoft : a.surface,
+                        border: Border.all(color: selected ? a.coral : const Color(0x00000000), width: 1.5),
+                        borderRadius: BorderRadius.circular(999),
+                        boxShadow: selected ? null : a.cardShadow,
                       ),
-                      child: Text('$emoji $count', style: px(12, color: a.ink)),
+                      child: Text('$emoji $count', style: V4.t(12, weight: FontWeight.w600, color: selected ? a.coralText : a.ink)),
                     ),
                   ),
                 );
@@ -806,7 +822,13 @@ class _ConversationState extends ConsumerState<_Conversation> {
         if (showDate)
           Padding(
             padding: const EdgeInsets.only(top: 10, bottom: 18),
-            child: Text(chatDayLabel(created), textAlign: TextAlign.center, style: px(10, weight: FontWeight.w600, color: a.inkSoft)),
+            child: Center(
+              child: Container(
+                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(999)),
+                child: Text(chatDayLabel(created), textAlign: TextAlign.center, style: V4.t(11, weight: FontWeight.w600, color: a.onBgSoft)),
+              ),
+            ),
           ),
         Padding(
           padding: const EdgeInsets.symmetric(vertical: 5),
@@ -851,12 +873,12 @@ class _ConversationState extends ConsumerState<_Conversation> {
           child: Opacity(
             opacity: enabled ? 1 : 0.5,
             child: Container(
-              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 11),
+              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 13),
               decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: a.line))),
               child: Row(children: [
-                AIcon(icon, size: 17, color: color),
-                const SizedBox(width: 10),
-                Expanded(child: Text(label, style: px(14, weight: FontWeight.w600, color: color, height: 1.3))),
+                AIcon(icon, size: 18, color: color),
+                const SizedBox(width: 12),
+                Expanded(child: Text(label, style: V4.t(14, weight: FontWeight.w600, color: color, height: 1.3))),
               ]),
             ),
           ),
@@ -913,12 +935,11 @@ class _ConversationState extends ConsumerState<_Conversation> {
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 300),
             child: Container(
-              padding: const EdgeInsets.all(5),
+              padding: const EdgeInsets.all(6),
               decoration: BoxDecoration(
                 color: a.surface,
-                border: Border.all(color: a.line),
-                borderRadius: BorderRadius.circular(22),
-                boxShadow: a.cardShadow,
+                borderRadius: BorderRadius.circular(24),
+                boxShadow: a.liftShadow,
               ),
               child: Wrap(spacing: 3, runSpacing: 3, children: [
                 for (final emoji in emojis)
@@ -949,9 +970,9 @@ class _ConversationState extends ConsumerState<_Conversation> {
                       child: Container(
                         width: 31,
                         height: 31,
-                        decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
+                        decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
                         alignment: Alignment.center,
-                        child: AIcon(AIcons.plus, size: 18, color: a.inkSoft),
+                        child: AIcon(AIcons.plus, size: 18, color: a.coralText),
                       ),
                     ),
                   ),
@@ -966,9 +987,8 @@ class _ConversationState extends ConsumerState<_Conversation> {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(
               color: a.surface,
-              border: Border.all(color: a.line),
-              borderRadius: BorderRadius.circular(16),
-              boxShadow: a.cardShadow,
+              borderRadius: BorderRadius.circular(22),
+              boxShadow: a.liftShadow,
             ),
             child: IntrinsicWidth(child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: actions)),
           ),
@@ -978,11 +998,13 @@ class _ConversationState extends ConsumerState<_Conversation> {
   }
 
   Widget _readOnlyFooter(BuildContext context, bool restricted) {
-    final a = context.a;
-    return Container(
-      padding: EdgeInsets.fromLTRB(12, 8, 12, 9 + MediaQuery.paddingOf(context).bottom),
-      decoration: BoxDecoration(color: a.surface, border: Border(top: BorderSide(color: a.line))),
-      child: ChatNotice(child: restricted ? ref.watch(chatRestrictionNoteProvider)(context) : Text(groupTr('group_admins_only'))),
+    return Padding(
+      padding: EdgeInsets.fromLTRB(16, 4, 16, 10 + MediaQuery.paddingOf(context).bottom),
+      child: Container(
+        padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 4),
+        decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
+        child: ChatNotice(child: restricted ? ref.watch(chatRestrictionNoteProvider)(context) : Text(groupTr('group_admins_only'))),
+      ),
     );
   }
 
@@ -1000,13 +1022,14 @@ class _ConversationState extends ConsumerState<_Conversation> {
           child: GestureDetector(
             onTap: enabled ? onTap : null,
             child: Opacity(
-              opacity: enabled ? 1 : 0.35,
+              opacity: enabled ? 1 : 0.45,
+              // v4 composer: 44px round coral send button.
               child: Container(
-                width: 40,
-                height: 40,
-                decoration: BoxDecoration(color: a.ink, shape: BoxShape.circle),
+                width: 44,
+                height: 44,
+                decoration: BoxDecoration(color: a.coral, shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: IconTheme.merge(data: IconThemeData(color: a.bg), child: child),
+                child: IconTheme.merge(data: IconThemeData(color: a.onCoral), child: child),
               ),
             ),
           ),
@@ -1014,7 +1037,7 @@ class _ConversationState extends ConsumerState<_Conversation> {
 
     final children = <Widget>[
       if (editing != null)
-        Row(children: [
+        _ComposerCard(children: [
           Expanded(child: _ReplyPreview(title: chatFeature37Text('chat_editing'), text: chatPreview(editing.messageType, editing.content))),
           const SizedBox(width: 8),
           ChatIconButton(
@@ -1027,7 +1050,7 @@ class _ConversationState extends ConsumerState<_Conversation> {
           ),
         ]),
       if (reply != null)
-        Row(children: [
+        _ComposerCard(children: [
           Expanded(
             child: _ReplyPreview(
               title: '${groupTr('chat_reply', 'Cavab ver')} · ${reply.senderId == chat.actor ? groupTr('chat_you', 'Siz') : ((chat.authors[reply.senderId]?['name'] as String?)?.isNotEmpty == true ? chat.authors[reply.senderId]!['name'] as String : w.title)}',
@@ -1038,9 +1061,7 @@ class _ConversationState extends ConsumerState<_Conversation> {
           ChatIconButton(icon: AIcons.x, label: groupTr('chat_cancel_reply', 'Cavabı ləğv et'), onTap: () => _setState(() => _reply = null)),
         ]),
       if (attachment != null)
-        Padding(
-          padding: const EdgeInsets.only(bottom: 8),
-          child: Row(children: [
+        _ComposerCard(children: [
             Expanded(
               child: attachment.type == ChatMediaType.audio && _attachmentUrl != null
                   ? VoiceMessage(src: _attachmentUrl!)
@@ -1064,7 +1085,6 @@ class _ConversationState extends ConsumerState<_Conversation> {
               },
             ),
           ]),
-        ),
       if (_showAttachments)
         Padding(
           padding: const EdgeInsets.fromLTRB(4, 7, 4, 12),
@@ -1081,9 +1101,9 @@ class _ConversationState extends ConsumerState<_Conversation> {
         ),
       if (_emojiComposer)
         Container(
-          margin: const EdgeInsets.symmetric(vertical: 5),
-          padding: const EdgeInsets.all(5),
-          decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+          margin: const EdgeInsets.only(bottom: 8),
+          padding: const EdgeInsets.all(6),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
           child: Wrap(spacing: 3, runSpacing: 3, children: [
             for (final emoji in _composerEmoji)
               Semantics(
@@ -1099,28 +1119,28 @@ class _ConversationState extends ConsumerState<_Conversation> {
           ]),
         ),
       if (_recording)
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 42),
+        _ComposerPill(
           child: Row(children: [
             const _RecordingDot(),
             const SizedBox(width: 12),
             Text('${_recordedSeconds ~/ 60}:${(_recordedSeconds % 60).toString().padLeft(2, '0')}',
-                style: px(14, color: a.ink).copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
+                style: V4.t(15, weight: FontWeight.w600, color: a.ink).copyWith(fontFeatures: const [FontFeature.tabularFigures()])),
             const SizedBox(width: 12),
-            Expanded(child: Text(groupTr('chat_recording', 'Səs yazılır…'), style: px(12, color: a.ink))),
+            Expanded(child: Text(groupTr('chat_recording', 'Səs yazılır…'), style: V4.t(13, color: a.inkSoft))),
             const SizedBox(width: 12),
             ChatIconButton(icon: AIcons.x, label: groupTr('common_legv_et', 'Ləğv et'), onTap: _cancelRecording),
-            const SizedBox(width: 12),
+            const SizedBox(width: 6),
             sendButton(
               label: groupTr('chat_stop_recording', 'Səs yazısını bitir'),
               enabled: true,
               onTap: () => unawaited(_stopRecording()),
-              child: const AIcon(AIcons.square, size: 16),
+              child: AIcon(AIcons.square, size: 16, color: a.onCoral),
             ),
           ]),
         )
       else
-        Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        _ComposerPill(
+          child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
           ChatIconButton(
             icon: AIcons.plus,
             label: groupTr('chat_attach', 'Fayl əlavə et'),
@@ -1161,16 +1181,17 @@ class _ConversationState extends ConsumerState<_Conversation> {
               label: groupTr('conversationlistscreen_ses_mesaji_acd8d9', '🎤 Səs mesajı'),
               enabled: !chat.sending,
               onTap: () => unawaited(_beginRecording()),
-              child: const AIcon(AIcons.mic, size: 20),
+              child: AIcon(AIcons.mic, size: 20, color: a.onCoral),
             )
           else
             sendButton(
               label: groupTr('directmessagescreen_send', 'Göndər'),
               enabled: !(sendBusy || chat.editing || (!hasText && attachment == null)),
               onTap: () => unawaited(_send()),
-              child: sendBusy ? ALoader(size: 19, color: a.bg) : const AIcon(AIcons.send, size: 18),
+              child: sendBusy ? ALoader(size: 19, color: a.onCoral) : AIcon(AIcons.send, size: 18, color: a.onCoral),
             ),
         ]),
+        ),
       if (_uploading)
         Semantics(liveRegion: true, child: ChatNotice(child: Text(groupTr('chat_uploading', 'Fayl yüklənir…')))),
     ];
@@ -1178,9 +1199,8 @@ class _ConversationState extends ConsumerState<_Conversation> {
     // React refocuses the input after send / emoji: taps inside the composer keep the keyboard open
     // (the app-wide KeyboardDismissScope closes it for taps elsewhere).
     return TextFieldTapRegion(
-      child: Container(
-        padding: EdgeInsets.fromLTRB(12, 8, 12, 9 + MediaQuery.paddingOf(context).bottom),
-        decoration: BoxDecoration(color: a.surface, border: Border(top: BorderSide(color: a.line))),
+      child: Padding(
+        padding: EdgeInsets.fromLTRB(16, 4, 16, 10 + MediaQuery.paddingOf(context).bottom),
         child: Center(
           child: ConstrainedBox(
             constraints: const BoxConstraints(maxWidth: 760),
@@ -1193,11 +1213,10 @@ class _ConversationState extends ConsumerState<_Conversation> {
 
   Widget _inputField(BuildContext context, ChatConversationState chat) {
     final a = context.a;
-    final style = DefaultTextStyle.of(context).style.merge(px(14, color: a.ink, height: 20 / 14));
+    final style = DefaultTextStyle.of(context).style.merge(V4.t(15, color: a.ink, height: 20 / 15));
     return Container(
-      constraints: const BoxConstraints(minHeight: 40, maxHeight: 130),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(21)),
+      constraints: const BoxConstraints(minHeight: 44, maxHeight: 130),
+      padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
       child: CallbackShortcuts(
         bindings: {
           const SingleActivator(LogicalKeyboardKey.enter): () => unawaited(_send()),
@@ -1215,13 +1234,13 @@ class _ConversationState extends ConsumerState<_Conversation> {
           textInputAction: TextInputAction.send,
           onSubmitted: (_) => unawaited(_send()),
           style: style,
-          cursorColor: a.peach2,
+          cursorColor: a.coral,
           decoration: InputDecoration(
             isCollapsed: true,
             border: InputBorder.none,
             counterText: '',
             hintText: tr('directmessagescreen_mesaj_yazin_e69f84', 'Mesaj yazın…'),
-            hintStyle: style.copyWith(color: a.inkFaint),
+            hintStyle: style.copyWith(color: AV4.placeholder(context)),
           ),
         ),
       ),
@@ -1231,23 +1250,30 @@ class _ConversationState extends ConsumerState<_Conversation> {
 
 /// `.chat-reply-preview` (3px `--a-peach-2` start border, 6/9 padding, radius 7, rgb(0 0 0 / 3%)).
 class _ReplyPreview extends StatelessWidget {
-  const _ReplyPreview({required this.title, required this.text});
+  const _ReplyPreview({required this.title, required this.text, this.onCoral = false});
   final String title;
   final String text;
+
+  /// Drawn inside the coral own bubble (white accent and text).
+  final bool onCoral;
 
   @override
   Widget build(BuildContext context) {
     final a = context.a;
+    final accent = onCoral ? a.onCoral : a.coral;
     return Container(
       margin: const EdgeInsets.only(bottom: 6),
-      decoration: BoxDecoration(color: const Color(0x08000000), borderRadius: BorderRadius.circular(7)),
+      decoration: BoxDecoration(
+        color: onCoral ? const Color(0x26FFFFFF) : AV4.fieldFill(context, inCard: true),
+        borderRadius: BorderRadius.circular(12),
+      ),
       clipBehavior: Clip.antiAlias,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 6),
-        decoration: BoxDecoration(border: BorderDirectional(start: BorderSide(color: a.peach2, width: 3))),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 7),
+        decoration: BoxDecoration(border: BorderDirectional(start: BorderSide(color: accent, width: 3))),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(title, style: px(11, weight: FontWeight.w700, color: a.accentInk)),
-          Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(11, color: a.inkSoft)),
+          Text(title, style: V4.t(12, weight: FontWeight.w600, color: onCoral ? a.onCoral : a.coralText, height: 1.4)),
+          Text(text, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, color: onCoral ? a.onCoral.withValues(alpha: 0.85) : a.inkSoft, height: 1.4)),
         ]),
       ),
     );
@@ -1272,12 +1298,13 @@ class _AttachmentOption extends StatelessWidget {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 9),
-          decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: a.cardShadow),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            AIcon(icon, size: 18, color: a.ink),
-            const SizedBox(width: 7),
-            Text(label, style: px(12, color: a.ink)),
+            AIcon(icon, size: 18, color: a.coralText),
+            const SizedBox(width: 8),
+            Text(label, style: V4.t(13, weight: FontWeight.w600, color: a.coralText)),
           ]),
         ),
       ),
@@ -1324,4 +1351,40 @@ class _RecordingDotState extends State<_RecordingDot> with SingleTickerProviderS
           );
         },
       );
+}
+
+/// v4 composer pill (AnacanAI artboard): white, min height 56, radius 28, `0 8px 24px rgba(120,40,55,.12)`.
+class _ComposerPill extends StatelessWidget {
+  const _ComposerPill({required this.child});
+  final Widget child;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      constraints: const BoxConstraints(minHeight: 56),
+      padding: const EdgeInsetsDirectional.fromSTEB(6, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: context.a.surface,
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: [v4Shadow(8, 24, const Color(0x1F782837))],
+      ),
+      child: child,
+    );
+  }
+}
+
+/// White card above the composer pill (reply / edit / attachment preview): radius 20, card shadow.
+class _ComposerCard extends StatelessWidget {
+  const _ComposerCard({required this.children});
+  final List<Widget> children;
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      margin: const EdgeInsets.only(bottom: 8),
+      padding: const EdgeInsetsDirectional.fromSTEB(10, 8, 6, 8),
+      decoration: BoxDecoration(color: context.a.surface, borderRadius: BorderRadius.circular(20), boxShadow: context.a.cardShadow),
+      child: Row(children: children),
+    );
+  }
 }

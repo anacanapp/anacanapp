@@ -37,10 +37,11 @@ class PartnerSubScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
+    // v4: transparent in light, so the shell's viewport-fixed pink gradient shows through; flat `--a-bg` in dark.
     Widget page = ColoredBox(
-      color: background ?? a.bg,
+      color: background ?? (AV4.dark(context) ? a.bg : const Color(0x00000000)),
       child: SingleChildScrollView(
-        padding: EdgeInsets.fromLTRB(20, 0, 20, bottom),
+        padding: EdgeInsets.fromLTRB(20, 0, 20, bottom + MediaQuery.paddingOf(context).bottom),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           ATopbar(onBack: onBack, eyebrow: eyebrow, title: title, actions: actions),
           ...children,
@@ -65,7 +66,7 @@ class PartnerPageLoader extends StatelessWidget {
     return AScope(
       child: ColoredBox(
         color: AV4.dark(context) ? a.bg : const Color(0x00000000),
-        child: Center(child: PartnerSpin(child: AIcon(icon, size: size, color: color ?? a.blue2))),
+        child: Center(child: PartnerSpin(child: AIcon(icon, size: size, color: color ?? a.coral))),
       ),
     );
   }
@@ -109,7 +110,7 @@ class PartnerRingLoader extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 64),
-        child: Center(child: ARingSpinner(size: 32, width: 3, color: color ?? context.a.blue2)),
+        child: Center(child: ARingSpinner(size: 32, width: 3, color: color ?? context.a.coral)),
       );
 }
 
@@ -126,7 +127,6 @@ class PartnerEmptyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     return PartnerCard(
       padding: padding,
       child: Column(children: [
@@ -135,22 +135,23 @@ class PartnerEmptyCard extends StatelessWidget {
           height: 64,
           margin: const EdgeInsets.only(bottom: 16),
           alignment: Alignment.center,
-          decoration: BoxDecoration(color: circle ?? a.surfaceSoft, shape: BoxShape.circle),
-          child: AIcon(icon, size: 26, color: iconColor ?? a.inkFaint),
+          decoration: BoxDecoration(color: circle ?? a.coralSoft, shape: BoxShape.circle),
+          child: AIcon(icon, size: 26, color: iconColor ?? a.coralText),
         ),
         Padding(
           padding: const EdgeInsets.only(bottom: 4),
-          child: Text(title, textAlign: TextAlign.center, style: x.aListTitle),
+          child: Text(title, textAlign: TextAlign.center, style: AV4.text(16, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
         ),
-        if (sub != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub!, textAlign: TextAlign.center, style: x.aListSub)),
+        if (sub != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(sub!, textAlign: TextAlign.center, style: AV4.text(13, color: AV4.soft2(context), height: 1.45))),
       ]),
     );
   }
 }
 
-/// `.a-btn-soft` / `.a-btn-solid` (pill, padding 10 / 16, 12px 700, gap 6).
+/// v4 pill buttons: solid = #D93A40 + white (`.a-btn-solid`), soft = coral tint + #C4262E (`.a-btn-soft`); 14px w600,
+/// min height 44, disabled at .45 opacity.
 class PartnerPillButton extends StatelessWidget {
-  const PartnerPillButton({super.key, required this.label, this.icon, this.onTap, this.solid = false, this.expand = false, this.padding, this.semanticLabel, this.fontSize = 12});
+  const PartnerPillButton({super.key, required this.label, this.icon, this.onTap, this.solid = false, this.expand = false, this.padding, this.semanticLabel, this.fontSize = 13.5});
   final String label;
   final Widget? icon;
   final VoidCallback? onTap;
@@ -163,25 +164,26 @@ class PartnerPillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final fg = solid ? const Color(0xFFFFFFFF) : a.accentInk;
+    final fg = solid ? a.onCoral : a.coralText;
     Widget body = Container(
-      padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
-      decoration: BoxDecoration(color: solid ? a.peach2 : a.peach1, borderRadius: BorderRadius.circular(999)),
+      constraints: BoxConstraints(minHeight: solid && expand ? 52 : 44),
+      padding: padding ?? const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      alignment: expand ? Alignment.center : null,
+      decoration: BoxDecoration(color: solid ? a.coral : a.coralSoft, borderRadius: BorderRadius.circular(999)),
       child: IconTheme.merge(
         data: IconThemeData(color: fg),
         child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-          if (icon != null) ...[icon!, const SizedBox(width: 6)],
-          Flexible(child: Text(label, style: pText(fontSize, weight: FontWeight.w600, color: fg))),
+          if (icon != null) ...[icon!, const SizedBox(width: 8)],
+          Flexible(child: Text(label, style: AV4.text(fontSize < 13 ? 13 : fontSize, weight: FontWeight.w600, color: fg, height: 1.25))),
         ]),
       ),
     );
-    // `:disabled` has no style in the CSS; a disabled button just ignores taps.
     return Semantics(
       button: true,
       enabled: onTap != null,
       label: semanticLabel,
       excludeSemantics: semanticLabel != null,
-      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: body),
+      child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: Opacity(opacity: onTap == null ? 0.45 : 1, child: body)),
     );
   }
 }
@@ -197,11 +199,11 @@ class PartnerATabs<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     final reduce = animationsDisabled(context);
+    // v4 segmented tabs: rgba(255,255,255,.7) track, radius 26, padding 4; active segment white + #C4262E.
     return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(26)),
       child: SingleChildScrollView(
         scrollDirection: Axis.horizontal,
         child: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -209,7 +211,7 @@ class PartnerATabs<T> extends StatelessWidget {
             if (i > 0) const SizedBox(width: 2),
             () {
               final on = items[i].$1 == selected;
-              final color = on ? a.accentInk : a.inkSoft;
+              final color = on ? a.coralText : AV4.soft2(context);
               return Semantics(
                 key: keyPrefix == null ? null : ValueKey('$keyPrefix-${items[i].$1}'),
                 selected: on,
@@ -220,10 +222,16 @@ class PartnerATabs<T> extends StatelessWidget {
                   child: AnimatedContainer(
                     duration: reduce ? Duration.zero : const Duration(milliseconds: 150),
                     curve: ACurves.cssEase,
-                    padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-                    decoration: BoxDecoration(color: on ? a.peach1 : const Color(0x00000000), borderRadius: BorderRadius.circular(999)),
+                    constraints: const BoxConstraints(minHeight: 40),
+                    alignment: Alignment.center,
+                    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+                    decoration: BoxDecoration(
+                      color: on ? a.surface : const Color(0x00000000),
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: on ? V4.cardShadow : null,
+                    ),
                     child: DefaultTextStyle.merge(
-                      style: x.aTab.copyWith(color: color),
+                      style: AV4.text(14, weight: FontWeight.w600, color: color),
                       maxLines: 1,
                       softWrap: false,
                       child: IconTheme.merge(data: IconThemeData(color: color), child: items[i].$2),
@@ -240,7 +248,7 @@ class PartnerATabs<T> extends StatelessWidget {
 }
 
 /// `whileTap` press + an `a-card` look.
-Widget partnerPlainCard(BuildContext context, {required Widget child, EdgeInsetsGeometry padding = const EdgeInsets.all(16), Color? color, Border? border}) {
+Widget partnerPlainCard(BuildContext context, {required Widget child, EdgeInsetsGeometry padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 14), Color? color, Border? border}) {
   final a = context.a;
   return Container(
     padding: padding,

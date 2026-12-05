@@ -122,85 +122,64 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
       controller: c,
       placeholder: placeholder,
       obscure: !show,
-      height: 56,
-      radius: 16,
-      paddingStart: 48,
       onSubmitted: (_) => _submit(),
       trailing: GestureDetector(
         key: ValueKey('$key-toggle'),
         onTap: toggle,
-        child: AIcon(show ? AIcons.eyeOff : AIcons.eye, size: 20, color: a.inkFaint),
+        child: AIcon(show ? AIcons.eyeOff : AIcons.eye, size: 18, color: a.inkSoft),
       ),
     );
   }
 
   Widget _label(String text) => Padding(
         padding: const EdgeInsets.only(bottom: 8),
-        child: Text(text, style: css(13, FontWeight.w600, color: context.a.ink)),
+        child: Text(text, style: AV4.text(14, weight: FontWeight.w500, color: context.a.ink)),
       );
 
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final pad = MediaQuery.paddingOf(context);
-    return Material(
-      type: MaterialType.transparency,
-      child: AScope(
-        child: ColoredBox(
-          color: a.bg,
-          child: Padding(
-            padding: EdgeInsets.only(top: pad.top, bottom: pad.bottom),
-            child: Stack(children: [
-              const EntrySky(clouds: 4),
-              Positioned.fill(
-                child: SingleChildScrollView(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(24, 56, 24, 32),
-                      child: MotionIn(
-                        offset: const Offset(0, -30),
-                        duration: const Duration(milliseconds: 600),
-                        child: Column(children: [
-                          Container(
-                            width: 80,
-                            height: 80,
-                            margin: const EdgeInsets.only(bottom: 20),
-                            alignment: Alignment.center,
-                            decoration: BoxDecoration(
-                              borderRadius: BorderRadius.circular(24),
-                              gradient: a.gradPeach,
-                              boxShadow: [cssShadow(20, 40, -16, const Color(0x8CD96C4A))], // ResetPassword.tsx icon shadow
-                            ),
-                            child: AIcon(AIcons.lock, size: 36, color: a.accentInk),
-                          ),
-                          Text(tr('resetpassword_sifreni_yenile_b1ff44', 'Şifrəni Yenilə'),
-                              textAlign: TextAlign.center, style: css(27, FontWeight.w900, lsEm: -0.02, color: a.ink)),
-                          const SizedBox(height: 6),
-                          Text(tr('resetpassword_yeni_sifrenizi_teyin_edin_96ef69', 'Yeni şifrənizi təyin edin'),
-                              textAlign: TextAlign.center, style: css(14, FontWeight.w500, color: a.onBgSoft)),
-                        ]),
-                      ),
-                    ),
-                    Center(
-                      child: ConstrainedBox(
-                        constraints: const BoxConstraints(maxWidth: 448),
-                        child: Padding(
-                          padding: const EdgeInsets.symmetric(horizontal: 20),
-                          child: MotionIn(
-                            offset: const Offset(0, 40),
-                            delay: const Duration(milliseconds: 200),
-                            duration: const Duration(milliseconds: 500),
-                            child: ACard(padding: const EdgeInsets.all(24), child: _success ? _done(context) : _form(context)),
-                          ),
-                        ),
-                      ),
-                    ),
-                  ]),
+    return EntryPage(
+      child: SingleChildScrollView(
+        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          Padding(
+            padding: const EdgeInsets.fromLTRB(24, 48, 24, 28),
+            child: MotionIn(
+              offset: const Offset(0, -30),
+              duration: const Duration(milliseconds: 600),
+              child: Column(children: [
+                Padding(
+                  padding: const EdgeInsets.only(bottom: 18),
+                  child: EntryIconTile(
+                      icon: AIcons.lock, tint: a.surface, ink: a.coralText, size: 76, iconSize: 32, radius: 26, shadow: a.cardShadow),
+                ),
+                Semantics(
+                  header: true,
+                  child: Text(tr('resetpassword_sifreni_yenile_b1ff44', 'Şifrəni Yenilə'),
+                      textAlign: TextAlign.center,
+                      style: AV4.text(26, weight: FontWeight.w600, ls: -0.02, color: a.onBg, height: 1.2)),
+                ),
+                const SizedBox(height: 6),
+                Text(tr('resetpassword_yeni_sifrenizi_teyin_edin_96ef69', 'Yeni şifrənizi təyin edin'),
+                    textAlign: TextAlign.center, style: AV4.text(14, weight: FontWeight.w500, color: a.onBgSoft)),
+              ]),
+            ),
+          ),
+          Center(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 448),
+              child: Padding(
+                padding: const EdgeInsets.fromLTRB(20, 0, 20, 28),
+                child: MotionIn(
+                  offset: const Offset(0, 40),
+                  delay: const Duration(milliseconds: 200),
+                  duration: const Duration(milliseconds: 500),
+                  child: ACard(padding: const EdgeInsets.all(20), child: _success ? _done(context) : _form(context)),
                 ),
               ),
-            ]),
+            ),
           ),
-        ),
+        ]),
       ),
     );
   }
@@ -219,15 +198,15 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             margin: const EdgeInsets.only(bottom: 16),
             alignment: Alignment.center,
             decoration: BoxDecoration(color: a.green1, shape: BoxShape.circle),
-            child: AIcon(AIcons.check, size: 38, strokeWidth: 2.5, color: a.greenInk),
+            child: AIcon(AIcons.check, size: 36, strokeWidth: 2.2, color: a.greenInk),
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 8),
             child: Text(tr('resetpassword_sifre_yenilendi_f3ee31', 'Şifrə Yeniləndi!'),
-                textAlign: TextAlign.center, style: css(19, FontWeight.w800, color: a.ink)),
+                textAlign: TextAlign.center, style: AV4.text(20, weight: FontWeight.w600, ls: -0.01, color: a.ink)),
           ),
           Text(tr('resetpassword_ana_sehifeye_yonlendirilirsiniz_8dbdb0', 'Ana səhifəyə yönləndirilirsiniz...'),
-              textAlign: TextAlign.center, style: css(13.5, FontWeight.w400, color: a.inkSoft)),
+              textAlign: TextAlign.center, style: AV4.text(13.5, color: AV4.soft2(context), height: 1.45)),
         ]),
       ),
     );
@@ -259,25 +238,15 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
       MotionIn(
         offset: const Offset(0, 20),
         delay: const Duration(milliseconds: 500),
-        child: GestureDetector(
-          key: const ValueKey('reset-submit'),
+        child: EntryPrimaryButton(
+          gestureKey: const ValueKey('reset-submit'),
           onTap: _loading ? null : _submit,
-          child: Opacity(
-            opacity: _loading ? 0.5 : 1, // shadcn Button disabled:opacity-50
-            child: Container(
-              height: 56,
-              alignment: Alignment.center,
-              decoration: BoxDecoration(
-                color: a.peach2,
-                borderRadius: BorderRadius.circular(999),
-                boxShadow: [cssShadow(16, 32, -12, const Color(0x99D96C4A))],
-              ),
-              child: _loading
-                  ? const EntryRingSpinner(topGap: true, period: Duration(seconds: 1))
-                  : Text(tr('resetpassword_sifreni_yenile_b1ff44', 'Şifrəni Yenilə'),
-                      style: css(16, FontWeight.w700, height: 1.5, color: const Color(0xFFFFFFFF))),
-            ),
-          ),
+          enabled: !_loading,
+          dimmed: _loading,
+          animate: false,
+          child: _loading
+              ? const EntryRingSpinner(topGap: true, period: Duration(seconds: 1))
+              : Text(tr('resetpassword_sifreni_yenile_b1ff44', 'Şifrəni Yenilə')),
         ),
       ),
       const SizedBox(height: 20),
@@ -288,9 +257,10 @@ class _ResetPasswordPageState extends ConsumerState<ResetPasswordPage> {
             key: const ValueKey('reset-home'),
             onTap: _home,
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              AIcon(AIcons.arrowLeft, size: 16, color: a.inkSoft, mirrorInRtl: true),
-              const SizedBox(width: 8),
-              Text(tr('resetpassword_ana_sehifeye_qayit_723295', 'Ana səhifəyə qayıt'), style: css(13, FontWeight.w400, color: a.inkSoft)),
+              AIcon(AIcons.arrowLeft, size: 16, color: a.coralText, mirrorInRtl: true),
+              const SizedBox(width: 6),
+              Text(tr('resetpassword_ana_sehifeye_qayit_723295', 'Ana səhifəyə qayıt'),
+                  style: AV4.text(13, weight: FontWeight.w600, color: a.coralText)),
             ]),
           ),
         ),

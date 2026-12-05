@@ -88,7 +88,7 @@ class _IgActionsSheet extends StatelessWidget {
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 14),
               child: Row(mainAxisAlignment: center ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
                 if (icon != null) ...[AIcon(icon, size: 18, color: color ?? a.ink), const SizedBox(width: 14)],
-                Text(label, style: px(15, weight: FontWeight.w500, color: color ?? a.ink, height: 1.3)),
+                Text(label, style: V4.t(15, weight: FontWeight.w500, color: color ?? a.ink, height: 1.3)),
               ]),
             ),
           ),
@@ -99,14 +99,14 @@ class _IgActionsSheet extends StatelessWidget {
         constraints: const BoxConstraints(maxWidth: 640),
         child: Container(
           width: double.infinity,
-          padding: EdgeInsets.only(top: 8, bottom: 10 + MediaQuery.paddingOf(context).bottom),
-          decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(16))),
+          padding: EdgeInsets.only(top: 10, bottom: 10 + MediaQuery.paddingOf(context).bottom),
+          decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             for (final action in actions)
               row(action.label, () {
                 Navigator.of(context).pop();
                 action.onTap();
-              }, icon: action.icon, color: action.danger ? const Color(0xFFED4956) : null), // .ig-actions .danger literal
+              }, icon: action.icon, color: action.danger ? a.bad : null),
             row(cancelLabel, () => Navigator.of(context).pop(), color: a.inkSoft, center: true, border: true),
           ]),
         ),
@@ -300,19 +300,19 @@ class _CommentReplyState extends ConsumerState<CommentReply> {
         enabled: !nameDisabled,
         onTap: () => _avatarTap(isAdmin),
         tapScale: 0.98,
-        child: Text(name, style: px(12.5, weight: FontWeight.w600, color: a.ink, height: 1.35)),
+        child: Text(name, style: V4.t(13, weight: FontWeight.w600, color: a.ink, height: 1.35)),
       ),
       if (verified) const VerifiedTick(size: 11),
       if (!anonymous && (badge != null || _author['is_premium'] == true))
         Transform.scale(scale: 0.85, alignment: AlignmentDirectional.centerStart, child: UserBadge(type: badge, premium: _author['is_premium'] as bool?)),
-      Text(timeAgo, style: px(12.5, color: a.inkSoft, height: 1.35)),
+      Text(timeAgo, style: V4.t(12, color: a.inkSoft, height: 1.35)),
       if (c['is_pinned'] == true)
         Row(mainAxisSize: MainAxisSize.min, children: [
           AIcon(AIcons.pin, size: 10, color: a.inkSoft),
           const SizedBox(width: 3),
-          Text(moderatorText('pinned_comment', language), style: px(12.5, color: a.inkSoft, height: 1.35)),
+          Text(moderatorText('pinned_comment', language), style: V4.t(12, color: a.inkSoft, height: 1.35)),
         ]),
-      if (c['moderation_edited_at'] != null) Text('· ${moderatorText('edited_marker', language)}', style: px(12.5, color: a.inkSoft, height: 1.35)),
+      if (c['moderation_edited_at'] != null) Text('· ${moderatorText('edited_marker', language)}', style: V4.t(12, color: a.inkSoft, height: 1.35)),
     ]);
 
     Widget body;
@@ -383,7 +383,7 @@ class _CommentReplyState extends ConsumerState<CommentReply> {
             child: CommentText(
               content: content,
               allowLinks: _author['can_share_links'] == true || const ['admin', 'moderator'].contains(badge ?? ''),
-              style: px(14, color: a.ink, height: 1.42),
+              style: V4.t(14, color: a.ink, height: 1.45),
               prefix: [
                 if (repliedTo != null) TextSpan(text: '@$repliedTo ', style: TextStyle(color: a.accentInk, fontWeight: FontWeight.w600)),
               ],
@@ -416,7 +416,7 @@ class _CommentReplyState extends ConsumerState<CommentReply> {
                 opacity: optimistic ? 0.5 : 1,
                 child: ConstrainedBox(
                   constraints: const BoxConstraints(minHeight: 24),
-                  child: Center(widthFactor: 1, child: Text(tr('commentreply_action_reply', 'Cavab'), style: px(12, weight: FontWeight.w600, color: a.inkSoft, height: 1.3))),
+                  child: Center(widthFactor: 1, child: Text(tr('commentreply_action_reply', 'Cavab'), style: V4.t(12, weight: FontWeight.w600, color: a.inkSoft, height: 1.3))),
                 ),
               ),
             ),
@@ -504,7 +504,7 @@ class _CommentReplyState extends ConsumerState<CommentReply> {
             const SizedBox(width: 12),
             Text(
               _showReplies ? tr('commentreply_cavablari_gizle', 'Cavabları gizlə') : tr('commentreply_n_cavab_goster', '{n} cavab göstər').replaceAll('{n}', '${replies.length}'),
-              style: px(12, weight: FontWeight.w600, color: a.inkSoft, height: 1.3),
+              style: V4.t(12, weight: FontWeight.w600, color: a.inkSoft, height: 1.3),
             ),
           ]),
         ),
@@ -534,7 +534,7 @@ class _CommentReplyState extends ConsumerState<CommentReply> {
     if (_highlighted) {
       result = Container(
         padding: const EdgeInsets.all(8),
-        decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(14)),
+        decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(18)),
         child: result,
       );
     }

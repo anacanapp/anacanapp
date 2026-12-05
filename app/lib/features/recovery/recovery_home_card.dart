@@ -37,19 +37,19 @@ class RecoveryHomeCard extends ConsumerWidget {
         onTap: onOpen,
         child: Container(
           width: double.infinity,
-          padding: const EdgeInsets.all(16),
+          padding: const EdgeInsets.all(18),
           decoration: BoxDecoration(
-            gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [t.surface, t.lav1]),
+            color: t.surface,
             borderRadius: BorderRadius.circular(28),
             boxShadow: V4.cardShadow,
           ),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Row(children: [
               Container(
-                width: 42,
-                height: 42,
+                width: 44,
+                height: 44,
                 alignment: Alignment.center,
-                decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(14)),
+                decoration: BoxDecoration(color: t.lav1, borderRadius: BorderRadius.circular(14)),
                 child: const Text('🌸', style: TextStyle(fontSize: 20)),
               ),
               const SizedBox(width: 12),

@@ -48,10 +48,10 @@ final timerLogSaverProvider = Provider<TimerLogSaver>((ref) {
 });
 
 ({AIconData icon, Color color, String label}) _config(String type) => switch (type) {
-  'feeding' => (icon: AIcons.baby, color: const Color(0xFFF43F5E), label: tr('floatingtimerwidget_emizdirme_20d46a', 'Əmizdirmə')),
-  'diaper' => (icon: AIcons.clock, color: const Color(0xFFF59E0B), label: tr('common_bez', 'Bez')),
-  'white-noise' => (icon: AIcons.volume2, color: const Color(0xFF10B981), label: tr('floatingtimerwidget_kuy_sesi_7b0cd5', 'Küy Səsi')),
-  _ => (icon: AIcons.moon, color: const Color(0xFF6366F1), label: tr('common_yuxu', 'Yuxu')),
+  'feeding' => (icon: AIcons.baby, color: V4.primary, label: tr('floatingtimerwidget_emizdirme_20d46a', 'Əmizdirmə')),
+  'diaper' => (icon: AIcons.clock, color: V4.amberInk, label: tr('common_bez', 'Bez')),
+  'white-noise' => (icon: AIcons.volume2, color: V4.greenInk, label: tr('floatingtimerwidget_kuy_sesi_7b0cd5', 'Küy Səsi')),
+  _ => (icon: AIcons.moon, color: V4.lavInk, label: tr('common_yuxu', 'Yuxu')),
 };
 
 String formatTimerTime(int totalSeconds) {
@@ -151,18 +151,13 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
       _expanded = false;
       return const SizedBox.shrink();
     }
-    final s = AnacanTokens.of(context).shadcn;
+    final a = context.a;
+    final soft = AV4.soft2(context);
     final bottom = MediaQuery.paddingOf(context).bottom + 92; // calc(env(safe-area-inset-bottom) + 5.75rem)
     final primary = timers.isEmpty ? null : timers.first;
     final count = timers.length + (noise.isPlaying ? 1 : 0);
-    final cardDeco = BoxDecoration(
-      color: s.card,
-      border: Border.all(color: s.border.withValues(alpha: s.border.a * 0.6)),
-      boxShadow: const [
-        BoxShadow(offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3, color: Color(0x1A000000)),
-        BoxShadow(offset: Offset(0, 4), blurRadius: 6, spreadRadius: -4, color: Color(0x1A000000)),
-      ],
-    );
+    // v4: white card, no border, soft coral shadow.
+    final cardDeco = BoxDecoration(color: a.surface, boxShadow: V4.heroShadow);
 
     Widget content;
     if (!_expanded) {
@@ -173,7 +168,7 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
         child: PressScale(
           scale: 0.9,
           child: Container(
-            padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
             decoration: cardDeco.copyWith(borderRadius: BorderRadius.circular(999)),
             child: Row(
               mainAxisSize: MainAxisSize.min,
@@ -196,7 +191,7 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                     child: Text(
                       noise.soundName ?? tr('floatingtimerwidget_kuy_a91589', 'Küy'),
                       overflow: TextOverflow.ellipsis,
-                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: s.foreground),
+                      style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.ink),
                     ),
                   ),
                 ] else if (primary != null) ...[
@@ -207,7 +202,7 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                     style: TextStyle(
                       fontSize: 11,
                       fontWeight: FontWeight.w700,
-                      color: s.foreground,
+                      color: a.ink,
                       fontFeatures: const [FontFeature.tabularFigures()],
                     ),
                   ),
@@ -218,10 +213,10 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                     width: 16,
                     height: 16,
                     alignment: Alignment.center,
-                    decoration: BoxDecoration(color: s.muted, shape: BoxShape.circle),
+                    decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
                     child: Text(
                       '$count',
-                      style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: s.mutedForeground),
+                      style: TextStyle(fontSize: 9, fontWeight: FontWeight.w600, color: soft),
                     ),
                   ),
                 ],
@@ -237,20 +232,20 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
         child: PressScale(
           scale: 0.85,
           child: Container(
-            width: 24,
-            height: 24,
+            width: 28,
+            height: 28,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: bg, shape: BoxShape.circle),
             child: icon,
           ),
         ),
       );
-      final destructiveSoft = s.destructive.withValues(alpha: 0.1);
+      final destructiveSoft = a.coralSoft;
       content = SizedBox(
         key: const ValueKey('floating-timer-panel'),
         width: 208,
         child: Container(
-          decoration: cardDeco.copyWith(borderRadius: BorderRadius.circular(16)),
+          decoration: cardDeco.copyWith(borderRadius: BorderRadius.circular(24)),
           clipBehavior: Clip.antiAlias,
           child: Column(
             mainAxisSize: MainAxisSize.min,
@@ -263,12 +258,12 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                     Expanded(
                       child: Text(
                         tr('untranslated_taymer_uen6sv', 'Taymer').toUpperCase(),
-                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.5, color: s.mutedForeground),
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w600, letterSpacing: 0.5, color: soft),
                       ),
                     ),
                     round(
-                      AIcon(AIcons.x, size: 12, color: s.mutedForeground),
-                      s.muted.withValues(alpha: 0.6),
+                      AIcon(AIcons.x, size: 12, color: soft),
+                      a.surfaceSoft,
                       () => setState(() => _expanded = false),
                     ),
                   ],
@@ -283,7 +278,7 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                     if (noise.isPlaying)
                       Container(
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(color: const Color(0x1A10B981), borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(color: a.green1, borderRadius: BorderRadius.circular(16)),
                         child: Row(
                           children: [
                             Text(noise.soundEmoji ?? '🔊', style: const TextStyle(fontSize: 14)),
@@ -296,9 +291,9 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                                   Text(
                                     noise.soundName ?? tr('floatingtimerwidget_kuy_sesi_7b0cd5', 'Küy Səsi'),
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, height: 1.25, color: s.foreground),
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, height: 1.25, color: a.ink),
                                   ),
-                                  Text(tr('floatingtimerwidget_oynayir_2c8aa6', 'Oynayır'), style: TextStyle(fontSize: 10, color: s.mutedForeground)),
+                                  Text(tr('floatingtimerwidget_oynayir_2c8aa6', 'Oynayır'), style: TextStyle(fontSize: 10, color: soft)),
                                 ],
                               ),
                             ),
@@ -306,14 +301,14 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                               AIcon(
                                 noise.isMuted ? AIcons.volumeX : AIcons.volume2,
                                 size: 10,
-                                color: noise.isMuted ? s.mutedForeground : const Color(0xFF059669),
+                                color: noise.isMuted ? soft : const Color(0xFF059669),
                               ),
-                              s.muted.withValues(alpha: 0.6),
+                              a.surfaceSoft,
                               () => ref.read(whiteNoiseStoreProvider.notifier).toggleMute(),
                             ),
                             const SizedBox(width: 8),
                             round(
-                              Container(width: 10, height: 10, color: s.destructive),
+                              Container(width: 10, height: 10, color: a.coral),
                               destructiveSoft,
                               () => ref.read(whiteNoiseStoreProvider.notifier).stop(),
                             ),
@@ -325,7 +320,7 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                       Container(
                         key: ValueKey('floating-timer-${timer.id}'),
                         padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
-                        decoration: BoxDecoration(color: s.muted.withValues(alpha: 0.4), borderRadius: BorderRadius.circular(12)),
+                        decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(16)),
                         child: Row(
                           children: [
                             AIcon(_config(timer.type).icon, size: 14, color: _config(timer.type).color),
@@ -339,14 +334,14 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                                     '${timer.childName != null && timer.childName!.isNotEmpty ? '${timer.childName} — ' : ''}${timer.label ?? _config(timer.type).label}'
                                     '${timer.feedType != null ? ' (${timer.feedType == 'left' ? tr('dashboard_sol', 'Sol') : tr('floatingtimerwidget_sag_edbe12', 'Sağ')})' : ''}',
                                     overflow: TextOverflow.ellipsis,
-                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, height: 1.25, color: s.foreground),
+                                    style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, height: 1.25, color: a.ink),
                                   ),
                                   _Elapsed(
                                     timerId: timer.id,
                                     style: TextStyle(
                                       fontSize: 12,
                                       fontWeight: FontWeight.w700,
-                                      color: s.foreground,
+                                      color: a.ink,
                                       fontFeatures: const [FontFeature.tabularFigures()],
                                     ),
                                   ),
@@ -354,7 +349,7 @@ class _FloatingTimerWidgetState extends ConsumerState<FloatingTimerWidget> {
                               ),
                             ),
                             round(
-                              Container(width: 10, height: 10, color: s.destructive),
+                              Container(width: 10, height: 10, color: a.coral),
                               destructiveSoft,
                               () => _stop(timer),
                               key: ValueKey('floating-timer-stop-${timer.id}'),

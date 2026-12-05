@@ -67,7 +67,7 @@ class _MediaCarouselState extends State<MediaCarousel> {
   @override
   Widget build(BuildContext context) {
     if (widget.media.isEmpty) return const SizedBox.shrink();
-    final box = BoxDecoration(color: context.tokens.shadcn.muted.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(16));
+    final box = BoxDecoration(color: context.a.surfaceSoft.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(16));
     if (widget.media.length == 1) {
       return Container(height: 360, decoration: box, clipBehavior: Clip.antiAlias, child: _item(0));
     }
@@ -192,7 +192,7 @@ class _LazyVideoState extends State<_LazyVideo> {
               height: 64,
               decoration: const BoxDecoration(color: Color(0xE6FFFFFF), shape: BoxShape.circle), // bg-white/90
               alignment: Alignment.center,
-              child: Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: AIcon(AIcons.play, size: 32, color: context.tokens.shadcn.foreground)),
+              child: Padding(padding: const EdgeInsetsDirectional.only(start: 4), child: AIcon(AIcons.play, size: 32, color: context.a.ink)),
             ),
           ),
       ]),

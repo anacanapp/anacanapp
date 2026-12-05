@@ -100,7 +100,7 @@ class _PinPadState extends State<PinPad> with TickerProviderStateMixin {
             key: const ValueKey<String>('pin-bio'),
             scale: 0.9,
             onTap: widget.onBiometric,
-            child: SizedBox(width: 68, height: 68, child: Center(child: AIcon(ios ? AIcons.scanFace : AIcons.fingerprint, size: 28, strokeWidth: 1.8, color: a.accentInk))),
+            child: SizedBox(width: 68, height: 68, child: Center(child: AIcon(ios ? AIcons.scanFace : AIcons.fingerprint, size: 28, strokeWidth: 1.8, color: a.coralText))),
           ),
         );
       }
@@ -138,8 +138,8 @@ class _PinPadState extends State<PinPad> with TickerProviderStateMixin {
                     height: 16,
                     decoration: BoxDecoration(
                       shape: BoxShape.circle,
-                      color: i < _pin.length ? a.peach2 : const Color(0x00000000),
-                      border: i < _pin.length ? null : Border.all(color: a.inkFaint, width: 2),
+                      color: i < _pin.length ? a.coral : const Color(0x00000000),
+                      border: i < _pin.length ? null : Border.all(color: a.lineStrong, width: 2),
                     ),
                   ),
                 ),
@@ -189,12 +189,11 @@ class _DigitKeyState extends State<_DigitKey> {
           alignment: Alignment.center,
           decoration: BoxDecoration(
             // whileTap background: var(--a-peach-1)
-            color: _down ? a.peach1 : a.surface,
+            color: _down ? a.coralSoft : a.surface,
             shape: BoxShape.circle,
-            border: Border.all(color: a.btnBorder),
-            boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x59D96C4A), offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8)],
+            boxShadow: V4.cardShadow,
           ),
-          child: Text(widget.digit, style: TextStyle(fontSize: 24, fontWeight: FontWeight.w700, color: a.ink, height: 1.2)),
+          child: Text(widget.digit, style: AV4.text(24, weight: FontWeight.w600, color: a.ink, height: 1.2)),
         ),
       ),
     );

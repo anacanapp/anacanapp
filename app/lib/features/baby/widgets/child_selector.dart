@@ -108,19 +108,19 @@ class _ChildSelectorState extends ConsumerState<ChildSelector> {
     ref.watch(appLanguageProvider);
     final view = ref.watch(childrenProvider);
     final t = context.a;
-    final s = AnacanTokens.of(context).shadcn;
 
     if (!view.hasChildren) {
       return PressScale(
         onTap: _openAdd,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-          decoration: BoxDecoration(color: s.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(999)),
+          height: 44,
+          padding: const EdgeInsets.symmetric(horizontal: 16),
+          decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
-            AIcon(AIcons.plus, size: 16, color: s.primary),
+            AIcon(AIcons.plus, size: 16, color: t.coralText),
             const SizedBox(width: 8),
             Text(tr('childselector_usaq_elave_et_48f1f0', 'Uşaq əlavə et'),
-                style: TextStyle(fontSize: 14, height: 1.43, fontWeight: FontWeight.w500, color: s.primary)),
+                style: AV4.text(13, weight: FontWeight.w600, color: t.coralText, height: 1.2)),
           ]),
         ),
       );
@@ -171,34 +171,23 @@ class _ChildSelectorState extends ConsumerState<ChildSelector> {
       onTap: _toggle,
       child: Container(
         key: const ValueKey('child-selector-button'),
-        padding: compact ? const EdgeInsets.symmetric(horizontal: 12, vertical: 6) : const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-        decoration: compact
-            ? BoxDecoration(
-                color: t.surface,
-                borderRadius: BorderRadius.circular(12),
-                border: Border.all(color: t.btnBorder),
-                // `0 6px 14px -8px rgba(217, 108, 74, 0.35)` (ChildSelector.tsx:164)
-                boxShadow: const [BoxShadow(offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8, color: Color(0x59D96C4A))],
-              )
-            : BoxDecoration(
-                color: s.card,
-                borderRadius: BorderRadius.circular(16),
-                border: Border.all(color: s.border),
-                boxShadow: const [BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x0D000000))],
-              ),
+        height: compact ? 44 : 52,
+        padding: EdgeInsetsDirectional.only(start: compact ? 10 : 14, end: compact ? 12 : 16),
+        // v4 pill: white, no border, card shadow.
+        decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(compact ? 22 : 26), boxShadow: V4.cardShadow),
         child: Row(mainAxisSize: MainAxisSize.min, children: [
           Text(selected?.avatarEmoji.isNotEmpty == true ? selected!.avatarEmoji : '👶', style: const TextStyle(fontSize: 18, height: 1.55)),
           const SizedBox(width: 8),
           Text(
             selected?.name ?? tr('childselector_usaq_sec_bbe44f', 'Uşaq seç'),
-            style: TextStyle(fontWeight: FontWeight.w500, fontSize: compact ? 14 : 16, height: compact ? 1.43 : 1.5, color: compact ? t.ink : s.foreground),
+            style: AV4.text(compact ? 13 : 15, weight: FontWeight.w600, color: t.ink, height: 1.2),
           ),
           if (view.children.length > 1) ...[
             const SizedBox(width: 8),
             AnimatedRotation(
               turns: _open ? 0.5 : 0,
               duration: const Duration(milliseconds: 150),
-              child: AIcon(AIcons.chevronDown, size: 16, color: s.mutedForeground),
+              child: AIcon(AIcons.chevronDown, size: 16, color: t.inkSoft),
             ),
           ],
         ]),
@@ -253,7 +242,7 @@ class _Dropdown extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = AnacanTokens.of(context).shadcn;
+    final a = context.a;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     // compact: `end-0` (aligned to the button's end); otherwise `start-0`.
     final alignEnd = compact != rtl;
@@ -276,15 +265,7 @@ class _Dropdown extends StatelessWidget {
             key: const ValueKey('child-selector-dropdown'),
             width: 256,
             clipBehavior: Clip.antiAlias,
-            decoration: BoxDecoration(
-              color: s.card,
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: s.border),
-              boxShadow: const [
-                BoxShadow(offset: Offset(0, 20), blurRadius: 25, spreadRadius: -5, color: Color(0x1A000000)),
-                BoxShadow(offset: Offset(0, 8), blurRadius: 10, spreadRadius: -6, color: Color(0x1A000000)),
-              ],
-            ),
+            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.heroShadow),
             child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
               Padding(
                 padding: const EdgeInsets.all(8),
@@ -298,23 +279,29 @@ class _Dropdown extends StatelessWidget {
                         behavior: HitTestBehavior.opaque,
                         onTap: () => onSelect(c),
                         child: Container(
-                          padding: const EdgeInsets.all(12),
-                          decoration: BoxDecoration(color: selected ? s.primary.withValues(alpha: 0.1) : null, borderRadius: BorderRadius.circular(12)),
+                          padding: const EdgeInsets.all(10),
+                          decoration: BoxDecoration(color: selected ? a.coralSoft : null, borderRadius: BorderRadius.circular(18)),
                           child: Row(children: [
-                            Text(c.avatarEmoji, style: const TextStyle(fontSize: 24, height: 1.33)),
+                            Container(
+                              width: 40,
+                              height: 40,
+                              alignment: Alignment.center,
+                              decoration: BoxDecoration(color: selected ? a.surface : a.coralSoft, borderRadius: BorderRadius.circular(14)),
+                              child: Text(c.avatarEmoji, style: const TextStyle(fontSize: 22, height: 1.2)),
+                            ),
                             const SizedBox(width: 12),
                             Expanded(
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                                Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: TextStyle(fontWeight: FontWeight.w500, color: s.foreground)),
-                                Text(age.displayText, style: TextStyle(fontSize: 12, height: 1.33, color: s.mutedForeground)),
+                                Text(c.name, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(14.5, weight: FontWeight.w600, color: a.ink)),
+                                Text(age.displayText, style: AV4.text(12, color: AV4.soft2(context))),
                               ]),
                             ),
-                            if (selected) ...[const SizedBox(width: 12), AIcon(AIcons.check, size: 16, color: s.primary)],
+                            if (selected) ...[const SizedBox(width: 12), AIcon(AIcons.check, size: 16, color: a.coralText)],
                             const SizedBox(width: 12),
                             GestureDetector(
                               key: ValueKey('child-edit-${c.id}'),
                               onTap: () => onEdit(c),
-                              child: Padding(padding: const EdgeInsets.all(6), child: AIcon(AIcons.squarePen, size: 14, color: s.mutedForeground)),
+                              child: Padding(padding: const EdgeInsets.all(6), child: AIcon(AIcons.squarePen, size: 15, color: a.inkSoft)),
                             ),
                           ]),
                         ),
@@ -323,7 +310,7 @@ class _Dropdown extends StatelessWidget {
                 ]),
               ),
               Container(
-                decoration: BoxDecoration(border: Border(top: BorderSide(color: s.border))),
+                decoration: BoxDecoration(border: Border(top: BorderSide(color: a.line))),
                 padding: const EdgeInsets.all(8),
                 child: GestureDetector(
                   key: const ValueKey('child-add'),
@@ -332,11 +319,11 @@ class _Dropdown extends StatelessWidget {
                   child: Padding(
                     padding: const EdgeInsets.all(12),
                     child: Row(children: [
-                      AIcon(AIcons.plus, size: 16, color: s.primary),
+                      AIcon(AIcons.plus, size: 16, color: a.coralText),
                       const SizedBox(width: 8),
                       Flexible(
                         child: Text(tr('childselector_yeni_usaq_elave_et_bb2a07', 'Yeni uşaq əlavə et'),
-                            style: TextStyle(fontWeight: FontWeight.w500, fontSize: 14, height: 1.43, color: s.primary)),
+                            style: AV4.text(13.5, weight: FontWeight.w600, color: a.coralText)),
                       ),
                     ]),
                   ),
@@ -357,8 +344,7 @@ class ChildFormData {
   final String gender;
 }
 
-/// shadcn `<Dialog>` (`max-w-sm`, p-6, gap-4, border, bg-background, shadow-lg; overlay black/80; close X at
-/// end-4/top-4; 200 ms fade + zoom 95%) with the child form.
+/// v4 dialog (white card radius 28, soft overlay; close X at end/top; 200 ms fade + zoom 95%) with the child form.
 Future<void> showChildFormDialog(
   BuildContext context, {
   required String title,
@@ -383,10 +369,9 @@ Future<void> showChildFormDialog(
 Future<bool> showConfirmDialog(BuildContext context, String message) async {
   final result = await Navigator.of(context).push<bool>(_DialogRoute<bool>(
     builder: (c) {
-      final s = AnacanTokens.of(c).shadcn;
       return _DialogFrame(
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(message, style: TextStyle(fontSize: 16, color: s.foreground)),
+          Text(message, style: AV4.text(16, weight: FontWeight.w500, color: c.a.ink, height: 1.4)),
           const SizedBox(height: 16),
           Row(mainAxisAlignment: MainAxisAlignment.end, children: [
             _ShadButton(label: 'Cancel', outline: true, onTap: () => Navigator.of(c).pop(false)),
@@ -404,7 +389,7 @@ class _DialogRoute<T> extends PopupRoute<T> {
   _DialogRoute({required this.builder});
   final WidgetBuilder builder;
   @override
-  Color? get barrierColor => const Color(0xCC000000);
+  Color? get barrierColor => const Color(0x802A1A1F);
   @override
   bool get barrierDismissible => true;
   @override
@@ -425,24 +410,18 @@ class _DialogFrame extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final s = AnacanTokens.of(context).shadcn;
-    final wide = MediaQuery.sizeOf(context).width >= 640;
+    final a = context.a;
     return ConstrainedBox(
       constraints: const BoxConstraints(maxWidth: 384),
-      child: Material(
-        type: MaterialType.transparency,
-        child: Container(
-          padding: const EdgeInsets.all(24),
-          decoration: BoxDecoration(
-            color: s.background,
-            border: Border.all(color: s.border),
-            borderRadius: wide ? BorderRadius.circular(16) : null,
-            boxShadow: const [
-              BoxShadow(offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3, color: Color(0x1A000000)),
-              BoxShadow(offset: Offset(0, 4), blurRadius: 6, spreadRadius: -4, color: Color(0x1A000000)),
-            ],
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Material(
+          type: MaterialType.transparency,
+          child: Container(
+            padding: const EdgeInsets.all(22),
+            decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: V4.heroShadow),
+            child: DefaultTextStyle.merge(style: AV4.text(14, color: a.ink), child: child),
           ),
-          child: DefaultTextStyle.merge(style: TextStyle(color: s.foreground), child: child),
         ),
       ),
     );
@@ -458,20 +437,21 @@ class _ShadButton extends StatelessWidget {
   final AIconData? icon;
   @override
   Widget build(BuildContext context) {
-    final s = AnacanTokens.of(context).shadcn;
-    final bg = destructive ? s.destructive : (outline ? s.background : s.primary);
-    final fg = destructive ? s.destructiveForeground : (outline ? s.foreground : s.primaryForeground);
+    final a = context.a;
+    // v4: primary solid coral pill; outline = soft coral pill; destructive = soft coral icon circle.
+    final bg = destructive || outline ? a.coralSoft : a.coral;
+    final fg = destructive || outline ? a.coralText : a.onCoral;
     return GestureDetector(
       onTap: onTap,
       child: Container(
-        height: 40,
-        width: icon != null ? 40 : null,
-        padding: icon != null ? null : const EdgeInsets.symmetric(horizontal: 16),
+        height: 52,
+        width: icon != null ? 52 : null,
+        padding: icon != null ? null : const EdgeInsets.symmetric(horizontal: 20),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(14), border: outline ? Border.all(color: s.input) : null),
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(26)),
         child: icon != null
-            ? AIcon(icon!, size: 16, color: fg)
-            : Text(label, style: TextStyle(fontSize: 14, height: 1.43, fontWeight: FontWeight.w500, color: fg)),
+            ? AIcon(icon!, size: 18, color: fg)
+            : Text(label, style: AV4.text(15, weight: FontWeight.w600, color: fg, height: 1.2)),
       ),
     );
   }
@@ -528,33 +508,35 @@ class _ChildFormDialogState extends State<_ChildFormDialog> {
 
   @override
   Widget build(BuildContext context) {
-    final s = AnacanTokens.of(context).shadcn;
-    final label = TextStyle(fontSize: 14, height: 1.43, fontWeight: FontWeight.w500, color: s.foreground);
+    final a = context.a;
+    final label = AV4.text(14, weight: FontWeight.w500, color: a.ink);
+    // v4 field inside a white card: soft fill, 1px line, radius 22.
     Widget field(Widget child) => Container(
-          height: 40,
-          padding: const EdgeInsets.symmetric(horizontal: 12),
+          height: 52,
+          margin: const EdgeInsets.only(top: 8),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
           alignment: AlignmentDirectional.centerStart,
-          decoration: BoxDecoration(color: s.background, borderRadius: BorderRadius.circular(14), border: Border.all(color: s.input)),
+          decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(22), border: Border.all(color: a.line)),
           child: child,
         );
     return _DialogFrame(
       child: Stack(children: [
         Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(widget.title, style: TextStyle(fontSize: 18, height: 1, fontWeight: FontWeight.w600, letterSpacing: -0.45, color: s.foreground)),
+          Text(widget.title, style: AV4.text(20, weight: FontWeight.w600, ls: -0.01, color: a.ink, height: 1.2)),
           const SizedBox(height: 16),
           Text(tr('childselector_label_name', 'Ad'), style: label),
           const SizedBox(height: 0),
           field(Stack(children: [
             if (_name.text.isEmpty && widget.namePlaceholder != null)
-              Text(widget.namePlaceholder!, style: TextStyle(fontSize: 16, color: s.mutedForeground)),
+              Text(widget.namePlaceholder!, style: AV4.text(15, color: AV4.placeholder(context))),
             EditableText(
               key: const ValueKey('child-form-name'),
               controller: _name,
               focusNode: _nameFocus,
               onChanged: (_) => setState(() {}),
-              style: TextStyle(fontSize: 16, color: s.foreground),
-              cursorColor: s.primary,
-              backgroundCursorColor: s.muted,
+              style: AV4.text(15, color: AV4.neutralInk(context)),
+              cursorColor: a.coral,
+              backgroundCursorColor: a.line,
             ),
           ])),
           const SizedBox(height: 16),
@@ -562,8 +544,12 @@ class _ChildFormDialogState extends State<_ChildFormDialog> {
           GestureDetector(
             key: const ValueKey('child-form-birth'),
             onTap: _pickDate,
-            child: field(Text(_birth.isEmpty ? 'yyyy-mm-dd' : _birth,
-                style: TextStyle(fontSize: 16, color: _birth.isEmpty ? s.mutedForeground : s.foreground))),
+            child: field(Row(children: [
+              AIcon(AIcons.calendar, size: 18, color: a.inkSoft),
+              const SizedBox(width: 10),
+              Text(_birth.isEmpty ? 'yyyy-mm-dd' : _birth,
+                  style: AV4.text(15, color: _birth.isEmpty ? AV4.placeholder(context) : AV4.neutralInk(context))),
+            ])),
           ),
           const SizedBox(height: 16),
           Text(tr('childselector_label_gender', 'Cins'), style: label),
@@ -578,14 +564,14 @@ class _ChildFormDialogState extends State<_ChildFormDialog> {
                     duration: const Duration(milliseconds: 150),
                     padding: const EdgeInsets.all(12),
                     decoration: BoxDecoration(
-                      color: _gender == g.$1 ? s.primary.withValues(alpha: 0.1) : null,
-                      borderRadius: BorderRadius.circular(12),
-                      border: Border.all(color: _gender == g.$1 ? s.primary : s.muted, width: 2),
+                      color: _gender == g.$1 ? a.coralSoft : AV4.fieldFill(context, inCard: true),
+                      borderRadius: BorderRadius.circular(22),
+                      border: Border.all(color: _gender == g.$1 ? a.coral : a.line, width: 1.5),
                     ),
                     child: Column(children: [
                       Text(g.$3, style: const TextStyle(fontSize: 24, height: 1.33)),
                       const SizedBox(height: 4),
-                      Text(g.$2, style: TextStyle(fontSize: 12, height: 1.33, color: s.foreground)),
+                      Text(g.$2, style: AV4.text(13, weight: FontWeight.w600, color: _gender == g.$1 ? a.coralText : a.ink)),
                     ]),
                   ),
                 ),
@@ -623,7 +609,7 @@ class _ChildFormDialogState extends State<_ChildFormDialog> {
           end: -8,
           child: GestureDetector(
             onTap: () => Navigator.of(context).pop(),
-            child: Opacity(opacity: 0.7, child: AIcon(AIcons.x, size: 16, color: s.foreground)),
+            child: Opacity(opacity: 0.7, child: AIcon(AIcons.x, size: 16, color: a.ink)),
           ),
         ),
       ]),

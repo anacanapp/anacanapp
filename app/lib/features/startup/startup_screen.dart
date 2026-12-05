@@ -11,24 +11,26 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 
 import '../../design/motion.dart' show animationsDisabled;
+import '../../design/widgets/v4.dart' show V4, V4PageBackground;
 
 /// `src/assets/brand-mark.png` (512×512, coral disc).
 const String kBrandMarkAsset = 'assets/images/brand-mark.png';
 
-/// `.anacan-startup` (light) — startup.css literals.
-const Color kStartupBackground = Color(0xFFFAF7F4);
-const Color kStartupInk = Color(0xFF594138);
+/// v4 page colour under the pink gradient (light); the end stop of the v4 page gradient.
+const Color kStartupBackground = V4.bg;
+const Color kStartupInk = V4.ink;
 
-/// `html.dark .anacan-startup`.
+/// Dark page (`context.a.bg` of the dark palette).
 const Color kStartupBackgroundDark = Color(0xFF161922);
-const Color kStartupInkDark = Color(0xFFF2E9E4);
+const Color kStartupInkDark = Color(0xFFFFFFFF);
 
-/// `.anacan-startup-progress` track `#d9795825`, bar `#d97958`.
-const Color _kTrack = Color(0x25D97958);
-const Color _kBar = Color(0xFFD97958);
+/// v4 progress track (#F3E9EA) and coral bar (#D93A40).
+const Color _kTrack = V4.track;
+const Color _kBar = V4.primary;
+const Color _kTrackDark = Color(0x33FFFFFF);
 
-/// `filter: drop-shadow(0 12px 18px #9c503219)` (18 px blur = σ 9; Flutter's blurRadius r maps to σ = 0.577·r + 0.5).
-const BoxShadow _kMarkShadow = BoxShadow(color: Color(0x199C5032), offset: Offset(0, 12), blurRadius: 14.72);
+/// v4 hero shadow `0 10px 28px rgba(217,58,64,.12)`.
+final List<BoxShadow> _kMarkShadow = V4.heroShadow;
 
 /// `<StartupScreen />`: `role="status" aria-label="Anacan" aria-busy`.
 class StartupScreen extends StatelessWidget {
@@ -43,40 +45,37 @@ class StartupScreen extends StatelessWidget {
     final mq = MediaQuery.maybeOf(context);
     final pad = mq?.viewPadding ?? EdgeInsets.zero;
     final ink = isDark ? kStartupInkDark : kStartupInk;
+    final content = Padding(
+      // padding: max(24px, safe-top) 24px max(24px, safe-bottom)
+      padding: EdgeInsets.fromLTRB(24, pad.top > 24 ? pad.top : 24, 24, pad.bottom > 24 ? pad.bottom : 24),
+      child: Center(
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const _BrandMark(),
+            const SizedBox(height: 20),
+            // v4 brand title: Plus Jakarta 28 w600, -.01em.
+            Text(
+              'Anacan',
+              textDirection: TextDirection.ltr,
+              style: V4
+                  .t(28, weight: FontWeight.w600, height: 1.2, ls: -0.01, color: ink)
+                  .copyWith(decoration: TextDecoration.none),
+            ),
+            const SizedBox(height: 20),
+            ExcludeSemantics(child: StartupProgress(dark: isDark)),
+          ],
+        ),
+      ),
+    );
     return Semantics(
       container: true,
       liveRegion: true,
       label: 'Anacan',
       child: ColoredBox(
         color: isDark ? kStartupBackgroundDark : kStartupBackground,
-        child: Padding(
-          // padding: max(24px, safe-top) 24px max(24px, safe-bottom)
-          padding: EdgeInsets.fromLTRB(24, pad.top > 24 ? pad.top : 24, 24, pad.bottom > 24 ? pad.bottom : 24),
-          child: Center(
-            child: Column(
-              mainAxisSize: MainAxisSize.min,
-              children: [
-                const _BrandMark(),
-                const SizedBox(height: 18),
-                // font: 800 28px/1.2 system-ui; letter-spacing -.04em
-                Text(
-                  'Anacan',
-                  textDirection: TextDirection.ltr,
-                  style: TextStyle(
-                    fontSize: 28,
-                    fontWeight: FontWeight.w800,
-                    height: 1.2,
-                    letterSpacing: -0.04 * 28,
-                    color: ink,
-                    decoration: TextDecoration.none,
-                  ),
-                ),
-                const SizedBox(height: 18),
-                const ExcludeSemantics(child: StartupProgress()),
-              ],
-            ),
-          ),
-        ),
+        // Light: the v4 pink page gradient; dark: the flat dark page.
+        child: isDark ? content : V4PageBackground(child: content),
       ),
     );
   }
@@ -90,7 +89,7 @@ class _BrandMark extends StatelessWidget {
     return Container(
       width: 96,
       height: 96,
-      decoration: const BoxDecoration(shape: BoxShape.circle, boxShadow: [_kMarkShadow]),
+      decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: _kMarkShadow),
       child: Image.asset(kBrandMarkAsset, width: 96, height: 96, fit: BoxFit.contain, excludeFromSemantics: true),
     );
   }
@@ -99,7 +98,10 @@ class _BrandMark extends StatelessWidget {
 /// `.anacan-startup-progress`: 48×3 track, a 24 px bar sliding to translateX(24px) and back
 /// (1.4 s ease-in-out infinite alternate). Reduced motion: no animation, full width at 65 % opacity.
 class StartupProgress extends StatefulWidget {
-  const StartupProgress({super.key});
+  const StartupProgress({super.key, this.dark = false});
+
+  /// Dark page: a translucent white track.
+  final bool dark;
 
   static const Duration period = Duration(milliseconds: 1400);
 
@@ -138,22 +140,28 @@ class _StartupProgressState extends State<StartupProgress> with SingleTickerProv
       child: Container(
         width: 48,
         height: 3,
-        color: _kTrack,
+        color: widget.dark ? _kTrackDark : _kTrack,
         // A block child starts at the inline start; the keyframe moves it +24 px in both directions
         // (in RTL it slides out of the clipped track, as in the WebView).
         alignment: AlignmentDirectional.centerStart,
         child: reduced
             ? Opacity(
                 opacity: 0.65,
-                child: Container(width: 48, height: 3, decoration: BoxDecoration(color: _kBar, borderRadius: BorderRadius.circular(3))),
+                child: Container(
+                  width: 48,
+                  height: 3,
+                  decoration: BoxDecoration(color: _kBar, borderRadius: BorderRadius.circular(3)),
+                ),
               )
             : AnimatedBuilder(
                 animation: _c,
-                builder: (context, child) => Transform.translate(
-                  offset: Offset(24 * Curves.easeInOut.transform(_c.value), 0),
-                  child: child,
+                builder: (context, child) =>
+                    Transform.translate(offset: Offset(24 * Curves.easeInOut.transform(_c.value), 0), child: child),
+                child: Container(
+                  width: 24,
+                  height: 3,
+                  decoration: BoxDecoration(color: _kBar, borderRadius: BorderRadius.circular(3)),
                 ),
-                child: Container(width: 24, height: 3, decoration: BoxDecoration(color: _kBar, borderRadius: BorderRadius.circular(3))),
               ),
       ),
     );

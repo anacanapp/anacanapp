@@ -82,12 +82,13 @@ class _PartnerOnboardingTourState extends ConsumerState<PartnerOnboardingTour> {
               child: Container(
                 key: const ValueKey('partner-tour'),
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(30))),
+                decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
                 padding: EdgeInsets.only(bottom: (bottom == 0 ? 16 : bottom) + 16),
                 child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                  // v4 hero band: the pink hero gradient in light, the coral tint in dark.
                   Container(
-                    height: 96,
-                    decoration: BoxDecoration(gradient: a.gradBlue),
+                    height: 104,
+                    decoration: BoxDecoration(color: AV4.dark(context) ? a.coralSoft : null, gradient: AV4.dark(context) ? null : V4.heroGradient),
                     child: Stack(alignment: Alignment.center, children: [
                       AnimatedSwitcher(
                         duration: reduce ? Duration.zero : const Duration(milliseconds: 250),
@@ -97,8 +98,8 @@ class _PartnerOnboardingTourState extends ConsumerState<PartnerOnboardingTour> {
                           width: 64,
                           height: 64,
                           alignment: Alignment.center,
-                          decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(16)),
-                          child: AIcon(current.$1, size: 30, color: a.blueInk),
+                          decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), boxShadow: V4.cardShadow),
+                          child: AIcon(current.$1, size: 30, color: a.coral),
                         ),
                       ),
                       PositionedDirectional(
@@ -110,12 +111,11 @@ class _PartnerOnboardingTourState extends ConsumerState<PartnerOnboardingTour> {
                           onTap: widget.onClose,
                           scale: 1,
                           child: Container(
-                            width: 32,
-                            height: 32,
+                            width: 40,
+                            height: 40,
                             alignment: Alignment.center,
-                            // rgba(255,255,255,0.45)
-                            decoration: BoxDecoration(color: white.withValues(alpha: 0.45), shape: BoxShape.circle),
-                            child: AIcon(AIcons.x, size: 15, strokeWidth: 2.4, color: a.blueInk),
+                            decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle),
+                            child: AIcon(AIcons.x, size: 18, strokeWidth: 2, color: a.ink),
                           ),
                         ),
                       ),
@@ -136,9 +136,9 @@ class _PartnerOnboardingTourState extends ConsumerState<PartnerOnboardingTour> {
                           child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                             Padding(
                               padding: const EdgeInsets.only(bottom: 6),
-                              child: Text('${current.$2} ${current.$3}', style: pText(19, weight: FontWeight.w700, color: a.ink, ls: -0.02)),
+                              child: Text('${current.$2} ${current.$3}', style: AV4.text(20, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.3)),
                             ),
-                            Text(current.$4, style: pText(13.5, weight: FontWeight.w500, color: a.inkSoft, height: 1.55)),
+                            Text(current.$4, style: AV4.text(14, color: AV4.soft2(context), height: 1.55)),
                           ]),
                         ),
                       ),
@@ -149,11 +149,11 @@ class _PartnerOnboardingTourState extends ConsumerState<PartnerOnboardingTour> {
                             if (i > 0) const SizedBox(width: 6),
                             AnimatedContainer(
                               duration: reduce ? Duration.zero : const Duration(milliseconds: 300),
-                              width: i == _step ? 22 : 7,
-                              height: 7,
+                              width: i == _step ? 22 : 8,
+                              height: 8,
                               decoration: BoxDecoration(
-                                // `${BLUE_SOFT}66` = var(--a-blue-ink) with alpha 0x66
-                                color: i == _step ? a.blue2 : i < _step ? a.blueInk.withValues(alpha: 0x66 / 255) : a.lineStrong,
+                                // v4: active coral, done coral at .4, upcoming the line colour.
+                                color: i == _step ? a.coral : i < _step ? a.coral.withValues(alpha: 0.4) : a.lineStrong,
                                 borderRadius: BorderRadius.circular(999),
                               ),
                             ),
@@ -166,12 +166,12 @@ class _PartnerOnboardingTourState extends ConsumerState<PartnerOnboardingTour> {
                             key: const ValueKey('partner-tour-skip'),
                             onTap: widget.onClose,
                             child: Container(
-                              constraints: const BoxConstraints(minWidth: 92),
-                              height: 48,
-                              padding: const EdgeInsets.symmetric(horizontal: 16),
+                              constraints: const BoxConstraints(minWidth: 96),
+                              height: 52,
+                              padding: const EdgeInsets.symmetric(horizontal: 18),
                               alignment: Alignment.center,
-                              decoration: BoxDecoration(color: a.peach1, borderRadius: BorderRadius.circular(999)),
-                              child: Text(tr('ptour_skip', 'Keç'), style: pText(12, weight: FontWeight.w700, color: a.accentInk)),
+                              decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(26)),
+                              child: Text(tr('ptour_skip', 'Keç'), style: AV4.text(14, weight: FontWeight.w600, color: a.coralText)),
                             ),
                           ),
                           const SizedBox(width: 8),
@@ -182,17 +182,17 @@ class _PartnerOnboardingTourState extends ConsumerState<PartnerOnboardingTour> {
                             scale: 0.98,
                             onTap: () => _next(steps.length),
                             child: Container(
-                              height: 48,
+                              height: 52,
                               padding: const EdgeInsets.symmetric(horizontal: 18),
-                              decoration: BoxDecoration(color: a.blue2, borderRadius: BorderRadius.circular(999)),
+                              decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26)),
                               child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
                                 Flexible(
                                   child: Text(isLast ? tr('ptour_done', 'Başlayaq! 💙') : tr('ptour_next', 'Növbəti'),
-                                      style: pText(12.5, weight: FontWeight.w700, color: white)),
+                                      style: AV4.text(15, weight: FontWeight.w600, color: white)),
                                 ),
                                 if (!isLast) ...[
                                   const SizedBox(width: 6),
-                                  const AIcon(AIcons.chevronRight, size: 16, strokeWidth: 2.4, color: white, mirrorInRtl: true),
+                                  const AIcon(AIcons.chevronRight, size: 18, strokeWidth: 2.2, color: white, mirrorInRtl: true),
                                 ],
                               ]),
                             ),

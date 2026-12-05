@@ -87,14 +87,14 @@ class PartnerTap extends StatelessWidget {
       );
 }
 
-/// `.a-card` (padding 18 unless given).
+/// v4 white card: radius 28, padding 18 unless given, `V4.cardShadow`, no border unless given.
 class PartnerCard extends StatelessWidget {
   const PartnerCard({super.key, required this.child, this.padding, this.color, this.border});
   final Widget child;
   final EdgeInsetsGeometry? padding;
   final Color? color;
 
-  /// Replaces the 1px `--a-line` border (inline `border`).
+  /// Optional border (v4 cards have none).
   final BoxBorder? border;
 
   @override
@@ -105,7 +105,7 @@ class PartnerCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: color ?? a.surface,
         borderRadius: BorderRadius.circular(a.radiusLg),
-        border: border ?? Border.all(color: a.line),
+        border: border,
         boxShadow: a.cardShadow,
       ),
       child: child,
@@ -113,10 +113,13 @@ class PartnerCard extends StatelessWidget {
   }
 }
 
-/// Text with the inline `fontSize / fontWeight / color` of the partner screens (line height 1.5).
+/// v4 type scale of the partner weights: 700 / 800 → 600 (titles, labels), 900 → 700 (big numbers, headlines).
+FontWeight _v4Weight(FontWeight w) => w.value >= 900 ? FontWeight.w700 : w.value >= 700 ? FontWeight.w600 : w;
+
+/// Text with the inline `fontSize / fontWeight / color` of the partner screens (line height 1.5), in the v4 weights.
 TextStyle pText(double size, {FontWeight weight = FontWeight.w400, Color? color, double height = 1.5, double? ls}) => TextStyle(
       fontSize: size,
-      fontWeight: weight,
+      fontWeight: _v4Weight(weight),
       color: color,
       height: height,
       letterSpacing: ls == null ? null : ls * size,

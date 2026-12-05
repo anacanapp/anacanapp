@@ -546,11 +546,11 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
           behavior: HitTestBehavior.opaque,
           onTap: onTap,
           child: Container(
-            width: 32,
-            height: 32,
+            width: 40,
+            height: 40,
             decoration: const BoxDecoration(color: Color(0x66000000), shape: BoxShape.circle),
             alignment: Alignment.center,
-            child: child ?? AIcon(icon, size: 16, color: _white),
+            child: child ?? AIcon(icon, size: 18, color: _white),
           ),
         ),
       );
@@ -673,7 +673,7 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
 
   Widget _initialFallback(String name) => DecoratedBox(
         // bg-gradient-to-br from-primary to-pink-500
-        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [context.tokens.shadcn.primary, const Color(0xFFEC4899)])),
+        decoration: BoxDecoration(gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [context.a.coral, const Color(0xFFEC4899)])),
         child: Center(child: Text(charAt0(name).toUpperCase(), style: px(14, weight: FontWeight.w700, color: _white, height: 1))),
       );
 
@@ -742,11 +742,11 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
           Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
             Expanded(
               child: Container(
-                constraints: const BoxConstraints(maxHeight: 80),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+                constraints: const BoxConstraints(minHeight: 48, maxHeight: 80),
+                padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 13),
                 decoration: BoxDecoration(
                   color: const Color(0x33FFFFFF),
-                  borderRadius: BorderRadius.circular(16),
+                  borderRadius: BorderRadius.circular(24),
                   border: Border.all(color: _replyFocused ? const Color(0x66FFFFFF) : const Color(0x33FFFFFF)),
                 ),
                 child: TextField(
@@ -783,9 +783,9 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
                     child: Container(
                       width: 44,
                       height: 44,
-                      decoration: const BoxDecoration(color: _white, shape: BoxShape.circle),
+                      decoration: BoxDecoration(color: context.a.coral, shape: BoxShape.circle),
                       alignment: Alignment.center,
-                      child: const AIcon(AIcons.send, size: 16, color: Color(0xFF000000)),
+                      child: AIcon(AIcons.send, size: 18, color: context.a.onCoral),
                     ),
                   ),
                 ),
@@ -829,7 +829,6 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
       });
 
   Widget _sheet(BuildContext context, {required AIconData icon, required String title, required Widget subtitle, required Widget body, bool flex = false}) {
-    final s = context.tokens.shadcn;
     final size = MediaQuery.sizeOf(context);
     final safe = MediaQuery.paddingOf(context).bottom;
     return GestureDetector(
@@ -848,31 +847,31 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
               onTap: () {},
               child: Container(
                 constraints: BoxConstraints(maxHeight: size.height * 0.7),
-                decoration: BoxDecoration(color: s.card, borderRadius: const BorderRadius.vertical(top: Radius.circular(24))),
+                decoration: BoxDecoration(color: context.a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
                 clipBehavior: Clip.antiAlias,
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Padding(
                     padding: const EdgeInsets.only(top: 12, bottom: 8),
                     child: Center(
-                      child: Container(width: 40, height: 4, decoration: BoxDecoration(color: s.mutedForeground.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(999))),
+                      child: Container(width: 40, height: 4, decoration: BoxDecoration(color: context.a.inkSoft.withValues(alpha: 0.3), borderRadius: BorderRadius.circular(999))),
                     ),
                   ),
                   Container(
                     padding: const EdgeInsets.fromLTRB(20, 0, 20, 16),
-                    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: s.border.withValues(alpha: 0.5)))),
+                    decoration: BoxDecoration(border: Border(bottom: BorderSide(color: context.a.line.withValues(alpha: 0.5)))),
                     child: Row(children: [
                       Container(
-                        width: 36,
-                        height: 36,
-                        decoration: BoxDecoration(color: s.primary.withValues(alpha: 0.1), shape: BoxShape.circle),
+                        width: 40,
+                        height: 40,
+                        decoration: BoxDecoration(color: context.a.coralSoft, borderRadius: BorderRadius.circular(14)),
                         alignment: Alignment.center,
-                        child: AIcon(icon, size: 16, color: s.primary),
+                        child: AIcon(icon, size: 16, color: context.a.coral),
                       ),
                       const SizedBox(width: 12),
                       Expanded(
                         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                          Text(title, style: px(16, weight: FontWeight.w700, color: s.foreground)),
-                          DefaultTextStyle.merge(style: px(12, color: s.mutedForeground, height: 16 / 12), child: subtitle),
+                          Text(title, style: V4.t(17, weight: FontWeight.w600, color: context.a.ink)),
+                          DefaultTextStyle.merge(style: px(12, color: context.a.inkSoft, height: 16 / 12), child: subtitle),
                         ]),
                       ),
                       Semantics(
@@ -882,11 +881,11 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
                         child: GestureDetector(
                           onTap: _closeSheets,
                           child: Container(
-                            width: 32,
-                            height: 32,
-                            decoration: BoxDecoration(color: s.muted, shape: BoxShape.circle),
+                            width: 36,
+                            height: 36,
+                            decoration: BoxDecoration(color: AV4.fieldFill(context), shape: BoxShape.circle),
                             alignment: Alignment.center,
-                            child: AIcon(AIcons.x, size: 16, color: s.mutedForeground),
+                            child: AIcon(AIcons.x, size: 16, color: context.a.inkSoft),
                           ),
                         ),
                       ),
@@ -912,40 +911,37 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
 
   Widget _sheetLoader(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(vertical: 48),
-        child: Center(child: ALoader(size: 24, color: context.tokens.shadcn.primary)),
+        child: Center(child: ALoader(size: 24, color: context.a.coral)),
       );
 
   Widget _sheetEmpty(BuildContext context, AIconData icon, String text) {
-    final s = context.tokens.shadcn;
     return Padding(
       padding: const EdgeInsets.symmetric(vertical: 48),
       child: Column(children: [
-        AIcon(icon, size: 40, color: s.mutedForeground.withValues(alpha: 0.4)),
+        AIcon(icon, size: 40, color: context.a.inkSoft.withValues(alpha: 0.4)),
         const SizedBox(height: 12),
-        Text(text, textAlign: TextAlign.center, style: px(14, color: s.mutedForeground, height: 20 / 14)),
+        Text(text, textAlign: TextAlign.center, style: px(14, color: context.a.inkSoft, height: 20 / 14)),
       ]),
     );
   }
 
   Widget _avatar(BuildContext context, String? url, String name, double size, double fontSize) {
-    final s = context.tokens.shadcn;
     final fallback = DecoratedBox(
       decoration: BoxDecoration(
-        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [s.primary.withValues(alpha: 0.3), const Color(0x4DEC4899)]),
+        gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [context.a.coral.withValues(alpha: 0.3), const Color(0x4DEC4899)]),
       ),
-      child: Center(child: Text(charAt0(name).toUpperCase(), style: px(fontSize, weight: FontWeight.w700, color: s.primary, height: 1))),
+      child: Center(child: Text(charAt0(name).toUpperCase(), style: px(fontSize, weight: FontWeight.w700, color: context.a.coral, height: 1))),
     );
     return Container(
       width: size,
       height: size,
-      decoration: BoxDecoration(color: s.muted, shape: BoxShape.circle),
+      decoration: BoxDecoration(color: context.a.surfaceSoft, shape: BoxShape.circle),
       clipBehavior: Clip.antiAlias,
       child: url != null && url.isNotEmpty ? Image.network(url, fit: BoxFit.cover, errorBuilder: (_, _, _) => fallback) : fallback,
     );
   }
 
   Widget _viewersSheet(BuildContext context, StoryRow story) {
-    final s = context.tokens.shadcn;
     final query = ref.watch(storyViewersQuery(_isOwnStory && _showViewers ? '${story['id']}' : null));
     final viewers = query.data ?? const [];
     final likes = _currentLikesCount;
@@ -979,11 +975,11 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
                           Expanded(
                             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                               Row(children: [
-                                Flexible(child: Text('${viewer['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w500, color: s.foreground, height: 20 / 14))),
+                                Flexible(child: Text('${viewer['name']}', maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w500, color: context.a.ink, height: 20 / 14))),
                                 if (viewer['has_liked'] == true) ...[const SizedBox(width: 6), const LucideFilled('heart', size: 14, fill: _red)],
                               ]),
                               if (DateTime.tryParse('${viewer['viewed_at']}') case final viewed?)
-                                Text(formatDistanceToNowSuffix(viewed), style: px(11, color: s.mutedForeground)),
+                                Text(formatDistanceToNowSuffix(viewed), style: px(11, color: context.a.inkSoft)),
                             ]),
                           ),
                         ]),
@@ -994,7 +990,6 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
   }
 
   Widget _repliesSheet(BuildContext context, StoryRow story) {
-    final s = context.tokens.shadcn;
     final storyId = '${story['id']}';
     final query = ref.watch(storyRepliesQuery((storyId: _showReplies ? storyId : null, enabled: _showReplies)));
     final replies = query.data ?? const [];
@@ -1030,13 +1025,13 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
                                   TextSpan(children: [
                                     TextSpan(text: name ?? '', style: const TextStyle(fontWeight: FontWeight.w600)),
                                     const TextSpan(text: ' '),
-                                    TextSpan(text: '${reply['content'] ?? ''}', style: TextStyle(color: s.foreground.withValues(alpha: 0.9))),
+                                    TextSpan(text: '${reply['content'] ?? ''}', style: TextStyle(color: context.a.ink.withValues(alpha: 0.9))),
                                   ]),
-                                  style: px(14, color: s.foreground, height: 20 / 14),
+                                  style: px(14, color: context.a.ink, height: 20 / 14),
                                 ),
                                 if (created != null) ...[
                                   const SizedBox(height: 2),
-                                  Text(formatDistanceToNowSuffix(created), style: px(11, color: s.mutedForeground)),
+                                  Text(formatDistanceToNowSuffix(created), style: px(11, color: context.a.inkSoft)),
                                 ],
                               ]),
                             ),
@@ -1048,7 +1043,7 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
                                 child: GestureDetector(
                                   behavior: HitTestBehavior.opaque,
                                   onTap: () => ref.read(deleteStoryReplyMutation.notifier).mutate((replyId: '${reply['id']}', storyId: storyId)),
-                                  child: SizedBox(width: 28, height: 28, child: Center(child: AIcon(AIcons.trash2, size: 14, color: s.mutedForeground))),
+                                  child: SizedBox(width: 28, height: 28, child: Center(child: AIcon(AIcons.trash2, size: 14, color: context.a.inkSoft))),
                                 ),
                               ),
                           ]),

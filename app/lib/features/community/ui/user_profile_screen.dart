@@ -17,6 +17,7 @@ import '../data/community_env.dart';
 import '../data/community_social.dart';
 import 'community_post_feed.dart';
 import 'community_widgets.dart';
+import '../../chat/ui/chat_widgets.dart' show V4ChatRoundButton;
 import 'post_card.dart' show lifeStageMeta;
 import 'user_badge.dart';
 
@@ -44,9 +45,9 @@ class ProfileStoriesEmpty extends StatelessWidget {
   Widget build(BuildContext context) => ACard(
         padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 32),
         child: Column(children: [
-          AIcon(AIcons.film, size: 28, color: context.a.ink),
+          V4IconTile(icon: AIcons.film, size: 56, radius: 20, tint: context.a.coralSoft, ink: context.a.coralText, iconSize: 26),
           const SizedBox(height: 12),
-          Text(tr('community_stories_empty', 'Aktiv hekayə yoxdur'), style: px(14, color: context.a.ink)),
+          Text(tr('community_stories_empty', 'Aktiv hekayə yoxdur'), style: V4.t(15, weight: FontWeight.w600, color: context.a.ink)),
         ]),
       );
 }
@@ -108,7 +109,7 @@ class CommunityConnections extends ConsumerWidget {
     return AScope(
       child: ConstrainedBox(
         constraints: BoxConstraints(maxHeight: maxHeight),
-        child: ShadDialogFrame(radius: 24, maxWidth: 448, inset: 12, children: [
+        child: ShadDialogFrame(radius: 28, maxWidth: 448, inset: 12, children: [
           Text(direction == ConnectionDirection.followers ? tr('community_followers', 'İzləyicilər') : tr('community_following_people', 'İzlədikləri'),
               style: shadTitle(context)),
           Text(tr('community_connections_hint', 'Profilə baxmaq üçün istifadəçinin adına toxunun.'), style: shadDescription(context)),
@@ -116,10 +117,10 @@ class CommunityConnections extends ConsumerWidget {
             child: SingleChildScrollView(
               child: VGap(gap: 12, children: [
                 if (q.isPending)
-                  Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Text(tr('community_loading', 'Yüklənir'), textAlign: TextAlign.center, style: px(14))),
+                  Padding(padding: const EdgeInsets.symmetric(vertical: 24), child: Text(tr('community_loading', 'Yüklənir'), textAlign: TextAlign.center, style: V4.t(14, color: a.ink))),
                 if (q.isError)
                   Column(children: [
-                    Text(tr('community_load_failed', 'Məlumat yüklənmədi. Yenidən cəhd edin.'), textAlign: TextAlign.center, style: px(14)),
+                    Text(tr('community_load_failed', 'Məlumat yüklənmədi. Yenidən cəhd edin.'), textAlign: TextAlign.center, style: V4.t(14, color: a.ink)),
                     const SizedBox(height: 12),
                     AButton(variant: AButtonVariant.pillSoft, onPressed: () => notifier.refetch(), child: Text(tr('community_retry', 'Yenidən yoxla'))),
                   ]),
@@ -127,14 +128,14 @@ class CommunityConnections extends ConsumerWidget {
                   Padding(
                     padding: const EdgeInsets.symmetric(vertical: 32),
                     child: Column(children: [
-                      AIcon(AIcons.users, size: 28, color: a.ink),
+                      V4IconTile(icon: AIcons.users, size: 56, radius: 20, tint: a.lav1, ink: a.lavInk, iconSize: 26),
                       const SizedBox(height: 12),
-                      Text(tr('community_connections_empty', 'Hələ heç kim yoxdur'), style: px(14)),
+                      Text(tr('community_connections_empty', 'Hələ heç kim yoxdur'), style: V4.t(14, weight: FontWeight.w500, color: a.ink)),
                     ]),
                   ),
                 for (final person in connections)
                   Container(
-                    padding: const EdgeInsets.symmetric(vertical: 9),
+                    padding: const EdgeInsets.symmetric(vertical: 10),
                     decoration: BoxDecoration(border: Border(bottom: BorderSide(color: a.line))),
                     child: Row(children: [
                       Expanded(
@@ -150,7 +151,7 @@ class CommunityConnections extends ConsumerWidget {
                               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                                 Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 4, children: [
                                   Text((person['name'] as String?)?.isNotEmpty == true ? person['name'] as String : tr('usecommunity_istifadeci_b6bdd6', 'İstifadəçi'),
-                                      style: px(14, weight: FontWeight.w700, color: a.ink)),
+                                      style: V4.t(14.5, weight: FontWeight.w600, color: a.ink)),
                                   if (isVerifiedActive(person['is_verified'], person['verified_until'])) const VerifiedTick(size: 13),
                                 ]),
                                 Padding(
@@ -229,10 +230,10 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
     final header = ATopbar(
       onBack: widget.onBack,
       title: own ? tr('community_my_profile', 'Cəmiyyət profilim') : tr('untranslated_profil_v8b0sk', 'Profil'),
-      titleSize: 18,
+      titleSize: 22,
       actions: [
         if (own && widget.onEditProfile != null)
-          AIconBtn(onTap: widget.onEditProfile, semanticLabel: tr('community_edit_profile', 'Profili redaktə et'), icon: const AIcon(AIcons.pencil, size: 18)),
+          V4ChatRoundButton(icon: AIcons.pencil, label: tr('community_edit_profile', 'Profili redaktə et'), onTap: widget.onEditProfile),
       ],
     );
 
@@ -256,7 +257,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
           padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 32),
           child: Column(children: [
             Text(profileQuery.isError ? tr('community_load_failed', 'Məlumat yüklənmədi. Yenidən cəhd edin.') : tr('community_profile_missing', 'İstifadəçi tapılmadı'),
-                textAlign: TextAlign.center, style: px(15, color: a.ink)),
+                textAlign: TextAlign.center, style: V4.t(15, weight: FontWeight.w500, color: a.ink, height: 1.45)),
             if (profileQuery.isError) ...[
               const SizedBox(height: 12),
               AButton(
@@ -276,12 +277,13 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
               label: '$label ${count ?? '—'}',
               onTap: open,
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 12),
-                decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+                // v4 stat tile: radius 22, coral tint, number 24 w700, label 12 w600 tint ink.
+                padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 14),
+                decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
                 child: Column(children: [
-                  Text('${count ?? '—'}', style: px(22, weight: FontWeight.w800, color: a.ink, height: 1.2)),
-                  const SizedBox(height: 3),
-                  Text(label, textAlign: TextAlign.center, style: px(12, color: a.inkSoft, height: 1.3)),
+                  Text('${count ?? '—'}', style: V4.t(24, weight: FontWeight.w700, color: a.ink, ls: -0.02, height: 1.15)),
+                  const SizedBox(height: 4),
+                  Text(label, textAlign: TextAlign.center, style: V4.t(12, weight: FontWeight.w600, color: a.coralText, height: 1.3)),
                 ]),
               ),
             ),
@@ -289,23 +291,23 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
       void connections(ConnectionDirection d) =>
           showCommunityConnections(context, userId: widget.userId, direction: d, onUserClick: widget.onUserClick);
       final card = ACard(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 20),
+        padding: const EdgeInsets.all(20),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
             CommunityAvatar(
               size: 80,
               url: profile['avatar_url'] as String?,
               name: profile['name'] as String?,
-              fallbackColor: a.peach1,
-              border: Border.all(color: a.peach1, width: 3),
+              fallbackColor: a.coralSoft,
+              border: Border.all(color: a.coralSoft, width: 3),
               fallbackWidget: Text(charAt0(profile['name'] as String?).isEmpty ? 'A' : charAt0(profile['name'] as String?),
-                  style: px(28, weight: FontWeight.w800, color: a.accentInk, height: 1)),
+                  style: V4.t(28, weight: FontWeight.w600, color: a.coralText, height: 1)),
             ),
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
                 Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 4, children: [
-                  Text(name, style: px(20, weight: FontWeight.w800, color: a.ink, height: 1.4)),
+                  Text(name, style: V4.t(20, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.35)),
                   if (verified) const VerifiedTick(size: 17),
                   UserBadge(type: profile['badge_type'] as String?, premium: profile['is_premium'] as bool?),
                 ]),
@@ -313,15 +315,17 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
                     child: Container(
-                      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 4),
+                      height: 26,
+                      alignment: Alignment.center,
+                      padding: const EdgeInsets.symmetric(horizontal: 12),
                       decoration: BoxDecoration(color: stage.bg, borderRadius: BorderRadius.circular(999)),
-                      child: Text(stage.label, style: px(12, weight: FontWeight.w700, color: stage.ink, height: 1.3)),
+                      child: Text(stage.label, style: V4.t(12, weight: FontWeight.w600, color: stage.ink, height: 1.2)),
                     ),
                   ),
                 if (created != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),
-                    child: Text('${formatDistanceToNowSuffix(created)} ${tr('userprofilescreen_qosuldu_78ba1a', 'qoşuldu')}', style: px(12, color: a.inkSoft)),
+                    child: Text('${formatDistanceToNowSuffix(created)} ${tr('userprofilescreen_qosuldu_78ba1a', 'qoşuldu')}', style: V4.t(12.5, color: a.inkSoft, height: 1.4)),
                   ),
               ]),
             ),
@@ -340,7 +344,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
               child: Semantics(
                 liveRegion: true,
                 child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  Text(tr('community_load_failed', 'Məlumat yüklənmədi. Yenidən cəhd edin.'), style: px(14, color: a.ink)),
+                  Text(tr('community_load_failed', 'Məlumat yüklənmədi. Yenidən cəhd edin.'), style: V4.t(14, color: a.ink, height: 1.45)),
                   const SizedBox(height: 8),
                   AButton(
                     variant: AButtonVariant.pillSoft,
@@ -353,7 +357,7 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
           if (likes > 0)
             Padding(
               padding: const EdgeInsets.only(top: 12),
-              child: Text('$likes ${tr('community_received_likes', 'bəyənmə')}', textAlign: TextAlign.center, style: px(12, color: a.inkSoft)),
+              child: Text('$likes ${tr('community_received_likes', 'bəyənmə')}', textAlign: TextAlign.center, style: V4.t(12.5, color: a.inkSoft)),
             ),
           if (!own)
             Padding(

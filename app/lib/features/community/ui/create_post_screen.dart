@@ -245,7 +245,14 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
           onTap: onTap,
           child: Opacity(
             opacity: onTap == null ? 0.4 : 1,
-            child: AIconBtn(size: 40, icon: AIcon(icon, size: 17, color: color)),
+            // v4 46px white round button with the card shadow.
+            child: Container(
+              width: 46,
+              height: 46,
+              decoration: BoxDecoration(color: context.a.surface, shape: BoxShape.circle, boxShadow: context.a.cardShadow),
+              alignment: Alignment.center,
+              child: AIcon(icon, size: 19, strokeWidth: 1.7, color: color),
+            ),
           ),
         );
 
@@ -272,11 +279,11 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
               label: trInline('CreatePostScreen.tsx', 'Emoji'),
               onTap: () => setState(() => _emoji = !_emoji),
               child: Container(
-                width: 32,
-                height: 32,
-                decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
+                width: 36,
+                height: 36,
+                decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), shape: BoxShape.circle),
                 alignment: Alignment.center,
-                child: AIcon(AIcons.smile, size: 16, color: a.inkSoft),
+                child: AIcon(AIcons.smile, size: 18, color: a.inkSoft),
               ),
             ),
           ),
@@ -291,7 +298,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
           child: FractionalTranslation(
             translation: const Offset(0, 1),
             child: Container(
-              decoration: BoxDecoration(color: a.surface, border: Border.all(color: a.line), borderRadius: BorderRadius.circular(18), boxShadow: a.cardShadow),
+              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: a.liftShadow),
               clipBehavior: Clip.antiAlias,
               child: Column(children: [
                 for (final (i, s) in _suggestions.indexed)
@@ -302,17 +309,17 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                       decoration: BoxDecoration(border: i < _suggestions.length - 1 ? Border(bottom: BorderSide(color: a.line)) : null),
                       child: Row(children: [
                         Container(
-                          width: 28,
-                          height: 28,
-                          decoration: BoxDecoration(color: a.peach1, shape: BoxShape.circle),
+                          width: 32,
+                          height: 32,
+                          decoration: BoxDecoration(color: a.coralSoft, shape: BoxShape.circle),
                           clipBehavior: Clip.antiAlias,
                           alignment: Alignment.center,
                           child: !s.hashtag && (s.avatar ?? '').isNotEmpty
                               ? Image.network(s.avatar!, width: 28, height: 28, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox())
-                              : AIcon(s.hashtag ? AIcons.hash : AIcons.atSign, size: 13, color: a.accentInk),
+                              : AIcon(s.hashtag ? AIcons.hash : AIcons.atSign, size: 14, color: a.coralText),
                         ),
                         const SizedBox(width: 12),
-                        Text('${s.hashtag ? '#' : '@'}${s.value}', style: px(12, weight: FontWeight.w600, color: a.ink)),
+                        Text('${s.hashtag ? '#' : '@'}${s.value}', style: V4.t(14, weight: FontWeight.w600, color: a.ink)),
                       ]),
                     ),
                   ),
@@ -349,7 +356,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
               composer,
               if (_emoji)
                 ACard(
-                  padding: const EdgeInsets.all(10),
+                  padding: const EdgeInsets.all(14),
                   child: Wrap(spacing: 4, runSpacing: 4, children: [
                     for (final e in _emojiGrid)
                       CommunityButton(label: e, onTap: () => _insertEmoji(e), child: Padding(padding: const EdgeInsets.all(4), child: Text(e, style: const TextStyle(fontSize: 24, height: 1)))),
@@ -378,7 +385,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   children: [
                     for (final (i, m) in _media.indexed)
                       Container(
-                        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(18)),
+                        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(22), boxShadow: a.cardShadow),
                         clipBehavior: Clip.antiAlias,
                         child: Stack(fit: StackFit.expand, children: [
                           if (m.video)
@@ -414,9 +421,9 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   ],
                 ),
               Row(children: [
-                Text(tr('createpostscreen_elave_et_81035a', 'Əlavə et:'), style: px(11, weight: FontWeight.w600, color: a.inkSoft)),
+                Text(tr('createpostscreen_elave_et_81035a', 'Əlavə et:'), style: V4.t(14, weight: FontWeight.w500, color: a.onBg)),
                 const SizedBox(width: 12),
-                iconButton(AIcons.image, tr('directmessagescreen_sekil_43e2e3', 'Şəkil'), a.accentInk, _media.length >= 4 || _uploading
+                iconButton(AIcons.image, tr('directmessagescreen_sekil_43e2e3', 'Şəkil'), a.coralText, _media.length >= 4 || _uploading
                     ? null
                     : () async => _add(await ref.read(communityMediaPickerProvider).pickImages(), false)),
                 const SizedBox(width: 12),
@@ -427,7 +434,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                         _add([?v], true);
                       }),
                 const Spacer(),
-                if (_media.isNotEmpty) Text('${_media.length}/4', style: px(10, weight: FontWeight.w600, color: a.inkSoft)),
+                if (_media.isNotEmpty) Text('${_media.length}/4', style: V4.t(12, weight: FontWeight.w600, color: a.onBgSoft)),
               ]),
               GroupTagPicker(value: _tagged, onChange: (ids) => setState(() => _tagged = ids), disabled: _uploading || _anonymous),
               CommunityButton(
@@ -440,35 +447,28 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                   padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
                   decoration: BoxDecoration(
                     color: a.surface,
-                    borderRadius: BorderRadius.circular(18),
+                    borderRadius: BorderRadius.circular(24),
                     boxShadow: a.cardShadow,
-                    border: Border.all(color: _anonymous ? a.lav2 : const Color(0x00000000), width: 1.5),
                   ),
                   child: Row(children: [
-                    Container(
-                      width: 36,
-                      height: 36,
-                      decoration: BoxDecoration(color: _anonymous ? a.lav1 : a.surfaceSoft, shape: BoxShape.circle),
-                      alignment: Alignment.center,
-                      child: AIcon(AIcons.eyeOff, size: 16, color: _anonymous ? a.lavInk : a.inkSoft),
-                    ),
+                    V4IconTile(icon: AIcons.eyeOff, tint: a.lav1, ink: a.lavInk, iconSize: 20),
                     const SizedBox(width: 12),
                     Expanded(
                       child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                        Text(tr('createpostscreen_anonim_paylas_6074c9', 'Anonim paylaş'), style: px(12.5, weight: FontWeight.w700, color: _anonymous ? a.lavInk : a.ink)),
-                        Text(tr('createpostscreen_adiniz_ve_sekliniz_gizledilir_6fc767', 'Adınız və şəkliniz gizlədilir'), style: px(10.5, color: a.inkSoft)),
+                        Text(tr('createpostscreen_anonim_paylas_6074c9', 'Anonim paylaş'), style: V4.t(15, weight: FontWeight.w600, color: a.ink, height: 1.35)),
+                        Text(tr('createpostscreen_adiniz_ve_sekliniz_gizledilir_6fc767', 'Adınız və şəkliniz gizlədilir'), style: V4.t(12.5, color: a.inkSoft, height: 1.4)),
                       ]),
                     ),
                     AnimatedContainer(
                       duration: const Duration(milliseconds: 150),
-                      width: 40,
-                      height: 24,
-                      padding: const EdgeInsets.all(2),
-                      decoration: BoxDecoration(color: _anonymous ? a.lav2 : a.lineStrong, borderRadius: BorderRadius.circular(999)),
+                      width: 46,
+                      height: 28,
+                      padding: const EdgeInsets.all(3),
+                      decoration: BoxDecoration(color: _anonymous ? a.coral : AV4.switchOff(context), borderRadius: BorderRadius.circular(999)),
                       alignment: _anonymous ? AlignmentDirectional.centerEnd : AlignmentDirectional.centerStart,
                       child: Container(
-                        width: 20,
-                        height: 20,
+                        width: 22,
+                        height: 22,
                         decoration: const BoxDecoration(
                           color: Color(0xFFFFFFFF),
                           shape: BoxShape.circle,

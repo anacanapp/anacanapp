@@ -32,7 +32,7 @@ copy, promo copy, onboarding intro copy + stage names).
 | components/CountryGate.tsx, CountrySelect.tsx | country/country_gate.dart, country/country_select.dart |
 | lib/consentGate.ts, lib/consent-copy.ts, hooks/useConsentGate.ts | consent/consent_gate.dart, consent/consent_copy.dart, consent/consent_gate_controller.dart |
 | components/consent/ConsentGateScreen.tsx, consentSaveFeedback.tsx | consent/consent_gate_screen.dart |
-| styles/anacan-design.css `.a-sky/.a-cloud/.a-icon-btn`, framer initial/animate/exit | widgets/entry_widgets.dart (`EntrySky`, `EntryIconButton`, `EntryField`, `MotionIn`, `PresenceSwitcher`) |
+| styles/anacan-design.css `.a-sky/.a-cloud/.a-icon-btn`, framer initial/animate/exit | widgets/entry_widgets.dart (`EntryPage` v4 background + safe area, `EntryIconButton`, `EntryField`, `EntryPrimaryButton`, `MotionIn`, `PresenceSwitcher`; the old sky/clouds were dropped in the v4 restyle) |
 | lib/native-auth.ts (plugin side), social-auth-errors.ts (error shapes) | ../../native/social_auth/native_social_auth.dart |
 
 Not ported here: `LanguageSelector.tsx` (Profile/Settings use it), `components/privacy/**` (PrivacyConsentSheet shows

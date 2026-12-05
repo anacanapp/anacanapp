@@ -4,7 +4,6 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../design/design.dart';
 import '../../../state/persisted_store.dart' show localStoreProvider;
-import '../../settings/ui/settings_ui.dart' show px;
 import '../copy/chat_copy.dart';
 import '../data/stickers.dart';
 
@@ -55,13 +54,15 @@ class _StickerPickerState extends ConsumerState<StickerPicker> {
       child: GestureDetector(
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
+          height: 34,
+          alignment: Alignment.center,
+          padding: const EdgeInsets.symmetric(horizontal: 14),
           decoration: BoxDecoration(
             // .sticker-picker-tabs button[aria-selected=true] { background: #FF5A5F } (inline group colour wins)
-            color: selected ? (selectedColor ?? const Color(0xFFFF5A5F)) : a.surfaceSoft,
+            color: selected ? (selectedColor ?? a.coral) : AV4.fieldFill(context, inCard: true),
             borderRadius: BorderRadius.circular(999),
           ),
-          child: Text(label, style: px(12.5, weight: FontWeight.w700, color: selected ? const Color(0xFFFFFFFF) : a.inkSoft, height: 1.2)),
+          child: Text(label, style: V4.t(13, weight: FontWeight.w600, color: selected ? const Color(0xFFFFFFFF) : a.inkSoft, height: 1.2)),
         ),
       ),
     );
@@ -99,20 +100,19 @@ class _StickerPickerState extends ConsumerState<StickerPicker> {
       label: stickerText('stickers'),
       container: true,
       child: Container(
-        margin: const EdgeInsets.symmetric(vertical: 6),
-        padding: const EdgeInsets.fromLTRB(10, 10, 10, 6),
+        margin: const EdgeInsets.only(bottom: 8),
+        padding: const EdgeInsets.fromLTRB(12, 12, 12, 8),
+        // v4 white card (radius 24, card shadow, no border).
         decoration: BoxDecoration(
           color: a.surface,
-          border: Border.all(color: a.line),
-          borderRadius: BorderRadius.circular(20),
-          // box-shadow: 0 18px 40px -20px rgba(158,43,46,.35) (stickers.css)
-          boxShadow: const [BoxShadow(color: Color(0x599E2B2E), offset: Offset(0, 18), blurRadius: 40, spreadRadius: -20)],
+          borderRadius: BorderRadius.circular(24),
+          boxShadow: a.cardShadow,
         ),
         child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
           Padding(
             padding: const EdgeInsets.fromLTRB(4, 2, 4, 8),
             child: Row(children: [
-              Expanded(child: Text(stickerText('stickers'), style: px(14, weight: FontWeight.w800, color: a.ink, height: 1.3))),
+              Expanded(child: Text(stickerText('stickers'), style: V4.t(15, weight: FontWeight.w600, color: a.ink, height: 1.3))),
               Semantics(
                 container: true,
                 button: true,
@@ -121,9 +121,9 @@ class _StickerPickerState extends ConsumerState<StickerPicker> {
                 child: GestureDetector(
                   onTap: widget.onClose,
                   child: Container(
-                    width: 28,
-                    height: 28,
-                    decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
+                    width: 32,
+                    height: 32,
+                    decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), shape: BoxShape.circle),
                     alignment: Alignment.center,
                     child: AIcon(AIcons.x, size: 16, color: a.ink),
                   ),

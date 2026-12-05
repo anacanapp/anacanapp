@@ -189,12 +189,12 @@ class _TopBar extends ConsumerWidget {
                       padding: const EdgeInsets.only(bottom: 2),
                       child: Text(
                         cssUppercase(greeting, language),
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: t.onBgSoft, height: 1.5),
+                        style: V4.t(11, weight: FontWeight.w600, ls: 0.06, color: t.onBgSoft, height: 1.4),
                       ),
                     ),
                     Text(
                       '$display ${recovering ? '🤍' : '👋'}',
-                      style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, letterSpacing: -0.15, color: t.onBg, height: 1.35),
+                      style: V4.t(24, weight: FontWeight.w600, ls: -0.02, color: t.onBg, height: 1.2),
                     ),
                   ],
                 ),
@@ -203,18 +203,29 @@ class _TopBar extends ConsumerWidget {
               if (lifeStage == 'mommy')
                 homeSlot(context, slots.childSelectorCompact)
               else
-                AIconBtn(
-                  key: const ValueKey('dashboard-chat'),
-                  semanticLabel: tr('bottomnav_mesajlar', 'Mesajlar'),
-                  onTap: nav.openChat,
-                  child: Stack(
-                    clipBehavior: Clip.none,
-                    alignment: Alignment.center,
-                    children: [
-                      const SizedBox(width: 42, height: 42),
-                      const AIcon(AIcons.messageCircle, size: 16),
-                      if (unread > 0) PositionedDirectional(top: -4, end: -4, child: AUnreadBadge(unread)),
-                    ],
+                // v4 46px white round header button.
+                Semantics(
+                  button: true,
+                  label: tr('bottomnav_mesajlar', 'Mesajlar'),
+                  excludeSemantics: true,
+                  child: GestureDetector(
+                    key: const ValueKey('dashboard-chat'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: nav.openChat,
+                    child: Stack(
+                      clipBehavior: Clip.none,
+                      alignment: Alignment.center,
+                      children: [
+                        Container(
+                          width: 46,
+                          height: 46,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: t.surface, shape: BoxShape.circle, boxShadow: V4.cardShadow),
+                          child: AIcon(AIcons.messageCircle, size: 20, color: t.ink),
+                        ),
+                        if (unread > 0) PositionedDirectional(top: -4, end: -4, child: AUnreadBadge(unread)),
+                      ],
+                    ),
                   ),
                 ),
             ],

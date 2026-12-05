@@ -87,7 +87,7 @@ class _AdPreferencesScreenState extends ConsumerState<AdPreferencesScreen> {
 
   Widget _build(BuildContext context, AdPreferencesController ads) {
     final a = context.a;
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final decision = ads.rewardedDecision();
     final premium = ads.previewEnabled ? ads.previewPremium : ref.watch(subscriptionIsPremiumProvider);
     final now = DateTime.now().millisecondsSinceEpoch;
@@ -204,4 +204,31 @@ class _AdPreferencesScreenState extends ConsumerState<AdPreferencesScreen> {
       ),
     );
   }
+}
+
+
+/// v4 colours under the old shadcn token names (light: the v4 hexes; dark: the dark theme tokens).
+class _V4S {
+  _V4S(this.c);
+  final BuildContext c;
+  Color get primary => c.a.coral;
+  Color get primaryForeground => c.a.onCoral;
+  Color get foreground => c.a.ink;
+  Color get cardForeground => c.a.ink;
+  Color get mutedForeground => AV4.soft2(c);
+  Color get muted => AV4.fieldFill(c, inCard: true);
+  Color get background => c.a.surface;
+  Color get card => c.a.surface;
+  Color get border => c.a.line;
+  Color get input => c.a.line;
+  Color get destructive => c.a.coralText;
+  Color get destructiveForeground => c.a.onCoral;
+  Color get accent => c.a.coralSoft;
+  Color get secondary => c.a.coralSoft;
+  Color get secondaryForeground => c.a.coralText;
+  Color get partner => c.a.lavInk;
+  Color get ring => c.a.coral;
+  Color get popover => c.a.surface;
+  Color get popoverForeground => c.a.ink;
+  Color get accentForeground => c.a.coralText;
 }

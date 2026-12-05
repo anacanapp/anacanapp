@@ -12,7 +12,6 @@ import '../../chat/ui/chat_widgets.dart' show ChatAvatar, charAt0;
 import '../../community/community_slots.dart' show communityStoriesBarProvider;
 import '../../community/data/community_social.dart' show CommunityFeedView;
 import '../../community/ui/community_post_feed.dart' show CommunityPostFeed, PostSearchFilter;
-import '../../settings/ui/settings_ui.dart' show px;
 import '../data/group_presence.dart';
 
 /// `<GroupFeed group onBack onCreatePost onUserClick view onViewChange />` (not embedded) as slivers.
@@ -45,13 +44,12 @@ class _GroupFeedState extends ConsumerState<GroupFeed> {
     final groupId = group?['id'] as String?;
     final presence = ref.watch(groupPresenceProvider(groupId));
     final sortBy = widget.view ?? _localSort;
-    final s = context.tokens.shadcn;
     final name = group?['name'] as String?;
     final emoji = group?['icon_emoji'] is String && (group!['icon_emoji'] as String).isNotEmpty ? group['icon_emoji'] as String : '👥';
     return SliverMainAxisGroup(slivers: [
       PinnedHeaderSliver(
         child: ColoredBox(
-          color: s.background,
+          color: context.a.bg,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 12),
@@ -60,23 +58,20 @@ class _GroupFeedState extends ConsumerState<GroupFeed> {
                   scale: 0.9,
                   onTap: widget.onBack,
                   child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(color: s.muted.withValues(alpha: 0.4), shape: BoxShape.circle),
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(color: context.a.surface, shape: BoxShape.circle, boxShadow: context.a.cardShadow),
                     alignment: Alignment.center,
-                    child: AIcon(AIcons.arrowLeft, size: 16, color: s.foreground, mirrorInRtl: true),
+                    child: AIcon(AIcons.arrowLeft, size: 20, strokeWidth: 1.8, color: context.a.ink, mirrorInRtl: true),
                   ),
                 ),
                 const SizedBox(width: 12),
                 Container(
-                  width: 40,
-                  height: 40,
-                  decoration: BoxDecoration(
-                    shape: BoxShape.circle,
-                    gradient: LinearGradient(begin: Alignment.topLeft, end: Alignment.bottomRight, colors: [s.primary.withValues(alpha: 0.1), s.accent.withValues(alpha: 0.08)]),
-                  ),
+                  width: 46,
+                  height: 46,
+                  decoration: BoxDecoration(shape: BoxShape.circle, color: context.a.coralSoft),
                   alignment: Alignment.center,
-                  child: Text(emoji, style: const TextStyle(fontSize: 18, height: 1)),
+                  child: Text(emoji, style: const TextStyle(fontSize: 20, height: 1)),
                 ),
                 const SizedBox(width: 10),
                 Expanded(
@@ -85,28 +80,24 @@ class _GroupFeedState extends ConsumerState<GroupFeed> {
                       name != null && name.isNotEmpty ? tr('group_name_${name.replaceAll(RegExp(r'\s+'), '_').toLowerCase()}', name) : tr('groupfeed_umumi_1b5521', 'Ümumi'),
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
-                      style: px(16, weight: FontWeight.w600, color: s.foreground, height: 1.25),
+                      style: V4.t(18, weight: FontWeight.w600, color: context.a.onBg, height: 1.3),
                     ),
                     Row(children: [
-                      AIcon(AIcons.users, size: 12, color: s.mutedForeground.withValues(alpha: 0.4)),
+                      AIcon(AIcons.users, size: 12, color: context.a.onBgSoft),
                       const SizedBox(width: 4),
                       Text('${group?['member_count'] ?? 0} ${tr('groupfeed_uzv_3f0dbc', 'üzv')}',
-                          style: px(11, weight: FontWeight.w500, color: s.mutedForeground.withValues(alpha: 0.4))),
+                          style: V4.t(12, color: context.a.onBgSoft, height: 1.3)),
                     ]),
                   ]),
                 ),
                 PressScale(
                   onTap: widget.onCreatePost,
                   child: Container(
-                    width: 36,
-                    height: 36,
-                    decoration: BoxDecoration(
-                      shape: BoxShape.circle,
-                      gradient: context.a.gradPeach,
-                      boxShadow: [BoxShadow(color: s.primary.withValues(alpha: 0.2), blurRadius: 2, offset: const Offset(0, 1))],
-                    ),
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(shape: BoxShape.circle, color: context.a.coral, boxShadow: context.a.coralShadow),
                     alignment: Alignment.center,
-                    child: AIcon(AIcons.plus, size: 16, color: s.primaryForeground),
+                    child: AIcon(AIcons.plus, size: 20, strokeWidth: 2, color: context.a.onCoral),
                   ),
                 ),
               ]),
@@ -146,17 +137,16 @@ class GroupPresenceBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
-    final faint = s.mutedForeground.withValues(alpha: 0.4);
-    const green = Color(0xFF22C55E); // green-500
+    final faint = context.a.onBgSoft;
+    final green = context.a.green2;
     final users = state.onlineUsers;
     final typing = state.typingUsers;
     return Padding(
       padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 6),
       child: Row(children: [
-        Container(width: 8, height: 8, decoration: const BoxDecoration(color: green, shape: BoxShape.circle)),
+        Container(width: 8, height: 8, decoration: BoxDecoration(color: green, shape: BoxShape.circle)),
         const SizedBox(width: 4),
-        Text('${state.onlineCount} online', style: px(11, weight: FontWeight.w600, color: faint)),
+        Text('${state.onlineCount} online', style: V4.t(12, weight: FontWeight.w600, color: faint)),
         if (users.isNotEmpty) ...[
           const SizedBox(width: 8),
           SizedBox(
@@ -173,9 +163,9 @@ class GroupPresenceBar extends StatelessWidget {
                     child: ChatAvatar(
                       size: 20,
                       url: users[i].avatarUrl,
-                      border: Border.all(color: s.background, width: 1.5),
-                      fallbackColor: s.primary.withValues(alpha: 0.1),
-                      fallback: Text(charAt0(users[i].name), style: px(10, weight: FontWeight.w600, color: s.primary, height: 1)),
+                      border: Border.all(color: context.a.bg, width: 1.5),
+                      fallbackColor: context.a.coralSoft,
+                      fallback: Text(charAt0(users[i].name), style: V4.t(10, weight: FontWeight.w600, color: context.a.coralText, height: 1)),
                     ),
                   ),
                 ),
@@ -185,9 +175,9 @@ class GroupPresenceBar extends StatelessWidget {
                   child: Container(
                     width: 20,
                     height: 20,
-                    decoration: BoxDecoration(color: s.muted.withValues(alpha: 0.5), shape: BoxShape.circle, border: Border.all(color: s.background, width: 1.5)),
+                    decoration: BoxDecoration(color: context.a.surface, shape: BoxShape.circle, border: Border.all(color: context.a.bg, width: 1.5)),
                     alignment: Alignment.center,
-                    child: Text('+${users.length - 4}', style: px(10, weight: FontWeight.w600, color: s.mutedForeground.withValues(alpha: 0.6), height: 1)),
+                    child: Text('+${users.length - 4}', style: V4.t(10, weight: FontWeight.w600, color: context.a.inkSoft, height: 1)),
                   ),
                 ),
             ]),
@@ -204,7 +194,7 @@ class GroupPresenceBar extends StatelessWidget {
                   typing.length == 1 ? '${typing.first.name} ${tr('community_is_typing', 'yazır...')}' : '${typing.length} ${tr('community_people_are_typing', 'nəfər yazır...')}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
-                  style: px(11, weight: FontWeight.w500, color: faint),
+                  style: V4.t(12, weight: FontWeight.w500, color: faint),
                 ),
               ),
             ]),
@@ -233,7 +223,7 @@ class _TypingDotsState extends State<_TypingDots> with SingleTickerProviderState
 
   @override
   Widget build(BuildContext context) {
-    final color = context.tokens.shadcn.primary.withValues(alpha: 0.6);
+    final color = context.a.coral;
     return AnimatedBuilder(
       animation: _c,
       builder: (context, _) => Row(mainAxisSize: MainAxisSize.min, children: [

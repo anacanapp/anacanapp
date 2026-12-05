@@ -436,7 +436,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final ready = _confirm.text == _keyword && !_deleting;
     return ShadDialogFrame(maxWidth: 384, inset: 16, radius: 22, children: <Widget>[
       Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
@@ -472,7 +472,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                 tr('settingsscreen_ai_sohbet_tarixcesi_9acf70', 'AI söhbət tarixçəsi'),
                 tr('settingsscreen_premium_abunelik_eger_varsa_ce1645', 'Premium abunəlik (əgər varsa)'),
               ])
-                Text('•  $item', style: Tw.xs.copyWith(color: a.inkSoft)),
+                Text('•  $item', style: AV4.text(12).copyWith(color: a.inkSoft)),
             ]),
             Padding(
               padding: const EdgeInsets.only(top: 8),
@@ -485,7 +485,7 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
                       TextSpan(text: _deleteKeywordLabel(), style: const TextStyle(fontWeight: FontWeight.w600)),
                       TextSpan(text: ' ${tr('settingsscreen_yazin_e343c0', 'yazın:')}'),
                     ]),
-                    style: Tw.xs.copyWith(fontWeight: FontWeight.w500, color: a.ink),
+                    style: AV4.text(12).copyWith(fontWeight: FontWeight.w500, color: a.ink),
                   ),
                 ),
                 AInput(
@@ -518,4 +518,31 @@ class _DeleteAccountDialogState extends ConsumerState<DeleteAccountDialog> {
       ]),
     ]);
   }
+}
+
+
+/// v4 colours under the old shadcn token names (light: the v4 hexes; dark: the dark theme tokens).
+class _V4S {
+  _V4S(this.c);
+  final BuildContext c;
+  Color get primary => c.a.coral;
+  Color get primaryForeground => c.a.onCoral;
+  Color get foreground => c.a.ink;
+  Color get cardForeground => c.a.ink;
+  Color get mutedForeground => AV4.soft2(c);
+  Color get muted => AV4.fieldFill(c, inCard: true);
+  Color get background => c.a.surface;
+  Color get card => c.a.surface;
+  Color get border => c.a.line;
+  Color get input => c.a.line;
+  Color get destructive => c.a.coralText;
+  Color get destructiveForeground => c.a.onCoral;
+  Color get accent => c.a.coralSoft;
+  Color get secondary => c.a.coralSoft;
+  Color get secondaryForeground => c.a.coralText;
+  Color get partner => c.a.lavInk;
+  Color get ring => c.a.coral;
+  Color get popover => c.a.surface;
+  Color get popoverForeground => c.a.ink;
+  Color get accentForeground => c.a.coralText;
 }

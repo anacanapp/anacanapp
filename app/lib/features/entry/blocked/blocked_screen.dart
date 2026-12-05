@@ -25,124 +25,112 @@ class BlockedScreen extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final t = context.tokens;
-    final s = t.shadcn;
-    final dark = t.isDark;
-    final pad = MediaQuery.paddingOf(context);
+    final a = context.a;
     final expiry = blockExpiryText(block.expiresAt);
-    final sm = css(14, FontWeight.w400, height: 20 / 14, color: s.mutedForeground);
-    // red-50 / dark:red-950/40, red-200 / dark:red-900, red-50/60 / dark:red-950/20, red-600 / dark:red-400
-    const red950 = TwColors.red950;
-    return Material(
-      type: MaterialType.transparency,
-      child: ColoredBox(
-        color: s.background,
-        child: Padding(
-          padding: EdgeInsets.fromLTRB(24, pad.top, 24, pad.bottom),
-          child: Center(
-            child: SingleChildScrollView(
-              child: Column(mainAxisSize: MainAxisSize.min, children: [
-                Container(
-                  width: 80,
-                  height: 80,
-                  margin: const EdgeInsets.only(bottom: 20),
-                  alignment: Alignment.center,
-                  decoration: BoxDecoration(
-                    color: dark ? red950.withValues(alpha: 0.4) : TwColors.red50,
-                    borderRadius: BorderRadius.circular(24),
-                  ),
-                  child: const AIcon(AIcons.ban, size: 40, color: TwColors.red500),
-                ),
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
+    final sm = AV4.text(13.5, height: 1.45, color: AV4.soft2(context));
+    BoxDecoration card() => BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow);
+    return EntryPage(
+      child: Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: Center(
+          child: SingleChildScrollView(
+            padding: const EdgeInsets.symmetric(vertical: 24),
+            child: Column(mainAxisSize: MainAxisSize.min, children: [
+              Padding(
+                padding: const EdgeInsets.only(bottom: 20),
+                child: EntryIconTile(icon: AIcons.ban, tint: a.coralSoft, ink: a.coral, size: 80, iconSize: 38, radius: 28),
+              ),
+              Padding(
+                padding: const EdgeInsets.only(bottom: 8),
+                child: Semantics(
+                  header: true,
                   child: Text(tr('blocked_title', 'Hesabınız bloklanıb'),
-                      textAlign: TextAlign.center, style: css(20, FontWeight.w900, height: 28 / 20, color: s.foreground)),
-                ),
-                ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 384),
-                  child: Padding(
-                    padding: const EdgeInsets.only(bottom: 24),
-                    child: Text(
-                      tr('blocked_subtitle',
-                          'Anacan qaydalarının pozulmasına görə hesabınız tətbiqdən müvəqqəti və ya daimi olaraq kənarlaşdırılıb.'),
                       textAlign: TextAlign.center,
-                      style: sm,
-                    ),
+                      style: AV4.text(22, weight: FontWeight.w600, ls: -0.01, height: 1.25, color: a.onBg)),
+                ),
+              ),
+              ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 384),
+                child: Padding(
+                  padding: const EdgeInsets.only(bottom: 22),
+                  child: Text(
+                    tr('blocked_subtitle',
+                        'Anacan qaydalarının pozulmasına görə hesabınız tətbiqdən müvəqqəti və ya daimi olaraq kənarlaşdırılıb.'),
+                    textAlign: TextAlign.center,
+                    style: AV4.text(14, height: 1.5, color: a.onBgSoft),
                   ),
                 ),
-                Container(
-                  constraints: const BoxConstraints(maxWidth: 384),
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 12),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: dark ? red950.withValues(alpha: 0.2) : TwColors.red50.withValues(alpha: 0.6),
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: dark ? TwColors.red900 : TwColors.red200),
-                  ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 6),
-                      child: Row(children: [
-                        const AIcon(AIcons.shieldAlert, size: 16, color: TwColors.red500),
-                        const SizedBox(width: 8),
-                        Text(cssUppercase(tr('blocked_reason_label', 'Bloklanma səbəbi'), currentLanguage()),
-                            style: css(12, FontWeight.w700, height: 16 / 12, lsEm: 0.025, color: dark ? TwColors.red400 : TwColors.red600)),
-                      ]),
-                    ),
-                    Text(
-                      (block.reason != null && block.reason!.isNotEmpty) ? block.reason! : tr('blocked_reason_default', 'Qaydaların pozulması'),
-                      style: css(14, FontWeight.w400, height: 1.625, color: s.foreground),
-                    ),
-                  ]),
-                ),
-                Container(
-                  constraints: const BoxConstraints(maxWidth: 384),
-                  width: double.infinity,
-                  margin: const EdgeInsets.only(bottom: 32),
-                  padding: const EdgeInsets.all(16),
-                  decoration: BoxDecoration(
-                    color: s.card,
-                    borderRadius: BorderRadius.circular(16),
-                    border: Border.all(color: s.border),
-                  ),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                    Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.clock, size: 16, color: s.mutedForeground)),
+              ),
+              Container(
+                constraints: const BoxConstraints(maxWidth: 384),
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 10),
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
+                decoration: card(),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: Row(children: [
+                      AIcon(AIcons.shieldAlert, size: 16, color: a.coral),
                       const SizedBox(width: 8),
-                      Expanded(
-                        child: Text.rich(
-                          expiry != null
-                              ? TextSpan(children: [
-                                  TextSpan(text: '${tr('blocked_until', 'Blokun bitmə tarixi:')} '),
-                                  TextSpan(text: expiry, style: TextStyle(fontWeight: FontWeight.w600, color: s.foreground)),
-                                ])
-                              : TextSpan(text: tr('blocked_permanent', 'Bu blok daimidir.')),
-                          style: sm,
-                        ),
+                      Flexible(
+                        child: Text(cssUppercase(tr('blocked_reason_label', 'Bloklanma səbəbi'), currentLanguage()),
+                            style: AV4.text(12, weight: FontWeight.w600, ls: 0.04, color: a.coralText)),
                       ),
                     ]),
-                    const SizedBox(height: 8),
-                    Text(tr('blocked_appeal', 'Bunun səhv olduğunu düşünürsünüzsə, support@anacan.az ünvanına yazın.'),
-                        style: css(11, FontWeight.w400, color: s.mutedForeground)),
+                  ),
+                  Text(
+                    (block.reason != null && block.reason!.isNotEmpty) ? block.reason! : tr('blocked_reason_default', 'Qaydaların pozulması'),
+                    style: AV4.text(14.5, weight: FontWeight.w500, height: 1.5, color: a.ink),
+                  ),
+                ]),
+              ),
+              Container(
+                constraints: const BoxConstraints(maxWidth: 384),
+                width: double.infinity,
+                margin: const EdgeInsets.only(bottom: 28),
+                padding: const EdgeInsets.symmetric(vertical: 16, horizontal: 18),
+                decoration: card(),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                  Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(AIcons.clock, size: 16, color: a.inkSoft)),
+                    const SizedBox(width: 8),
+                    Expanded(
+                      child: Text.rich(
+                        expiry != null
+                            ? TextSpan(children: [
+                                TextSpan(text: '${tr('blocked_until', 'Blokun bitmə tarixi:')} '),
+                                TextSpan(text: expiry, style: TextStyle(fontWeight: FontWeight.w600, color: a.ink)),
+                              ])
+                            : TextSpan(text: tr('blocked_permanent', 'Bu blok daimidir.')),
+                        style: sm,
+                      ),
+                    ),
                   ]),
-                ),
-                GestureDetector(
-                  key: const ValueKey('blocked-signout'),
-                  onTap: () => ref.read(entryAuthActionsProvider).signOut(),
+                  const SizedBox(height: 8),
+                  Text(tr('blocked_appeal', 'Bunun səhv olduğunu düşünürsünüzsə, support@anacan.az ünvanına yazın.'),
+                      style: AV4.text(12, height: 1.45, color: AV4.soft2(context))),
+                ]),
+              ),
+              GestureDetector(
+                key: const ValueKey('blocked-signout'),
+                onTap: () => ref.read(entryAuthActionsProvider).signOut(),
+                child: Semantics(
+                  button: true,
                   child: Container(
-                    height: 44,
-                    padding: const EdgeInsets.symmetric(horizontal: 24),
-                    decoration: BoxDecoration(color: s.muted, borderRadius: BorderRadius.circular(999)),
+                    height: 52,
+                    padding: const EdgeInsets.symmetric(horizontal: 26),
+                    decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(26), boxShadow: a.cardShadow),
                     child: Row(mainAxisSize: MainAxisSize.min, children: [
-                      AIcon(AIcons.logOut, size: 16, color: s.foreground),
+                      AIcon(AIcons.logOut, size: 18, color: a.coralText),
                       const SizedBox(width: 8),
-                      Text(tr('blocked_signout', 'Hesabdan çıx'), style: css(14, FontWeight.w700, height: 20 / 14, color: s.foreground)),
+                      Text(tr('blocked_signout', 'Hesabdan çıx'),
+                          style: AV4.text(15, weight: FontWeight.w600, height: 1.25, color: a.coralText)),
                     ]),
                   ),
                 ),
-              ]),
-            ),
+              ),
+            ]),
           ),
         ),
       ),

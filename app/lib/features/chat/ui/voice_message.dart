@@ -206,11 +206,12 @@ class _VoiceMessageState extends ConsumerState<VoiceMessage> {
               child: Container(
                 width: 34,
                 height: 34,
-                decoration: BoxDecoration(color: widget.own ? a.surface : a.peach1, shape: BoxShape.circle),
+                // v4: white play circle on the coral own bubble, coral-tint circle on the white bubble.
+                decoration: BoxDecoration(color: widget.own ? a.onCoral : a.coralSoft, shape: BoxShape.circle),
                 alignment: Alignment.center,
                 child: _loading
-                    ? ALoader(size: 18, color: a.accentInk)
-                    : AIcon(_failed ? AIcons.rotateCcw : _playing ? AIcons.pause : AIcons.play, size: 18, color: a.accentInk),
+                    ? ALoader(size: 18, color: a.coralText)
+                    : AIcon(_failed ? AIcons.rotateCcw : _playing ? AIcons.pause : AIcons.play, size: 18, color: a.coralText),
               ),
             ),
           ),
@@ -223,7 +224,7 @@ class _VoiceMessageState extends ConsumerState<VoiceMessage> {
                 value: _elapsed < max ? _elapsed : max,
                 max: max,
                 enabled: sliderEnabled,
-                color: a.ink,
+                color: widget.own ? a.onCoral : a.coral,
                 onChanged: (value) {
                   if (_duration <= 0) return;
                   unawaited(_audio.seek(Duration(milliseconds: (value * 1000).round())));
@@ -231,7 +232,7 @@ class _VoiceMessageState extends ConsumerState<VoiceMessage> {
                 },
               ),
               DefaultTextStyle.merge(
-                style: px(9, color: a.inkSoft),
+                style: px(10, weight: FontWeight.w500, color: widget.own ? a.onCoral.withValues(alpha: 0.85) : a.inkSoft),
                 child: Row(mainAxisAlignment: MainAxisAlignment.spaceBetween, children: [
                   Text(_seconds(_playing || _elapsed > 0 ? _elapsed : _duration)),
                   if (_failed)

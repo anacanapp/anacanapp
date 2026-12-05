@@ -48,10 +48,16 @@ class WaterWidget extends ConsumerWidget {
       // Compact one-row tracker: icon, count + thin progress bar, add button.
       return AFadeIn(
         child: ACard(
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           child: Row(
             children: [
-              AGradIcon(gradient: t.gradBlue, foreground: t.blueInk, child: const AIcon(AIcons.droplets, size: 17)),
+              Container(
+                width: 44,
+                height: 44,
+                alignment: Alignment.center,
+                decoration: BoxDecoration(color: t.blue1, borderRadius: BorderRadius.circular(14)),
+                child: AIcon(AIcons.droplets, size: 20, color: t.blueInk),
+              ),
               const SizedBox(width: 12),
               Expanded(
                 child: Column(
@@ -71,13 +77,13 @@ class WaterWidget extends ConsumerWidget {
                               TextSpan(text: ' ${tr('waterwidget_glass_unit', 'stəkan')} · '),
                               TextSpan(
                                 text: _percent(percentage / 100, language),
-                                style: TextStyle(fontWeight: FontWeight.w700, color: t.ink),
+                                style: TextStyle(fontWeight: FontWeight.w600, color: t.ink),
                               ),
                             ],
                           ),
                           key: const ValueKey('water-count'),
                           softWrap: false,
-                          style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: t.inkSoft, height: 1.5),
+                          style: AV4.text(12.5, weight: FontWeight.w500, color: AV4.soft2(context), height: 1.5),
                         ),
                       ],
                     ),
@@ -87,8 +93,8 @@ class WaterWidget extends ConsumerWidget {
                       child: ClipRRect(
                         borderRadius: BorderRadius.circular(999),
                         child: Container(
-                          height: 6,
-                          color: t.surfaceSoft,
+                          height: 8,
+                          color: t.lineStrong.withValues(alpha: 0.6),
                           alignment: AlignmentDirectional.centerStart,
                           child: AnimatedFractionallySizedBox(
                             duration: const Duration(milliseconds: 400),
@@ -116,11 +122,11 @@ class WaterWidget extends ConsumerWidget {
                   child: PressScale(
                     scale: 0.9,
                     child: Container(
-                      width: 34,
-                      height: 34,
+                      width: 40,
+                      height: 40,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: t.ink, shape: BoxShape.circle),
-                      child: AIcon(AIcons.plus, size: 16, strokeWidth: 2.6, color: t.bg),
+                      decoration: BoxDecoration(color: t.coral, shape: BoxShape.circle),
+                      child: AIcon(AIcons.plus, size: 18, strokeWidth: 2.4, color: t.onCoral),
                     ),
                   ),
                 ),
@@ -131,16 +137,11 @@ class WaterWidget extends ConsumerWidget {
       );
     }
 
-    // Default (pre-redesign) variant: Tailwind cyan card.
+    // Default variant (v4): white card, blue tint, number + coral add button.
     return Container(
       constraints: const BoxConstraints(minHeight: 80),
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(
-        color: const Color(0xCCECFEFF), // bg-cyan-50/80
-        border: Border.all(color: const Color(0x80CFFAFE)), // border-cyan-100/50
-        borderRadius: BorderRadius.circular(12),
-        boxShadow: const [BoxShadow(offset: Offset(0, 1), blurRadius: 2, color: Color(0x0D000000))],
-      ),
+      padding: const EdgeInsets.all(16),
+      decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         mainAxisSize: MainAxisSize.min,
@@ -152,32 +153,23 @@ class WaterWidget extends ConsumerWidget {
                   crossAxisAlignment: CrossAxisAlignment.start,
                   mainAxisSize: MainAxisSize.min,
                   children: [
-                    Opacity(
-                      opacity: 0.8,
-                      child: Row(
-                        mainAxisSize: MainAxisSize.min,
-                        children: [
-                          const AIcon(AIcons.droplets, size: 12, color: Color(0xFF0E7490)),
-                          const SizedBox(width: 4),
-                          Text(
-                            tr('common_su_water', 'Su'),
-                            style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500, color: Color(0xFF0E7490)),
-                          ),
-                        ],
-                      ),
+                    Row(
+                      mainAxisSize: MainAxisSize.min,
+                      children: [
+                        AIcon(AIcons.droplets, size: 14, color: t.blueInk),
+                        const SizedBox(width: 6),
+                        Text(tr('common_su_water', 'Su'), style: AV4.text(12, weight: FontWeight.w600, color: t.blueInk)),
+                      ],
                     ),
-                    const SizedBox(height: 2),
+                    const SizedBox(height: 4),
                     Text.rich(
                       TextSpan(
                         children: [
                           TextSpan(text: '$glasses '),
-                          TextSpan(
-                            text: '/ $target',
-                            style: const TextStyle(fontSize: 10, fontWeight: FontWeight.w500, color: Color(0x80083344)),
-                          ),
+                          TextSpan(text: '/ $target', style: AV4.text(12, weight: FontWeight.w500, color: AV4.soft2(context))),
                         ],
                       ),
-                      style: const TextStyle(fontSize: 20, fontWeight: FontWeight.w900, height: 1, color: Color(0xFF083344)),
+                      style: AV4.text(24, weight: FontWeight.w700, ls: -0.02, height: 1, color: t.ink),
                     ),
                   ],
                 ),
@@ -187,27 +179,27 @@ class WaterWidget extends ConsumerWidget {
                 child: PressScale(
                   scale: 0.9,
                   child: Container(
-                    width: 28,
-                    height: 28,
+                    width: 36,
+                    height: 36,
                     alignment: Alignment.center,
-                    decoration: const BoxDecoration(color: Color(0xFFCFFAFE), shape: BoxShape.circle),
-                    child: const AIcon(AIcons.plus, size: 14, color: Color(0xFF0E7490)),
+                    decoration: BoxDecoration(color: t.coral, shape: BoxShape.circle),
+                    child: AIcon(AIcons.plus, size: 16, color: t.onCoral),
                   ),
                 ),
               ),
             ],
           ),
-          const SizedBox(height: 8),
+          const SizedBox(height: 10),
           ClipRRect(
             borderRadius: BorderRadius.circular(999),
             child: Container(
-              height: 6,
-              color: const Color(0xFFCFFAFE),
+              height: 8,
+              color: t.blue1,
               alignment: AlignmentDirectional.centerStart,
               child: FractionallySizedBox(
                 widthFactor: percentage / 100,
                 heightFactor: 1,
-                child: const ColoredBox(color: Color(0xFF06B6D4)),
+                child: ColoredBox(color: t.blue2),
               ),
             ),
           ),

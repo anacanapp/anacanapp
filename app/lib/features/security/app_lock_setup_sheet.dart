@@ -147,21 +147,26 @@ class _AppLockSetupSheetState extends ConsumerState<AppLockSetupSheet> {
     final safeBottom = MediaQuery.paddingOf(context).bottom;
     Widget menuRow({required String key, required AIconData icon, required Color iconBg, Gradient? iconGrad, required Color iconInk, required String label, String? sub, Color? bg, Gradient? bgGrad, Color? labelColor, Widget? trailing, VoidCallback? onTap}) {
       Widget row = Container(
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 13),
-        decoration: BoxDecoration(color: bgGrad == null ? (bg ?? a.surfaceSoft) : null, gradient: bgGrad, borderRadius: BorderRadius.circular(16)),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+        decoration: BoxDecoration(
+          color: bgGrad == null ? (bg ?? AV4.fieldFill(context, inCard: true)) : null,
+          gradient: bgGrad,
+          border: bg == null && bgGrad == null ? Border.all(color: a.line) : null,
+          borderRadius: BorderRadius.circular(22),
+        ),
         child: Row(children: <Widget>[
           Container(
-            width: 40,
-            height: 40,
+            width: 44,
+            height: 44,
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(13)),
-            child: AIcon(icon, size: 17, color: iconInk),
+            decoration: BoxDecoration(color: iconBg, borderRadius: BorderRadius.circular(14)),
+            child: AIcon(icon, size: 20, color: iconInk),
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-              Text(label, style: px(13.5, weight: FontWeight.w700, color: labelColor ?? a.ink)),
-              if (sub != null) Text(sub, style: px(11, color: a.inkSoft)),
+              Text(label, style: AV4.text(15, weight: FontWeight.w600, color: labelColor ?? a.ink)),
+              if (sub != null) Text(sub, style: AV4.text(12.5, color: AV4.soft2(context))),
             ]),
           ),
           ?trailing,
@@ -179,7 +184,7 @@ class _AppLockSetupSheetState extends ConsumerState<AppLockSetupSheet> {
           width: double.infinity,
           constraints: const BoxConstraints(minHeight: 380),
           padding: EdgeInsets.fromLTRB(22, 22, 22, (safeBottom == 0 ? 16 : safeBottom) + 22),
-          decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(26))),
+          decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
           child: Stack(clipBehavior: Clip.none, children: <Widget>[
             Positioned(
               top: -10,
@@ -191,7 +196,7 @@ class _AppLockSetupSheetState extends ConsumerState<AppLockSetupSheet> {
               Padding(
                 padding: const EdgeInsets.only(top: 8, bottom: 4),
                 child: Row(children: <Widget>[
-                  Expanded(child: Text(_title(), style: px(17.5, weight: FontWeight.w800, color: a.ink, ls: -0.01))),
+                  Expanded(child: Text(_title(), style: AV4.text(20, weight: FontWeight.w600, color: a.ink, ls: -0.01))),
                   AIconBtn(size: 32, radius: 999, semanticLabel: tr('premiummodal_bagla_84bdc9', 'Bağla'), onTap: widget.onClose, icon: const AIcon(AIcons.x, size: 14)),
                 ]),
               ),
@@ -207,7 +212,7 @@ class _AppLockSetupSheetState extends ConsumerState<AppLockSetupSheet> {
                         iconInk: a.lavInk,
                         label: tr('applock_bio_row', 'Biometrika ilə aç'),
                         sub: tr('applock_bio_row_sub', 'Face ID / barmaq izi'),
-                        trailing: ShadSwitch(key: const ValueKey<String>('applock-bio-switch'), checked: _bioEnabled, checkedColor: a.peach2, onChanged: (v) => unawaited(_bioToggle(v))),
+                        trailing: ShadSwitch(key: const ValueKey<String>('applock-bio-switch'), checked: _bioEnabled, checkedColor: a.coral, onChanged: (v) => unawaited(_bioToggle(v))),
                       ),
                     menuRow(
                       key: 'applock-change',
@@ -220,11 +225,11 @@ class _AppLockSetupSheetState extends ConsumerState<AppLockSetupSheet> {
                     menuRow(
                       key: 'applock-disable',
                       icon: AIcons.shieldOff,
-                      iconBg: a.chipOverlay,
-                      iconInk: a.alertInk,
+                      iconBg: a.surface,
+                      iconInk: a.coralText,
                       label: tr('applock_disable', 'Kilidi söndür'),
-                      labelColor: a.alertInk,
-                      bgGrad: a.alertBg,
+                      labelColor: a.coralText,
+                      bg: a.coralSoft,
                       onTap: () => setState(() => _step = LockStep.verifyDisable),
                     ),
                   ]),
@@ -236,7 +241,7 @@ class _AppLockSetupSheetState extends ConsumerState<AppLockSetupSheet> {
                     if (_mismatch && _step == LockStep.create)
                       Padding(
                         padding: const EdgeInsets.only(bottom: 12),
-                        child: Text(tr('applock_mismatch', 'PIN-lər uyğun gəlmədi — yenidən cəhd edin'), textAlign: TextAlign.center, style: px(12, weight: FontWeight.w600, color: a.alertInk)),
+                        child: Text(tr('applock_mismatch', 'PIN-lər uyğun gəlmədi — yenidən cəhd edin'), textAlign: TextAlign.center, style: AV4.text(12.5, weight: FontWeight.w600, color: a.coralText)),
                       ),
                     Center(
                       child: PinPad(
@@ -265,7 +270,7 @@ class _AppLockSetupSheetState extends ConsumerState<AppLockSetupSheet> {
                     ),
                     ConstrainedBox(
                       constraints: const BoxConstraints(maxWidth: 260),
-                      child: Text(tr('applock_bio_offer_desc', 'PIN əvəzinə Face ID / barmaq izi ilə daha sürətli açın.'), textAlign: TextAlign.center, style: px(13, color: a.inkSoft)),
+                      child: Text(tr('applock_bio_offer_desc', 'PIN əvəzinə Face ID / barmaq izi ilə daha sürətli açın.'), textAlign: TextAlign.center, style: AV4.text(14, color: AV4.soft2(context), height: 1.45)),
                     ),
                     const SizedBox(height: 24),
                     GestureDetector(
@@ -275,16 +280,12 @@ class _AppLockSetupSheetState extends ConsumerState<AppLockSetupSheet> {
                         _finish();
                       },
                       child: Container(
-                        height: 50,
-                        decoration: BoxDecoration(
-                          color: a.peach2,
-                          borderRadius: BorderRadius.circular(999),
-                          boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x8CD96C4A), offset: Offset(0, 14), blurRadius: 28, spreadRadius: -12)],
-                        ),
+                        height: 52,
+                        decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(26), boxShadow: a.coralShadow),
                         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
-                          const AIcon(AIcons.check, size: 17, color: Color(0xFFFFFFFF)),
+                          AIcon(AIcons.check, size: 18, color: a.onCoral),
                           const SizedBox(width: 8),
-                          Text(tr('applock_bio_offer_yes', 'Bəli, aktivləşdir'), style: px(14, weight: FontWeight.w700, color: const Color(0xFFFFFFFF))),
+                          Text(tr('applock_bio_offer_yes', 'Bəli, aktivləşdir'), style: AV4.text(15, weight: FontWeight.w600, color: a.onCoral)),
                         ]),
                       ),
                     ),
@@ -293,10 +294,10 @@ class _AppLockSetupSheetState extends ConsumerState<AppLockSetupSheet> {
                       key: const ValueKey<String>('applock-bio-no'),
                       onTap: _finish,
                       child: Container(
-                        height: 46,
+                        height: 48,
                         alignment: Alignment.center,
-                        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-                        child: Text(tr('applock_bio_offer_no', 'İndi yox'), style: px(13, weight: FontWeight.w600, color: a.inkSoft)),
+                        decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(24)),
+                        child: Text(tr('applock_bio_offer_no', 'İndi yox'), style: AV4.text(14, weight: FontWeight.w600, color: a.coralText)),
                       ),
                     ),
                   ]),

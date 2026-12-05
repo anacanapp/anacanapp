@@ -33,33 +33,33 @@ class AppIntroduction extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final language = ref.watch(userStoreProvider.select((s) => s.language));
-    final o = context.tokens.onboarding;
+    final a = context.a;
     final mq = MediaQuery.of(context);
     String t(String key) => introText(language, key);
     final arabic = language == 'ar';
-    // `.onboarding`: Inter / Noto Sans Arabic, 15px, line-height 1.55.
+    // v4 type: Plus Jakarta Sans (Noto Sans Arabic under `ar`), 15px, line-height 1.5.
     final base = TextStyle(
       fontFamily: arabic ? AFonts.notoArabic : AFonts.ui,
       fontFamilyFallback: arabic ? const [AFonts.ui, AFonts.inter] : const [AFonts.inter, AFonts.notoArabic],
       fontSize: 15,
-      height: 1.55,
+      height: 1.5,
       leadingDistribution: TextLeadingDistribution.even,
-      color: o.ink,
+      color: a.ink,
     );
+    final soft = AV4.soft2(context);
     final companionHeight = mq.size.height <= 700 ? 140.0 : (mq.size.width <= 360 ? 145.0 : 180.0);
-    final h1Size = (mq.size.width * 0.06).clamp(22.0, 28.0);
-    final inset = mq.size.width <= 360 ? 18.0 : 24.0;
+    final h1Size = (mq.size.width * 0.068).clamp(24.0, 30.0);
+    final inset = mq.size.width <= 360 ? 16.0 : 20.0;
 
-    Widget feature(AIconData icon, String label) => Expanded(
-          child: Container(
-            padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 5),
-            decoration: BoxDecoration(color: o.bg, borderRadius: BorderRadius.circular(14)),
-            child: Column(children: [
-              AIcon(icon, size: 22, color: o.ink),
-              const SizedBox(height: 8),
-              Text(label, textAlign: TextAlign.center, style: base.copyWith(fontSize: 11)),
-            ]),
-          ),
+    // Feature tiles: tinted v4 icon tiles (coral, lavender, green).
+    Widget feature(AIconData icon, String label, Color tint, Color ink) => Expanded(
+          child: Column(children: [
+            V4IconTile(icon: icon, tint: tint, ink: ink, size: 48, radius: 16, iconSize: 22),
+            const SizedBox(height: 8),
+            Text(label,
+                textAlign: TextAlign.center,
+                style: base.copyWith(fontSize: 12, fontWeight: FontWeight.w600, height: 1.35, color: a.ink)),
+          ]),
         );
 
     return Material(
@@ -68,89 +68,105 @@ class AppIntroduction extends ConsumerWidget {
         textDirection: language == 'ar' ? TextDirection.rtl : TextDirection.ltr,
         child: DefaultTextStyle(
           style: base,
-          child: ColoredBox(
-            color: o.surface,
-            child: Center(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 480),
-                child: Padding(
-                  padding: EdgeInsets.only(top: mq.padding.top),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                    // .onb-header
-                    Container(
-                      constraints: const BoxConstraints(minHeight: 60),
-                      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 8),
-                      alignment: AlignmentDirectional.centerStart,
-                      child: const BrandMark(size: 44),
-                    ),
-                    // .onb-content
-                    Expanded(
-                      child: SingleChildScrollView(
-                        padding: EdgeInsets.fromLTRB(inset, 0, inset, 20),
-                        child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-                          // .onb-family
-                          Padding(
-                            padding: const EdgeInsets.only(top: 18, bottom: 20),
-                            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
-                              for (final (i, stage) in const ['flow', 'bump', 'mommy'].indexed) ...[
-                                if (i > 0) const SizedBox(width: 5),
-                                Expanded(
-                                  child: Padding(
-                                    padding: EdgeInsets.only(bottom: i == 1 ? 14 : 0),
-                                    child: Column(children: [
-                                      SizedBox(
-                                        height: companionHeight,
-                                        child: Image.asset(
-                                          companionWelcomeAsset(stage),
-                                          fit: BoxFit.contain,
-                                          semanticLabel: introText(language, 'companion', {'name': lifeStageName(stage, language)}),
+          child: V4AdaptiveBackground(
+            child: SizedBox.expand(
+              child: Center(
+                child: ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 480),
+                  child: Padding(
+                    padding: EdgeInsets.only(top: mq.padding.top),
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                      // .onb-header
+                      Container(
+                        constraints: const BoxConstraints(minHeight: 68),
+                        padding: EdgeInsets.symmetric(horizontal: inset, vertical: 11),
+                        alignment: AlignmentDirectional.centerStart,
+                        child: Container(
+                          width: 46,
+                          height: 46,
+                          alignment: Alignment.center,
+                          decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
+                          child: const BrandMark(size: 34),
+                        ),
+                      ),
+                      // .onb-content
+                      Expanded(
+                        child: SingleChildScrollView(
+                          padding: EdgeInsets.fromLTRB(inset, 0, inset, 20),
+                          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+                            // .onb-family
+                            Padding(
+                              padding: const EdgeInsets.only(top: 8, bottom: 20),
+                              child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+                                for (final (i, stage) in const ['flow', 'bump', 'mommy'].indexed) ...[
+                                  if (i > 0) const SizedBox(width: 5),
+                                  Expanded(
+                                    child: Padding(
+                                      padding: EdgeInsets.only(bottom: i == 1 ? 14 : 0),
+                                      child: Column(children: [
+                                        SizedBox(
+                                          height: companionHeight,
+                                          child: Image.asset(
+                                            companionWelcomeAsset(stage),
+                                            fit: BoxFit.contain,
+                                            semanticLabel: introText(language, 'companion', {'name': lifeStageName(stage, language)}),
+                                          ),
                                         ),
-                                      ),
-                                      const SizedBox(height: 9),
-                                      Text(lifeStageName(stage, language),
-                                          textAlign: TextAlign.center, style: base.copyWith(fontSize: 10, color: o.muted)),
-                                    ]),
+                                        const SizedBox(height: 9),
+                                        Text(lifeStageName(stage, language),
+                                            textAlign: TextAlign.center,
+                                            style: base.copyWith(fontSize: 11, fontWeight: FontWeight.w600, color: soft)),
+                                      ]),
+                                    ),
                                   ),
-                                ),
-                              ],
-                            ]),
-                          ),
-                          // .onb-center
-                          Text(cssUppercase(t('welcome_eyebrow'), language),
-                              textAlign: TextAlign.center,
-                              style: base.copyWith(
-                                  fontSize: 10, letterSpacing: 1.1, height: 1.7, color: o.muted, fontWeight: FontWeight.w700)),
-                          const SizedBox(height: 10 + 4),
-                          Semantics(
-                            header: true,
-                            child: Text(t('welcome_title'),
+                                ],
+                              ]),
+                            ),
+                            // .onb-center
+                            Text(cssUppercase(t('welcome_eyebrow'), language),
                                 textAlign: TextAlign.center,
                                 style: base.copyWith(
-                                    fontSize: h1Size, fontWeight: FontWeight.w800, letterSpacing: -0.035 * h1Size, height: 1.23)),
-                          ),
-                          const SizedBox(height: 10),
-                          Text(t('welcome_sub'), textAlign: TextAlign.center, style: base.copyWith(fontSize: 14, height: 1.7, color: o.muted)),
-                          const SizedBox(height: 20),
-                          // .onb-feature-grid (margin 20px 0, collapses with the 20px above)
-                          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                            feature(AIcons.calendarDays, t('feature_tracking')),
-                            const SizedBox(width: 8),
-                            feature(AIcons.layoutGrid, t('feature_tools')),
-                            const SizedBox(width: 8),
-                            feature(AIcons.heartHandshake, t('feature_community')),
+                                    fontSize: 11, letterSpacing: 0.88, height: 1.4, color: a.onBgSoft, fontWeight: FontWeight.w600)),
+                            const SizedBox(height: 10),
+                            Semantics(
+                              header: true,
+                              child: Text(t('welcome_title'),
+                                  textAlign: TextAlign.center,
+                                  style: base.copyWith(
+                                      fontSize: h1Size,
+                                      fontWeight: FontWeight.w600,
+                                      letterSpacing: -0.02 * h1Size,
+                                      height: 1.2,
+                                      color: a.onBg)),
+                            ),
+                            const SizedBox(height: 10),
+                            Text(t('welcome_sub'),
+                                textAlign: TextAlign.center, style: base.copyWith(fontSize: 14.5, height: 1.55, color: a.onBgSoft)),
+                            const SizedBox(height: 22),
+                            // .onb-feature-grid: one white v4 card
+                            Container(
+                              padding: const EdgeInsets.fromLTRB(12, 18, 12, 16),
+                              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
+                              child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                                feature(AIcons.calendarDays, t('feature_tracking'), a.coralSoft, a.coralText),
+                                const SizedBox(width: 8),
+                                feature(AIcons.layoutGrid, t('feature_tools'), a.lav1, a.lavInk),
+                                const SizedBox(width: 8),
+                                feature(AIcons.heartHandshake, t('feature_community'), a.green1, a.greenInk),
+                              ]),
+                            ),
+                            const SizedBox(height: 18),
+                            Text(t('own_pace'), textAlign: TextAlign.center, style: base.copyWith(fontSize: 12, height: 1.5, color: soft)),
                           ]),
-                          const SizedBox(height: 20),
-                          Text(t('own_pace'), textAlign: TextAlign.center, style: base.copyWith(fontSize: 11, height: 1.7, color: o.muted)),
-                        ]),
+                        ),
                       ),
-                    ),
-                    // .onb-footer
-                    Container(
-                      padding: EdgeInsets.fromLTRB(inset, 12, inset, mq.padding.bottom > 16 ? mq.padding.bottom : 16),
-                      decoration: BoxDecoration(color: o.surface, border: Border(top: BorderSide(color: o.line))),
-                      child: OnboardingPrimaryButton(onTap: onComplete, label: t('start')),
-                    ),
-                  ]),
+                      // .onb-footer
+                      Padding(
+                        padding: EdgeInsets.fromLTRB(inset, 8, inset, mq.padding.bottom > 16 ? mq.padding.bottom : 16),
+                        child: OnboardingPrimaryButton(onTap: onComplete, label: t('start')),
+                      ),
+                    ]),
+                  ),
                 ),
               ),
             ),
@@ -161,7 +177,8 @@ class AppIntroduction extends ConsumerWidget {
   }
 }
 
-/// `.onb-primary`: full width, min-height 52, padding 13/18, weight 800, pill, `--onb-accent` / #302624.
+/// v4 main bottom action (`.onb-primary` in the old style): full width, height 60, solid coral pill with the coral
+/// shadow, white 16px w600 label.
 class OnboardingPrimaryButton extends StatelessWidget {
   const OnboardingPrimaryButton({super.key, required this.onTap, required this.label});
   final VoidCallback onTap;
@@ -169,23 +186,15 @@ class OnboardingPrimaryButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final o = context.tokens.onboarding;
-    return Semantics(
-      button: true,
-      child: GestureDetector(
-        key: const ValueKey('intro-start'),
-        onTap: onTap,
-        child: Container(
-          constraints: const BoxConstraints(minHeight: 52),
-          padding: const EdgeInsets.symmetric(vertical: 13, horizontal: 18),
-          alignment: Alignment.center,
-          decoration: BoxDecoration(color: o.accent, borderRadius: BorderRadius.circular(999)),
-          // onboarding.css:31 `.onb-primary { color: #302624 }`
-          child: Text(label,
-              textAlign: TextAlign.center,
-              style: DefaultTextStyle.of(context).style.copyWith(fontWeight: FontWeight.w800, color: const Color(0xFF302624))),
-        ),
-      ),
+    return EntryPrimaryButton(
+      gestureKey: const ValueKey('intro-start'),
+      onTap: onTap,
+      animate: false,
+      child: Text(label,
+          textAlign: TextAlign.center,
+          maxLines: 2,
+          style: DefaultTextStyle.of(context).style.copyWith(
+              fontSize: 16, fontWeight: FontWeight.w600, height: 1.25, color: const Color(0xFFFFFFFF))),
     );
   }
 }

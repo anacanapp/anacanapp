@@ -9,7 +9,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/auth/auth.dart';
 import '../../../core/cache/cache.dart';
 import '../../../design/design.dart';
-import '../../settings/ui/settings_ui.dart' show ALoader, px;
+import '../../settings/ui/settings_ui.dart' show ALoader;
 import '../copy/chat_copy.dart';
 import '../data/chat_backend.dart';
 import 'chat_widgets.dart';
@@ -65,7 +65,6 @@ class _ChatMemberPickerState extends ConsumerState<ChatMemberPicker> {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final s = context.tokens.shadcn;
     final userId = ref.watch(authUserProvider)?.id;
     final query = ref.watch(chatMemberSearchQuery(_term));
     final people = [
@@ -74,19 +73,20 @@ class _ChatMemberPickerState extends ConsumerState<ChatMemberPicker> {
     ];
     final hint = chatTr('chat_find_member', 'Ad ilə istifadəçi axtarın');
     // `.a-search input` (13px) loses to keyboard.css's phone rule.
-    final style = phoneInputStyle(context, px(13, color: a.ink));
+    final style = phoneInputStyle(context, V4.t(14, color: a.ink));
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
       // .a-search
       Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+        // v4 search field inside a card: soft fill, 1px line, height ~52, radius 26.
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
-          color: a.surface,
-          borderRadius: BorderRadius.circular(999),
+          color: AV4.fieldFill(context, inCard: true),
+          borderRadius: BorderRadius.circular(26),
           border: Border.all(color: a.line),
-          boxShadow: a.cardShadow,
         ),
         child: Row(children: [
-          AIcon(AIcons.search, size: 16, color: a.inkSoft),
+          AIcon(AIcons.search, size: 18, color: a.inkSoft),
           const SizedBox(width: 10),
           Expanded(
             child: Semantics(
@@ -97,8 +97,8 @@ class _ChatMemberPickerState extends ConsumerState<ChatMemberPicker> {
                 controller: _search,
                 maxLength: 80,
                 style: style,
-                cursorColor: a.peach2,
-                decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, counterText: '', hintText: hint, hintStyle: style.copyWith(color: a.inkFaint)),
+                cursorColor: a.coral,
+                decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, counterText: '', hintText: hint, hintStyle: style.copyWith(color: AV4.placeholder(context))),
                 ),
               ),
             ),
@@ -112,12 +112,13 @@ class _ChatMemberPickerState extends ConsumerState<ChatMemberPicker> {
             GestureDetector(
               onTap: () => widget.onChange([for (final item in widget.selected) if (item['user_id'] != person['user_id']) item]),
               child: Container(
-                padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
-                decoration: BoxDecoration(color: s.primary.withValues(alpha: 0.1), borderRadius: BorderRadius.circular(999)),
+                height: 32,
+                padding: const EdgeInsets.symmetric(horizontal: 12),
+                decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(16)),
                 child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Text('${person['name'] ?? ''}', style: px(12, height: 16 / 12)),
+                  Text('${person['name'] ?? ''}', style: V4.t(12.5, weight: FontWeight.w600, color: a.coralText, height: 1.2)),
                   const SizedBox(width: 6),
-                  const AIcon(AIcons.x, size: 12),
+                  AIcon(AIcons.x, size: 12, color: a.coralText),
                 ]),
               ),
             ),
@@ -126,7 +127,7 @@ class _ChatMemberPickerState extends ConsumerState<ChatMemberPicker> {
       if (query.isFetching) ...[const SizedBox(height: 12), const Center(child: ALoader(size: 18))],
       if (_term.length < 2) ...[
         const SizedBox(height: 12),
-        Text(chatTr('chat_search_two_letters', 'Axtarış üçün ən azı 2 hərf yazın.'), style: px(12, color: s.mutedForeground, height: 16 / 12)),
+        Text(chatTr('chat_search_two_letters', 'Axtarış üçün ən azı 2 hərf yazın.'), style: V4.t(12.5, color: a.inkSoft, height: 1.4)),
       ],
       const SizedBox(height: 12),
       ConstrainedBox(
@@ -155,16 +156,21 @@ class _ChatMemberPickerState extends ConsumerState<ChatMemberPicker> {
                   child: Padding(
                     padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 10),
                     child: Row(children: [
-                      ChatAvatar(size: 36, url: person['avatar_url'] as String?, fallback: Text(charAt0(name))),
+                      ChatAvatar(
+                        size: 40,
+                        url: person['avatar_url'] as String?,
+                        fallbackColor: a.coralSoft,
+                        fallback: Text(charAt0(name), style: V4.t(15, weight: FontWeight.w600, color: a.coralText)),
+                      ),
                       const SizedBox(width: 12),
-                      Expanded(child: Text(name ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w600, height: 20 / 14))),
+                      Expanded(child: Text(name ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(14.5, weight: FontWeight.w600, color: a.ink, height: 1.35))),
                       Container(
-                        width: 20,
-                        height: 20,
+                        width: 22,
+                        height: 22,
                         decoration: BoxDecoration(
                           shape: BoxShape.circle,
-                          color: checked ? s.primary : null,
-                          border: Border.all(color: checked ? s.primary : s.border),
+                          color: checked ? a.coral : null,
+                          border: Border.all(color: checked ? a.coral : a.lineStrong, width: 1.5),
                         ),
                         alignment: Alignment.center,
                         child: checked ? const AIcon(AIcons.check, size: 13, color: Color(0xFFFFFFFF)) : null,
@@ -177,7 +183,7 @@ class _ChatMemberPickerState extends ConsumerState<ChatMemberPicker> {
         ]),
       ),
       if (_term.length >= 2 && !query.isFetching && people.isEmpty)
-        Text(chatTr('chat_no_members_found', 'İstifadəçi tapılmadı.'), style: px(12, color: s.mutedForeground, height: 16 / 12)),
+        Text(chatTr('chat_no_members_found', 'İstifadəçi tapılmadı.'), style: V4.t(12.5, color: a.inkSoft, height: 1.4)),
     ]);
   }
 }

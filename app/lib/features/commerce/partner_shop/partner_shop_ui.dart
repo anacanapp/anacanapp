@@ -119,7 +119,7 @@ class ByPartner extends StatelessWidget {
   Widget build(BuildContext context) {
     final p = partner;
     if (p == null) return const SizedBox.shrink();
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
@@ -149,7 +149,7 @@ class _Price extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     return Text.rich(
       TextSpan(
         children: [
@@ -178,7 +178,7 @@ class _QtyControl extends ConsumerWidget {
     final basket = ref.read(partnerBasketProvider.notifier);
     final q = basket.qty(id);
     final size = compact ? 28.0 : 32.0;
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     if (q == 0) {
       return Semantics(
         button: true,
@@ -194,7 +194,7 @@ class _QtyControl extends ConsumerWidget {
             width: size,
             height: size,
             alignment: Alignment.center,
-            decoration: BoxDecoration(gradient: s.gradientPrimary, borderRadius: BorderRadius.circular(8)),
+            decoration: BoxDecoration(color: s.primary, shape: BoxShape.circle),
             child: const AIcon(AIcons.plus, size: 16, color: Color(0xFFFFFFFF)),
           ),
         ),
@@ -253,15 +253,15 @@ class _ProductCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final off = shopDiscount(p);
     final why = (col != null ? p.why[col] : null) ?? (p.why.values.isEmpty ? '' : p.why.values.first);
     return Container(
       padding: const EdgeInsets.all(8),
       decoration: BoxDecoration(
         color: s.card,
-        borderRadius: BorderRadius.circular(12),
-        border: Border.all(color: s.border.withValues(alpha: 0.5)),
+        borderRadius: BorderRadius.circular(22),
+        boxShadow: V4.cardShadow,
       ),
       child: Stack(
         children: [
@@ -366,7 +366,7 @@ Future<void> _showShopSheet(BuildContext context, {required String label, requir
   barrierColor: const Color(0x66000000),
   transitionDuration: Duration.zero,
   pageBuilder: (ctx, _, _) {
-    final s = ctx.tokens.shadcn;
+    final s = _V4S(ctx);
     final mq = MediaQuery.of(ctx);
     return Align(
       alignment: Alignment.bottomCenter,
@@ -441,7 +441,7 @@ class _ProductSheet extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     ref.watch(partnerBasketProvider);
     final basket = ref.read(partnerBasketProvider.notifier);
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final off = shopDiscount(p);
     final why = (col != null ? p.why[col] : null) ?? (p.why.values.isEmpty ? null : p.why.values.first);
     final q = basket.qty(p.id);
@@ -503,8 +503,8 @@ class _ProductSheet extends ConsumerWidget {
             margin: const EdgeInsets.only(bottom: 8),
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
             decoration: BoxDecoration(
-              borderRadius: BorderRadius.circular(12),
-              border: Border.all(color: s.primary.withValues(alpha: 0.3)),
+              color: s.accent,
+              borderRadius: BorderRadius.circular(18),
             ),
             child: Row(
               children: [
@@ -613,7 +613,7 @@ class _BasketSheet extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final items = ref.watch(partnerBasketProvider);
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final lines = [
       for (final p in products)
         if ((items[p.id] ?? 0) > 0) (p: p, q: items[p.id]!),
@@ -893,7 +893,7 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
     final basket = ref.read(partnerBasketProvider.notifier);
     final plan = shopPlan(stage);
     if (view.isLoading || products.isEmpty || plan == null) return const SizedBox.shrink();
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     final byCol = {for (final c in shopCollections) c: _byCollection(products, c)};
     final partnerList = [
       for (final p in partners.values)
@@ -1149,9 +1149,8 @@ class _PartnerShopSectionState extends ConsumerState<PartnerShopSection> {
                                 child: Container(
                                   padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
                                   decoration: BoxDecoration(
-                                    gradient: _col == c ? s.gradientPrimary : null,
-                                    color: _col == c ? null : s.card,
-                                    borderRadius: BorderRadius.circular(8),
+                                    color: _col == c ? s.primary : s.card,
+                                    borderRadius: BorderRadius.circular(999),
                                     border: _col == c ? null : Border.all(color: s.border.withValues(alpha: 0.5)),
                                   ),
                                   child: Text(
@@ -1228,7 +1227,7 @@ class _HeroButton extends StatelessWidget {
     decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(999)),
     child: Text(
       label,
-      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: context.tokens.shadcn.primary),
+      style: TextStyle(fontSize: 12, fontWeight: FontWeight.w600, color: _V4S(context).primary),
     ),
   );
 }
@@ -1268,7 +1267,7 @@ class PartnerHomeCard extends ConsumerWidget {
         if (partnerById[id] != null) partnerById[id]!,
     ];
     final preview = owners.any((p) => p.status != 'live');
-    final s = context.tokens.shadcn;
+    final s = _V4S(context);
     void go() {
       ref.read(shopTrackerProvider).event([for (final p in thumbs) p.id], 'open', placement);
       ref.read(shopCollectionHandoffProvider).request(plan.hero.collection);
@@ -1400,4 +1399,31 @@ class PartnerHomeCard extends ConsumerWidget {
       ),
     );
   }
+}
+
+
+/// v4 colours under the old shadcn token names (light: the v4 hexes; dark: the dark theme tokens).
+class _V4S {
+  _V4S(this.c);
+  final BuildContext c;
+  Color get primary => c.a.coral;
+  Color get primaryForeground => c.a.onCoral;
+  Color get foreground => c.a.ink;
+  Color get cardForeground => c.a.ink;
+  Color get mutedForeground => AV4.soft2(c);
+  Color get muted => AV4.fieldFill(c, inCard: true);
+  Color get background => c.a.surface;
+  Color get card => c.a.surface;
+  Color get border => c.a.line;
+  Color get input => c.a.line;
+  Color get destructive => c.a.coralText;
+  Color get destructiveForeground => c.a.onCoral;
+  Color get accent => c.a.coralSoft;
+  Color get secondary => c.a.coralSoft;
+  Color get secondaryForeground => c.a.coralText;
+  Color get partner => c.a.lavInk;
+  Color get ring => c.a.coral;
+  Color get popover => c.a.surface;
+  Color get popoverForeground => c.a.ink;
+  Color get accentForeground => c.a.coralText;
 }
