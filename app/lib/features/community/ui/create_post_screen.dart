@@ -1,8 +1,7 @@
 // Ported from: src/components/community/CreatePostScreen.tsx
 //
 // The post composer: text with @mention / #hashtag suggestions and the `/blog` article command, quick hashtags,
-// up to four images (10 MB) or videos (50 MB), tagged groups, the post language (auto-detected while typing, a chip
-// makes it manual) and anonymity. Posts go through the moderated `submit_community_post_v2`.
+// up to four images (10 MB) or videos (50 MB), tagged groups and anonymity. The post language is the app language (no picker). Posts go through the moderated `submit_community_post_v2`.
 // emoji-picker-react has no Flutter port in the project: the emoji button opens a compact grid of common emoji.
 import 'dart:async';
 
@@ -76,7 +75,6 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
   bool _anonymous = false;
   List<String> _tagged = const [];
   List<_Suggestion> _suggestions = const [];
-  String? _manualLang;
   int _searchToken = 0;
 
   @override
@@ -202,7 +200,7 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
             mediaUrls: urls,
             isAnonymous: _anonymous,
             language: postLang,
-            autoLanguage: _manualLang == null,
+            autoLanguage: false,
             taggedGroupIds: _tagged,
             blogPostId: _blog.selected?.id,
           ));
@@ -232,7 +230,8 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
     final a = context.a;
     final uiLang = currentLanguage();
     final fallback = isFeedLang(uiLang) ? uiLang : 'az';
-    final postLang = _manualLang ?? detectLang(_content.text, fallback);
+    // Every post is in the language the author uses the app in; no language picker.
+    final postLang = fallback;
     final restricted = ref.watch(myModerationStatusQuery).data?['post'] == true;
     final pending = ref.watch(createPostMutation).isPending;
     final canSubmit =
@@ -431,22 +430,6 @@ class _CreatePostScreenState extends ConsumerState<CreatePostScreen> {
                 if (_media.isNotEmpty) Text('${_media.length}/4', style: px(10, weight: FontWeight.w600, color: a.inkSoft)),
               ]),
               GroupTagPicker(value: _tagged, onChange: (ids) => setState(() => _tagged = ids), disabled: _uploading || _anonymous),
-              Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 6, children: [
-                Row(mainAxisSize: MainAxisSize.min, children: [
-                  AIcon(AIcons.languages, size: 12, color: a.inkSoft),
-                  const SizedBox(width: 4),
-                  Text('${tr('createpost_post_dili', 'Post dili')}:', style: px(11, weight: FontWeight.w600, color: a.inkSoft)),
-                ]),
-                for (final l in kFeedLangs)
-                  ATagChip(
-                    on: postLang == l,
-                    onTap: () {
-                      ref.read(communityHapticsProvider).light();
-                      setState(() => _manualLang = l);
-                    },
-                    child: Text(l.toUpperCase()),
-                  ),
-              ]),
               CommunityButton(
                 selected: _anonymous,
                 onTap: () => setState(() {

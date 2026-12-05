@@ -267,6 +267,9 @@ class _CommentReplyState extends ConsumerState<CommentReply> {
     final a = context.a;
     final language = currentLanguage();
     final isAdmin = ref.watch(isAdminProvider);
+    // Keep the comment mutations alive while the comment is shown (they are autoDispose; see PostCard).
+    ref.listen(toggleCommentLikeMutation, (_, _) {});
+    ref.listen(deleteCommentMutation, (_, _) {});
     final user = ref.watch(authUserProvider);
     final own = user?.id == c['user_id'];
     final canManage = isAdmin || own;

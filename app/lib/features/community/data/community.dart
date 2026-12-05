@@ -445,6 +445,8 @@ void _background(Future<void> Function() run, String label) {
 final toggleLikeMutation = mutationProvider<void, LikeVars, LikeContext>((ref) {
   final backend = ref.watch(communityBackendProvider);
   final client = ref.read(queryClientProvider);
+  // Read while the provider is alive: the mutation can outlive it (autoDispose), and a disposed ref throws.
+  final push = ref.read(chatPushSenderProvider);
   return MutationOptions(
     mutationFn: (v) async {
       final user = await backend.getUserId();
@@ -460,7 +462,6 @@ final toggleLikeMutation = mutationProvider<void, LikeVars, LikeContext>((ref) {
         if (errorCode(error) == '23505') return;
         rethrow;
       }
-      final push = ref.read(chatPushSenderProvider);
       _background(() async {
         final post = await backend.maybeSingle(CQuery('community_posts', 'id, user_id, group_id').eq('id', v.postId));
         if (post != null && post['user_id'] != user) {
@@ -503,6 +504,8 @@ final toggleLikeMutation = mutationProvider<void, LikeVars, LikeContext>((ref) {
 final toggleCommentLikeMutation = mutationProvider<void, ({String commentId, bool isLiked, String postId}), QuerySnapshot>((ref) {
   final backend = ref.watch(communityBackendProvider);
   final client = ref.read(queryClientProvider);
+  // Read while the provider is alive: the mutation can outlive it (autoDispose), and a disposed ref throws.
+  final push = ref.read(chatPushSenderProvider);
   return MutationOptions(
     mutationFn: (v) async {
       final user = await backend.getUserId();
@@ -518,7 +521,6 @@ final toggleCommentLikeMutation = mutationProvider<void, ({String commentId, boo
         if (errorCode(error) == '23505') return;
         rethrow;
       }
-      final push = ref.read(chatPushSenderProvider);
       _background(() async {
         final comment = await backend.maybeSingle(CQuery('post_comments', 'id, user_id, content, post_id').eq('id', v.commentId));
         if (comment != null && comment['user_id'] != user) {
@@ -648,6 +650,8 @@ String takeCodePoints(String text, int n) => String.fromCharCodes(text.runes.tak
 final createCommentMutation = mutationProvider<void, CreateCommentVars, QuerySnapshot>((ref) {
   final backend = ref.watch(communityBackendProvider);
   final client = ref.read(queryClientProvider);
+  // Read while the provider is alive: the mutation can outlive it (autoDispose), and a disposed ref throws.
+  final push = ref.read(chatPushSenderProvider);
   return MutationOptions(
     mutationFn: (v) async {
       final user = await backend.getUserId();
@@ -672,7 +676,6 @@ final createCommentMutation = mutationProvider<void, CreateCommentVars, QuerySna
           ? chatTr('usecommunity_anonim', 'Anonim')
           : (v.commenterName?.trim().isNotEmpty == true ? v.commenterName!.trim() : chatTr('usecommunity_i_stifadeci_b6bdd6', 'İstifadəçi'));
       final senderName = takeCodePoints(rawName, 30);
-      final push = ref.read(chatPushSenderProvider);
       try {
         final parentId = inserted['parent_comment_id'];
         if (truthy(parentId)) {

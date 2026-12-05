@@ -540,6 +540,25 @@ class _WarnLine extends StatelessWidget {
 /// Paragraphs are a blank line (21px) apart like the design's `white-space: pre-line` answer.
 const ContentTypography _chatTypography = ContentTypography(h1: (20, 28), h2: (18, 26), h3: (16, 24), p: (14, 21), li: (14, 21), pMargin: 21);
 
+/// Whether the last block of [md] is a plain paragraph (the one block the markdown pads below with `pMargin`).
+bool markdownEndsWithParagraph(String md) {
+  final lines = md.trimRight().split('\n');
+  if (lines.isEmpty) return false;
+  // The last block starts after the last blank line.
+  var start = lines.length - 1;
+  while (start > 0 && lines[start - 1].trim().isNotEmpty) {
+    start--;
+  }
+  final first = lines[start].trimLeft();
+  final last = lines.last.trimLeft();
+  bool special(String l) =>
+      RegExp(r'^([-*+]\s|\d+[.)]\s|>|\||#{1,6}\s|```|~~~|[-*_]{3,}\s*$)').hasMatch(l);
+  if (special(first) || special(last)) return false;
+  // An indented line under a list item is still the list.
+  if (lines[start].startsWith('    ') || lines[start].startsWith('\t')) return false;
+  return true;
+}
+
 /// Drops the trailing [trim] px of its child's height (the last paragraph's bottom margin of the markdown).
 class _TrimBottom extends SingleChildRenderObjectWidget {
   const _TrimBottom({required this.trim, super.child});
@@ -598,7 +617,9 @@ class _AiMessageRow extends StatelessWidget {
     final Widget body;
     if (!user && !message.isStreaming) {
       body = _TrimBottom(
-        trim: _chatTypography.pMargin,
+        // Only a closing paragraph carries the bottom margin; a list, table, quote or code block ends flush, and
+        // trimming it cut the last line in half.
+        trim: markdownEndsWithParagraph(message.content) ? _chatTypography.pMargin : 0,
         child: MarkdownContent(content: message.content, variant: ContentVariant.chat, typography: _chatTypography, textColor: fg),
       );
     } else {
@@ -664,12 +685,22 @@ class _AiMessageRow extends StatelessWidget {
         mainAxisAlignment: user ? MainAxisAlignment.end : MainAxisAlignment.start,
         textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
         children: [
-          Flexible(
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(maxWidth: 290),
-              child: Column(crossAxisAlignment: align, mainAxisSize: MainAxisSize.min, children: [bubble, ?time]),
+          // The AI answer uses the full row width (long answers read badly at the 290px bubble width); the user's
+          // own message keeps the narrow right-aligned bubble.
+          if (user)
+            Flexible(
+              child: ConstrainedBox(
+                constraints: const BoxConstraints(maxWidth: 290),
+                child: Column(crossAxisAlignment: align, mainAxisSize: MainAxisSize.min, children: [bubble, ?time]),
+              ),
+            )
+          else
+            Expanded(
+              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                bubble,
+                if (time != null) Align(alignment: AlignmentDirectional.centerStart, child: time),
+              ]),
             ),
-          ),
         ],
       ),
     );

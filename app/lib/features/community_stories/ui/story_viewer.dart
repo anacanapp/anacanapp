@@ -369,6 +369,8 @@ class CommunityStoryViewerState extends ConsumerState<CommunityStoryViewer> with
 
   @override
   Widget build(BuildContext context) {
+    // Keep the reply delete mutation alive while the viewer is open (autoDispose; see PostCard).
+    ref.listen(deleteStoryReplyMutation, (_, _) {});
     final group = _currentGroup;
     final story = _currentStory;
     if (group == null || story == null) return const SizedBox.shrink();

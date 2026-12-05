@@ -175,6 +175,25 @@ void main() {
     });
   }
 
+  test('keeps an optimistic like when the mutation is only read (autoDispose) and the insert succeeds', () async {
+    final k = ['group-posts', 'g1', 'viewer-a'];
+    client.setQueryDataValue(k, [{...post, 'is_liked': false, 'likes_count': 0}]);
+    final insert = Completer<CRow>();
+    backend.onInsert = (table, values, columns) => insert.future;
+    backend.onGetUser = () async => 'viewer-a';
+    backend.onMaybeSingle = (q) async => null;
+    final h = make();
+    // A tap reads the provider without listening, as the card used to: it is disposed before the insert returns.
+    h.read(toggleLikeMutation.notifier).mutate(const LikeVars(postId: 'p1', isLiked: false, groupId: 'g1', viewerId: 'viewer-a'));
+    await until(() => backend.named('insert').length == 1);
+    await pumpEventQueue();
+    insert.complete({'id': 'like-1'});
+    await pumpEventQueue();
+    final row = (client.getQueryData<Object?>(k) as List).first as Map;
+    expect(row['is_liked'], true);
+    expect(row['likes_count'], 1);
+  });
+
   test('scopes optimistic group likes and rollback while keeping existing profile-cache updates', () async {
     final ownKeys = [
       ['group-posts', 'g1', 'viewer-a'],

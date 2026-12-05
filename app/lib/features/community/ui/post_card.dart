@@ -393,6 +393,11 @@ class _PostCardState extends ConsumerState<PostCard> {
     final a = context.a;
     final language = currentLanguage();
     final uiLang = language.isEmpty ? 'az' : language;
+    // Keep the post mutations alive for the card's lifetime (useMutation): they are autoDispose, and one that is only
+    // read is disposed mid-flight, so its ref throws after the write and the optimistic like is rolled back.
+    ref.listen(toggleLikeMutation, (_, _) {});
+    ref.listen(togglePinMutation, (_, _) {});
+    ref.listen(deletePostMutation, (_, _) {});
     final isAdmin = ref.watch(isAdminProvider);
     final user = ref.watch(authUserProvider);
     final own = user?.id == p['user_id'];
