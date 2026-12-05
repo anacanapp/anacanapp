@@ -5,6 +5,7 @@ import 'package:flutter/widgets.dart';
 
 import '../icons.g.dart';
 import '../theme.dart';
+import 'a_v4.dart';
 
 enum ASectionVariant {
   /// `.a-section`: margin-top 22; head aligned on baseline, 12px below; title 17px `.a-heading`.
@@ -41,8 +42,11 @@ class ASection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final x = context.aText;
+    final a = context.a;
     final a3 = variant == ASectionVariant.a3;
+    // v4: section title 18px w600 (-.01em), right link 13px w600 #C4262E.
+    final titleStyle = AV4.text(18, weight: FontWeight.w600, color: a.onBg, ls: -0.01, height: 1.25);
+    final linkStyle = AV4.text(13, weight: FontWeight.w600, color: a.coralText, height: 1.3);
     Widget? trail = trailing;
     if (trail == null && linkLabel != null) {
       trail = GestureDetector(
@@ -52,12 +56,12 @@ class ASection extends StatelessWidget {
             ? ConstrainedBox(
                 constraints: const BoxConstraints(minHeight: 32),
                 child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
-                  Text(linkLabel!, style: x.a3Link),
+                  Text(linkLabel!, style: linkStyle),
                   const SizedBox(width: 2),
-                  AIcon(AIcons.chevronRight, size: 14, color: x.a3Link.color, mirrorInRtl: true),
+                  AIcon(AIcons.chevronRight, size: 14, color: linkStyle.color, mirrorInRtl: true),
                 ]),
               )
-            : Text(linkLabel!, style: x.aSectionLink),
+            : Text(linkLabel!, style: linkStyle),
       );
     }
     final head = title == null && trail == null
@@ -68,7 +72,7 @@ class ASection extends StatelessWidget {
                 child: Row(
                   mainAxisAlignment: MainAxisAlignment.spaceBetween,
                   children: <Widget>[
-                    if (title != null) Flexible(child: Text(title!, style: x.a3SecTitle)),
+                    if (title != null) Flexible(child: Text(title!, style: titleStyle)),
                     if (trail != null) ...<Widget>[const SizedBox(width: 12), trail],
                   ],
                 ),
@@ -80,7 +84,7 @@ class ASection extends StatelessWidget {
                   crossAxisAlignment: CrossAxisAlignment.baseline,
                   textBaseline: TextBaseline.alphabetic,
                   children: <Widget>[
-                    if (title != null) Flexible(child: Text(title!, style: x.aSectionTitle)),
+                    if (title != null) Flexible(child: Text(title!, style: titleStyle)),
                     ?trail,
                   ],
                 ),

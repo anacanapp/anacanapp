@@ -43,27 +43,27 @@ class PTrioItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     return Container(
+      // v4 stat tile: white, radius 22, card shadow, no border.
       padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 14),
       decoration: BoxDecoration(
         color: a.surface,
-        border: Border.all(color: a.line),
-        borderRadius: BorderRadius.circular(a.radiusMd),
+        borderRadius: BorderRadius.circular(22),
         boxShadow: a.cardShadow,
       ),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         Container(
-          width: 38,
-          height: 38,
+          width: 40,
+          height: 40,
           margin: const EdgeInsets.only(bottom: 9),
           alignment: Alignment.center,
-          decoration: BoxDecoration(gradient: iconGradient, borderRadius: BorderRadius.circular(12)),
-          child: AIcon(icon, size: 17, strokeWidth: 2, color: iconColor),
+          decoration: BoxDecoration(gradient: iconGradient, borderRadius: BorderRadius.circular(14)),
+          child: AIcon(icon, size: 18, strokeWidth: 1.8, color: iconColor),
         ),
         Padding(
           padding: const EdgeInsets.only(top: 3),
-          child: Text(value, textAlign: TextAlign.center, style: px(17, weight: FontWeight.w800, color: a.ink)),
+          child: Text(value, textAlign: TextAlign.center, style: px(18, weight: FontWeight.w700, color: a.ink, ls: -0.02)),
         ),
-        Text(label, textAlign: TextAlign.center, style: px(11, weight: FontWeight.w700, color: a.inkSoft)),
+        Text(label, textAlign: TextAlign.center, style: px(11.5, weight: FontWeight.w600, color: a.inkSoft)),
       ]),
     );
   }
@@ -80,10 +80,10 @@ class PTag extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(color: gradient == null ? background : null, gradient: gradient, borderRadius: BorderRadius.circular(999)),
         child: DefaultTextStyle.merge(
-          style: px(fontSize, weight: FontWeight.w800, color: color),
+          style: px(fontSize, weight: FontWeight.w600, color: color),
           child: IconTheme.merge(data: IconThemeData(color: color), child: child),
         ),
       );
@@ -108,7 +108,7 @@ class PAlertCard extends StatelessWidget {
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(20),
-      decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(a.radiusLg), border: Border.all(color: borderColor)),
+      decoration: BoxDecoration(gradient: a.alertBg, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
         Padding(
           padding: const EdgeInsets.only(bottom: 8),
@@ -147,17 +147,18 @@ class PSearchBox extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     // The class size of the search input loses to keyboard.css's phone rule (16px).
-    final style = phoneInputStyle(context, px(13.5, weight: FontWeight.w600, color: a.ink));
+    final style = phoneInputStyle(context, px(15, weight: FontWeight.w500, color: a.ink));
+    // v4 search: white pill, 52 high, radius 26, no border.
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+      constraints: const BoxConstraints(minHeight: 52),
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
       decoration: BoxDecoration(
         color: a.surface,
-        borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: a.line),
+        borderRadius: BorderRadius.circular(26),
         boxShadow: a.cardShadow,
       ),
       child: Row(children: [
-        AIcon(AIcons.search, size: iconSize, strokeWidth: 2, color: a.inkFaint),
+        AIcon(AIcons.search, size: iconSize < 18 ? 18 : iconSize, strokeWidth: 1.8, color: a.inkSoft),
         const SizedBox(width: 10),
         Expanded(
           child: Material(
@@ -167,8 +168,8 @@ class PSearchBox extends StatelessWidget {
               controller: controller,
               onChanged: onChanged,
               style: style,
-              cursorColor: a.peach2,
-              decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
+              cursorColor: a.coral,
+              decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: AV4.placeholder(context))),
             ),
           ),
         ),
@@ -190,13 +191,13 @@ class PInfoTip extends StatelessWidget {
     return Container(
       width: double.infinity,
       margin: EdgeInsets.only(top: marginTop),
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(a.radiusSm)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(20)),
       child: DefaultTextStyle.merge(
-        style: px(12, weight: FontWeight.w600, color: a.ink, height: 1.6),
+        style: px(12.5, weight: FontWeight.w500, color: a.ink, height: 1.55),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           IconTheme.merge(data: IconThemeData(color: a.ink), child: leading),
-          const SizedBox(width: 9),
+          const SizedBox(width: 10),
           Expanded(child: child),
         ]),
       ),
@@ -223,7 +224,6 @@ class PCta extends StatelessWidget {
         color: gradient == null ? a.surface : null,
         gradient: gradient,
         borderRadius: BorderRadius.circular(a.radiusLg),
-        border: Border.all(color: a.line),
         boxShadow: a.cardShadow,
       ),
       child: child,
@@ -243,12 +243,13 @@ class PCtaBadge extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final fg = color ?? a.accentInk;
+    // v4 status pill: coral tint + #C4262E, 11-12px w600.
+    final fg = color ?? a.coralText;
     return Container(
-      padding: padding ?? const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
-      decoration: BoxDecoration(color: background ?? a.peach1, borderRadius: BorderRadius.circular(999)),
+      padding: padding ?? const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+      decoration: BoxDecoration(color: background ?? a.coralSoft, borderRadius: BorderRadius.circular(999)),
       child: DefaultTextStyle.merge(
-        style: px(fontSize, weight: FontWeight.w800, color: fg).copyWith(letterSpacing: 0.03 * fontSize),
+        style: px(fontSize, weight: FontWeight.w600, color: fg).copyWith(letterSpacing: 0.02 * fontSize),
         child: IconTheme.merge(data: IconThemeData(color: fg), child: child),
       ),
     );
@@ -272,9 +273,9 @@ class PListRow extends StatelessWidget {
       padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: a.line))),
       child: Row(children: [
-        if (leading != null) ...[leading!, const SizedBox(width: 13)],
+        if (leading != null) ...[leading!, const SizedBox(width: 14)],
         Expanded(child: body),
-        if (trailing != null) ...[const SizedBox(width: 13), trailing!],
+        if (trailing != null) ...[const SizedBox(width: 12), trailing!],
       ]),
     );
     if (onTap != null) row = GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: row);
@@ -282,7 +283,7 @@ class PListRow extends StatelessWidget {
   }
 }
 
-/// `.a-list-icon` (40×40, radius 13) with an optional gradient.
+/// v4 list icon tile (44, radius 14) with an optional gradient.
 class PListIcon extends StatelessWidget {
   const PListIcon({super.key, required this.child, this.background, this.gradient, this.color, this.border});
   final Widget child;
@@ -293,10 +294,10 @@ class PListIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        width: 40,
-        height: 40,
+        width: 44,
+        height: 44,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: gradient == null ? background : null, gradient: gradient, borderRadius: BorderRadius.circular(13), border: border),
+        decoration: BoxDecoration(color: gradient == null ? background : null, gradient: gradient, borderRadius: BorderRadius.circular(14), border: border),
         child: DefaultTextStyle.merge(
           style: TextStyle(color: color),
           child: IconTheme.merge(data: IconThemeData(color: color), child: child),
@@ -318,7 +319,7 @@ class PProgressBar extends StatelessWidget {
       borderRadius: BorderRadius.circular(999),
       child: Container(
         height: height,
-        color: a.lineStrong,
+        color: AV4.dark(context) ? a.lineStrong : const Color(0xFFF3E9EA),
         alignment: AlignmentDirectional.centerStart,
         child: FractionallySizedBox(
           widthFactor: (percent / 100).clamp(0.0, 1.0),
@@ -354,7 +355,7 @@ final confirmPromptProvider = Provider<Future<bool> Function(BuildContext contex
 Future<bool> showConfirmPrompt(BuildContext context, String text) async {
   final ok = await showShadDialog<bool>(
     context,
-    builder: (ctx) => ShadDialogFrame(maxWidth: 384, inset: 16, radius: 12, children: [
+    builder: (ctx) => ShadDialogFrame(maxWidth: 384, inset: 20, radius: 28, children: [
       Text(text, style: shadDescription(ctx)),
       Row(mainAxisAlignment: MainAxisAlignment.end, children: [
         TextButton(onPressed: () => Navigator.of(ctx).pop(false), child: Text(tr('common_legv_et', 'Ləğv et'))),
@@ -385,24 +386,24 @@ Future<bool> showTrashConfirm(BuildContext context, {String? title, required Str
               constraints: const BoxConstraints(maxWidth: 384),
               margin: const EdgeInsets.all(16),
               padding: const EdgeInsets.all(24),
-              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(a.radiusLg), boxShadow: a.cardShadow),
+              decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
               child: Column(mainAxisSize: MainAxisSize.min, children: [
                 Container(
                   width: 64,
                   height: 64,
                   margin: const EdgeInsets.only(bottom: 16),
                   alignment: Alignment.center,
-                  decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(16)),
+                  decoration: BoxDecoration(color: a.pink1, borderRadius: BorderRadius.circular(20)),
                   child: AIcon(AIcons.trash2, size: 26, color: a.pinkInk),
                 ),
                 if (title != null)
                   Padding(
                     padding: const EdgeInsets.only(bottom: 6),
-                    child: Text(title, textAlign: TextAlign.center, style: ctx.aText.heading(px(18, color: a.ink))),
+                    child: Text(title, textAlign: TextAlign.center, style: px(18, weight: FontWeight.w600, color: a.ink, ls: -0.01)),
                   ),
                 Padding(
                   padding: const EdgeInsets.only(bottom: 20),
-                  child: Text(text, textAlign: TextAlign.center, style: ctx.aText.aListSub),
+                  child: Text(text, textAlign: TextAlign.center, style: px(13, color: a.inkSoft, height: 1.5)),
                 ),
                 Row(children: [
                   Expanded(
@@ -451,15 +452,17 @@ class PCtaButton extends StatelessWidget {
       scale: tapScale,
       onTap: onTap,
       child: Container(
+        // v4 primary pill: #D93A40, white 15px w600, 52 high (44 when inline).
         height: height,
+        constraints: height == null ? BoxConstraints(minHeight: block ? 52 : 44) : null,
         width: block ? double.infinity : null,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
+        padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 10),
         alignment: height != null || block ? Alignment.center : null,
-        decoration: BoxDecoration(color: background ?? a.peach2, borderRadius: BorderRadius.circular(999)),
+        decoration: BoxDecoration(color: background ?? a.coral, borderRadius: BorderRadius.circular(999)),
         child: DefaultTextStyle.merge(
-          style: context.aText.aCtaBtn.copyWith(color: fg),
+          style: px(block ? 15 : 14, weight: FontWeight.w600, color: fg, height: 1.3),
           child: Row(mainAxisSize: block ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
-            if (leading != null) ...[AIcon(leading!, size: 15, strokeWidth: 2.2, color: fg), const SizedBox(width: 6)],
+            if (leading != null) ...[AIcon(leading!, size: 17, strokeWidth: 2, color: fg), const SizedBox(width: 8)],
             Flexible(child: child),
           ]),
         ),
@@ -490,7 +493,7 @@ Future<T?> showPeachSheet<T>(BuildContext context, {required AIconData icon, req
                 width: double.infinity,
                 clipBehavior: Clip.antiAlias,
                 padding: EdgeInsets.only(bottom: (bottom > 0 ? bottom : 20) + 94 + MediaQuery.viewInsetsOf(ctx).bottom),
-                decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(30))),
+                decoration: BoxDecoration(color: a.surface, borderRadius: const BorderRadius.vertical(top: Radius.circular(28))),
                 child: Column(mainAxisSize: MainAxisSize.min, children: [
                   Container(
                     height: 80,
@@ -500,7 +503,7 @@ Future<T?> showPeachSheet<T>(BuildContext context, {required AIconData icon, req
                       width: 64,
                       height: 64,
                       alignment: Alignment.center,
-                      decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(16)),
+                      decoration: BoxDecoration(color: a.chipOverlay, borderRadius: BorderRadius.circular(20)),
                       child: AIcon(icon, size: 28, color: a.accentInk),
                     ),
                   ),
@@ -533,13 +536,13 @@ class PBigInput extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final style = px(28, weight: FontWeight.w800, color: a.ink, height: 1.2);
+    final style = px(28, weight: FontWeight.w700, color: a.ink, height: 1.2, ls: -0.02);
     return Stack(alignment: Alignment.center, children: [
       Container(
         height: 60,
         padding: const EdgeInsets.symmetric(horizontal: 40),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(18), border: Border.all(color: a.lineStrong)),
+        decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(30), border: Border.all(color: a.line)),
         child: Material(
           type: MaterialType.transparency,
           child: TextField(
@@ -550,19 +553,19 @@ class PBigInput extends StatelessWidget {
             keyboardType: TextInputType.numberWithOptions(decimal: decimal),
             inputFormatters: decimal ? null : [FilteringTextInputFormatter.digitsOnly],
             style: style,
-            cursorColor: a.peach2,
-            decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
+            cursorColor: a.coral,
+            decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: AV4.placeholder(context))),
           ),
         ),
       ),
-      PositionedDirectional(end: 16, child: Text(unit, style: context.aText.aListValue.copyWith(color: a.inkSoft))),
+      PositionedDirectional(end: 20, child: Text(unit, style: context.aText.aListValue.copyWith(color: a.inkSoft))),
     ]);
   }
 }
 
 /// Pick-a-date field (`<input type="date" class="a-input a-date-input">`), value `YYYY-MM-DD`.
 class PDateInput extends StatelessWidget {
-  const PDateInput({super.key, required this.value, required this.onChanged, this.max, this.fieldKey, this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 10), this.fontSize = 13});
+  const PDateInput({super.key, required this.value, required this.onChanged, this.max, this.fieldKey, this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 14), this.fontSize = 14});
   final String value;
   final ValueChanged<String> onChanged;
   final DateTime? max;
@@ -595,8 +598,13 @@ class PDateInput extends StatelessWidget {
       child: Container(
         width: double.infinity,
         padding: padding,
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: a.lineStrong)),
-        child: Text(shown, style: px(fontSize, color: parsed == null ? a.inkFaint : a.ink)),
+        // v4 date field: pill, in-card soft fill + 1px line, leading calendar icon.
+        decoration: BoxDecoration(color: AV4.fieldFill(context, inCard: true), borderRadius: BorderRadius.circular(999), border: Border.all(color: a.line)),
+        child: Row(children: [
+          AIcon(AIcons.calendar, size: 18, color: a.inkSoft),
+          const SizedBox(width: 10),
+          Expanded(child: Text(shown, style: px(fontSize, color: parsed == null ? AV4.placeholder(context) : a.ink))),
+        ]),
       ),
     );
   }

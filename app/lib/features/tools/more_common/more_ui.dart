@@ -68,8 +68,8 @@ class MoreDialogFrame extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
                   color: a.surface,
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: a.line),
+                  // v4: white sheet, radius 28, no border.
+                  borderRadius: BorderRadius.circular(28),
                   boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3)],
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -85,7 +85,7 @@ class MoreDialogFrame extends StatelessWidget {
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () => Navigator.of(context).maybePop(),
-                          child: Opacity(opacity: 0.7, child: AIcon(AIcons.x, size: 16, color: a.ink)),
+                          child: AIcon(AIcons.x, size: 18, color: a.inkSoft),
                         ),
                       ),
                     ),
@@ -113,7 +113,7 @@ class MoreDialogHeader extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final style = context.aText.heading(px(18, weight: FontWeight.w600, color: a.ink, height: 28 / 18));
+    final style = px(18, weight: FontWeight.w600, color: a.ink, height: 28 / 18, ls: -0.01);
     return Padding(
       padding: const EdgeInsetsDirectional.only(end: 24),
       child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
@@ -122,7 +122,7 @@ class MoreDialogHeader extends StatelessWidget {
           Flexible(child: DefaultTextStyle.merge(style: style, child: titleWidget ?? Text(title, style: style))),
         ]),
         if (description != null)
-          Padding(padding: const EdgeInsets.only(top: 6), child: Text(description!, style: px(14, color: context.tokens.shadcn.mutedForeground, height: 20 / 14))),
+          Padding(padding: const EdgeInsets.only(top: 6), child: Text(description!, style: px(13.5, color: a.inkSoft, height: 20 / 13.5))),
       ]),
     );
   }
@@ -141,9 +141,8 @@ class DashedEmptyCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
     return CustomPaint(
-      painter: _DashedRRect(color: a.lineStrong, fill: a.surface, radius: 26),
+      painter: _DashedRRect(color: a.lineStrong, fill: a.surface, radius: 28),
       child: Padding(
         padding: const EdgeInsets.all(32),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
@@ -152,11 +151,15 @@ class DashedEmptyCard extends StatelessWidget {
             height: 64,
             margin: const EdgeInsets.only(bottom: 16),
             alignment: Alignment.center,
-            decoration: BoxDecoration(gradient: gradient, borderRadius: BorderRadius.circular(16)),
+            decoration: BoxDecoration(gradient: gradient, borderRadius: BorderRadius.circular(20)),
             child: icon,
           ),
-          Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title, textAlign: TextAlign.center, style: x.aListTitle)),
-          if (text != null) Padding(padding: EdgeInsets.only(bottom: action != null ? 16 : 0), child: Text(text!, textAlign: TextAlign.center, style: x.aListSub)),
+          Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title, textAlign: TextAlign.center, style: px(16, weight: FontWeight.w600, color: a.ink, height: 1.35))),
+          if (text != null)
+            Padding(
+              padding: EdgeInsets.only(bottom: action != null ? 16 : 0),
+              child: Text(text!, textAlign: TextAlign.center, style: px(13, color: a.inkSoft, height: 1.5)),
+            ),
           ?action,
         ]),
       ),
@@ -198,11 +201,12 @@ class MoreFieldLabel extends StatelessWidget {
   final double bottom;
   @override
   Widget build(BuildContext context) =>
-      Padding(padding: EdgeInsets.only(bottom: bottom), child: Text(text, style: px(14, weight: FontWeight.w700, color: context.a.ink, height: 20 / 14)));
+      Padding(padding: EdgeInsets.only(bottom: bottom), child: Text(text, style: px(14, weight: FontWeight.w500, color: context.a.ink, height: 20 / 14)));
 }
 
-/// A pill chip button (`px-3 py-2 rounded-full text-sm font-semibold flex items-center gap-1.5`) with inline colours,
-/// an optional border and gradient, `whileTap={{ scale: 0.95 }}`.
+/// A pill chip button with `whileTap={{ scale: 0.95 }}`. v4: a toggle chip ([selected] set) is #D93A40 / white when
+/// selected and white with a 1px line and ink text otherwise (the caller's colours are the pre-v4 look and are only
+/// used when [selected] is null); 44 high by default, 13px w600.
 class MorePillChip extends StatelessWidget {
   const MorePillChip({
     super.key,
@@ -213,8 +217,8 @@ class MorePillChip extends StatelessWidget {
     this.color,
     this.borderColor,
     this.shadow,
-    this.padding = const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-    this.fontSize = 14,
+    this.padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
+    this.fontSize = 13,
     this.weight = FontWeight.w600,
     this.gap = 6,
     this.selected,
@@ -236,7 +240,12 @@ class MorePillChip extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final fg = color ?? context.a.ink;
+    final a = context.a;
+    final toggle = selected != null;
+    final on = selected ?? false;
+    final fg = toggle ? (on ? a.onCoral : AV4.neutralInk(context)) : (color ?? a.ink);
+    final Color? bg = toggle ? (on ? a.coral : a.surface) : (gradient == null ? background : null);
+    final Color? line = toggle ? (on ? null : a.lineStrong) : borderColor;
     return Semantics(
       button: true,
       selected: selected,
@@ -249,11 +258,11 @@ class MorePillChip extends StatelessWidget {
         child: Container(
           padding: padding,
           decoration: BoxDecoration(
-            color: gradient == null ? background : null,
-            gradient: gradient,
+            color: bg,
+            gradient: toggle ? null : gradient,
             borderRadius: BorderRadius.circular(999),
-            border: borderColor == null ? null : Border.all(color: borderColor!),
-            boxShadow: shadow,
+            border: line == null ? null : Border.all(color: line),
+            boxShadow: toggle ? null : shadow,
           ),
           child: DefaultTextStyle.merge(
             style: px(fontSize, weight: weight, color: fg, height: 20 / 14),

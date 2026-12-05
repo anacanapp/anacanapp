@@ -30,7 +30,7 @@ List<Widget> hgap(double g, List<Widget> children) => _gap(children, g, horizont
 
 /// `.a-input` used as a `<textarea>` (padding 10 14, radius 12, 1px `--a-line-strong`, focus `--a-peach-2`, 13px).
 class ATextArea extends StatefulWidget {
-  const ATextArea({super.key, required this.controller, this.placeholder, this.onChanged, this.height = 64, this.fieldKey, this.fontSize = 13});
+  const ATextArea({super.key, required this.controller, this.placeholder, this.onChanged, this.height = 86, this.fieldKey, this.fontSize = 14});
   final TextEditingController controller;
   final String? placeholder;
   final ValueChanged<String>? onChanged;
@@ -64,12 +64,13 @@ class _ATextAreaState extends State<ATextArea> {
     return Material(
       type: MaterialType.transparency,
       child: Container(
-        height: widget.height,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        // v4 text area: at least ~86 high, in-card soft fill, 1px line (coral on focus), radius 24, padding 12 18.
+        height: widget.height < 86 ? 86 : widget.height,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         decoration: BoxDecoration(
-          color: a.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: _focus.hasFocus ? a.peach2 : a.lineStrong),
+          color: AV4.fieldFill(context, inCard: true),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: _focus.hasFocus ? a.coral : a.line),
         ),
         child: TextField(
           key: widget.fieldKey,
@@ -81,8 +82,8 @@ class _ATextAreaState extends State<ATextArea> {
           textAlignVertical: TextAlignVertical.top,
           keyboardType: TextInputType.multiline,
           style: style,
-          cursorColor: a.peach2,
-          decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: widget.placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
+          cursorColor: a.coral,
+          decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: widget.placeholder, hintStyle: style.copyWith(color: AV4.placeholder(context))),
         ),
       ),
     );
@@ -150,12 +151,14 @@ class _AFieldState extends State<AField> {
       type: MaterialType.transparency,
       child: Container(
         height: widget.height,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        // v4 in-card field: soft fill, 1px line (coral on focus), pill.
+        constraints: widget.height == null ? const BoxConstraints(minHeight: 48) : null,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         alignment: Alignment.center,
         decoration: BoxDecoration(
-          color: a.surface,
-          borderRadius: BorderRadius.circular(12),
-          border: Border.all(color: _focus.hasFocus ? a.peach2 : a.lineStrong),
+          color: AV4.fieldFill(context, inCard: true),
+          borderRadius: BorderRadius.circular(999),
+          border: Border.all(color: _focus.hasFocus ? a.coral : a.line),
         ),
         child: TextField(
           key: widget.fieldKey,
@@ -167,8 +170,8 @@ class _AFieldState extends State<AField> {
           textAlign: widget.textAlign,
           inputFormatters: widget.inputFormatters,
           style: style,
-          cursorColor: a.peach2,
-          decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: widget.placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
+          cursorColor: a.coral,
+          decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: widget.placeholder, hintStyle: style.copyWith(color: AV4.placeholder(context))),
         ),
       ),
     );
@@ -194,22 +197,22 @@ class AFlexTabs<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
+    // v4 segmented: `height 52; padding 4; radius 26; rgba(255,255,255,.7)`, active white with #C4262E.
     return Container(
-      padding: const EdgeInsets.all(3),
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+      padding: const EdgeInsets.all(4),
+      decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(26)),
       child: Row(children: [
         for (var i = 0; i < tabs.length; i++) ...[
-          if (i > 0) const SizedBox(width: 2),
-          Expanded(child: _tab(context, tabs[i], x, a)),
+          if (i > 0) const SizedBox(width: 4),
+          Expanded(child: _tab(context, tabs[i], a)),
         ],
       ]),
     );
   }
 
-  Widget _tab(BuildContext context, AFlexTab<T> t, ATextStyles x, ATokens a) {
+  Widget _tab(BuildContext context, AFlexTab<T> t, ATokens a) {
     final on = t.value == selected;
-    final color = on ? a.accentInk : a.inkSoft;
+    final color = on ? a.coralText : AV4.soft2(context);
     return Semantics(
       button: true,
       selected: on,
@@ -218,11 +221,17 @@ class AFlexTabs<T> extends StatelessWidget {
         onTap: () => onChanged(t.value),
         child: AnimatedContainer(
           duration: animationsDisabled(context) ? Duration.zero : const Duration(milliseconds: 150),
-          padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 6),
-          decoration: BoxDecoration(color: on ? a.peach1 : const Color(0x00000000), borderRadius: BorderRadius.circular(999)),
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 10),
+          alignment: Alignment.center,
+          decoration: BoxDecoration(
+            color: on ? a.surface : const Color(0x00000000),
+            borderRadius: BorderRadius.circular(22),
+            boxShadow: on ? a.cardShadow : null,
+          ),
           child: Row(mainAxisAlignment: MainAxisAlignment.center, mainAxisSize: MainAxisSize.min, children: [
-            if (t.icon != null) ...[AIcon(t.icon!, size: 13, strokeWidth: 2.2, color: color), const SizedBox(width: 5)],
-            Flexible(child: Text(t.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: x.aTab.copyWith(color: color))),
+            if (t.icon != null) ...[AIcon(t.icon!, size: 15, strokeWidth: 2, color: color), const SizedBox(width: 6)],
+            Flexible(child: Text(t.label, maxLines: 1, overflow: TextOverflow.ellipsis, style: AV4.text(14, weight: FontWeight.w600, color: color, height: 1.2))),
           ]),
         ),
       ),
@@ -247,14 +256,14 @@ class AInfoTip extends StatelessWidget {
     final a = context.a;
     final fg = color ?? a.bodyText;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(color: background ?? a.surfaceSoft, borderRadius: BorderRadius.circular(a.radiusSm)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: background ?? a.surfaceSoft, borderRadius: BorderRadius.circular(20)),
       child: DefaultTextStyle.merge(
-        style: px(12, color: fg, height: 1.6),
+        style: px(12.5, color: fg, height: 1.55),
         child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
           // `.a-today-info-tip svg { color: #d97a33 }` (anacan-design.css literal)
-          Padding(padding: const EdgeInsets.only(top: 2), child: AIcon(icon, size: 14, color: iconColor ?? const Color(0xFFD97A33))),
-          const SizedBox(width: 9),
+          Padding(padding: const EdgeInsets.only(top: 1), child: AIcon(icon, size: 16, color: iconColor ?? a.coralText)),
+          const SizedBox(width: 10),
           Expanded(child: child),
         ]),
       ),
@@ -275,8 +284,8 @@ class AAlertCard extends StatelessWidget {
       clipBehavior: Clip.antiAlias,
       decoration: BoxDecoration(
         gradient: a.alertBg,
-        borderRadius: BorderRadius.circular(a.radiusLg),
-        border: Border.all(color: const Color(0x24D8425C)), // .a-alert-card rgba(216, 66, 92, 0.14)
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: a.cardShadow,
       ),
       child: child,
     );
@@ -305,14 +314,17 @@ class ASearchField extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     // `.a-search input` (13px) loses to keyboard.css's phone rule (16px).
-    final style = phoneInputStyle(context, DefaultTextStyle.of(context).style.merge(px(13, color: a.ink)));
+    final style = phoneInputStyle(context, DefaultTextStyle.of(context).style.merge(px(15, color: a.ink)));
+    // v4 search: white pill, height 52, radius 26, no border, soft search icon.
     return Material(
       type: MaterialType.transparency,
       child: Container(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.line), boxShadow: a.cardShadow),
+        constraints: const BoxConstraints(minHeight: 52),
+        alignment: Alignment.center,
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
+        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(26), boxShadow: a.cardShadow),
         child: Row(children: [
-          AIcon(AIcons.search, size: iconSize, color: a.inkFaint),
+          AIcon(AIcons.search, size: iconSize < 18 ? 18 : iconSize, color: a.inkSoft),
           const SizedBox(width: 10),
           Expanded(
             child: TextField(
@@ -320,8 +332,8 @@ class ASearchField extends StatelessWidget {
               controller: controller,
               onChanged: onChanged,
               style: style,
-              cursorColor: a.peach2,
-              decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
+              cursorColor: a.coral,
+              decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: placeholder, hintStyle: style.copyWith(color: AV4.placeholder(context))),
             ),
           ),
         ]),
@@ -340,15 +352,15 @@ class ARankTagBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => Container(
-        padding: const EdgeInsets.symmetric(horizontal: 11, vertical: 5),
+        padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
         decoration: BoxDecoration(color: background, gradient: gradient, borderRadius: BorderRadius.circular(999)),
-        child: Text(text, maxLines: 1, softWrap: false, style: px(10.5, weight: FontWeight.w800, color: color)),
+        child: Text(text, maxLines: 1, softWrap: false, style: px(11, weight: FontWeight.w600, color: color)),
       );
 }
 
 /// A small pill (`padding: …; border-radius: 999; font-size: …; font-weight: …`) used for status / level labels.
 class APill extends StatelessWidget {
-  const APill(this.text, {super.key, required this.background, required this.color, this.padding = const EdgeInsets.symmetric(horizontal: 9, vertical: 3), this.fontSize = 10, this.weight = FontWeight.w800, this.icon});
+  const APill(this.text, {super.key, required this.background, required this.color, this.padding = const EdgeInsets.symmetric(horizontal: 9, vertical: 3), this.fontSize = 10, this.weight = FontWeight.w600, this.icon});
   final String text;
   final Color background;
   final Color color;
@@ -535,8 +547,7 @@ class _ToolDialogFrame extends StatelessWidget {
                 margin: const EdgeInsets.symmetric(horizontal: 16),
                 decoration: BoxDecoration(
                   color: a.surface,
-                  borderRadius: BorderRadius.circular(26),
-                  border: Border.all(color: a.line),
+                  borderRadius: BorderRadius.circular(28),
                   boxShadow: const [BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3)],
                 ),
                 clipBehavior: Clip.antiAlias,
@@ -552,7 +563,7 @@ class _ToolDialogFrame extends StatelessWidget {
                         child: GestureDetector(
                           behavior: HitTestBehavior.opaque,
                           onTap: () => Navigator.of(context).maybePop(),
-                          child: Opacity(opacity: 0.7, child: AIcon(AIcons.x, size: 16, color: a.ink)),
+                          child: AIcon(AIcons.x, size: 18, color: a.inkSoft),
                         ),
                       ),
                     ),
@@ -578,7 +589,7 @@ class ToolDialogTitle extends StatelessWidget {
         padding: const EdgeInsetsDirectional.only(end: 24, bottom: 16),
         child: Row(mainAxisAlignment: center ? MainAxisAlignment.center : MainAxisAlignment.start, children: [
           if (icon != null) ...[icon!, const SizedBox(width: 8)],
-          Flexible(child: Text(text, textAlign: center ? TextAlign.center : TextAlign.start, style: context.aText.heading(px(18, weight: FontWeight.w600, color: context.a.ink, height: 28 / 18)))),
+          Flexible(child: Text(text, textAlign: center ? TextAlign.center : TextAlign.start, style: px(18, weight: FontWeight.w600, color: context.a.ink, height: 28 / 18, ls: -0.01))),
         ]),
       );
 }
@@ -598,18 +609,18 @@ class AStatTileBox extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final labelStyle = px(10, weight: FontWeight.w700, color: labelColor ?? a.inkSoft);
+    final labelStyle = px(11, weight: FontWeight.w600, color: labelColor ?? a.inkSoft);
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: background ?? a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: background ?? a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
       child: Row(children: [
         icon,
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
             Text(label, style: labelStyle),
-            Padding(padding: const EdgeInsets.only(top: 1), child: Text(value, style: px(valueSize, weight: FontWeight.w800, color: a.ink))),
-            if (extra != null) Text(extra!, style: px(10, weight: FontWeight.w700, color: a.inkSoft)),
+            Padding(padding: const EdgeInsets.only(top: 1), child: Text(value, style: px(valueSize, weight: FontWeight.w700, color: a.ink))),
+            if (extra != null) Text(extra!, style: px(10, weight: FontWeight.w600, color: a.inkSoft)),
           ]),
         ),
       ]),
@@ -630,7 +641,7 @@ class AStatIcon extends StatelessWidget {
         width: 30,
         height: 30,
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: background, gradient: gradient, borderRadius: BorderRadius.circular(9)),
+        decoration: BoxDecoration(color: background, gradient: gradient, borderRadius: BorderRadius.circular(10)),
         child: AIcon(icon, size: 15, color: color),
       );
 }
@@ -664,7 +675,7 @@ class AGridCols extends StatelessWidget {
 /// `.a-tag` (`.on`): pill, padding 7 12, gap 6, 11.5/600, 1px transparent border; on = `--a-tag-on-bg`, peach-2
 /// border, accent ink. Inline overrides for padding / size / colours.
 class ATagChip extends StatelessWidget {
-  const ATagChip({super.key, required this.children, this.on = false, this.onTap, this.background, this.color, this.padding, this.fontSize = 11.5, this.gap = 6, this.semanticLabel, this.pressScale = 0.95});
+  const ATagChip({super.key, required this.children, this.on = false, this.onTap, this.background, this.color, this.padding, this.fontSize = 13, this.gap = 6, this.semanticLabel, this.pressScale = 0.95});
   final List<Widget> children;
   final bool on;
   final VoidCallback? onTap;
@@ -679,17 +690,21 @@ class ATagChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final fg = color ?? (on ? a.accentInk : a.inkSoft);
+    // v4: a tappable chip is white with a 1px line and ink text, selected #D93A40 / white; a static tag is a
+    // status pill (coral tint / #C4262E when on, soft neutral otherwise).
+    final chip = onTap != null;
+    final fg = color ?? (chip ? (on ? a.onCoral : AV4.neutralInk(context)) : (on ? a.coralText : a.inkSoft));
+    final bg = background ?? (chip ? (on ? a.coral : a.surface) : (on ? a.coralSoft : a.surfaceSoft));
     Widget w = AnimatedContainer(
       duration: animationsDisabled(context) ? Duration.zero : const Duration(milliseconds: 150),
-      padding: padding ?? const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: padding ?? (chip ? const EdgeInsets.symmetric(horizontal: 16, vertical: 10) : const EdgeInsets.symmetric(horizontal: 12, vertical: 6)),
       decoration: BoxDecoration(
-        color: background ?? (on ? a.tagOnBg : a.surfaceSoft),
+        color: bg,
         borderRadius: BorderRadius.circular(999),
-        border: Border.all(color: on ? a.peach2 : const Color(0x00000000)),
+        border: Border.all(color: chip && !on && background == null ? a.lineStrong : const Color(0x00000000)),
       ),
       child: DefaultTextStyle.merge(
-        style: px(fontSize, weight: FontWeight.w600, color: fg),
+        style: px(fontSize, weight: FontWeight.w600, color: fg, height: 1.4),
         child: IconTheme.merge(
           data: IconThemeData(color: fg),
           child: Row(mainAxisSize: MainAxisSize.min, children: _gap(children, gap, horizontal: true)),
@@ -759,15 +774,17 @@ class APillButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
+    // v4 pills: solid #D93A40 / white, soft #FFE7E1 / #C4262E; 44 high, 14px w600.
     final (Color bg, Color fg, double size, EdgeInsets pad) = switch (kind) {
-      APillKind.cta => (a.peach2, const Color(0xFFFFFFFF), 12.5, const EdgeInsets.symmetric(horizontal: 18, vertical: 11)),
-      APillKind.soft => (a.peach1, a.accentInk, 12.0, const EdgeInsets.symmetric(horizontal: 16, vertical: 10)),
-      APillKind.solid => (a.peach2, const Color(0xFFFFFFFF), 12.0, const EdgeInsets.symmetric(horizontal: 16, vertical: 10)),
+      APillKind.cta => (a.coral, a.onCoral, 14.0, const EdgeInsets.symmetric(horizontal: 20, vertical: 10)),
+      APillKind.soft => (a.coralSoft, a.coralText, 13.5, const EdgeInsets.symmetric(horizontal: 18, vertical: 10)),
+      APillKind.solid => (a.coral, a.onCoral, 13.5, const EdgeInsets.symmetric(horizontal: 18, vertical: 10)),
     };
     final color = foreground ?? fg;
     Widget body = Container(
       key: buttonKey,
       height: height,
+      constraints: height == null ? const BoxConstraints(minHeight: 44) : null,
       padding: height != null ? EdgeInsets.symmetric(horizontal: (padding ?? pad).left) : (padding ?? pad),
       decoration: BoxDecoration(color: gradient == null ? (background ?? bg) : null, gradient: gradient, borderRadius: BorderRadius.circular(999)),
       child: IconTheme.merge(
@@ -777,7 +794,7 @@ class APillButton extends StatelessWidget {
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             if (icon != null) ...[icon!, const SizedBox(width: 6)],
-            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(fontSize ?? size, weight: FontWeight.w700, color: color))),
+            Flexible(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(fontSize ?? size, weight: FontWeight.w600, color: color, height: 1.4))),
             if (trailingIcon != null) ...[const SizedBox(width: 6), trailingIcon!],
           ],
         ),
@@ -798,7 +815,7 @@ class APillButton extends StatelessWidget {
 
 /// `.a-list-icon` (40px, radius 13) with an inline background / gradient and emoji or icon content.
 class AListIconBox extends StatelessWidget {
-  const AListIconBox({super.key, required this.child, this.background, this.gradient, this.size = 40, this.radius = 13, this.color});
+  const AListIconBox({super.key, required this.child, this.background, this.gradient, this.size = 44, this.radius = 14, this.color});
   final Widget child;
   final Color? background;
   final Gradient? gradient;
@@ -836,7 +853,7 @@ class AListRowBox extends StatelessWidget {
     Widget w = Container(
       padding: padding ?? const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(color: background, border: first ? null : Border(top: BorderSide(color: a.line))),
-      child: Row(crossAxisAlignment: crossAxisAlignment, children: _gap(children, 13, horizontal: true)),
+      child: Row(crossAxisAlignment: crossAxisAlignment, children: _gap(children, 14, horizontal: true)),
     );
     if (onTap != null) w = Semantics(button: true, label: semanticLabel, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onTap, child: w));
     return w;
@@ -860,14 +877,15 @@ class AListCardBox extends StatelessWidget {
 
 /// Text styles of the `.a-*` classes used inline.
 abstract final class AStyles {
-  static TextStyle listTitle(BuildContext c, {Color? color, double? size}) => px(size ?? 13.5, weight: FontWeight.w700, color: color ?? c.a.ink);
-  static TextStyle listSub(BuildContext c, {Color? color}) => px(11.5, weight: FontWeight.w500, color: color ?? c.a.inkSoft);
-  static TextStyle listValue(BuildContext c, {Color? color}) => px(11, weight: FontWeight.w700, color: color ?? c.a.inkSoft);
-  static TextStyle listTime(BuildContext c) => px(10, weight: FontWeight.w600, color: c.a.inkFaint);
-  static TextStyle cardTitle(BuildContext c, {double size = 14.5, Color? color}) => c.aText.heading(px(size, weight: FontWeight.w700, color: color ?? c.a.ink));
-  static TextStyle sectionTitle(BuildContext c, {double size = 15}) => c.aText.heading(px(size, color: c.a.onBg));
-  static TextStyle ctaText(BuildContext c) => px(13, color: c.a.bodyText, height: 1.7);
-  static TextStyle statLabel(BuildContext c) => px(10, weight: FontWeight.w700, color: c.a.inkSoft);
+  // v4: list title 14.5 w600, sub 12 soft, card title 16 w600 (-.01em), section title 18 w600.
+  static TextStyle listTitle(BuildContext c, {Color? color, double? size}) => px(size ?? 14.5, weight: FontWeight.w600, color: color ?? c.a.ink, height: 1.4);
+  static TextStyle listSub(BuildContext c, {Color? color}) => px(12, weight: FontWeight.w500, color: color ?? c.a.inkSoft, height: 1.45);
+  static TextStyle listValue(BuildContext c, {Color? color}) => px(11.5, weight: FontWeight.w600, color: color ?? c.a.inkSoft);
+  static TextStyle listTime(BuildContext c) => px(10.5, weight: FontWeight.w500, color: c.a.onBgFaint);
+  static TextStyle cardTitle(BuildContext c, {double size = 16, Color? color}) => px(size, weight: FontWeight.w600, color: color ?? c.a.ink, ls: -0.01, height: 1.35);
+  static TextStyle sectionTitle(BuildContext c, {double size = 18}) => px(size, weight: FontWeight.w600, color: c.a.onBg, ls: -0.01, height: 1.3);
+  static TextStyle ctaText(BuildContext c) => px(13, color: c.a.bodyText, height: 1.6);
+  static TextStyle statLabel(BuildContext c) => px(11, weight: FontWeight.w600, color: c.a.inkSoft);
   static TextStyle heading(BuildContext c, double size, {Color? color, FontWeight weight = FontWeight.w700}) => c.aText.heading(px(size, weight: weight, color: color ?? c.a.ink, height: 1.25));
 }
 

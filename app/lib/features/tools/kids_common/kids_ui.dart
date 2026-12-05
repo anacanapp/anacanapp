@@ -44,7 +44,7 @@ class KidsH2 extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) =>
-      Padding(padding: const EdgeInsets.only(top: 14), child: Text(text, style: px(16, weight: FontWeight.w800, color: context.a.ink)));
+      Padding(padding: const EdgeInsets.only(top: 14), child: Text(text, style: px(18, weight: FontWeight.w600, color: context.a.onBg, ls: -0.01, height: 1.35)));
 }
 
 /// `.pt-sub` / `.ke-sub` (12.5 ink-soft, margin -6 0 2, line-height 1.4).
@@ -56,7 +56,7 @@ class KidsSub extends StatelessWidget {
         offset: const Offset(0, -6),
         child: Padding(
           padding: const EdgeInsets.only(bottom: 2),
-          child: Text(text, style: px(12.5, color: context.a.inkSoft, height: 1.4)),
+          child: Text(text, style: px(13, color: context.a.onBgSoft, height: 1.4)),
         ),
       );
 }
@@ -70,12 +70,12 @@ class KidsEyebrow extends StatelessWidget {
   final String? language;
   @override
   Widget build(BuildContext context) {
-    final c = color ?? context.a.inkSoft;
+    final c = color ?? context.a.onBgSoft;
     return Padding(
       padding: const EdgeInsets.only(bottom: 6),
       child: Row(children: [
         if (icon != null) ...[IconTheme.merge(data: IconThemeData(color: c), child: icon!), const SizedBox(width: 5)],
-        Flexible(child: Text(cssUpper(text, language), style: px(11, weight: FontWeight.w800, color: c, ls: 0.44))),
+        Flexible(child: Text(cssUpper(text, language), style: px(11, weight: FontWeight.w600, color: c, ls: 0.06))),
       ]),
     );
   }
@@ -90,12 +90,13 @@ class KidsCard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
+    // v4 card: radius 28 (24 for the tinted ones), padding 18, card shadow on white, no border.
     return Container(
-      padding: const EdgeInsets.all(14),
+      padding: const EdgeInsets.all(18),
       decoration: BoxDecoration(
         color: background ?? a.surface,
-        borderRadius: BorderRadius.circular(a.radiusLg),
-        border: Border.all(color: borderless ? const Color(0x00000000) : a.line),
+        borderRadius: BorderRadius.circular(background == null ? a.radiusLg : 24),
+        boxShadow: background == null ? a.cardShadow : null,
       ),
       child: child,
     );
@@ -115,7 +116,7 @@ class KidsChip extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final fg = on ? a.onCoral : a.ink;
+    final fg = on ? a.onCoral : AV4.neutralInk(context);
     return Semantics(
       button: !tab,
       selected: on,
@@ -123,15 +124,16 @@ class KidsChip extends StatelessWidget {
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
         child: Container(
-          padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+          // v4 chip: 44 high, padding 0 16, white / #D93A40.
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           decoration: BoxDecoration(
             color: on ? a.coral : a.surface,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: on ? a.coral : a.line),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: [
             if (leading != null) ...[IconTheme.merge(data: IconThemeData(color: fg), child: leading!), const SizedBox(width: 4)],
-            Text(label, maxLines: 1, softWrap: false, style: px(12.5, weight: FontWeight.w700, color: fg)),
+            Text(label, maxLines: 1, softWrap: false, style: px(13, weight: FontWeight.w600, color: fg, height: 1.3)),
           ]),
         ),
       ),
@@ -148,7 +150,7 @@ class KidsChipRow extends StatelessWidget {
         scrollDirection: Axis.horizontal,
         padding: const EdgeInsets.only(top: 2, bottom: 4),
         child: Row(children: [
-          for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 6), children[i]],
+          for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 8), children[i]],
         ]),
       );
 }
@@ -206,7 +208,7 @@ class KidsEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Padding(
         padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 18),
-        child: Text(text, textAlign: TextAlign.center, style: px(13, color: context.a.inkSoft)),
+        child: Text(text, textAlign: TextAlign.center, style: px(13, color: context.a.onBgSoft)),
       );
 }
 
@@ -226,11 +228,13 @@ class KidsCta extends StatelessWidget {
       selected: done,
       child: Container(
         key: buttonKey,
-        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-        decoration: BoxDecoration(color: done ? a.ok : a.peach2, borderRadius: BorderRadius.circular(999)),
+        // v4 primary: 52 high pill, #D93A40, white 15px w600.
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: const EdgeInsets.symmetric(horizontal: 22, vertical: 10),
+        decoration: BoxDecoration(color: done ? a.ok : a.coral, borderRadius: BorderRadius.circular(999)),
         child: Row(mainAxisAlignment: MainAxisAlignment.center, children: [
-          if (icon != null) ...[AIcon(icon!, size: 16, color: const Color(0xFFFFFFFF)), const SizedBox(width: 8)],
-          Flexible(child: Text(label, textAlign: TextAlign.center, style: px(12.5, weight: FontWeight.w700, color: const Color(0xFFFFFFFF)))),
+          if (icon != null) ...[AIcon(icon!, size: 18, color: const Color(0xFFFFFFFF)), const SizedBox(width: 8)],
+          Flexible(child: Text(label, textAlign: TextAlign.center, style: px(15, weight: FontWeight.w600, color: const Color(0xFFFFFFFF), height: 1.3))),
         ]),
       ),
     );

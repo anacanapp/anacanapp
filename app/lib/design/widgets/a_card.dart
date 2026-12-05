@@ -3,6 +3,7 @@
 import 'package:flutter/widgets.dart';
 
 import '../theme.dart';
+import 'a_v4.dart';
 
 enum ACardVariant {
   /// `.a-card`: surface, 1px `--a-line` border, `--a-radius-lg`, padding 18, `--a-card-shadow`.
@@ -33,7 +34,7 @@ class ACard extends StatelessWidget {
 
   static EdgeInsetsGeometry defaultPadding(ACardVariant v) => switch (v) {
         ACardVariant.a => const EdgeInsets.all(18),
-        ACardVariant.a3 => const EdgeInsets.all(16),
+        ACardVariant.a3 => const EdgeInsets.all(18),
         ACardVariant.list => EdgeInsets.zero,
         ACardVariant.cta => const EdgeInsets.fromLTRB(20, 20, 20, 22),
       };
@@ -41,15 +42,14 @@ class ACard extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AnacanTokens.of(context).a;
-    final radius = BorderRadius.circular(t.radiusLg);
-    final bordered = variant != ACardVariant.a3;
+    // v4: white card, radius 28 (list cards 24), `0 6px 18px rgba(196,38,46,.07)`, no border.
+    final radius = BorderRadius.circular(variant == ACardVariant.list ? 24 : t.radiusLg);
     return Container(
       clipBehavior: variant == ACardVariant.list || variant == ACardVariant.cta ? Clip.antiAlias : Clip.none,
       padding: padding ?? defaultPadding(variant),
       decoration: BoxDecoration(
         color: color ?? t.surface,
         borderRadius: radius,
-        border: bordered ? Border.all(color: t.line) : null,
         boxShadow: t.cardShadow,
       ),
       // `.a3-pad` is also `display:flex; flex-direction:column; gap:10px` — lay out children
@@ -72,7 +72,7 @@ class ACardHead extends StatelessWidget {
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: <Widget>[
-          Flexible(child: Text(title, style: context.aText.heading(context.aText.aCardTitle))),
+          Flexible(child: Text(title, style: AV4.text(17, weight: FontWeight.w600, color: context.a.ink, ls: -0.01, height: 1.3))),
           ?trailing,
         ],
       ),
@@ -97,20 +97,23 @@ class AListRow extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AnacanTokens.of(context).a;
-    final x = context.aText;
     Widget row = Container(
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(border: first ? null : Border(top: BorderSide(color: t.line))),
       child: Row(
         children: <Widget>[
-          if (leading != null) ...<Widget>[leading!, const SizedBox(width: 13)],
+          if (leading != null) ...<Widget>[leading!, const SizedBox(width: 14)],
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               mainAxisSize: MainAxisSize.min,
               children: <Widget>[
-                Text(title, style: x.aListTitle),
-                if (subtitle != null) Padding(padding: const EdgeInsets.only(top: 2), child: Text(subtitle!, style: x.aListSub)),
+                Text(title, style: AV4.text(15, weight: FontWeight.w600, color: t.ink, height: 1.3)),
+                if (subtitle != null)
+                  Padding(
+                    padding: const EdgeInsets.only(top: 2),
+                    child: Text(subtitle!, style: AV4.text(12.5, weight: FontWeight.w500, color: t.inkSoft, height: 1.35)),
+                  ),
               ],
             ),
           ),
@@ -134,12 +137,13 @@ class AListIcon extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final size = small ? 34.0 : 40.0;
+    // v4 icon tile: 44 / radius 14 (small 36 / radius 12).
+    final size = small ? 36.0 : 44.0;
     return Container(
       width: size,
       height: size,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(small ? 11 : 13)),
+      decoration: BoxDecoration(color: background, borderRadius: BorderRadius.circular(small ? 12 : 14)),
       child: IconTheme.merge(
         data: IconThemeData(color: foreground),
         child: DefaultTextStyle.merge(style: TextStyle(color: foreground), child: child),
@@ -169,11 +173,11 @@ abstract final class ASurfaces {
   /// `{ background: 'var(--a-grad-cta)', border: '1px solid var(--a-btn-border)',
   /// color: 'var(--a-accent-ink)', boxShadow: 'var(--a-card-shadow)' }` — selected state in
   /// src/components/tools/{Recipes,WhiteNoise,NoiseMeter,SecondHandMarket}.tsx. Shape is per call site.
+  /// v4: the "alternate selected" look, coral tint + 1.5px coral border.
   static BoxDecoration gradCta(ATokens t, {BorderRadiusGeometry? borderRadius, BoxShape shape = BoxShape.rectangle}) =>
       BoxDecoration(
-        gradient: t.gradCta,
-        border: Border.all(color: t.btnBorder),
-        boxShadow: t.cardShadow,
+        color: t.coralSoft,
+        border: Border.all(color: t.coral, width: 1.5),
         borderRadius: shape == BoxShape.circle ? null : borderRadius,
         shape: shape,
       );

@@ -96,8 +96,9 @@ class A3IconButton extends StatelessWidget {
         scale: 0.94,
         onTap: onTap,
         child: SizedBox(
-          width: 44,
-          height: 44,
+          // v4: a solid button is the 46px white circle with the card shadow.
+          width: solid ? 46 : 44,
+          height: solid ? 46 : 44,
           child: Stack(
             clipBehavior: Clip.none,
             children: [
@@ -105,7 +106,7 @@ class A3IconButton extends StatelessWidget {
                 child: DecoratedBox(
                   decoration: BoxDecoration(shape: BoxShape.circle, color: solid ? a.surface : null, boxShadow: solid ? a.cardShadow : null),
                   child: Center(
-                    child: AIcon(icon, size: 18, color: a.ink, mirrorInRtl: icon == AIcons.arrowLeft),
+                    child: AIcon(icon, size: solid ? 20 : 18, color: a.ink, mirrorInRtl: icon == AIcons.arrowLeft),
                   ),
                 ),
               ),
@@ -157,7 +158,7 @@ class A3TopBar extends StatelessWidget {
 
 /// `.a3-card` (+ `.a3-pad`: padding 16, column gap 10).
 class A3Card extends StatelessWidget {
-  const A3Card({super.key, required this.child, this.padding = const EdgeInsets.all(16)});
+  const A3Card({super.key, required this.child, this.padding = const EdgeInsets.all(18)});
   final Widget child;
   final EdgeInsetsGeometry padding;
 
@@ -182,10 +183,10 @@ class A3Chip extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     final (Color bg, Color fg) = switch (tone) {
-      'ac' => (a.coralSoft, a.accentInk),
+      'ac' => (a.coralSoft, a.coralText),
       'ok' => (a.green1, a.greenInk),
       'warn' => (a.yellow1, a.yellowInk),
-      'bad' => (a.peach1, a.bad),
+      'bad' => (a.pink1, a.bad),
       _ => (a.surfaceSoft, a.inkSoft),
     };
     return Container(
@@ -196,7 +197,7 @@ class A3Chip extends StatelessWidget {
       child: Text(
         text,
         maxLines: 1,
-        style: context.aText.a3Chip.copyWith(color: fg, fontFeatures: tabularFigures),
+        style: context.aText.a3Chip.copyWith(color: fg, fontWeight: FontWeight.w600, fontFeatures: tabularFigures),
       ),
     );
   }
@@ -215,7 +216,7 @@ class A3Chip extends StatelessWidget {
   };
 }
 
-/// `.a3-ico-sq` (40, radius 13; `.sm` 34 / 11).
+/// v4 icon tile (44, radius 14; small 36 / 12).
 class A3IcoSq extends StatelessWidget {
   const A3IcoSq({super.key, required this.tone, required this.child, this.small = true, this.padding = EdgeInsets.zero});
   final String tone;
@@ -226,14 +227,14 @@ class A3IcoSq extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final (bg, fg) = toneColors(context, tone);
-    final size = small ? 34.0 : 40.0;
+    final size = small ? 36.0 : 44.0;
     return Container(
       width: size,
       height: size,
       padding: padding,
       clipBehavior: Clip.antiAlias,
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(small ? 11 : 13)),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(small ? 12 : 14)),
       child: IconTheme.merge(
         data: IconThemeData(color: fg),
         child: DefaultTextStyle.merge(
@@ -275,7 +276,7 @@ class A3Rail extends StatelessWidget {
   );
 }
 
-/// `.a-btn-soft` / `.a-btn-solid` pill (padding 10 16, 12/700).
+/// v4 pill: soft #FFE7E1 / #C4262E or solid #D93A40 / white, 44 high, 13.5px w600.
 class APillButton extends StatelessWidget {
   const APillButton({super.key, required this.label, required this.onTap, this.solid = false, this.minHeight});
   final String label;
@@ -289,11 +290,11 @@ class APillButton extends StatelessWidget {
     return PressScale.css(
       onTap: onTap,
       child: Container(
-        constraints: BoxConstraints(minHeight: minHeight ?? 0),
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 10),
+        constraints: BoxConstraints(minHeight: minHeight ?? 44),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
         alignment: Alignment.center,
-        decoration: BoxDecoration(color: solid ? a.peach2 : a.peach1, borderRadius: BorderRadius.circular(999)),
-        child: Text(label, style: context.aText.aPillBtn.copyWith(color: solid ? const Color(0xFFFFFFFF) : a.accentInk)),
+        decoration: BoxDecoration(color: solid ? a.coral : a.coralSoft, borderRadius: BorderRadius.circular(999)),
+        child: Text(label, style: AV4.text(13.5, weight: FontWeight.w600, color: solid ? a.onCoral : a.coralText, height: 1.3)),
       ),
     );
   }
@@ -408,8 +409,8 @@ class CommerceTextField extends StatefulWidget {
     this.minLines,
     this.maxLines = 1,
     this.minHeight = 48,
-    this.radius = 14,
-    this.padding = const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+    this.radius = 24,
+    this.padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
     this.background,
     this.borderColor,
     this.focusColor,
@@ -491,7 +492,7 @@ class _CommerceTextFieldState extends State<CommerceTextField> {
           isCollapsed: true,
           border: InputBorder.none,
           hintText: widget.placeholder,
-          hintStyle: style.copyWith(color: a.inkFaint),
+          hintStyle: style.copyWith(color: AV4.placeholder(context)),
         ),
       ),
     );
@@ -499,7 +500,7 @@ class _CommerceTextFieldState extends State<CommerceTextField> {
     final ring = widget.invalid
         ? (widget.invalidColor ?? a.bad)
         : _focus.hasFocus
-        ? (widget.focusColor ?? a.coralStrong)
+        ? (widget.focusColor ?? a.coral)
         : (widget.borderColor ?? a.line);
     final width = widget.invalid || _focus.hasFocus ? 2.0 : 1.0;
     return Container(
@@ -507,7 +508,8 @@ class _CommerceTextFieldState extends State<CommerceTextField> {
       padding: widget.padding,
       alignment: AlignmentDirectional.centerStart,
       decoration: BoxDecoration(
-        color: widget.background ?? a.surface,
+        // v4: in-card soft fill by default.
+        color: widget.background ?? AV4.fieldFill(context, inCard: true),
         borderRadius: BorderRadius.circular(widget.radius),
         boxShadow: [BoxShadow(color: ring, spreadRadius: width)],
       ),

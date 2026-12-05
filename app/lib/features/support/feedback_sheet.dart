@@ -247,12 +247,13 @@ class CxChip extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          constraints: const BoxConstraints(minHeight: 38),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          // v4 chip: 44 high, white with a 1px line / #D93A40 + white when pressed.
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 6),
           decoration: BoxDecoration(
-            color: pressed ? a.peach1 : a.surface,
-            borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: pressed ? a.peach2 : a.lineStrong, width: 1.5),
+            color: pressed ? a.coral : a.surface,
+            borderRadius: BorderRadius.circular(22),
+            border: Border.all(color: pressed ? a.coral : a.lineStrong),
           ),
           child: Row(mainAxisSize: MainAxisSize.min, children: <Widget>[
             Flexible(
@@ -261,7 +262,7 @@ class CxChip extends StatelessWidget {
                 maxLines: 2,
                 overflow: TextOverflow.ellipsis,
                 textAlign: TextAlign.center,
-                style: px(13.5, weight: FontWeight.w700, color: pressed ? a.accentInk : a.ink),
+                style: px(13.5, weight: FontWeight.w600, color: pressed ? a.onCoral : AV4.neutralInk(context), height: 1.3),
               ),
             ),
           ]),
@@ -306,12 +307,13 @@ class _CxInputState extends State<CxInput> {
     return Material(
       type: MaterialType.transparency,
       child: Container(
+        // v4 in-card field: soft fill, 1px line (coral on focus), radius 24.
         constraints: BoxConstraints(minHeight: widget.minHeight),
-        padding: const EdgeInsets.all(12),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 14),
         decoration: BoxDecoration(
-          color: a.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _focus.hasFocus ? a.peach2 : a.lineStrong, width: 2),
+          color: AV4.fieldFill(context, inCard: true),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: _focus.hasFocus ? a.coral : a.line, width: _focus.hasFocus ? 1.5 : 1),
         ),
         child: TextField(
           key: widget.fieldKey,
@@ -321,8 +323,8 @@ class _CxInputState extends State<CxInput> {
           maxLines: widget.multiline ? null : 1,
           inputFormatters: widget.maxLength == null ? null : <TextInputFormatter>[LengthLimitingTextInputFormatter(widget.maxLength)],
           style: style,
-          cursorColor: a.peach2,
-          decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: widget.placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
+          cursorColor: a.coral,
+          decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: widget.placeholder, hintStyle: style.copyWith(color: AV4.placeholder(context))),
         ),
       ),
     );
@@ -337,8 +339,8 @@ class CxWarn extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(18)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(22)),
       child: Text(text, style: px(12.5, color: a.warnInk, height: 1.45)),
     );
   }

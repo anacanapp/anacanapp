@@ -179,16 +179,16 @@ class ATag extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final fg = color ?? (on ? a.accentInk : a.inkSoft);
+    // v4 status pill: coral tint + #C4262E when on, soft neutral otherwise.
+    final fg = color ?? (on ? a.coralText : a.inkSoft);
     Widget w = Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 7),
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 6),
       decoration: BoxDecoration(
-        color: background ?? (on ? a.tagOnBg : a.surfaceSoft),
+        color: background ?? (on ? a.coralSoft : a.surfaceSoft),
         borderRadius: BorderRadius.circular(999),
-        border: borderless ? null : Border.all(color: on ? a.peach2 : const Color(0x00000000)),
       ),
       child: DefaultTextStyle.merge(
-        style: TextStyle(fontSize: 11.5, fontWeight: weight ?? FontWeight.w600, color: fg, height: 1.5),
+        style: TextStyle(fontSize: 12, fontWeight: weight ?? FontWeight.w600, color: fg, height: 1.5),
         child: IconTheme.merge(data: IconThemeData(color: fg), child: child),
       ),
     );
@@ -210,14 +210,14 @@ class ATrioItem extends StatelessWidget {
     final a = context.a;
     return Container(
       padding: padding,
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(a.radiusMd)),
+      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
       child: Column(mainAxisSize: MainAxisSize.min, children: [
         if (icon != null) Padding(padding: const EdgeInsets.only(bottom: 9), child: icon),
         Padding(
           padding: const EdgeInsets.only(top: 3),
-          child: Text(value, textAlign: TextAlign.center, style: TextStyle(fontSize: 13, fontWeight: FontWeight.w800, color: a.ink, height: 1.5)),
+          child: Text(value, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w700, color: a.ink, height: 1.5)),
         ),
-        Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, color: a.inkSoft, height: 1.5)),
+        Text(label, textAlign: TextAlign.center, style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w600, color: a.inkSoft, height: 1.5)),
       ]),
     );
   }
@@ -251,16 +251,16 @@ class AStatTile extends StatelessWidget {
     final a = context.a;
     return Container(
       padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+      decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(22)),
       child: Row(children: [
         icon,
         const SizedBox(width: 10),
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(label, style: TextStyle(fontSize: 10, fontWeight: FontWeight.w700, color: a.inkSoft, height: 1.5)),
+            Text(label, style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600, color: a.inkSoft, height: 1.5)),
             Padding(
               padding: const EdgeInsets.only(top: 1),
-              child: Text(value, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w800, color: a.ink, height: 1.5)),
+              child: Text(value, style: TextStyle(fontSize: 15, fontWeight: FontWeight.w700, color: a.ink, height: 1.5)),
             ),
           ]),
         ),
@@ -365,8 +365,9 @@ class ACtaButton extends StatelessWidget {
     final fg = foreground ?? const Color(0xFFFFFFFF);
     Widget b = Container(
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 11),
-      decoration: BoxDecoration(color: gradient == null ? (color ?? a.peach2) : null, gradient: gradient, borderRadius: BorderRadius.circular(999)),
+      constraints: height == null ? const BoxConstraints(minHeight: 44) : null,
+      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 10),
+      decoration: BoxDecoration(color: gradient == null ? (color ?? a.coral) : null, gradient: gradient, borderRadius: BorderRadius.circular(999)),
       child: Row(
         mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min,
         mainAxisAlignment: MainAxisAlignment.center,
@@ -376,7 +377,7 @@ class ACtaButton extends StatelessWidget {
             child: Text(label,
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 12.5, fontWeight: FontWeight.w700, color: fg, height: 1.5)),
+                style: TextStyle(fontSize: 14, fontWeight: FontWeight.w600, color: fg, height: 1.4)),
           ),
         ],
       ),
@@ -409,12 +410,8 @@ class AIconSquareButton extends StatelessWidget {
           width: size,
           height: size,
           alignment: Alignment.center,
-          decoration: BoxDecoration(
-            color: a.surface,
-            borderRadius: BorderRadius.circular(12),
-            border: Border.all(color: a.btnBorder),
-            boxShadow: const [BoxShadow(color: Color(0x59D96C4A), offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8)],
-          ),
+          // v4: white circle with the card shadow.
+          decoration: BoxDecoration(color: a.surface, shape: BoxShape.circle, boxShadow: a.cardShadow),
           child: IconTheme.merge(data: IconThemeData(color: a.ink), child: icon),
         ),
       ),
@@ -433,7 +430,7 @@ class ASectionHead extends StatelessWidget {
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.center,
           children: [
-            Expanded(child: Text(title, style: context.aText.aSectionTitle)),
+            Expanded(child: Text(title, style: AV4.text(18, weight: FontWeight.w600, color: context.a.onBg, ls: -0.01, height: 1.3))),
             if (trailing != null) ...[const SizedBox(width: 8), trailing!],
           ],
         ),
@@ -445,7 +442,8 @@ Text aTodayInfoEyebrow(BuildContext context, String text) => Text(cssUpper(text)
     style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w800, letterSpacing: 1.05, color: context.a.inkSoft, height: 1.5));
 
 /// `.a-section-link` text style with an optional colour override.
-TextStyle aSectionLinkStyle(BuildContext context, {Color? color}) => context.aText.aSectionLink.copyWith(color: color);
+TextStyle aSectionLinkStyle(BuildContext context, {Color? color}) =>
+    AV4.text(13, weight: FontWeight.w600, color: color ?? context.a.coralText, height: 1.4);
 
 /// `.a-rank-row` (+ `:first-child`).
 class ARankRow extends StatelessWidget {
@@ -506,7 +504,7 @@ class ShadSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final a = context.a;
     final disabled = onChanged == null;
     final rtl = Directionality.of(context) == TextDirection.rtl;
     Widget w = AnimatedContainer(
@@ -515,7 +513,8 @@ class ShadSwitch extends StatelessWidget {
       width: 44,
       height: 24,
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(color: checked ? (checkedColor ?? s.primary) : s.input, borderRadius: BorderRadius.circular(999)),
+      // v4: #D93A40 on / #E9DCDD off, white thumb.
+      decoration: BoxDecoration(color: checked ? (checkedColor ?? a.coral) : AV4.switchOff(context), borderRadius: BorderRadius.circular(999)),
       child: AnimatedAlign(
         duration: const Duration(milliseconds: 150),
         curve: ACurves.tailwind,
@@ -523,10 +522,11 @@ class ShadSwitch extends StatelessWidget {
         child: Container(
           width: 20,
           height: 20,
-          decoration: BoxDecoration(color: s.background, shape: BoxShape.circle, boxShadow: const [
-            BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3),
-            BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -4),
-          ]),
+          decoration: BoxDecoration(
+            color: const Color(0xFFFFFFFF),
+            shape: BoxShape.circle,
+            boxShadow: <BoxShadow>[v4Shadow(1, 4, const Color(0x2E2A1A1F))],
+          ),
         ),
       ),
     );
@@ -550,7 +550,7 @@ class ShadSlider extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final a = context.a;
     return LayoutBuilder(builder: (context, c) {
       final w = c.maxWidth;
       final rtl = Directionality.of(context) == TextDirection.rtl;
@@ -578,10 +578,10 @@ class ShadSlider extends StatelessWidget {
               child: Container(
                 height: 8,
                 clipBehavior: Clip.antiAlias,
-                decoration: BoxDecoration(color: s.secondary, borderRadius: BorderRadius.circular(999)),
+                decoration: BoxDecoration(color: AV4.dark(context) ? a.surfaceSoft : const Color(0xFFF3E9EA), borderRadius: BorderRadius.circular(999)),
                 child: Align(
                   alignment: AlignmentDirectional.centerStart,
-                  child: FractionallySizedBox(widthFactor: (thumbX / w).clamp(0.0, 1.0), child: Container(color: s.primary)),
+                  child: FractionallySizedBox(widthFactor: (thumbX / w).clamp(0.0, 1.0), child: Container(color: a.coral)),
                 ),
               ),
             ),
@@ -591,7 +591,7 @@ class ShadSlider extends StatelessWidget {
               child: Container(
                 width: 20,
                 height: 20,
-                decoration: BoxDecoration(color: s.background, shape: BoxShape.circle, border: Border.all(color: s.primary, width: 2)),
+                decoration: BoxDecoration(color: const Color(0xFFFFFFFF), shape: BoxShape.circle, border: Border.all(color: a.coral, width: 2)),
               ),
             ),
           ]),
@@ -626,19 +626,25 @@ class ShadInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
-    final style = TextStyle(fontSize: 16, color: s.foreground, height: 1.5);
+    final a = context.a;
+    final style = TextStyle(fontSize: 16, color: a.ink, height: 1.5);
+    // v4 in-card text field: soft fill + 1px line, pill (multi-line radius 24), padding 0 18.
+    final pill = maxLines == 1 && minHeight <= 56;
     Widget w = Container(
-      constraints: BoxConstraints(minHeight: minHeight),
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(color: s.background, borderRadius: BorderRadius.circular(TwRadius.md), border: Border.all(color: s.input)),
+      constraints: BoxConstraints(minHeight: math.max(minHeight, 48)),
+      padding: EdgeInsets.symmetric(horizontal: 18, vertical: maxLines == 1 ? 8 : 12),
+      decoration: BoxDecoration(
+        color: AV4.fieldFill(context, inCard: true),
+        borderRadius: BorderRadius.circular(pill ? math.max(minHeight, 48) / 2 : 24),
+        border: Border.all(color: a.line),
+      ),
       alignment: maxLines == 1 ? Alignment.centerLeft : Alignment.topLeft,
       child: EditableText(
         controller: controller,
         focusNode: _focus(controller),
         style: style,
-        cursorColor: s.primary,
-        backgroundCursorColor: s.mutedForeground,
+        cursorColor: a.coral,
+        backgroundCursorColor: a.inkSoft,
         keyboardType: keyboardType,
         textAlign: textAlign,
         maxLines: maxLines,
@@ -656,12 +662,12 @@ class ShadInput extends StatelessWidget {
               builder: (context, v, _) => v.text.isNotEmpty
                   ? const SizedBox()
                   : Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 9),
+                      padding: EdgeInsets.symmetric(horizontal: 19, vertical: maxLines == 1 ? 9 : 13),
                       child: Align(
                         alignment: maxLines == 1 ? AlignmentDirectional.centerStart : AlignmentDirectional.topStart,
                         child: SizedBox(
                           width: double.infinity,
-                          child: Text(placeholder!, textAlign: textAlign, style: style.copyWith(color: s.mutedForeground)),
+                          child: Text(placeholder!, textAlign: textAlign, style: style.copyWith(color: AV4.placeholder(context))),
                         ),
                       ),
                     ),
@@ -680,7 +686,7 @@ class ShadInput extends StatelessWidget {
 
 /// shadcn `<Button>` default (h-10, rounded-md, 14/500) with a background override.
 class ShadButton extends StatelessWidget {
-  const ShadButton({super.key, required this.label, required this.onPressed, this.gradient, this.color, this.foreground, this.outline = false, this.height = 40});
+  const ShadButton({super.key, required this.label, required this.onPressed, this.gradient, this.color, this.foreground, this.outline = false, this.height = 44});
   final String label;
   final VoidCallback? onPressed;
   final Gradient? gradient;
@@ -691,21 +697,25 @@ class ShadButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
-    final fg = foreground ?? (outline ? s.foreground : s.primaryForeground);
+    final a = context.a;
+    // v4 pill: solid #D93A40 / white, outline = white pill with #C4262E text and the card shadow.
+    final fg = foreground ?? (outline ? a.coralText : a.onCoral);
     Widget w = Container(
       height: height,
-      padding: const EdgeInsets.symmetric(horizontal: 16),
+      padding: const EdgeInsets.symmetric(horizontal: 18),
       alignment: Alignment.center,
       decoration: BoxDecoration(
-        color: gradient != null ? null : (color ?? (outline ? s.background : s.primary)),
+        color: gradient != null ? null : (color ?? (outline ? a.surface : a.coral)),
         gradient: gradient,
-        borderRadius: BorderRadius.circular(TwRadius.md),
-        border: outline ? Border.all(color: s.input) : null,
+        borderRadius: BorderRadius.circular(height / 2),
+        boxShadow: outline && color == null ? a.cardShadow : null,
       ),
-      child: Text(label, maxLines: 1, style: TextStyle(fontSize: 14, fontWeight: FontWeight.w500, color: fg, height: 20 / 14)),
+      child: Text(label,
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: TextStyle(fontSize: height >= 48 ? 15 : 14, fontWeight: FontWeight.w600, color: fg, height: 1.3)),
     );
-    if (onPressed == null) w = Opacity(opacity: 0.5, child: w);
+    if (onPressed == null) w = Opacity(opacity: 0.45, child: w);
     return Semantics(
       button: true,
       enabled: onPressed != null,
@@ -744,15 +754,16 @@ class ShadAlertDialogPanel extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    final a = context.a;
+    // v4: white sheet, radius 28, no border, 20px gutter.
     return Center(
       child: Container(
         constraints: const BoxConstraints(maxWidth: 384),
-        margin: EdgeInsets.zero,
+        margin: const EdgeInsets.symmetric(horizontal: 20),
         padding: const EdgeInsets.all(24),
         decoration: BoxDecoration(
-          color: s.background,
-          border: Border.all(color: s.border),
+          color: a.surface,
+          borderRadius: BorderRadius.circular(28),
           boxShadow: const [
             BoxShadow(color: Color(0x1A000000), offset: Offset(0, 10), blurRadius: 15, spreadRadius: -3),
             BoxShadow(color: Color(0x1A000000), offset: Offset(0, 4), blurRadius: 6, spreadRadius: -4),
@@ -761,9 +772,9 @@ class ShadAlertDialogPanel extends StatelessWidget {
         child: DefaultTextStyle(
           style: Theme.of(context).textTheme.bodyMedium!,
           child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, height: 28 / 18, color: s.foreground)),
+            Text(title, textAlign: TextAlign.center, style: TextStyle(fontSize: 18, fontWeight: FontWeight.w600, height: 28 / 18, color: a.ink)),
             const SizedBox(height: 8),
-            Text(description, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 20 / 14, color: s.mutedForeground)),
+            Text(description, textAlign: TextAlign.center, style: TextStyle(fontSize: 14, height: 20 / 14, color: a.inkSoft)),
             const SizedBox(height: 16),
             ...body,
             const SizedBox(height: 16),

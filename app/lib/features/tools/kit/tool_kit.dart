@@ -15,9 +15,6 @@ import '../../../design/design.dart';
 import '../../../shell/nav/shell_controller.dart' show scrollMemoryProvider;
 import '../../settings/ui/settings_ui.dart' show AIconBtn, ARingSpinner, cssUpper;
 
-/// CSS `box-shadow` blur → Flutter `blurRadius` (sigma = blur / 2).
-double _cssBlur(double blur) => (blur / 2 - 0.5) / 0.57735;
-
 // ── ToolPage ──
 
 /// `<ToolPage noShell>`: `.a-scope` page on `--a-bg` with `pb-24` (96px) and, unless [noShell], the `.a-shell`
@@ -124,27 +121,25 @@ class ToolSectionsBar extends StatelessWidget {
     final tabs = ctx.sections != null && ctx.sections!.length > 1 ? ctx.sections! : null;
     if (tabs == null && ctx.intro == null && ctx.link == null) return const SizedBox.shrink();
     final hasIntro = (ctx.intro != null && ctx.intro!.isNotEmpty) || ctx.link != null;
-    // `.a-tool-sections { display: flex; flex-direction: column; gap: 8px; margin: -4px 0 12px }`
-    return Transform.translate(
-      offset: const Offset(0, -4),
-      child: Padding(
-        padding: const EdgeInsets.only(bottom: 8),
-        child: Column(
-          crossAxisAlignment: CrossAxisAlignment.stretch,
-          mainAxisSize: MainAxisSize.min,
-          children: [
-            if (tabs != null) _ToolTabs(tabs: tabs, active: ctx.active, onSelect: ctx.onSelect),
-            if (tabs != null && hasIntro) const SizedBox(height: 8),
-            if (hasIntro) _ToolIntro(intro: ctx.intro, link: ctx.link),
-          ],
-        ),
+    // v4 (as [V4SectionsBar]): the 52px segmented tab track, then the translucent intro row (gap 10), 16 below.
+    return Padding(
+      padding: const EdgeInsets.only(bottom: 16),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          if (tabs != null) _ToolTabs(tabs: tabs, active: ctx.active, onSelect: ctx.onSelect),
+          if (tabs != null && hasIntro) const SizedBox(height: 10),
+          if (hasIntro) _ToolIntro(intro: ctx.intro, link: ctx.link),
+        ],
       ),
     );
   }
 }
 
-/// `.a-tool-tabs` (role tablist): `--a-line` track, padding 4, gap 4, radius 999, horizontal scroll; each
-/// `.a-tool-tab` is `flex: 1 0 auto` (content width, the free space shared equally), min-height 36, padding 0 14.
+/// v4 section tabs (role tablist): `height 52; padding 4; radius 26; rgba(255,255,255,.7)`, gap 4, horizontal scroll;
+/// each tab is `flex: 1 0 auto` (content width, the free space shared equally), 44 high, padding 0 14; the active tab
+/// is white with #C4262E text, the others #6B5A56, 14px w600.
 class _ToolTabs extends StatelessWidget {
   const _ToolTabs({required this.tabs, required this.active, required this.onSelect});
   final List<ToolSection> tabs;
@@ -156,8 +151,7 @@ class _ToolTabs extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
-    final style = context.aText.aToolTab;
+    final style = AV4.text(14, weight: FontWeight.w600, height: 1.2);
     final scaler = MediaQuery.textScalerOf(context);
     final dir = Directionality.of(context);
     double contentWidth(ToolSection t) {
@@ -169,7 +163,7 @@ class _ToolTabs extends StatelessWidget {
 
     return Container(
       padding: const EdgeInsets.all(4),
-      decoration: BoxDecoration(color: a.line, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(26)),
       child: LayoutBuilder(builder: (context, c) {
         final widths = tabs.map(contentWidth).toList();
         final used = widths.fold<double>(0, (s, w) => s + w) + _gap * (tabs.length - 1);
@@ -191,7 +185,7 @@ class _ToolTabs extends StatelessWidget {
   Widget _tab(BuildContext context, ToolSection t, TextStyle style) {
     final a = context.a;
     final on = active == t.id;
-    final color = on ? a.ink : a.inkSoft;
+    final color = on ? a.coralText : AV4.soft2(context);
     return Semantics(
       selected: on,
       button: true,
@@ -202,14 +196,12 @@ class _ToolTabs extends StatelessWidget {
         onTap: onSelect == null ? null : () => onSelect!(t.id),
         child: Container(
           key: ValueKey('tool-tab-${t.id}'),
-          constraints: const BoxConstraints(minHeight: 36),
+          constraints: const BoxConstraints(minHeight: 44),
           padding: const EdgeInsets.symmetric(horizontal: _pad),
           alignment: Alignment.center,
           decoration: BoxDecoration(
             color: on ? a.surface : null,
-            borderRadius: BorderRadius.circular(999),
-            // `.a-tool-tab.on { box-shadow: 0 1px 6px rgba(0,0,0,.08) }`
-            boxShadow: on ? [BoxShadow(color: const Color(0x14000000), offset: const Offset(0, 1), blurRadius: _cssBlur(6))] : null,
+            borderRadius: BorderRadius.circular(22),
           ),
           child: Row(
             mainAxisSize: MainAxisSize.min,
@@ -218,7 +210,7 @@ class _ToolTabs extends StatelessWidget {
               if (t.locked)
                 Padding(
                   padding: const EdgeInsetsDirectional.only(start: 4),
-                  child: Opacity(opacity: 0.7, child: AIcon(AIcons.lock, size: 10, strokeWidth: 2.6, color: color)),
+                  child: AIcon(AIcons.lock, size: 11, strokeWidth: 2.4, color: color),
                 ),
             ],
           ),
@@ -228,8 +220,8 @@ class _ToolTabs extends StatelessWidget {
   }
 }
 
-/// `.a-tool-intro`: surface row (padding 8 12, radius 14, 12px / 1.35 `--a-ink-soft`), a two-line intro and the
-/// coral companion link with a chevron.
+/// v4 intro row: translucent white (`rgba(255,255,255,.75)`), radius 20, min-height 44, padding 6 6 6 14, 12px
+/// #6B5A56 two-line intro and the 12px w600 #C4262E companion link with a chevron.
 class _ToolIntro extends StatelessWidget {
   const _ToolIntro({required this.intro, required this.link});
   final String? intro;
@@ -238,11 +230,15 @@ class _ToolIntro extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final text = TextStyle(fontSize: 12, height: 1.35, color: a.inkSoft, leadingDistribution: TextLeadingDistribution.even);
+    final text = TextStyle(fontSize: 12, height: 1.4, color: AV4.soft2(context), leadingDistribution: TextLeadingDistribution.even);
     final hasIntro = intro != null && intro!.isNotEmpty;
     return Container(
-      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 8),
-      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(14)),
+      constraints: const BoxConstraints(minHeight: 44),
+      padding: const EdgeInsetsDirectional.fromSTEB(14, 6, 6, 6),
+      decoration: BoxDecoration(
+        color: AV4.dark(context) ? a.surfaceSoft : const Color(0xBFFFFFFF),
+        borderRadius: BorderRadius.circular(20),
+      ),
       child: Row(
         mainAxisAlignment: MainAxisAlignment.spaceBetween,
         children: [
@@ -254,11 +250,12 @@ class _ToolIntro extends StatelessWidget {
               child: GestureDetector(
                 behavior: HitTestBehavior.opaque,
                 onTap: link!.onOpen,
-                child: Padding(
-                  padding: const EdgeInsets.symmetric(vertical: 6),
+                child: Container(
+                  constraints: const BoxConstraints(minHeight: 32),
+                  padding: const EdgeInsets.symmetric(horizontal: 8),
+                  alignment: Alignment.center,
                   child: Row(mainAxisSize: MainAxisSize.min, children: [
-                    // `color: var(--a-coral-text, #E0484E)`: the variable is always defined.
-                    Text(link!.label, maxLines: 1, softWrap: false, style: text.copyWith(fontWeight: FontWeight.w700, color: a.coralText, height: 1.5)),
+                    Text(link!.label, maxLines: 1, softWrap: false, style: text.copyWith(fontWeight: FontWeight.w600, color: a.coralText, height: 1.3)),
                     const SizedBox(width: 2),
                     AIcon(AIcons.chevronRight, size: 13, strokeWidth: 2.6, color: a.coralText, mirrorInRtl: true),
                   ]),
@@ -349,9 +346,9 @@ class ToolEmpty extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final a = context.a;
-    final x = context.aText;
+    // v4: white card (radius 28), the emoji / icon in a 64px coral-tint tile, title 16 w600, sub 13 soft.
     return ACard(
-      padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 34),
+      padding: const EdgeInsets.symmetric(horizontal: 20, vertical: 32),
       child: Column(
         mainAxisSize: MainAxisSize.min,
         children: [
@@ -360,17 +357,20 @@ class ToolEmpty extends StatelessWidget {
             height: 64,
             margin: const EdgeInsets.only(bottom: 16),
             alignment: Alignment.center,
-            decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle),
-            child: DefaultTextStyle.merge(style: const TextStyle(fontSize: 28, height: 1.5), child: icon),
+            decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(22)),
+            child: DefaultTextStyle.merge(
+              style: const TextStyle(fontSize: 28, height: 1.5),
+              child: IconTheme.merge(data: IconThemeData(color: a.coralText), child: icon),
+            ),
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 4),
-            child: Text(title, textAlign: TextAlign.center, style: x.aListTitle),
+            child: Text(title, textAlign: TextAlign.center, style: AV4.text(16, weight: FontWeight.w600, color: a.ink, height: 1.35)),
           ),
           if (text != null)
             Padding(
               padding: EdgeInsets.only(bottom: action != null ? 16 : 0),
-              child: Text(text!, textAlign: TextAlign.center, style: x.aListSub),
+              child: Text(text!, textAlign: TextAlign.center, style: AV4.text(13, color: a.inkSoft, height: 1.5)),
             ),
           ?action,
         ],
@@ -379,8 +379,8 @@ class ToolEmpty extends StatelessWidget {
   }
 }
 
-/// `<ToolLoading />`: full-screen (`min-h-screen`) `--a-bg` with the 32px peach spinner (3px `--a-peach-2` ring,
-/// top transparent).
+/// `<ToolLoading />`: full-screen (`min-h-screen`) with the 32px coral spinner (3px ring, top transparent). v4: no
+/// solid page colour, the shell's gradient shows through.
 class ToolLoading extends StatelessWidget {
   const ToolLoading({super.key});
 
@@ -388,10 +388,9 @@ class ToolLoading extends StatelessWidget {
   Widget build(BuildContext context) {
     return AScope(
       child: Container(
-        color: context.a.bg,
         constraints: BoxConstraints(minHeight: MediaQuery.sizeOf(context).height),
         alignment: Alignment.center,
-        child: ARingSpinner(size: 32, width: 3, color: context.a.peach2),
+        child: ARingSpinner(size: 32, width: 3, color: context.a.coral),
       ),
     );
   }

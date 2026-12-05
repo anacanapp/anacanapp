@@ -17,26 +17,29 @@ class CxPage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return AScope(
-      child: ColoredBox(
-        color: context.a.bg,
-        child: Stack(children: [
-          const Positioned(top: 0, left: 0, right: 0, child: ASky(clouds: 2)),
-          Positioned.fill(
-            child: SingleChildScrollView(
-              child: Center(
-                child: ConstrainedBox(
-                  constraints: const BoxConstraints(maxWidth: 448),
-                  child: Padding(
-                    padding: const EdgeInsets.fromLTRB(18, 0, 18, 110),
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
-                  ),
-                ),
-              ),
-            ),
+    final dark = AV4.dark(context);
+    final scroll = SingleChildScrollView(
+      child: Center(
+        child: ConstrainedBox(
+          constraints: const BoxConstraints(maxWidth: 448),
+          child: Padding(
+            padding: const EdgeInsets.fromLTRB(20, 0, 20, 110),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: children),
           ),
-        ]),
+        ),
       ),
+    );
+    // v4: the viewport-fixed peach gradient in light; the dark page keeps its colour and sky.
+    return AScope(
+      child: dark
+          ? ColoredBox(
+              color: context.a.bg,
+              child: Stack(children: [
+                const Positioned(top: 0, left: 0, right: 0, child: ASky(clouds: 2)),
+                Positioned.fill(child: scroll),
+              ]),
+            )
+          : V4PageBackground(child: scroll),
     );
   }
 }
@@ -62,7 +65,7 @@ class CxHead extends StatelessWidget {
 }
 
 /// `.cx-title` (21/800, -0.02em, line-height 1.2).
-TextStyle cxTitle(BuildContext context, [double size = 21]) => px(size, weight: FontWeight.w800, color: context.a.ink, ls: -0.02, height: 1.2);
+TextStyle cxTitle(BuildContext context, [double size = 21]) => px(size, weight: FontWeight.w600, color: context.a.ink, ls: -0.01, height: 1.25);
 
 /// `.cx-sub`.
 TextStyle cxSub(BuildContext context, [double size = 13]) => px(size, color: context.a.inkSoft, height: 1.45);
@@ -73,7 +76,7 @@ class CxEyebrow extends StatelessWidget {
   final String text;
   final Color? color;
   @override
-  Widget build(BuildContext context) => Text(cssUpper(text), style: px(11, weight: FontWeight.w800, color: color ?? context.a.inkSoft, ls: 0.07));
+  Widget build(BuildContext context) => Text(cssUpper(text), style: px(11, weight: FontWeight.w600, color: color ?? context.a.inkSoft, ls: 0.06));
 }
 
 /// `.cx-section` (margin 22 4 8; 12/800 upper-case).
@@ -82,8 +85,8 @@ class CxSection extends StatelessWidget {
   final String text;
   @override
   Widget build(BuildContext context) => Padding(
-        padding: const EdgeInsets.fromLTRB(4, 22, 4, 8),
-        child: Text(cssUpper(text), style: px(12, weight: FontWeight.w800, color: context.a.inkSoft, ls: 0.05)),
+        padding: const EdgeInsets.fromLTRB(4, 22, 4, 10),
+        child: Text(cssUpper(text), style: px(12, weight: FontWeight.w600, color: context.a.onBgSoft, ls: 0.06)),
       );
 }
 
@@ -94,7 +97,7 @@ class CxField extends StatelessWidget {
   final double bottom;
   @override
   Widget build(BuildContext context) =>
-      Padding(padding: EdgeInsets.only(bottom: bottom), child: Text(text, style: px(12.5, weight: FontWeight.w700, color: context.a.inkSoft)));
+      Padding(padding: EdgeInsets.only(bottom: bottom), child: Text(text, style: px(14, weight: FontWeight.w500, color: context.a.ink)));
 }
 
 /// `.cx-disc` (margin 16 8 0, centred 11.5 `--a-ink-faint`).
@@ -111,14 +114,14 @@ class CxDisc extends StatelessWidget {
 
 /// `.cx-card` (+ `.cx-gap` margin-top 12 when [gap]).
 class CxCard extends StatelessWidget {
-  const CxCard({super.key, required this.child, this.gap = false, this.padding = const EdgeInsets.all(16), this.color, this.gradient, this.border = true, this.clip = false, this.onTap, this.tapScale});
+  const CxCard({super.key, required this.child, this.gap = false, this.padding = const EdgeInsets.all(18), this.color, this.gradient, this.border = true, this.clip = false, this.onTap, this.tapScale});
   final Widget child;
   final bool gap;
   final EdgeInsetsGeometry padding;
   final Color? color;
   final Gradient? gradient;
 
-  /// `border: 0` overrides drop the 1px line.
+  /// Kept for source compatibility; the v4 card has no border.
   final bool border;
   final bool clip;
   final VoidCallback? onTap;
@@ -134,7 +137,7 @@ class CxCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: gradient == null ? (color ?? a.surface) : null,
         gradient: gradient,
-        border: border ? Border.all(color: a.line) : null,
+        // v4 card: radius 28, card shadow, no border.
         borderRadius: BorderRadius.circular(a.radiusLg),
         boxShadow: a.cardShadow,
       ),
@@ -154,7 +157,7 @@ class CxCard extends StatelessWidget {
 
 /// `.cx-icon` (42, radius 14, emoji 20).
 class CxIcon extends StatelessWidget {
-  const CxIcon({super.key, this.emoji, this.icon, required this.color, this.size = 42, this.fontSize = 20, this.radius = 14});
+  const CxIcon({super.key, this.emoji, this.icon, required this.color, this.size = 44, this.fontSize = 20, this.radius = 14});
   final String? emoji;
   final Widget? icon;
   final Color color;
@@ -189,7 +192,7 @@ class CxPill extends StatelessWidget {
       child: Row(mainAxisSize: MainAxisSize.min, children: [
         if (dot) ...[Container(width: 8, height: 8, decoration: BoxDecoration(color: fg, shape: BoxShape.circle)), const SizedBox(width: 6)],
         if (leading != null) ...[IconTheme.merge(data: IconThemeData(color: fg, size: 12), child: leading!), const SizedBox(width: 6)],
-        Text(label, maxLines: 1, style: px(12, weight: FontWeight.w800, color: fg, height: 1.2)),
+        Text(label, maxLines: 1, style: px(12, weight: FontWeight.w600, color: fg, height: 1.2)),
       ]),
     );
   }
@@ -212,15 +215,16 @@ class CxChip extends StatelessWidget {
         onTap: onTap,
         child: AnimatedContainer(
           duration: const Duration(milliseconds: 150),
-          constraints: const BoxConstraints(minHeight: 38),
-          padding: const EdgeInsets.symmetric(horizontal: 14),
+          // v4 chip: 44 high, white with a 1px line / #D93A40 + white when pressed, 13.5px w600.
+          constraints: const BoxConstraints(minHeight: 44),
+          padding: const EdgeInsets.symmetric(horizontal: 16),
           alignment: Alignment.center,
           decoration: BoxDecoration(
-            color: pressed ? a.peach1 : a.surface,
+            color: pressed ? a.coral : a.surface,
             borderRadius: BorderRadius.circular(999),
-            border: Border.all(color: pressed ? a.peach2 : a.lineStrong, width: 1.5),
+            border: Border.all(color: pressed ? a.coral : a.lineStrong),
           ),
-          child: Text(label, style: px(13.5, weight: FontWeight.w700, color: pressed ? a.accentInk : a.ink, height: 1.2)),
+          child: Text(label, style: px(13.5, weight: FontWeight.w600, color: pressed ? a.onCoral : AV4.neutralInk(context), height: 1.2)),
         ),
       ),
     );
@@ -247,8 +251,9 @@ class CxSeg extends StatelessWidget {
       label: semanticLabel,
       container: semanticLabel != null,
       child: Container(
+        // v4 segmented: padding 4, radius 26, translucent white track; active white with #C4262E.
         padding: const EdgeInsets.all(4),
-        decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(16)),
+        decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(26)),
         child: Row(children: [
           for (var i = 0; i < items.length; i++) ...[
             if (i > 0) const SizedBox(width: 4),
@@ -260,21 +265,20 @@ class CxSeg extends StatelessWidget {
                   behavior: HitTestBehavior.opaque,
                   onTap: items[i].onTap,
                   child: Container(
-                    constraints: const BoxConstraints(minHeight: 38),
+                    constraints: const BoxConstraints(minHeight: 44),
                     padding: const EdgeInsets.symmetric(horizontal: 4),
                     alignment: Alignment.center,
                     decoration: BoxDecoration(
                       color: items[i].pressed ? a.surface : null,
-                      borderRadius: BorderRadius.circular(12),
-                      // 0 2px 8px rgba(0,0,0,.08)
-                      boxShadow: items[i].pressed ? const [BoxShadow(color: Color(0x14000000), offset: Offset(0, 2), blurRadius: 8)] : null,
+                      borderRadius: BorderRadius.circular(22),
+                      boxShadow: items[i].pressed ? a.cardShadow : null,
                     ),
                     child: Text(
                       items[i].label,
                       maxLines: 1,
                       overflow: TextOverflow.ellipsis,
                       textAlign: TextAlign.center,
-                      style: px(13, weight: FontWeight.w700, color: items[i].color ?? (items[i].pressed ? a.ink : a.inkSoft), height: 1.2),
+                      style: px(14, weight: FontWeight.w600, color: items[i].color ?? (items[i].pressed ? a.coralText : AV4.soft2(context)), height: 1.2),
                     ),
                   ),
                 ),
@@ -339,13 +343,13 @@ class CxTile extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 10),
           decoration: BoxDecoration(
             color: background,
-            borderRadius: BorderRadius.circular(20),
-            border: pressed ? Border.all(color: a.peach2, width: 2.5) : null,
+            borderRadius: BorderRadius.circular(22),
+            border: pressed ? Border.all(color: a.coral, width: 2) : null,
           ),
           child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
             Text(emoji, style: TextStyle(fontSize: emojiSize, height: 1)),
             const SizedBox(height: 6),
-            Text(label, textAlign: TextAlign.center, style: px(fontSize, weight: FontWeight.w700, color: a.ink, height: 1.25)),
+            Text(label, textAlign: TextAlign.center, style: px(fontSize, weight: FontWeight.w600, color: a.ink, height: 1.25)),
           ]),
         ),
       ),
@@ -366,13 +370,12 @@ class CxAlert extends StatelessWidget {
       padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
       decoration: BoxDecoration(
         gradient: a.alertBg,
-        borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const Color(0x38C92A2A)), // rgba(201, 42, 42, .22)
+        borderRadius: BorderRadius.circular(24),
       ),
       child: DefaultTextStyle.merge(
         style: px(13, color: a.alertInk, height: 1.45),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          if (title != null) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title!, style: px(14.5, weight: FontWeight.w700, color: a.alertInk, height: 1.45))),
+          if (title != null) Padding(padding: const EdgeInsets.only(bottom: 4), child: Text(title!, style: px(14.5, weight: FontWeight.w600, color: a.alertInk, height: 1.45))),
           ...children,
         ]),
       ),
@@ -389,8 +392,8 @@ class CxWarn extends StatelessWidget {
     final a = context.a;
     return Container(
       width: double.infinity,
-      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
-      decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(18)),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(22)),
       child: DefaultTextStyle.merge(style: px(12.5, color: a.warnInk, height: 1.45), child: child),
     );
   }
@@ -410,13 +413,13 @@ class CxCallButton extends StatelessWidget {
             behavior: HitTestBehavior.opaque,
             onTap: onTap,
             child: Container(
-              constraints: const BoxConstraints(minHeight: 50),
+              constraints: const BoxConstraints(minHeight: 52),
               alignment: Alignment.center,
               decoration: BoxDecoration(color: const Color(0xFFE03131), borderRadius: BorderRadius.circular(999)), // care.css .cx-call
               child: Row(mainAxisSize: MainAxisSize.min, children: [
                 const AIcon(AIcons.phone, size: 17, color: Color(0xFFFFFFFF)),
                 const SizedBox(width: 8),
-                Flexible(child: Text(label, style: px(15.5, weight: FontWeight.w800, color: const Color(0xFFFFFFFF), height: 1.2))),
+                Flexible(child: Text(label, style: px(15, weight: FontWeight.w600, color: const Color(0xFFFFFFFF), height: 1.2))),
               ]),
             ),
           ),
@@ -457,8 +460,8 @@ class CxLi extends StatelessWidget {
         if (leading != null) ...[leading!, const SizedBox(width: 12)],
         Expanded(
           child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Text(title, style: px(14, weight: FontWeight.w700, color: titleColor ?? a.ink, height: 1.35)),
-            for (final s in subs) Padding(padding: const EdgeInsets.only(top: 1), child: Text(s, style: px(12, color: a.inkSoft, height: 1.35))),
+            Text(title, style: px(14.5, weight: FontWeight.w600, color: titleColor ?? a.ink, height: 1.35)),
+            for (final s in subs) Padding(padding: const EdgeInsets.only(top: 1), child: Text(s, style: px(12.5, color: a.inkSoft, height: 1.35))),
           ]),
         ),
         if (trailing != null) ...[const SizedBox(width: 12), trailing!],
@@ -487,7 +490,7 @@ class CxLink extends StatelessWidget {
           padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
           decoration: BoxDecoration(color: a.surface, border: topBorder ? Border(top: BorderSide(color: a.line)) : null),
           child: DefaultTextStyle.merge(
-            style: px(14, weight: FontWeight.w700, color: a.ink),
+            style: px(14.5, weight: FontWeight.w600, color: a.ink),
             child: Row(children: [
               for (var i = 0; i < children.length; i++) ...[if (i > 0) const SizedBox(width: 12), children[i]],
             ]),
@@ -538,13 +541,14 @@ class _CxInputState extends State<CxInput> {
     return Material(
       type: MaterialType.transparency,
       child: Container(
-        constraints: const BoxConstraints(minHeight: 48),
-        padding: EdgeInsets.symmetric(horizontal: 14, vertical: widget.maxLines > 1 ? 12 : 0),
+        // v4 in-card field: soft fill, 1px line (coral on focus), pill / radius 24 for a text area.
+        constraints: const BoxConstraints(minHeight: 52),
+        padding: EdgeInsets.symmetric(horizontal: 18, vertical: widget.maxLines > 1 ? 14 : 0),
         alignment: widget.maxLines > 1 ? AlignmentDirectional.topStart : AlignmentDirectional.centerStart,
         decoration: BoxDecoration(
-          color: a.surface,
-          borderRadius: BorderRadius.circular(14),
-          border: Border.all(color: _focus.hasFocus ? a.peach2 : a.lineStrong, width: 2),
+          color: AV4.fieldFill(context, inCard: true),
+          borderRadius: BorderRadius.circular(widget.maxLines > 1 ? 24 : 26),
+          border: Border.all(color: _focus.hasFocus ? a.coral : a.line, width: _focus.hasFocus ? 1.5 : 1),
         ),
         child: TextField(
           controller: widget.controller,
@@ -559,12 +563,12 @@ class _CxInputState extends State<CxInput> {
             ...?widget.inputFormatters,
           ],
           style: style,
-          cursorColor: a.peach2,
+          cursorColor: a.coral,
           decoration: InputDecoration(
             isCollapsed: true,
             border: InputBorder.none,
             hintText: widget.placeholder,
-            hintStyle: style.copyWith(color: a.inkFaint),
+            hintStyle: style.copyWith(color: AV4.placeholder(context)),
             semanticCounterText: widget.semanticLabel,
           ),
         ),
@@ -589,7 +593,7 @@ class CxTabs extends StatelessWidget {
         clipBehavior: Clip.none,
         child: Row(children: [
           for (var i = 0; i < tabs.length; i++) ...[
-            if (i > 0) const SizedBox(width: 6),
+            if (i > 0) const SizedBox(width: 8),
             Semantics(
               selected: tabs[i].$1 == selected,
               button: true,
@@ -597,15 +601,16 @@ class CxTabs extends StatelessWidget {
                 behavior: HitTestBehavior.opaque,
                 onTap: () => onSelect(tabs[i].$1),
                 child: Container(
-                  constraints: const BoxConstraints(minHeight: 38),
+                  // v4 chip tab: 44 high, white / #D93A40 + white when selected, 13.5px w600.
+                  constraints: const BoxConstraints(minHeight: 44),
                   padding: const EdgeInsets.symmetric(horizontal: 16),
                   alignment: Alignment.center,
                   decoration: BoxDecoration(
-                    color: tabs[i].$1 == selected ? a.ink : a.surface,
+                    color: tabs[i].$1 == selected ? a.coral : a.surface,
                     borderRadius: BorderRadius.circular(999),
-                    boxShadow: [BoxShadow(color: a.line, spreadRadius: 1)],
                   ),
-                  child: Text(tabs[i].$2, style: px(13.5, weight: FontWeight.w800, color: tabs[i].$1 == selected ? a.surface : a.inkSoft, height: 1.2)),
+                  child: Text(tabs[i].$2,
+                      style: px(13.5, weight: FontWeight.w600, color: tabs[i].$1 == selected ? a.onCoral : AV4.neutralInk(context), height: 1.2)),
                 ),
               ),
             ),

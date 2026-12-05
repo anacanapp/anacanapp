@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../motion.dart';
 import '../theme.dart';
+import 'a_v4.dart';
 
 enum ASegmentedStyle {
   /// `.a-tabs`: inline pill row on `--a-surface-soft`, scrolls when too wide; active tab
@@ -41,7 +42,6 @@ class ASegmentedTabs<T> extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AnacanTokens.of(context).a;
-    final x = context.aText;
     final reduce = animationsDisabled(context);
 
     Widget tab(ASegmentItem<T> item) {
@@ -51,31 +51,24 @@ class ASegmentedTabs<T> extends StatelessWidget {
       late final EdgeInsets pad;
       double minH = 0;
       Duration dur;
+      // v4 segmented: the active segment is white with #C4262E text, the others transparent #6B5A56, 14px w600.
+      deco = BoxDecoration(
+        color: on ? t.surface : const Color(0x00000000),
+        borderRadius: BorderRadius.circular(22),
+      );
+      ts = AV4.text(14, weight: FontWeight.w600, color: on ? t.coralText : AV4.soft2(context), height: 1.2);
       switch (style) {
         case ASegmentedStyle.aTabs:
-          deco = BoxDecoration(color: on ? t.peach1 : const Color(0x00000000), borderRadius: BorderRadius.circular(999));
-          ts = x.aTab.copyWith(color: on ? t.accentInk : t.inkSoft);
-          pad = const EdgeInsets.symmetric(horizontal: 13, vertical: 6);
+          pad = const EdgeInsets.symmetric(horizontal: 16);
+          minH = 44;
           dur = const Duration(milliseconds: 150);
         case ASegmentedStyle.a3Seg:
-          deco = BoxDecoration(
-            color: on ? t.surface : const Color(0x00000000),
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: on ? t.cardShadow : const <BoxShadow>[],
-          );
-          ts = x.a3Seg.copyWith(color: on ? t.ink : t.inkSoft, fontWeight: on ? FontWeight.w600 : FontWeight.w500);
           pad = const EdgeInsets.symmetric(horizontal: 8);
-          minH = 34;
+          minH = 44;
           dur = ADurations.press;
         case ASegmentedStyle.toolTabs:
-          deco = BoxDecoration(
-            color: on ? t.surface : const Color(0x00000000),
-            borderRadius: BorderRadius.circular(999),
-            boxShadow: on ? const <BoxShadow>[BoxShadow(color: Color(0x14000000), offset: Offset(0, 1), blurRadius: 4.33)] : const <BoxShadow>[],
-          );
-          ts = x.aToolTab.copyWith(color: on ? t.ink : t.inkSoft);
           pad = const EdgeInsets.symmetric(horizontal: 14);
-          minH = 36;
+          minH = 44;
           dur = Duration.zero;
       }
       if (reduce) dur = Duration.zero;
@@ -105,26 +98,28 @@ class ASegmentedTabs<T> extends StatelessWidget {
     }
 
     final tabs = items.map(tab).toList();
+    // v4 track: `height 52; padding 4; border-radius 26; background rgba(255,255,255,.7)`.
+    final track = BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(26));
     switch (style) {
       case ASegmentedStyle.a3Seg:
         return Container(
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(999)),
-          child: Row(children: _gap(tabs.map((w) => Expanded(child: w)).toList(), 2)),
+          padding: const EdgeInsets.all(4),
+          decoration: track,
+          child: Row(children: _gap(tabs.map((w) => Expanded(child: w)).toList(), 4)),
         );
       case ASegmentedStyle.aTabs:
         return Container(
-          padding: const EdgeInsets.all(3),
-          decoration: BoxDecoration(color: t.surfaceSoft, borderRadius: BorderRadius.circular(999)),
+          padding: const EdgeInsets.all(4),
+          decoration: track,
           child: SingleChildScrollView(
             scrollDirection: Axis.horizontal,
-            child: Row(mainAxisSize: MainAxisSize.min, children: _gap(tabs, 2)),
+            child: Row(mainAxisSize: MainAxisSize.min, children: _gap(tabs, 4)),
           ),
         );
       case ASegmentedStyle.toolTabs:
         return Container(
           padding: const EdgeInsets.all(4),
-          decoration: BoxDecoration(color: t.line, borderRadius: BorderRadius.circular(999)),
+          decoration: track,
           child: LayoutBuilder(
             builder: (context, c) => SingleChildScrollView(
               scrollDirection: Axis.horizontal,

@@ -149,9 +149,10 @@ class ATagOn extends StatelessWidget {
   Widget build(BuildContext context) {
     final a = context.a;
     return Container(
+      // v4 status pill: coral tint + #C4262E.
       padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 4),
-      decoration: BoxDecoration(color: a.tagOnBg, borderRadius: BorderRadius.circular(999), border: Border.all(color: a.peach2)),
-      child: Text(text, style: px(10, weight: FontWeight.w600, color: a.accentInk)),
+      decoration: BoxDecoration(color: a.coralSoft, borderRadius: BorderRadius.circular(999)),
+      child: Text(text, style: px(10.5, weight: FontWeight.w600, color: a.coralText)),
     );
   }
 }
@@ -167,8 +168,9 @@ class ShadSwitch extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final t = context.tokens;
-    final on = checkedColor ?? t.shadcn.primary;
+    final a = context.a;
+    // v4: track #D93A40 on / #E9DCDD off, white thumb.
+    final on = checkedColor ?? a.coral;
     final enabled = !disabled && onChanged != null;
     Widget body = AnimatedContainer(
       duration: const Duration(milliseconds: 150),
@@ -176,7 +178,7 @@ class ShadSwitch extends StatelessWidget {
       width: 44,
       height: 24,
       padding: const EdgeInsets.all(2),
-      decoration: BoxDecoration(color: checked ? on : t.shadcn.input, borderRadius: BorderRadius.circular(999)),
+      decoration: BoxDecoration(color: checked ? on : AV4.switchOff(context), borderRadius: BorderRadius.circular(999)),
       child: AnimatedAlign(
         duration: const Duration(milliseconds: 150),
         curve: ACurves.tailwind,
@@ -185,9 +187,9 @@ class ShadSwitch extends StatelessWidget {
           width: 20,
           height: 20,
           decoration: BoxDecoration(
-            color: t.shadcn.background,
+            color: const Color(0xFFFFFFFF),
             shape: BoxShape.circle,
-            boxShadow: AToastShadows.tailwindLg, // shadow-lg
+            boxShadow: <BoxShadow>[v4Shadow(1, 4, const Color(0x2E2A1A1F))],
           ),
         ),
       ),
@@ -204,9 +206,11 @@ class ShadSwitch extends StatelessWidget {
 
 enum ShadButtonVariant { primary, destructive, outline, secondary, ghost }
 
-/// shadcn `<Button>` (h-10 px-4, text-sm 500, rounded-md unless [pill]).
+/// shadcn `<Button>` in the v4 look: always a pill (44 high by default), 14px w600 (15px from 48 up); primary
+/// solid #D93A40, outline a white pill with #C4262E text and the card shadow, secondary #FFE7E1 / #C4262E,
+/// destructive the soft red tint. [pill] is kept for source compatibility.
 class ShadButton extends StatelessWidget {
-  const ShadButton({super.key, required this.child, this.onPressed, this.variant = ShadButtonVariant.primary, this.pill = false, this.expand = false, this.icon = false, this.height = 40, this.background, this.foreground});
+  const ShadButton({super.key, required this.child, this.onPressed, this.variant = ShadButtonVariant.primary, this.pill = false, this.expand = false, this.icon = false, this.height = 44, this.background, this.foreground});
   final Widget child;
   final VoidCallback? onPressed;
   final ShadButtonVariant variant;
@@ -221,42 +225,48 @@ class ShadButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
-    final (Color bg, Color fg, Border? border) = switch (variant) {
-      ShadButtonVariant.primary => (s.primary, s.primaryForeground, null),
-      ShadButtonVariant.destructive => (s.destructive, s.destructiveForeground, null),
-      ShadButtonVariant.outline => (s.background, s.foreground, Border.all(color: s.input)),
-      ShadButtonVariant.secondary => (s.secondary, s.secondaryForeground, null),
-      ShadButtonVariant.ghost => (const Color(0x00000000), s.foreground, null),
+    final a = context.a;
+    final (Color bg, Color fg, List<BoxShadow>? shadow) = switch (variant) {
+      ShadButtonVariant.primary => (a.coral, a.onCoral, null),
+      ShadButtonVariant.destructive => (a.pink1, a.bad, null),
+      ShadButtonVariant.outline => (a.surface, a.coralText, a.cardShadow),
+      ShadButtonVariant.secondary => (a.coralSoft, a.coralText, null),
+      ShadButtonVariant.ghost => (const Color(0x00000000), a.coralText, null),
     };
     final disabled = onPressed == null;
     Widget body = Container(
       height: height,
       width: icon ? height : null,
-      padding: icon ? null : const EdgeInsets.symmetric(horizontal: 16),
+      padding: icon ? null : const EdgeInsets.symmetric(horizontal: 18),
       alignment: Alignment.center,
-      decoration: BoxDecoration(color: background ?? bg, borderRadius: BorderRadius.circular(pill ? 999 : 6), border: border),
+      decoration: BoxDecoration(
+        color: background ?? bg,
+        borderRadius: BorderRadius.circular(height / 2),
+        boxShadow: background == null ? shadow : null,
+      ),
       child: DefaultTextStyle.merge(
-        style: Tw.sm.copyWith(fontWeight: FontWeight.w500, color: foreground ?? fg),
+        style: AV4.text(height >= 48 ? 15 : 14, weight: FontWeight.w600, color: foreground ?? fg, height: 1.25),
         child: IconTheme.merge(
           data: IconThemeData(color: foreground ?? fg, size: 16),
           child: Row(mainAxisSize: expand ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[Flexible(child: child)]),
         ),
       ),
     );
-    if (disabled) body = Opacity(opacity: 0.5, child: body);
+    if (disabled) body = Opacity(opacity: 0.45, child: body);
     return Semantics(button: true, enabled: !disabled, child: GestureDetector(behavior: HitTestBehavior.opaque, onTap: onPressed, child: body));
   }
 }
 
-/// shadcn `<Input>` (h-10, rounded-md, 1px `--input`, px-3, text-base) with inline overrides.
+/// shadcn `<Input>` in the v4 look: a pill text field (48 high by default, radius = height / 2, 24 for multi-line),
+/// padding 0 18, 15px ink, #8A7B80 placeholder. Default fill is the in-card soft fill (#F8F2F2 + 1px #F1E7E8); a
+/// caller's [background] without [borderColor] gets no border (the white page field).
 class ShadInput extends StatelessWidget {
   const ShadInput({
     super.key,
     this.controller,
     this.placeholder,
     this.onChanged,
-    this.height = 40,
+    this.height = 48,
     this.radius = 6,
     this.background,
     this.borderColor,
@@ -289,8 +299,8 @@ class ShadInput extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
-    final merged = DefaultTextStyle.of(context).style.merge(Tw.base).copyWith(color: textColor ?? s.foreground).merge(style);
+    final a = context.a;
+    final merged = DefaultTextStyle.of(context).style.merge(Tw.base).copyWith(fontSize: 15, color: textColor ?? a.ink).merge(style);
     // Single-line = `<Input>`: a class size (e.g. `text-lg`) loses to keyboard.css on phones; the multi-line
     // `<Textarea>` keeps its class size.
     final base = maxLines == 1 ? phoneInputStyle(context, merged) : merged;
@@ -306,22 +316,25 @@ class ShadInput extends StatelessWidget {
       textAlign: textAlign,
       inputFormatters: inputFormatters,
       style: base,
-      cursorColor: s.primary,
+      cursorColor: a.coral,
       decoration: InputDecoration(
         isCollapsed: true,
         border: InputBorder.none,
         hintText: placeholder,
-        hintStyle: base.copyWith(color: s.mutedForeground),
+        hintStyle: base.copyWith(color: AV4.placeholder(context)),
       ),
     );
+    final single = maxLines == 1;
+    final double r = single && height != null ? math.max(radius, height! / 2) : math.max(radius, 24);
+    final Color? line = borderColor ?? (background == null ? a.line : null);
     Widget box = Container(
-      height: maxLines == 1 ? height : null,
-      padding: EdgeInsets.symmetric(horizontal: 12, vertical: maxLines == 1 ? 0 : 8),
+      height: single ? height : null,
+      padding: EdgeInsets.symmetric(horizontal: 18, vertical: single ? 0 : 14),
       alignment: AlignmentDirectional.centerStart,
       decoration: BoxDecoration(
-        color: background ?? s.background,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: borderColor ?? s.input),
+        color: background ?? AV4.fieldFill(context, inCard: true),
+        borderRadius: BorderRadius.circular(r),
+        border: line == null ? null : Border.all(color: line),
       ),
       child: field,
     );
@@ -422,15 +435,14 @@ class ShadDialogFrame extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
+    // v4: white sheet, radius 28, no border.
     Widget body = Container(
       constraints: BoxConstraints(maxWidth: maxWidth),
       margin: EdgeInsets.symmetric(horizontal: inset),
       padding: const EdgeInsets.all(24),
       decoration: BoxDecoration(
-        color: s.background,
-        borderRadius: BorderRadius.circular(radius),
-        border: Border.all(color: s.border),
+        color: context.a.surface,
+        borderRadius: BorderRadius.circular(math.max(radius, 28)),
         boxShadow: AToastShadows.tailwindLg,
       ),
       child: VGap(gap: 16, children: children),
@@ -457,10 +469,10 @@ Future<T?> showShadDialog<T>(BuildContext context, {required WidgetBuilder build
 }
 
 /// shadcn DialogTitle / AlertDialogTitle (`text-lg font-semibold`).
-TextStyle shadTitle(BuildContext context) => Tw.lg.copyWith(fontWeight: FontWeight.w600, color: context.tokens.shadcn.foreground);
+TextStyle shadTitle(BuildContext context) => AV4.text(18, weight: FontWeight.w600, color: context.a.ink, ls: -0.01, height: 1.35);
 
 /// shadcn Description (`text-sm text-muted-foreground`).
-TextStyle shadDescription(BuildContext context) => Tw.sm.copyWith(color: context.tokens.shadcn.mutedForeground);
+TextStyle shadDescription(BuildContext context) => AV4.text(13.5, color: context.a.inkSoft, height: 1.45);
 
 /// `<DateField>`: shadcn input showing `yyyy-mm-dd` values in the platform date format, `dd/mm/yyyy` placeholder
 /// in `--a-ink-faint` when empty; opens the date picker.
@@ -482,7 +494,6 @@ class DateFieldBox extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
     final parsed = DateTime.tryParse(value);
     final shown = parsed == null ? null : '${_two(parsed.day)}.${_two(parsed.month)}.${parsed.year}';
     return GestureDetector(
@@ -495,16 +506,22 @@ class DateFieldBox extends StatelessWidget {
         final picked = await showDatePicker(context: context, initialDate: init.isAfter(last) ? last : init, firstDate: DateTime(1990), lastDate: last);
         if (picked != null) onChanged(keyOf(picked));
       },
+      // v4 date field: pill (radius height / 2), soft in-card fill, leading calendar icon, 14px value.
       child: Container(
         height: height,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
         alignment: AlignmentDirectional.centerStart,
-        decoration: BoxDecoration(
-          color: background ?? s.background,
-          borderRadius: BorderRadius.circular(radius),
-          border: Border.all(color: borderColor ?? s.input),
-        ),
-        child: Text(shown ?? placeholder, style: Tw.sm.copyWith(color: shown == null ? context.a.inkFaint : (textColor ?? s.foreground))),
+        decoration: _v4FieldDeco(context, height: height, radius: radius, background: background, borderColor: borderColor),
+        child: Row(children: <Widget>[
+          AIcon(AIcons.calendar, size: 18, color: context.a.inkSoft),
+          const SizedBox(width: 10),
+          Expanded(
+            child: Text(shown ?? placeholder,
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                style: AV4.text(14, color: shown == null ? AV4.placeholder(context) : (textColor ?? context.a.ink), height: 1.3)),
+          ),
+        ]),
       ),
     );
   }
@@ -527,7 +544,6 @@ class ShadSelect<T> extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.tokens.shadcn;
     final selected = options.where((o) => o.$1 == value).firstOrNull;
     return GestureDetector(
       key: fieldKey,
@@ -539,7 +555,7 @@ class ShadSelect<T> extends StatelessWidget {
             constraints: const BoxConstraints(maxHeight: 300, maxWidth: 360),
             margin: const EdgeInsets.symmetric(horizontal: 24),
             padding: const EdgeInsets.all(4),
-            decoration: BoxDecoration(color: s.popover, borderRadius: BorderRadius.circular(6), border: Border.all(color: s.border)),
+            decoration: BoxDecoration(color: context.a.surface, borderRadius: BorderRadius.circular(22), boxShadow: context.a.cardShadow),
             child: AScope(
               child: Material(
                 type: MaterialType.transparency,
@@ -549,10 +565,10 @@ class ShadSelect<T> extends StatelessWidget {
                       behavior: HitTestBehavior.opaque,
                       onTap: () => Navigator.of(ctx).pop(o.$1),
                       child: Padding(
-                        padding: const EdgeInsets.fromLTRB(32, 6, 8, 6),
+                        padding: const EdgeInsetsDirectional.fromSTEB(32, 10, 12, 10),
                         child: Stack(clipBehavior: Clip.none, children: <Widget>[
-                          if (o.$1 == value) const PositionedDirectional(start: -24, top: 2, child: AIcon(AIcons.check, size: 16)),
-                          DefaultTextStyle.merge(style: Tw.sm.copyWith(color: s.popoverForeground), child: o.$2),
+                          if (o.$1 == value) PositionedDirectional(start: -24, top: 2, child: AIcon(AIcons.check, size: 16, color: context.a.coralText)),
+                          DefaultTextStyle.merge(style: AV4.text(14, weight: FontWeight.w500, color: context.a.ink, height: 1.4), child: o.$2),
                         ]),
                       ),
                     ),
@@ -565,22 +581,33 @@ class ShadSelect<T> extends StatelessWidget {
       },
       child: Container(
         height: height,
-        padding: const EdgeInsets.symmetric(horizontal: 12),
-        decoration: BoxDecoration(color: background ?? s.background, borderRadius: BorderRadius.circular(radius), border: Border.all(color: borderColor ?? s.input)),
+        padding: const EdgeInsets.symmetric(horizontal: 18),
+        decoration: _v4FieldDeco(context, height: height, radius: radius, background: background, borderColor: borderColor),
         child: Row(children: <Widget>[
           Expanded(
             child: DefaultTextStyle.merge(
-              style: Tw.sm.copyWith(color: selected == null ? s.mutedForeground : (textColor ?? s.foreground)),
+              style: AV4.text(14, color: selected == null ? AV4.placeholder(context) : (textColor ?? context.a.ink), height: 1.3),
               maxLines: 1,
               overflow: TextOverflow.ellipsis,
               child: selected?.$2 ?? Text(placeholder ?? ''),
             ),
           ),
-          Opacity(opacity: 0.5, child: AIcon(AIcons.chevronDown, size: 16, color: textColor ?? s.foreground)),
+          AIcon(AIcons.chevronDown, size: 16, color: context.a.inkSoft),
         ]),
       ),
     );
   }
+}
+
+/// v4 field box: pill radius (at least height / 2), in-card soft fill + 1px line unless the caller set a
+/// [background] without a [borderColor].
+BoxDecoration _v4FieldDeco(BuildContext context, {required double height, required double radius, Color? background, Color? borderColor}) {
+  final line = borderColor ?? (background == null ? context.a.line : null);
+  return BoxDecoration(
+    color: background ?? AV4.fieldFill(context, inCard: true),
+    borderRadius: BorderRadius.circular(math.max(radius, height / 2)),
+    border: line == null ? null : Border.all(color: line),
+  );
 }
 
 /// The toast controller of the nearest [AToastHost] (sonner `toast.*` and shadcn `useToast().toast`).
@@ -593,11 +620,11 @@ class ADisclaimerBox extends StatelessWidget {
   final Widget child;
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
+    // v4 info row: `radius 24; rgba(255,255,255,.7); padding 14px 16px`, 12.5px #6B5A56.
     return Container(
-      padding: const EdgeInsets.all(16),
-      decoration: BoxDecoration(color: a.disclaimerBg, border: Border.all(color: a.disclaimerBorder), borderRadius: BorderRadius.circular(a.radiusMd)),
-      child: DefaultTextStyle.merge(style: px(12.5, color: a.disclaimerInk), textAlign: TextAlign.center, child: child),
+      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
+      decoration: BoxDecoration(color: AV4.translucent(context), borderRadius: BorderRadius.circular(24)),
+      child: DefaultTextStyle.merge(style: px(12.5, color: AV4.soft2(context)), textAlign: TextAlign.center, child: child),
     );
   }
 }
@@ -791,14 +818,19 @@ class _AInputState extends State<AInput> {
   Widget build(BuildContext context) {
     final a = context.a;
     // Every `.a-input` this widget ports is an `<input>`: keyboard.css lifts it to 16px on phones.
-    final style = phoneInputStyle(context, DefaultTextStyle.of(context).style.merge(px(13, color: a.ink)).merge(widget.style));
+    final style = phoneInputStyle(context, DefaultTextStyle.of(context).style.merge(px(15, color: a.ink)).merge(widget.style));
     return Material(
       type: MaterialType.transparency,
       child: Container(
         height: widget.height,
-        padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+        padding: const EdgeInsets.symmetric(horizontal: 18, vertical: 12),
         alignment: AlignmentDirectional.centerStart,
-        decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(12), border: Border.all(color: _focus.hasFocus ? a.peach2 : a.lineStrong)),
+        // v4 in-card text field: soft fill, 1px line (coral on focus), pill radius.
+        decoration: BoxDecoration(
+          color: AV4.fieldFill(context, inCard: true),
+          borderRadius: BorderRadius.circular(24),
+          border: Border.all(color: _focus.hasFocus ? a.coral : a.line),
+        ),
         child: TextField(
           key: widget.fieldKey,
           controller: widget.controller,
@@ -809,8 +841,8 @@ class _AInputState extends State<AInput> {
           textAlign: widget.textAlign,
           inputFormatters: widget.inputFormatters,
           style: style,
-          cursorColor: a.peach2,
-          decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: widget.placeholder, hintStyle: style.copyWith(color: a.inkFaint)),
+          cursorColor: a.coral,
+          decoration: InputDecoration(isCollapsed: true, border: InputBorder.none, hintText: widget.placeholder, hintStyle: style.copyWith(color: AV4.placeholder(context))),
         ),
       ),
     );

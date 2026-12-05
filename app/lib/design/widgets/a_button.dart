@@ -4,6 +4,7 @@ import 'package:flutter/widgets.dart';
 
 import '../motion.dart';
 import '../theme.dart';
+import 'a_v4.dart';
 
 /// Only the button looks that exist as CSS classes.
 enum AButtonVariant {
@@ -70,39 +71,25 @@ class AButton extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final t = AnacanTokens.of(context).a;
-    final x = context.aText;
     final disabled = onPressed == null;
+    // v4 (Yeni Dizayn): solid #D93A40 pills, soft #FFE7E1 / #C4262E, white ghost pill with the card shadow.
     final (Color bg, Color fg, List<BoxShadow> shadow) = switch (variant) {
       AButtonVariant.ink => (t.ink, t.surface, const <BoxShadow>[]),
-      AButtonVariant.accent => (t.coralStrong, t.onCoral, t.coralShadow),
-      AButtonVariant.ghost => (t.surface, t.ink, <BoxShadow>[BoxShadow(color: t.lineStrong, spreadRadius: 1)]),
-      AButtonVariant.soft => (t.coralSoft, t.accentInk, const <BoxShadow>[]),
-      AButtonVariant.danger => (t.peach1, t.bad, const <BoxShadow>[]),
-      AButtonVariant.cta => (t.peach2, const Color(0xFFFFFFFF), const <BoxShadow>[]),
-      AButtonVariant.pillSoft => (t.peach1, t.accentInk, const <BoxShadow>[]),
-      AButtonVariant.pillSolid => (t.peach2, const Color(0xFFFFFFFF), const <BoxShadow>[]),
+      AButtonVariant.accent => (t.coral, t.onCoral, const <BoxShadow>[]),
+      AButtonVariant.ghost => (t.surface, t.coralText, t.cardShadow),
+      AButtonVariant.soft => (t.coralSoft, t.coralText, const <BoxShadow>[]),
+      AButtonVariant.danger => (t.pink1, t.bad, const <BoxShadow>[]),
+      AButtonVariant.cta => (t.coral, t.onCoral, const <BoxShadow>[]),
+      AButtonVariant.pillSoft => (t.coralSoft, t.coralText, const <BoxShadow>[]),
+      AButtonVariant.pillSolid => (t.coral, t.onCoral, const <BoxShadow>[]),
     };
     final sm = size == AButtonSize.sm;
-    final TextStyle style;
-    final EdgeInsets padding;
-    final double gap;
-    final double minHeight;
-    if (_isA3) {
-      style = (sm ? x.a3BtnSm : x.a3Btn).copyWith(color: fg);
-      padding = EdgeInsets.symmetric(horizontal: sm ? 14 : 20);
-      gap = 8;
-      minHeight = sm ? 36 : 48;
-    } else if (variant == AButtonVariant.cta) {
-      style = x.aCtaBtn.copyWith(color: fg);
-      padding = const EdgeInsets.symmetric(horizontal: 18, vertical: 11);
-      gap = 6;
-      minHeight = 0;
-    } else {
-      style = x.aPillBtn.copyWith(color: fg);
-      padding = const EdgeInsets.symmetric(horizontal: 16, vertical: 10);
-      gap = 6;
-      minHeight = 0;
-    }
+    // Heights: 52 for a full-size (or block) button, 44 for the small / inline pills.
+    final bool big = _isA3 ? !sm : (block && !sm);
+    final double minHeight = big ? 52 : 44;
+    final TextStyle style = AV4.text(big ? 15 : (_isA3 ? 14 : 13.5), weight: FontWeight.w600, color: fg, height: 1.25);
+    final EdgeInsets padding = EdgeInsets.symmetric(horizontal: big ? 22 : 16, vertical: 8);
+    final double gap = big ? 8 : 6;
     Widget body = Container(
       constraints: BoxConstraints(minHeight: minHeight),
       padding: padding,
@@ -124,7 +111,7 @@ class AButton extends StatelessWidget {
         ),
       ),
     );
-    if (disabled && _isA3) body = Opacity(opacity: 0.45, child: body);
+    if (disabled) body = Opacity(opacity: 0.45, child: body);
     body = Semantics(button: true, enabled: !disabled, child: body);
     body = GestureDetector(behavior: HitTestBehavior.opaque, onTap: onPressed, child: body);
     if (_isA3) {
@@ -160,8 +147,8 @@ class AIconButton extends StatelessWidget {
         enabled: onPressed != null,
         onTap: onPressed,
         child: Container(
-          width: 44,
-          height: 44,
+          width: solid ? 46 : 44,
+          height: solid ? 46 : 44,
           alignment: Alignment.center,
           decoration: BoxDecoration(
             shape: BoxShape.circle,
