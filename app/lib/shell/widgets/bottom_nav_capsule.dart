@@ -118,7 +118,8 @@ class BottomNavBar extends StatelessWidget {
                   spec: spec,
                   active: activeTab == spec.tab,
                   isPartner: isPartner,
-                  badges: [messageBadgeFor(spec.tab), communityBadgeFor(spec.tab)].whereType<String>().toList(),
+                  // v4: no unread-post count on the Community icon; only unread messages show a badge.
+                  badges: [messageBadgeFor(spec.tab)].whereType<String>().toList(),
                   onTap: () => onTabChange(spec.tab),
                 ),
               ),
@@ -410,9 +411,12 @@ class _Avatar extends StatelessWidget {
 
 /// `.a-nav-badge` (scale 0 → 1 with framer's default scale spring).
 class _Badge extends StatefulWidget {
-  const _Badge({required this.text, required this.capsule});
+  const _Badge({required this.text, required this.capsule, this.v4 = false});
   final String text;
   final bool capsule;
+
+  /// v4 nav: sits on the icon's top-end corner instead of over the icon.
+  final bool v4;
 
   @override
   State<_Badge> createState() => _BadgeState();
@@ -448,11 +452,12 @@ class _BadgeState extends State<_Badge> with SingleTickerProviderStateMixin {
     final ring = capsule ? t.navCapsule.glassEdge : t.a.navBg;
     // top: 5px (capsule 7px); inset-inline-start: calc(50% + 5px) (capsule + 4px).
     return PositionedDirectional(
-      top: capsule ? 7 : 5,
+      top: widget.v4 ? 2 : (capsule ? 7 : 5),
       start: 0,
       end: 0,
       child: LayoutBuilder(builder: (context, c) {
-        final start = c.maxWidth / 2 + (capsule ? 4 : 5);
+        // v4: the 22px icon spans 50% ± 11, so + 7 puts the badge on its corner, not over the glyph.
+        final start = c.maxWidth / 2 + (widget.v4 ? 7 : (capsule ? 4 : 5));
         return Padding(
           padding: EdgeInsetsDirectional.only(start: start),
           child: Align(
@@ -515,8 +520,10 @@ class _V4NavItem extends StatelessWidget {
   Widget build(BuildContext context) {
     final label = tr(spec.labelKey, spec.labelAz);
     final color = active ? V4.primaryText : V4.soft2;
+    // Full cell width so icon, label and dot sit exactly in the middle of each equal slot.
     final item = SizedBox(
       height: 56,
+      width: double.infinity,
       child: Column(mainAxisAlignment: MainAxisAlignment.center, children: [
         V4Svg(_v4NavSvg(spec.tab, isPartner), size: 22, color: color, strokeWidth: 1.7),
         const SizedBox(height: 3),
@@ -545,7 +552,7 @@ class _V4NavItem extends StatelessWidget {
           onTap: onTap,
           child: Stack(clipBehavior: Clip.none, children: [
             item,
-            for (final b in badges) _Badge(text: b, capsule: true),
+            for (final b in badges) _Badge(text: b, capsule: true, v4: true),
           ]),
         ),
       ),
