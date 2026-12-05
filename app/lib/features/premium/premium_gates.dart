@@ -505,7 +505,7 @@ class _FullScreenLayerState extends State<_FullScreenLayer> {
     }
     return OverlayPortal(
       controller: _portal,
-      overlayChildBuilder: (_) => Positioned.fill(child: widget.child),
+      overlayChildBuilder: (_) => RealViewInsets(child: Positioned.fill(child: widget.child)),
       child: const SizedBox.shrink(),
     );
   }

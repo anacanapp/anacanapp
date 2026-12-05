@@ -5,8 +5,6 @@
 // Small building blocks shared by every game screen.
 library;
 
-import 'dart:math' as math;
-
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -19,22 +17,7 @@ import '../../tools/health_common/health_ui.dart' show LucideFilled;
 /// The game's MediaQuery with the real view insets. Games render full screen through [GamePortal], but their
 /// widgets sit inside the shell's scroll body, whose MediaQuery has the status-bar inset removed. Read insets
 /// through this (not `MediaQuery.of`) so headers clear the status bar / notch and controls the home indicator.
-MediaQueryData gameMediaQuery(BuildContext context) {
-  final media = MediaQuery.of(context);
-  final view = View.maybeOf(context);
-  if (view == null) return media;
-  final real = MediaQueryData.fromView(view);
-  EdgeInsets widest(EdgeInsets a, EdgeInsets b) => EdgeInsets.fromLTRB(
-    math.max(a.left, b.left),
-    math.max(a.top, b.top),
-    math.max(a.right, b.right),
-    math.max(a.bottom, b.bottom),
-  );
-  return media.copyWith(
-    padding: widest(media.padding, real.padding),
-    viewPadding: widest(media.viewPadding, real.viewPadding),
-  );
-}
+MediaQueryData gameMediaQuery(BuildContext context) => realViewInsetsMediaQuery(context);
 
 /// [gameMediaQuery]'s padding.
 EdgeInsets gamePadding(BuildContext context) => gameMediaQuery(context).padding;

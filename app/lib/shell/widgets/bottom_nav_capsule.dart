@@ -38,6 +38,7 @@ class BottomNavBar extends StatelessWidget {
     this.communityUnread = 0,
     this.avatarUrl,
     this.displayName,
+    this.fadeColor = V4.bg,
   });
 
   final ShellTab activeTab;
@@ -48,6 +49,9 @@ class BottomNavBar extends StatelessWidget {
   final int communityUnread;
   final String? avatarUrl;
   final String? displayName;
+
+  /// v4: the page colour the fade behind the pill blends into (the bottom of the page background).
+  final Color fadeColor;
 
   /// `data-tour="tab-<id>"` anchors for the onboarding tour.
   static final Map<String, GlobalKey> tourKeys = {};
@@ -77,15 +81,15 @@ class BottomNavBar extends StatelessWidget {
     // A fade behind the pill hides scrolled content under the nav and in the home-indicator zone, so the bar
     // reads as one tidy block. IgnorePointer keeps the faded band above the pill tappable for the content under it.
     return Stack(children: [
-      const Positioned.fill(
+      Positioned.fill(
         child: IgnorePointer(
           child: DecoratedBox(
             decoration: BoxDecoration(
               gradient: LinearGradient(
                 begin: Alignment.topCenter,
                 end: Alignment.bottomCenter,
-                colors: [Color(0x00FBF1EF), Color(0xE6FBF1EF), V4.bg],
-                stops: [0, .45, 1],
+                colors: [fadeColor.withValues(alpha: 0), fadeColor.withValues(alpha: .9), fadeColor],
+                stops: const [0, .45, 1],
               ),
             ),
           ),
@@ -552,10 +556,19 @@ class _V4NavItem extends StatelessWidget {
 /// The bottom nav wired to the shell inputs (`BottomNav` with its hooks). Hidden while a full-screen
 /// chat holds a lease (`useChatChromeHidden`).
 class BottomNavCapsule extends ConsumerWidget {
-  const BottomNavCapsule({super.key, required this.activeTab, required this.onTabChange, required this.isPartner});
+  const BottomNavCapsule({
+    super.key,
+    required this.activeTab,
+    required this.onTabChange,
+    required this.isPartner,
+    this.fadeColor = V4.bg,
+  });
   final ShellTab activeTab;
   final ValueChanged<ShellTab> onTabChange;
   final bool isPartner;
+
+  /// The page colour under the nav ([BottomNavBar.fadeColor]).
+  final Color fadeColor;
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
@@ -571,6 +584,7 @@ class BottomNavCapsule extends ConsumerWidget {
       communityUnread: ref.watch(unreadCommunityPostsCountProvider),
       avatarUrl: user.avatarUrl,
       displayName: user.displayName,
+      fadeColor: fadeColor,
     );
   }
 }

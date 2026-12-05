@@ -255,13 +255,13 @@ class _AlertReceiverHostState extends ConsumerState<AlertReceiverHost> {
   Widget build(BuildContext context) {
     return OverlayPortal(
       controller: _portal,
-      overlayChildBuilder: (context) => Consumer(builder: (context, ref, _) {
+      overlayChildBuilder: (context) => RealViewInsets(child: Consumer(builder: (context, ref, _) {
         final linked = ref.watch(authProfileProvider.select((p) => p?.linkedPartnerId));
         if (linked == null || linked.isEmpty) return const SizedBox.shrink();
         final pending = ref.watch(sosAlertProvider.select((s) => s.pendingAlert));
         if (pending == null) return const SizedBox.shrink();
         return Positioned.fill(child: AlertReceiver(isPartner: widget.isPartner(ref), onHospitalRun: () => widget.onHospitalRun(ref)));
-      }),
+      })),
       child: const SizedBox.shrink(),
     );
   }

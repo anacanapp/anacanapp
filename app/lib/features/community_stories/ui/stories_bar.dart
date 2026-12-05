@@ -445,13 +445,13 @@ class _StoriesBarState extends ConsumerState<StoriesBar> {
     return OverlayPortal(
       overlayLocation: OverlayChildLocation.rootOverlay,
       controller: _overlay,
-      overlayChildBuilder: (context) => _UploadOverlay(
+      overlayChildBuilder: (context) => RealViewInsets(child: _UploadOverlay(
         escapable: _overlayEscapable,
         onDismiss: () => setState(() {
           _overlayDismissed = true;
           _overlay.hide();
         }),
-      ),
+      )),
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
         const RestrictionNote(scope: 'story'),
         // `-mx-5 px-5`: the row bleeds to the screen edges.

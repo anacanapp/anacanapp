@@ -97,11 +97,15 @@ class _LevelUpCelebrationState extends State<LevelUpCelebration> with SingleTick
   @override
   Widget build(BuildContext context) => OverlayPortal(
         controller: _portal,
-        overlayChildBuilder: (context) => Positioned.fill(
-          child: Stack(children: [
-            if (_mounted) Positioned.fill(child: _dialog(context)),
-            Positioned.fill(child: ConfettiCannon(controller: _confetti)),
-          ]),
+        overlayChildBuilder: (_) => RealViewInsets(
+          child: Builder(
+            builder: (context) => Positioned.fill(
+              child: Stack(children: [
+                if (_mounted) Positioned.fill(child: _dialog(context)),
+                Positioned.fill(child: ConfettiCannon(controller: _confetti)),
+              ]),
+            ),
+          ),
         ),
         child: const SizedBox.shrink(),
       );

@@ -265,7 +265,13 @@ class _ShellFrameState extends ConsumerState<ShellFrame> {
             right: 0,
             bottom: 0,
             child: ref.watch(shellBottomNavWrapperProvider)(
-                BottomNavCapsule(activeTab: tab, onTabChange: controller.selectTab, isPartner: partnerRole)),
+                BottomNavCapsule(
+                  activeTab: tab,
+                  onTabChange: controller.selectTab,
+                  isPartner: partnerRole,
+                  // The fade behind the nav blends into the page: the v4 gradient ends in V4.bg, others are flat.
+                  fadeColor: redesign ? V4.bg : frameBg,
+                )),
           ),
         ],
       );

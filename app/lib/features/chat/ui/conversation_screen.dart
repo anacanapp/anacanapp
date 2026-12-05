@@ -421,7 +421,7 @@ class _ConversationState extends ConsumerState<_Conversation> {
     return FullScreenChatLease(
       child: OverlayPortal(
         controller: _portal,
-        overlayChildBuilder: (context) => _section(context),
+        overlayChildBuilder: (_) => RealViewInsets(child: Builder(builder: _section)),
         child: const SizedBox.shrink(),
       ),
     );

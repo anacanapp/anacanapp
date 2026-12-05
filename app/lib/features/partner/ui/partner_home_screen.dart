@@ -177,12 +177,12 @@ class _PartnerHomeScreenState extends ConsumerState<PartnerHomeScreen> {
   Widget build(BuildContext context) => OverlayPortal(
         controller: _tourPortal,
         // Only on the linked home (React renders the tour after the loading / not-linked returns).
-        overlayChildBuilder: (context) => Consumer(builder: (context, ref, _) {
+        overlayChildBuilder: (context) => RealViewInsets(child: Consumer(builder: (context, ref, _) {
           final d = ref.watch(partnerDataProvider);
           return _showTour && !d.loading && d.partnerProfile != null
               ? Positioned.fill(child: PartnerOnboardingTour(onClose: _closeTour))
               : const SizedBox.shrink();
-        }),
+        })),
         child: _body(context),
       );
 

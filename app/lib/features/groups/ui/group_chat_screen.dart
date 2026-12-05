@@ -160,7 +160,11 @@ class _NotMemberScreenState extends ConsumerState<_NotMemberScreen> {
 
   @override
   Widget build(BuildContext context) => FullScreenChatLease(
-        child: OverlayPortal(controller: _portal, overlayChildBuilder: _section, child: const SizedBox.shrink()),
+        child: OverlayPortal(
+          controller: _portal,
+          overlayChildBuilder: (_) => RealViewInsets(child: Builder(builder: _section)),
+          child: const SizedBox.shrink(),
+        ),
       );
 
   Widget _section(BuildContext context) {
