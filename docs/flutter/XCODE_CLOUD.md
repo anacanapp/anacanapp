@@ -41,37 +41,34 @@ Archive-i, imzalamanı və TestFlight-a yükləməni sonra Xcode Cloud özü edi
 
 ## Environment Variables
 
-Hamısı Codemagic-in `anacan_native` qrupundakı adlarla eynidir. Gizli olanlarda **Secret** işarəsini qoy. Real dəyərlər
-və haradan alındığı: `docs/CODEMAGIC.md` (anacan_native cədvəli).
+Skript açıq (gizli olmayan) dəyərləri özü doldurur: `docs/CODEMAGIC.md`-dəki URL, flaglar, Customer.io ID-ləri, iOS
+AdMob ID və canlı admission JSON. `check_env` hamısını yenə yoxlayır. Workflow-a yalnız bunları əlavə et (hamısı
+**Secret**):
 
-| Dəyişən | Secret |
+| Dəyişən | Mütləq? |
 |---|---|
-| `VITE_SUPABASE_URL` | yox |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | bəli |
 | `VITE_SOURCE_SUPABASE_PUBLISHABLE_KEY` | bəli |
-| `VITE_INITIAL_MANAGED_ADMISSION` | yox |
-| `VITE_BACKEND_BOOTSTRAP`, `VITE_AUTH_CUTOVER` | yox |
-| `VITE_AZURE_PARTNER_PAIRING`, `VITE_AZURE_GOOGLE_OAUTH_ENABLED`, `VITE_AZURE_APPLE_OAUTH_ENABLED`, `VITE_AZURE_REVENUECAT_ENABLED` | yox |
-| `VITE_ADMOB_IOS_APP_ID` | yox |
-| `VITE_CUSTOMERIO_ENABLED`, `VITE_CUSTOMERIO_ENVIRONMENT`, `VITE_CUSTOMERIO_REGION`, `VITE_CUSTOMERIO_WORKSPACE_ID`, `VITE_CUSTOMERIO_SOURCE_ID` | yox |
-| `VITE_CUSTOMERIO_CDP_WRITE_KEY` | bəli |
-| `TIKTOK_IOS_APP_ID`, `TIKTOK_IOS_TT_APP_ID`, `TIKTOK_IOS_APP_SECRET` (üçü birlikdə və ya heç biri) | bəli |
-| `FACEBOOK_APP_ID`, `FACEBOOK_CLIENT_TOKEN` | bəli |
-| `APP_VERSION` (məs. `60.0`; verilməsə 60.0) | yox |
+| `VITE_CUSTOMERIO_CDP_WRITE_KEY` | yox: verilməsə Customer.io bu build-də sönülüdür |
+| `TIKTOK_IOS_APP_ID`, `TIKTOK_IOS_TT_APP_ID`, `TIKTOK_IOS_APP_SECRET` | yox: üçü birlikdə, yoxsa TikTok sönülü |
+| `FACEBOOK_APP_ID`, `FACEBOOK_CLIENT_TOKEN` | yox: yoxsa Meta SDK sönülü |
+| `APP_VERSION` | yox: verilməsə `60.0` |
+
+Workflow-da açıq dəyərlərdən biri verilsə, skript onu dəyişmir (məs. `VITE_CUSTOMERIO_ENABLED=false`).
 
 Lazım deyil: `APP_STORE_CONNECT_*`, `CERTIFICATE_PRIVATE_KEY`. Xcode Cloud sertifikat və profilləri özü idarə edir.
 Layihədə hər üç target üçün `CODE_SIGN_STYLE = Automatic`, `DEVELOPMENT_TEAM = 8B6976J8H7` yazılıb: Runner,
 AnacanTimerWidgetExtExtension, AnacanNotificationService.
 
-`VITE_CUSTOMERIO_ENABLED=true` olanda `VITE_CUSTOMERIO_CDP_WRITE_KEY` mütləqdir, yoxsa `check_env` build-i dayandırır.
 
 ## Problemlər
 
 | Log-da | Səbəb və həll |
 |---|---|
+| `FAILED at step: ...` | Log-un sonunda hansı addımda dayandığı yazılır, ondan yuxarıdakı sətirlər səbəbi göstərir |
 | `check_env` xətası | Dəyişən əskikdir və ya dəyəri səhvdir. Ad log-da yazılır, Environment Variables-a əlavə et |
 | `check_pbxproj` xətası | Yeni Swift faylı və ya paket `project.pbxproj`-a əlavə olunmayıb. Codemagic-də iOS build-i bir dəfə işlət (`add_extensions.rb`) və ya Mac-da `ruby app/tool/ios/add_extensions.rb` et, nəticəni commit et |
-| `a resolved file is required` | Swift paket addımı alınmayıb. Skriptin "Swift packages" hissəsinin log-una bax |
+| `a resolved file is required` | Skript "Swift packages" addımına çatmayıb (daha əvvəl dayanıb) və ya o addım alınmayıb. `ci_post_clone.sh` log-unda `FAILED at step` sətrinə bax |
 | "The bundle version must be higher" | Settings → Build Number-u artır (3-cü addım) |
 | Signing / provisioning xətası | App Store Connect-də `com.atlasoon.anacan.AnacanNotificationService` App ID-nin olduğunu yoxla (Codemagic onu yaradıb) |
 
