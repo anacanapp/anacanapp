@@ -71,6 +71,13 @@ step "Xcode project structure"
 # spm_packages.json entries (Codemagic syncs them with app/tool/ios/add_extensions.rb).
 node app/tool/ios/check_pbxproj.mjs
 
+step "Allow Swift package resolution"
+# Xcode Cloud disables automatic package resolution and expects a committed Package.resolved. None is committed:
+# Flutter generates its plugin package (FlutterGeneratedPluginSwiftPackage) during the build, so the resolved file
+# can only be produced here. `flutter build ios --config-only` already runs xcodebuild, so this must come first.
+defaults write com.apple.dt.Xcode IDEPackageOnlyUseVersionsFromResolvedFile -bool NO
+defaults write com.apple.dt.Xcode IDEDisableAutomaticPackageResolution -bool NO
+
 step "Generated.xcconfig (version $APP_VERSION, build ${CI_BUILD_NUMBER:-1})"
 # Xcode Cloud sets the final CFBundleVersion to its own build number (CI_BUILD_NUMBER) when it archives.
 cd app
@@ -79,11 +86,13 @@ flutter build ios --release --config-only \
   --build-number="${CI_BUILD_NUMBER:-1}" \
   --dart-define-from-file="$DEFINES"
 
-step "Swift packages"
-# Xcode Cloud disables automatic package resolution and expects a Package.resolved; none is committed,
-# because Flutter generates its plugin package during the build. Resolve once here so the file exists.
-defaults write com.apple.dt.Xcode IDEPackageOnlyUseVersionsFromResolvedFile -bool NO
-defaults write com.apple.dt.Xcode IDEDisableAutomaticPackageResolution -bool NO
+step "Swift packages (Package.resolved for the Xcode Cloud archive)"
 xcodebuild -resolvePackageDependencies -workspace ios/Runner.xcworkspace -scheme Runner
+RESOLVED_WS=ios/Runner.xcworkspace/xcshareddata/swiftpm/Package.resolved
+RESOLVED_PROJ=ios/Runner.xcodeproj/project.xcworkspace/xcshareddata/swiftpm/Package.resolved
+if [ -f "$RESOLVED_WS" ] && [ ! -f "$RESOLVED_PROJ" ]; then mkdir -p "$(dirname "$RESOLVED_PROJ")"; cp "$RESOLVED_WS" "$RESOLVED_PROJ"; fi
+if [ -f "$RESOLVED_PROJ" ] && [ ! -f "$RESOLVED_WS" ]; then mkdir -p "$(dirname "$RESOLVED_WS")"; cp "$RESOLVED_PROJ" "$RESOLVED_WS"; fi
+[ -f "$RESOLVED_WS" ] || { echo "Package.resolved was not created at app/$RESOLVED_WS"; exit 1; }
+echo "Package.resolved: $(grep -c '"identity"' "$RESOLVED_WS") packages"
 
 step "Ready for Xcode Cloud archive"
