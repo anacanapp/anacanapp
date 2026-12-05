@@ -12,7 +12,7 @@ import '../../../core/i18n/i18n.dart';
 import '../../../design/design.dart';
 import '../../../native/purchases/subscription.dart' show subscriptionProvider;
 import '../../premium/premium_modal.dart' show showPremiumModal;
-import '../../settings/ui/settings_ui.dart' show ARingSpinner, FadeRise, ShadButton, ShadButtonVariant;
+import '../../settings/ui/settings_ui.dart' show ARingSpinner, FadeRise, ShadButton, ShadButtonVariant, cssUpper;
 import '../commerce_backend.dart';
 import '../common/commerce_ui.dart';
 import 'partner_venues.dart';
@@ -101,105 +101,87 @@ class _PartnersScreenState extends ConsumerState<PartnersScreen> {
       ),
     );
 
-    final header = Container(
-      decoration: BoxDecoration(
-        color: a.navBg,
-        border: Border(bottom: BorderSide(color: a.line)),
-      ),
-      child: Column(
-        crossAxisAlignment: CrossAxisAlignment.stretch,
-        children: [
-          Padding(
-            padding: const EdgeInsets.all(12),
-            child: Row(
+    // The shared v4 top bar; the page background shows through (no nav fill or bottom line).
+    final header = Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 12),
+          child: V4TopBar(
+            title: tr('partnersscreen_partnyor_endirimleri_e44036', 'Partnyor Endirimləri'),
+            eyebrowChild: Row(
               children: [
-                AIconButton(
-                  icon: const AIcon(AIcons.arrowLeft, size: 16, strokeWidth: 2, mirrorInRtl: true),
-                  onPressed: widget.onBack,
-                  semanticLabel: tr('common_geri', 'Geri'),
+                AIcon(AIcons.sparkles, size: 13, color: a.accentInk),
+                const SizedBox(width: 6),
+                Flexible(
+                  child: Text(
+                    cssUpper(tr('partnersscreen_spa_idman_gozellik_ve_daha_cox_24ad1f', 'Spa, idman, gözəllik və daha çox')),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                  ),
                 ),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: Column(
-                    crossAxisAlignment: CrossAxisAlignment.start,
+              ],
+            ),
+            onBack: widget.onBack,
+            backLabel: tr('common_geri', 'Geri'),
+            actions: [
+              if (!isPremium)
+                Container(
+                  padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
+                  decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(999)),
+                  child: Row(
+                    mainAxisSize: MainAxisSize.min,
                     children: [
-                      Row(
-                        children: [
-                          AIcon(AIcons.sparkles, size: 15, color: a.accentInk),
-                          const SizedBox(width: 6),
-                          Flexible(
-                            child: Text(
-                              tr('partnersscreen_partnyor_endirimleri_e44036', 'Partnyor Endirimləri'),
-                              style: TextStyle(fontSize: 15.5, fontWeight: FontWeight.w800, letterSpacing: -0.155, color: a.ink),
-                            ),
-                          ),
-                        ],
-                      ),
+                      AIcon(AIcons.crown, size: 12, color: a.yellowInk),
+                      const SizedBox(width: 4),
                       Text(
-                        tr('partnersscreen_spa_idman_gozellik_ve_daha_cox_24ad1f', 'Spa, idman, gözəllik və daha çox'),
-                        style: TextStyle(fontSize: 11, color: a.inkSoft),
+                        'Premium',
+                        style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: a.yellowInk),
                       ),
                     ],
                   ),
                 ),
-                if (!isPremium)
-                  Container(
-                    padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 4),
-                    decoration: BoxDecoration(color: a.yellow1, borderRadius: BorderRadius.circular(999)),
-                    child: Row(
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AIcon(AIcons.crown, size: 12, color: a.yellowInk),
-                        const SizedBox(width: 4),
-                        Text(
-                          'Premium',
-                          style: TextStyle(fontSize: 10, fontWeight: FontWeight.w800, color: a.yellowInk),
-                        ),
-                      ],
-                    ),
-                  ),
-              ],
-            ),
+            ],
           ),
-          Padding(
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
-            child: Container(
-              height: 40,
-              padding: const EdgeInsetsDirectional.only(start: 14, end: 16),
-              decoration: BoxDecoration(
-                color: a.surface,
-                borderRadius: BorderRadius.circular(999),
-                border: Border.all(color: a.line),
-              ),
-              child: Row(
-                children: [
-                  AIcon(AIcons.search, size: 16, color: a.inkFaint),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: EditableTextField(
-                      fieldKey: const ValueKey('partners-search'),
-                      controller: _query,
-                      placeholder: tr('partnersscreen_mekan_axtar_8b889d', 'Məkan axtar...'),
-                      style: TextStyle(fontSize: 13, color: a.ink),
-                      onChanged: (_) => setState(() {}),
-                    ),
-                  ),
-                ],
-              ),
+        ),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 8),
+          child: Container(
+            height: 40,
+            padding: const EdgeInsetsDirectional.only(start: 14, end: 16),
+            decoration: BoxDecoration(
+              color: a.surface,
+              borderRadius: BorderRadius.circular(999),
+              border: Border.all(color: a.line),
             ),
-          ),
-          SingleChildScrollView(
-            scrollDirection: Axis.horizontal,
-            padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
             child: Row(
               children: [
-                pill(tr('partnersscreen_hamisi_c73c4d', 'Hamısı'), _category == 'all', () => setState(() => _category = 'all')),
-                for (final c in categories) pill(localizeCategoryLabel(c, language), _category == c.key, () => setState(() => _category = c.key)),
+                AIcon(AIcons.search, size: 16, color: a.inkFaint),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: EditableTextField(
+                    fieldKey: const ValueKey('partners-search'),
+                    controller: _query,
+                    placeholder: tr('partnersscreen_mekan_axtar_8b889d', 'Məkan axtar...'),
+                    style: TextStyle(fontSize: 13, color: a.ink),
+                    onChanged: (_) => setState(() {}),
+                  ),
+                ),
               ],
             ),
           ),
-        ],
-      ),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(12, 0, 12, 12),
+          child: Row(
+            children: [
+              pill(tr('partnersscreen_hamisi_c73c4d', 'Hamısı'), _category == 'all', () => setState(() => _category = 'all')),
+              for (final c in categories) pill(localizeCategoryLabel(c, language), _category == c.key, () => setState(() => _category = c.key)),
+            ],
+          ),
+        ),
+      ],
     );
 
     return AScope(
@@ -423,7 +405,8 @@ class _VenueDetail extends ConsumerWidget {
     final actions = <Widget>[
       if (v.phone != null) action(AIcons.phone, tr('partnersscreen_zeng_4cba42', 'Zəng'), 'tel:${v.phone}'),
       if (v.website != null) action(AIcons.globe, tr('untranslated_veb_sayt_16w317', 'Veb sayt'), v.website!),
-      if (v.instagram != null) action(AIcons.instagram, trInline('PartnersScreen.tsx', 'Instagram'), 'https://instagram.com/${v.instagram!.replaceFirst('@', '')}'),
+      if (v.instagram != null)
+        action(AIcons.instagram, trInline('PartnersScreen.tsx', 'Instagram'), 'https://instagram.com/${v.instagram!.replaceFirst('@', '')}'),
       if (v.latitude != null && v.latitude != 0 && v.longitude != null && v.longitude != 0)
         action(
           AIcons.mapPin,

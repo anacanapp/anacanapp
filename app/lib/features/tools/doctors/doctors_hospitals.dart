@@ -9,7 +9,7 @@ import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../state/user_store.dart';
 import '../../entry/language/initial_language_screen.dart' show localizedCountryName;
-import '../../settings/ui/settings_ui.dart' show AEyebrow, AWordmark, FadeRise, px;
+import '../../settings/ui/settings_ui.dart' show FadeRise, cssUpper, px;
 import '../health_common/health_common.dart';
 import '../health_common/health_ui.dart';
 import '../kit/kit.dart';
@@ -85,26 +85,15 @@ class _DoctorsHospitalsState extends ConsumerState<DoctorsHospitals> {
     final filtered = translated.where((p) => providerMatches(p, _filter, _search.text)).toList();
     return ToolPage(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(children: [
-              ToolIconButton(
-                size: 44,
-                semanticLabel: tr('common_back', 'Geri'),
-                onTap: widget.onBack,
-                icon: const AIcon(AIcons.arrowLeft, size: 16, mirrorInRtl: true),
-              ),
-              const SizedBox(width: 10),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                  AEyebrow('${tr('doctorshospitals_klinika_3c7a2d', 'Klinika')} · ${tr('doctorshospitals_hekim_c127f7', 'Həkim')}'),
-                  AWordmark(tr('doctorshospitals_hekimler_ve_xestexanalar_b29ffa', 'Həkimlər və Xəstəxanalar'), fontSize: 16),
-                ]),
-              ),
-            ]),
+        V4TopBar(
+          title: tr('doctorshospitals_hekimler_ve_xestexanalar_b29ffa', 'Həkimlər və Xəstəxanalar'),
+          eyebrowChild: Text(
+            cssUpper('${tr('doctorshospitals_klinika_3c7a2d', 'Klinika')} · ${tr('doctorshospitals_hekim_c127f7', 'Həkim')}'),
+            maxLines: 1,
+            overflow: TextOverflow.ellipsis,
           ),
+          onBack: widget.onBack,
+          backLabel: tr('common_back', 'Geri'),
         ),
         Text(localizedCountryName(country, language), key: const ValueKey('healthcare-country'), style: AStyles.listSub(context)),
         const SizedBox(height: 2),

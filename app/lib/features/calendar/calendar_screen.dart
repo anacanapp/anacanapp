@@ -169,46 +169,27 @@ class CalendarScreenState extends ConsumerState<CalendarScreen> {
 
     Widget card(Widget child) => ACard(child: child);
 
-    final header = ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 64),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: [
-            iconBtn(AIcons.arrowLeft, widget.onBack, tr('common_geri', 'Geri'), scale: 0.9, key: const ValueKey('calendar-back')),
-            const SizedBox(width: 10),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                mainAxisSize: MainAxisSize.min,
-                children: [
-                  if (currentCycleDay != null)
-                    Padding(
-                      padding: const EdgeInsets.only(bottom: 2),
-                      child: Text(
-                        cssUppercase('${tr('calendarscreen_tsikl_gunu_51cdf3', 'Tsikl günü:')} $currentCycleDay / $cycleLength', user.language),
-                        style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: t.onBgSoft, height: 1.5),
-                      ),
-                    ),
-                  Text(
-                    tr('calendarscreen_teqvim_584bdd', 'Təqvim'),
-                    style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.16, color: t.onBg, height: 1.35),
-                  ),
-                ],
-              ),
+    final header = V4TopBar(
+      backKey: const ValueKey('calendar-back'),
+      title: tr('calendarscreen_teqvim_584bdd', 'Təqvim'),
+      eyebrowChild: currentCycleDay == null
+          ? null
+          : Text(
+              cssUppercase('${tr('calendarscreen_tsikl_gunu_51cdf3', 'Tsikl günü:')} $currentCycleDay / $cycleLength', user.language),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
             ),
-            if (selected != null) ...[
-              const SizedBox(width: 12),
-              iconBtn(
-                AIcons.plus,
-                () => open(context, defaultDate: selected),
-                tr('calendarscreen_elave_et_6e1b9b', 'Əlavə et'),
-                key: const ValueKey('calendar-add'),
-              ),
-            ],
-          ],
-        ),
-      ),
+      onBack: widget.onBack,
+      backLabel: tr('common_geri', 'Geri'),
+      actions: [
+        if (selected != null)
+          iconBtn(
+            AIcons.plus,
+            () => open(context, defaultDate: selected),
+            tr('calendarscreen_elave_et_6e1b9b', 'Əlavə et'),
+            key: const ValueKey('calendar-add'),
+          ),
+      ],
     );
 
     final grid = LayoutBuilder(

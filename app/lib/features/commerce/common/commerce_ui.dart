@@ -134,40 +134,25 @@ class A3IconButton extends StatelessWidget {
   }
 }
 
-/// `.a3-topbar`: back button, 22px page title, optional actions (min-height 60, padding 12 0 6).
+/// `.a3-topbar`, now the shared v4 top bar: back circle, 22px page title, optional actions.
 class A3TopBar extends StatelessWidget {
   const A3TopBar({super.key, required this.title, required this.onBack, this.actions = const [], this.titleKey});
   final String title;
   final VoidCallback onBack;
   final List<Widget> actions;
+
+  /// Kept on the inner top bar so finders by this key still reach the title.
   final Key? titleKey;
 
   @override
-  Widget build(BuildContext context) {
-    final a = context.a;
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 60),
-      child: Padding(
-        padding: const EdgeInsets.only(top: 12, bottom: 6),
-        child: Row(
-          children: [
-            A3IconButton(icon: AIcons.arrowLeft, onTap: onBack, label: tr('common_back', 'Geri')),
-            const SizedBox(width: 2),
-            Expanded(
-              child: Text(
-                title,
-                key: titleKey,
-                maxLines: 1,
-                overflow: TextOverflow.ellipsis,
-                style: TextStyle(fontSize: 22, fontWeight: FontWeight.w700, letterSpacing: -0.03 * 22, color: a.ink, height: 1.3),
-              ),
-            ),
-            for (final w in actions) ...[const SizedBox(width: 2), w],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => V4TopBar(
+        key: titleKey,
+        title: title,
+        titleMaxLines: 1,
+        onBack: onBack,
+        backLabel: tr('common_back', 'Geri'),
+        actions: actions,
+      );
 }
 
 /// `.a3-card` (+ `.a3-pad`: padding 16, column gap 10).

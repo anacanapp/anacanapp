@@ -13,7 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../shell/nav/shell_controller.dart' show scrollMemoryProvider;
-import '../../settings/ui/settings_ui.dart' show AEyebrow, AIconBtn, ARingSpinner, AWordmark;
+import '../../settings/ui/settings_ui.dart' show AIconBtn, ARingSpinner, cssUpper;
 
 /// CSS `box-shadow` blur → Flutter `blurRadius` (sigma = blur / 2).
 double _cssBlur(double blur) => (blur / 2 - 0.5) / 0.57735;
@@ -48,14 +48,12 @@ class _ToolPageState extends ConsumerState<ToolPage> {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
+    // v4: transparent, so the shell's viewport-fixed peach gradient shows through (as [V4ToolPage]); the shell adds
+    // the nav clearance below, so only the design's 34px tail is kept.
     return AScope(
-      child: ColoredBox(
-        color: a.bg,
-        child: Padding(
-          padding: EdgeInsets.only(left: widget.noShell ? 0 : 20, right: widget.noShell ? 0 : 20, bottom: 96),
-          child: widget.child,
-        ),
+      child: Padding(
+        padding: EdgeInsets.only(left: widget.noShell ? 0 : 20, right: widget.noShell ? 0 : 20, bottom: 34),
+        child: widget.child,
       ),
     );
   }
@@ -296,57 +294,19 @@ class ToolHeader extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final a = context.a;
-    final eyebrowWidget = eyebrowChild != null
-        ? Padding(
-            padding: const EdgeInsets.only(bottom: 2),
-            child: DefaultTextStyle.merge(
-              style: TextStyle(fontSize: 11, fontWeight: FontWeight.w700, letterSpacing: 1.1, color: a.onBgSoft, height: 1.5),
-              child: eyebrowChild!,
-            ),
-          )
-        : eyebrow != null
-            ? AEyebrow(eyebrow!)
-            : null;
+    // v4: the shared top bar (46px white back circle, 22px title), then the merged-tool section tabs.
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        ConstrainedBox(
-          constraints: const BoxConstraints(minHeight: 64),
-          child: Padding(
-            padding: const EdgeInsets.symmetric(vertical: 12),
-            child: Row(
-              children: [
-                Expanded(
-                  child: Row(children: [
-                    if (onBack != null) ...[
-                      ToolIconButton(
-                        onTap: onBack,
-                        size: 44,
-                        semanticLabel: tr('common_back', 'Geri'),
-                        icon: const AIcon(AIcons.arrowLeft, size: 16, mirrorInRtl: true),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: [?eyebrowWidget, AWordmark(title, fontSize: 16)],
-                      ),
-                    ),
-                  ]),
-                ),
-                if (actions.isNotEmpty) ...[
-                  const SizedBox(width: 12),
-                  Row(mainAxisSize: MainAxisSize.min, children: [
-                    for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), actions[i]],
-                  ]),
-                ],
-              ],
-            ),
-          ),
+        V4TopBar(
+          title: title,
+          // Locale-aware upper case (az/tr dotted İ), as `.a-eyebrow`.
+          eyebrowChild: eyebrowChild ??
+              (eyebrow != null && eyebrow!.isNotEmpty ? Text(cssUpper(eyebrow!), maxLines: 1, overflow: TextOverflow.ellipsis) : null),
+          onBack: onBack,
+          backLabel: tr('common_back', 'Geri'),
+          actions: actions,
         ),
         const ToolSectionsBar(),
       ],

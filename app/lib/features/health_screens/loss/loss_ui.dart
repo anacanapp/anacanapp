@@ -282,47 +282,18 @@ class LossPage extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final l = LossTokens.of(context);
-    final a = context.a;
     return AScope(
       child: ColoredBox(
         color: l.bg,
         child: SingleChildScrollView(
           padding: const EdgeInsets.fromLTRB(20, 0, 20, 96),
           child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 64),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Row(children: [
-                  Semantics(
-                    button: true,
-                    label: backLabel,
-                    child: PressScale(
-                      scale: 0.95,
-                      onTap: onBack,
-                      child: Container(
-                        width: 38,
-                        height: 38,
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(
-                          color: a.surface,
-                          borderRadius: BorderRadius.circular(12),
-                          border: Border.all(color: a.btnBorder),
-                          boxShadow: const [BoxShadow(color: Color(0x59D96C4A), offset: Offset(0, 6), blurRadius: 14, spreadRadius: -8)],
-                        ),
-                        child: AIcon(AIcons.arrowLeft, size: 16, color: a.ink, mirrorInRtl: true),
-                      ),
-                    ),
-                  ),
-                  const SizedBox(width: 10),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      if (eyebrow != null) Text(cssUpper(eyebrow!), style: px(11, weight: FontWeight.w700, color: l.onBgSoft, ls: 0.1)),
-                      Text(title, style: px(16, weight: FontWeight.w700, color: a.onBg, ls: -0.01, height: 1.35)),
-                    ]),
-                  ),
-                ]),
-              ),
+            V4TopBar(
+              title: title,
+              // Locale-aware upper case (az/tr dotted İ).
+              eyebrowChild: eyebrow == null ? null : Text(cssUpper(eyebrow!), maxLines: 1, overflow: TextOverflow.ellipsis),
+              onBack: onBack,
+              backLabel: backLabel,
             ),
             ...children,
           ]),

@@ -427,32 +427,25 @@ class _ProfileEditScreenState extends ConsumerState<ProfileEditScreen> {
       child: ColoredBox(
         color: a.bg,
         child: Column(children: <Widget>[
-          ClipRect(
-            child: BackdropFilter(
-              filter: ui.ImageFilter.blur(sigmaX: 9, sigmaY: 9),
-              child: Container(
-                decoration: BoxDecoration(color: a.navBg, border: Border(bottom: BorderSide(color: a.line))),
-                padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-                child: Row(children: <Widget>[
-                  AIconBtn(onTap: widget.onBack, tapScale: 0.95, semanticLabel: tr('common_geri', 'Geri'), icon: const AIcon(AIcons.arrowLeft, size: 16, mirrorInRtl: true)),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(tr('profileeditscreen_profili_redakte_et_b5368c', 'Profili Redaktə Et'),
-                        maxLines: 1, overflow: TextOverflow.ellipsis, style: px(16, weight: FontWeight.w800, color: a.ink, ls: -0.01)),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: V4TopBar(
+              title: tr('profileeditscreen_profili_redakte_et_b5368c', 'Profili Redaktə Et'),
+              titleMaxLines: 1,
+              onBack: widget.onBack,
+              backLabel: tr('common_geri', 'Geri'),
+              actions: <Widget>[
+                Opacity(
+                  opacity: _loading ? 0.5 : 1,
+                  child: AButton(
+                    key: const ValueKey<String>('edit-save'),
+                    variant: AButtonVariant.pillSolid,
+                    onPressed: _loading ? null : _save,
+                    leading: _loading ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : const AIcon(AIcons.save, size: 14),
+                    child: Text(tr('profileeditscreen_saxla', 'Saxla')),
                   ),
-                  const SizedBox(width: 12),
-                  Opacity(
-                    opacity: _loading ? 0.5 : 1,
-                    child: AButton(
-                      key: const ValueKey<String>('edit-save'),
-                      variant: AButtonVariant.pillSolid,
-                      onPressed: _loading ? null : _save,
-                      leading: _loading ? const ALoader(size: 16, color: Color(0xFFFFFFFF)) : const AIcon(AIcons.save, size: 14),
-                      child: Text(tr('profileeditscreen_saxla', 'Saxla')),
-                    ),
-                  ),
-                ]),
-              ),
+                ),
+              ],
             ),
           ),
           Expanded(

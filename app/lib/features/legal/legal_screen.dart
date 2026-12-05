@@ -102,18 +102,16 @@ class _LegalScreenState extends ConsumerState<LegalScreen> {
     };
   }
 
-  Widget _header(String title, VoidCallback onBack) {
-    final a = context.a;
-    return Container(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 16),
-      decoration: BoxDecoration(color: a.navBg, border: Border(bottom: BorderSide(color: a.line))),
-      child: Row(children: <Widget>[
-        AIconBtn(key: const ValueKey<String>('legal-back'), tapScale: 0.95, semanticLabel: tr('common_geri', 'Geri'), onTap: onBack, icon: const AIcon(AIcons.arrowLeft, size: 16, mirrorInRtl: true)),
-        const SizedBox(width: 12),
-        Expanded(child: Text(title, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(15, weight: FontWeight.w800, color: a.ink))),
-      ]),
-    );
-  }
+  Widget _header(String title, VoidCallback onBack) => Padding(
+        padding: const EdgeInsets.symmetric(horizontal: 20),
+        child: V4TopBar(
+          backKey: const ValueKey<String>('legal-back'),
+          title: title,
+          titleMaxLines: 1,
+          onBack: onBack,
+          backLabel: tr('common_geri', 'Geri'),
+        ),
+      );
 
   @override
   Widget build(BuildContext context) {

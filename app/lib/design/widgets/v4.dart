@@ -413,6 +413,100 @@ class V4ToolHeader extends StatelessWidget {
   }
 }
 
+/// The v4 top bar of every inner screen and tool (the artboards' `padding: 11px 0 16px` header inside the screen's own
+/// 20px gutter): 46px white back circle (mirrored in RTL), eyebrow 11px w600 uppercase #735F65, title 22px w600 and
+/// the right-side actions (gap 8). The legacy `ToolHeader` / `ATopbar` render through it.
+class V4TopBar extends StatelessWidget {
+  const V4TopBar({
+    super.key,
+    required this.title,
+    this.eyebrow,
+    this.eyebrowChild,
+    this.onBack,
+    this.actions = const <Widget>[],
+    this.leading,
+    this.padding = const EdgeInsets.only(top: 11, bottom: 16),
+    this.titleSize = 22,
+    this.backLabel = 'Geri',
+    this.titleMaxLines = 2,
+    this.backKey,
+  });
+  final String title;
+  final String? eyebrow;
+  final Widget? eyebrowChild;
+  final VoidCallback? onBack;
+  final List<Widget> actions;
+
+  /// Replaces the back button and the titles (custom headers).
+  final Widget? leading;
+  final EdgeInsetsGeometry padding;
+  final double titleSize;
+  final String backLabel;
+  final int titleMaxLines;
+
+  /// Optional key for the back button (tests and callers find it by key).
+  final Key? backKey;
+
+  @override
+  Widget build(BuildContext context) {
+    final rtl = Directionality.of(context) == TextDirection.rtl;
+    // Theme colours (equal to the v4 hexes in light; readable in dark).
+    final a = context.a;
+    final eyebrowStyle = V4.t(11, weight: FontWeight.w600, color: a.onBgSoft, ls: 0.06, height: 1.27);
+    final Widget? eyebrowWidget = eyebrowChild != null
+        ? DefaultTextStyle.merge(style: eyebrowStyle, child: eyebrowChild!)
+        : (eyebrow != null && eyebrow!.isNotEmpty)
+            ? Text(eyebrow!.toUpperCase(), maxLines: 1, overflow: TextOverflow.ellipsis, style: eyebrowStyle)
+            : null;
+    return Padding(
+      padding: padding,
+      child: ConstrainedBox(
+        constraints: const BoxConstraints(minHeight: 46),
+        child: Row(children: [
+          Expanded(
+            child: leading ??
+                Row(children: [
+                  if (onBack != null) ...[
+                    // Own semantics node, so the back label never merges with the title.
+                    Semantics(
+                      container: true,
+                      child: V4RoundButton(
+                        key: backKey,
+                        onTap: onBack,
+                        semanticLabel: backLabel,
+                        color: a.surface,
+                        shadow: V4.cardShadow,
+                        child: Transform.flip(flipX: rtl, child: V4Svg('<path d="M19 12H5M12 19l-7-7 7-7"/>', size: 20, color: a.ink)),
+                      ),
+                    ),
+                    const SizedBox(width: 14),
+                  ],
+                  Expanded(
+                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                      if (eyebrowWidget != null) ...[eyebrowWidget, const SizedBox(height: 2)],
+                      Semantics(
+                        header: true,
+                        child: Text(title,
+                            maxLines: titleMaxLines,
+                            overflow: TextOverflow.ellipsis,
+                            style: V4.t(titleSize, weight: FontWeight.w600, color: a.onBg, ls: -0.01, height: 1.25)),
+                      ),
+                    ]),
+                  ),
+                ]),
+          ),
+          if (actions.isNotEmpty) ...[
+            const SizedBox(width: 12),
+            Row(mainAxisSize: MainAxisSize.min, children: [
+              for (var i = 0; i < actions.length; i++) ...[if (i > 0) const SizedBox(width: 8), actions[i]],
+            ]),
+          ],
+        ]),
+      ),
+    );
+  }
+}
+
 /// Progress bar: track #F3E9EA, fill 90deg #FF8D89→#D93A40.
 class V4Progress extends StatelessWidget {
   const V4Progress({super.key, required this.value, this.height = 8, this.track = V4.track, this.fill});

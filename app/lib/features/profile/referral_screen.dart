@@ -125,18 +125,11 @@ class _ReferralScreenState extends ConsumerState<ReferralScreen> {
                 child: Padding(
                   padding: const EdgeInsets.symmetric(horizontal: 20),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      child: Row(children: <Widget>[
-                        AIconBtn(size: 44, onTap: widget.onBack, semanticLabel: tr('common_geri', 'Geri'), icon: const AIcon(AIcons.arrowLeft, size: 18, mirrorInRtl: true)),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                            Text(cssUpper(tr('ref_eyebrow', 'Referral proqramı')), style: todayInfoEyebrow(context)),
-                            Text(tr('ref_title', 'Dostunu dəvət et'), style: px(20, weight: FontWeight.w700, color: a.ink, ls: -0.02)),
-                          ]),
-                        ),
-                      ]),
+                    V4TopBar(
+                      title: tr('ref_title', 'Dostunu dəvət et'),
+                      eyebrowChild: Text(cssUpper(tr('ref_eyebrow', 'Referral proqramı')), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      onBack: widget.onBack,
+                      backLabel: tr('common_geri', 'Geri'),
                     ),
                     FadeRise(
                       dy: 16,

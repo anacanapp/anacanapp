@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../design/design.dart';
-import '../../settings/ui/settings_ui.dart' show AIconBtn, ASky, cssUpper, px;
+import '../../settings/ui/settings_ui.dart' show ASky, cssUpper, px;
 
 /// `.cx-page` + `.cx-wrap` (max 28rem, padding 0 18 110) over the `.a-sky` with two clouds; scrolls itself.
 class CxPage extends StatelessWidget {
@@ -41,7 +41,7 @@ class CxPage extends StatelessWidget {
   }
 }
 
-/// `.cx-head`: 44px back button, eyebrow + title, optional trailing pill.
+/// `.cx-head`, now the shared v4 top bar: back circle, eyebrow + title, optional trailing pill.
 class CxHead extends StatelessWidget {
   const CxHead({super.key, required this.onBack, required this.eyebrow, required this.title, this.trailing, this.backLabel = '‹'});
   final VoidCallback onBack;
@@ -51,22 +51,14 @@ class CxHead extends StatelessWidget {
   final String backLabel;
 
   @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.fromLTRB(0, 18, 0, 14),
-      child: Row(children: [
-        AIconBtn(size: 44, semanticLabel: backLabel, onTap: onBack, icon: const AIcon(AIcons.arrowLeft, size: 18, mirrorInRtl: true)),
-        const SizedBox(width: 12),
-        Expanded(
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            CxEyebrow(eyebrow),
-            Text(title, style: cxTitle(context)),
-          ]),
-        ),
-        if (trailing != null) ...[const SizedBox(width: 12), trailing!],
-      ]),
-    );
-  }
+  Widget build(BuildContext context) => V4TopBar(
+        title: title,
+        // Locale-aware upper case (az/tr dotted İ).
+        eyebrowChild: Text(cssUpper(eyebrow), maxLines: 1, overflow: TextOverflow.ellipsis),
+        onBack: onBack,
+        backLabel: backLabel,
+        actions: [?trailing],
+      );
 }
 
 /// `.cx-title` (21/800, -0.02em, line-height 1.2).

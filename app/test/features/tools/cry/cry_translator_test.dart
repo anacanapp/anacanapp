@@ -3,10 +3,10 @@ import 'dart:async';
 import 'dart:convert' show base64Encode;
 import 'dart:typed_data';
 
+import 'package:anacan/design/widgets/v4.dart' show V4RoundButton;
 import 'package:anacan/core/data/data.dart' show DbResult;
 import 'package:anacan/domain/billing/usage_limits.dart' show UsageDecision;
 import 'package:anacan/features/tools/cry/cry_translator.dart';
-import 'package:anacan/features/tools/kit/kit.dart';
 import 'package:anacan/features/tools/media_common/audio_recording.dart';
 import 'package:anacan/features/tools/media_common/media_ports.dart';
 import 'package:flutter/widgets.dart';
@@ -56,7 +56,7 @@ Future<void> clickMic(WidgetTester tester) async {
 }
 
 Future<void> clickBack(WidgetTester tester) async {
-  await tester.tap(find.byWidgetPredicate((w) => w is ToolIconButton && w.semanticLabel == 'Geri'));
+  await tester.tap(find.byWidgetPredicate((w) => w is V4RoundButton && w.semanticLabel == 'Geri'));
   await settle(tester);
 }
 

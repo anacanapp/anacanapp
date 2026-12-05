@@ -489,26 +489,21 @@ class _TicketChatState extends ConsumerState<_TicketChat> {
       child: ColoredBox(
         color: a.bg,
         child: Column(children: <Widget>[
-          Container(
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            decoration: BoxDecoration(color: a.navBg, border: Border(bottom: BorderSide(color: a.line))),
-            child: Row(children: <Widget>[
-              AIconBtn(key: const ValueKey<String>('ticket-back'), tapScale: 0.95, semanticLabel: tr('common_geri', 'Geri'), onTap: widget.onBack, icon: const AIcon(AIcons.arrowLeft, size: 16, mirrorInRtl: true)),
-              const SizedBox(width: 12),
-              Expanded(
-                child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                  Text(t.str('subject') ?? '', maxLines: 1, overflow: TextOverflow.ellipsis, style: px(15, weight: FontWeight.w800, color: a.ink)),
-                  Padding(
-                    padding: const EdgeInsets.only(top: 2),
-                    child: Row(children: <Widget>[
-                      AIcon(icon, size: 16, color: iconColor),
-                      const SizedBox(width: 6),
-                      Text(widget.statusText(status), style: px(12, color: a.inkSoft)),
-                    ]),
-                  ),
-                ]),
-              ),
-            ]),
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: V4TopBar(
+              backKey: const ValueKey<String>('ticket-back'),
+              title: t.str('subject') ?? '',
+              titleMaxLines: 1,
+              // The ticket status line sits in the eyebrow slot.
+              eyebrowChild: Row(children: <Widget>[
+                AIcon(icon, size: 16, color: iconColor),
+                const SizedBox(width: 6),
+                Flexible(child: Text(widget.statusText(status), maxLines: 1, overflow: TextOverflow.ellipsis, style: px(12, color: a.inkSoft))),
+              ]),
+              onBack: widget.onBack,
+              backLabel: tr('common_geri', 'Geri'),
+            ),
           ),
           Expanded(
             child: ListView(

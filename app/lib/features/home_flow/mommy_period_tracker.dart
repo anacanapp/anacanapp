@@ -385,7 +385,6 @@ class PeriodTrackerView extends ConsumerWidget {
 
   @override
   Widget build(BuildContext context, WidgetRef ref) {
-    final a = context.a;
     final x = context.aText;
     final language = ref.watch(userStoreProvider.select((s) => s.language));
     final profile = ref.watch(flowProfileRowProvider);
@@ -402,14 +401,7 @@ class PeriodTrackerView extends ConsumerWidget {
     final insights = mommyCycleInsights(observed, ymd(now));
     String t(String k) => feature37Text(k, language);
     final children = <Widget>[
-      Padding(
-        padding: const EdgeInsets.fromLTRB(0, 16, 0, 6),
-        child: Row(children: [
-          AIconSquareButton(semanticLabel: t('back_mommy'), onTap: onBack, icon: const AIcon(AIcons.arrowLeft, size: 18, mirrorInRtl: true)),
-          const SizedBox(width: 8),
-          Expanded(child: Text(t('period_title'), style: TextStyle(fontSize: 16, fontWeight: FontWeight.w700, letterSpacing: -0.16, color: a.onBg))),
-        ]),
-      ),
+      V4TopBar(title: t('period_title'), onBack: onBack, backLabel: t('back_mommy')),
       Text(t('period_body'), style: x.aListSub),
       FlowPeriodCalendar(trackingOnly: true, fromDate: since),
       if (insights != null)

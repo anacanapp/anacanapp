@@ -4,9 +4,10 @@
 // CSS upper-case labels are compared upper-cased.
 import 'dart:convert';
 
+import 'package:anacan/design/widgets/v4.dart' show V4RoundButton;
 import 'package:anacan/domain/js_compat.dart';
 import 'package:anacan/features/premium/premium_gates.dart' show PremiumBlurGate;
-import 'package:anacan/features/tools/kit/kit.dart' show ToolHeader, ToolIconButton;
+import 'package:anacan/features/tools/kit/kit.dart' show ToolHeader;
 import 'package:anacan/features/tools/parenting/parenting_content.dart';
 import 'package:anacan/features/tools/parenting/parenting_copy.dart';
 import 'package:anacan/features/tools/parenting/parenting_screens.dart';
@@ -70,7 +71,7 @@ class _Env {
 bool? pressed(WidgetTester tester, String k) => tester.widget<Tap>(find.byKey(ValueKey(k))).pressed;
 
 Future<void> back(WidgetTester tester) async {
-  final f = find.descendant(of: find.byType(ToolHeader), matching: find.byType(ToolIconButton)).first;
+  final f = find.descendant(of: find.byType(ToolHeader), matching: find.byType(V4RoundButton)).first;
   await tester.ensureVisible(f);
   await tester.tap(f);
   await tester.pump();

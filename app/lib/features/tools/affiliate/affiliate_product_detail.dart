@@ -12,7 +12,7 @@ import 'package:video_player/video_player.dart';
 
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
-import '../../settings/ui/settings_ui.dart' show AEyebrow, AWordmark, px, toasts;
+import '../../settings/ui/settings_ui.dart' show cssUpper, px, toasts;
 import '../health_common/health_common.dart' show healthLinkLauncherProvider;
 import '../health_common/health_ui.dart' show AStyles, LucideFilled;
 import '../kit/kit.dart';
@@ -231,35 +231,24 @@ class _AffiliateProductDetailState extends ConsumerState<AffiliateProductDetail>
     return Stack(children: [
       ToolPage(
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          // `.a-topbar` written inline in the component (no ToolHeader): back, store eyebrow, "Məhsul haqqında",
-          // share and save buttons.
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Row(children: [
-                ToolIconButton(semanticLabel: tr('common_back', 'Geri'), onTap: widget.onBack, size: 44, icon: const AIcon(AIcons.arrowLeft, size: 16, mirrorInRtl: true)),
-                const SizedBox(width: 10),
-                Expanded(
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                    AEyebrow(store),
-                    AWordmark(tr('affiliateproductdetail_mehsul_haqqinda_6389a1', 'Məhsul haqqında'), fontSize: 16),
-                  ]),
+          // The shared v4 top bar: back, store eyebrow, "Məhsul haqqında", share and save buttons.
+          V4TopBar(
+            title: tr('affiliateproductdetail_mehsul_haqqinda_6389a1', 'Məhsul haqqında'),
+            eyebrowChild: Text(cssUpper(store), maxLines: 1, overflow: TextOverflow.ellipsis),
+            onBack: widget.onBack,
+            backLabel: tr('common_back', 'Geri'),
+            actions: [
+              ToolIconButton(key: const ValueKey('affiliate-share'), semanticLabel: tr('a11y_share', 'Paylaş'), onTap: _share, icon: const AIcon(AIcons.share2, size: 16)),
+              Semantics(
+                selected: isSaved,
+                child: ToolIconButton(
+                  key: const ValueKey('affiliate-save-top'),
+                  semanticLabel: tr('a11y_save', 'Yadda saxla'),
+                  onTap: toggle,
+                  icon: isSaved ? LucideFilled(AIcons.heart, size: 16, color: a.pink2) : const AIcon(AIcons.heart, size: 16),
                 ),
-                const SizedBox(width: 12),
-                ToolIconButton(key: const ValueKey('affiliate-share'), semanticLabel: tr('a11y_share', 'Paylaş'), onTap: _share, icon: const AIcon(AIcons.share2, size: 16)),
-                const SizedBox(width: 8),
-                Semantics(
-                  selected: isSaved,
-                  child: ToolIconButton(
-                    key: const ValueKey('affiliate-save-top'),
-                    semanticLabel: tr('a11y_save', 'Yadda saxla'),
-                    onTap: toggle,
-                    icon: isSaved ? LucideFilled(AIcons.heart, size: 16, color: a.pink2) : const AIcon(AIcons.heart, size: 16),
-                  ),
-                ),
-              ]),
-            ),
+              ),
+            ],
           ),
           ACard(
             variant: ACardVariant.list,

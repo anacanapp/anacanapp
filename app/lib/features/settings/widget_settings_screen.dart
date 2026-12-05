@@ -149,18 +149,11 @@ class _WidgetSettingsScreenState extends ConsumerState<WidgetSettingsScreen> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(18, 0, 18, 110),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(0, 18, 0, 14),
-                      child: Row(children: <Widget>[
-                        AIconBtn(size: 44, semanticLabel: '‹', onTap: widget.onBack, icon: const AIcon(AIcons.arrowLeft, size: 18, mirrorInRtl: true)),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                            Text(cssUpper(t('settings_eyebrow')), style: px(11, weight: FontWeight.w800, color: a.inkSoft, ls: 0.07)),
-                            Text(t('settings_title'), style: px(21, weight: FontWeight.w800, color: a.ink, ls: -0.02, height: 1.2)),
-                          ]),
-                        ),
-                      ]),
+                    V4TopBar(
+                      title: t('settings_title'),
+                      eyebrowChild: Text(cssUpper(t('settings_eyebrow')), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      onBack: widget.onBack,
+                      backLabel: '‹',
                     ),
                     if (platform == 'web') Padding(padding: const EdgeInsets.only(bottom: 12), child: _CxWarn(t('native_only'))),
                     Container(

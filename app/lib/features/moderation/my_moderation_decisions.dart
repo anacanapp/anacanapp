@@ -9,11 +9,12 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../core/auth/auth.dart';
+import '../../core/i18n/i18n.dart';
 import '../../core/offline/offline_outbox.dart' show newClientId;
 import '../../design/design.dart';
 import '../../state/shell_bindings.dart' show backendUrlProvider;
 import '../../state/user_store.dart';
-import '../settings/ui/settings_ui.dart' show ALoader, ShadButton, ShadButtonVariant, Tw, toasts;
+import '../settings/ui/settings_ui.dart' show ALoader, ShadButton, Tw, toasts;
 import 'moderation_queries.dart';
 import 'moderator.dart';
 
@@ -92,27 +93,15 @@ class _MyModerationDecisionsState extends ConsumerState<MyModerationDecisions> {
       child: ColoredBox(
         color: a.bg,
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-          // header.a-topbar.px-4: min-height 64, padding-block 12, gap 12; ghost icon button 40×40.
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 12),
-              child: Row(children: <Widget>[
-                if (widget.onBack != null) ...<Widget>[
-                  ShadButton(
-                    key: const ValueKey<String>('moderation-back'),
-                    variant: ShadButtonVariant.ghost,
-                    icon: true,
-                    onPressed: widget.onBack,
-                    child: AIcon(AIcons.arrowLeft, size: 16, color: s.foreground, mirrorInRtl: true),
-                  ),
-                  const SizedBox(width: 8),
-                ],
-                Flexible(
-                  child: Text(moderatorText('user_history', language),
-                      maxLines: 1, overflow: TextOverflow.ellipsis, style: const TextStyle(fontSize: 16, height: 1.5, fontWeight: FontWeight.w700)),
-                ),
-              ]),
+          // The shared v4 top bar inside the list's 16px gutter.
+          Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            child: V4TopBar(
+              backKey: const ValueKey<String>('moderation-back'),
+              title: moderatorText('user_history', language),
+              titleMaxLines: 1,
+              onBack: widget.onBack,
+              backLabel: tr('common_geri', 'Geri'),
             ),
           ),
           Expanded(

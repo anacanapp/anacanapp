@@ -60,12 +60,11 @@ class AIconBtn extends StatelessWidget {
           width: size,
           height: size,
           alignment: Alignment.center,
+          // v4: white circle with the card shadow (the design's 46px header buttons), no border.
           decoration: BoxDecoration(
             color: background ?? a.surface,
-            borderRadius: BorderRadius.circular(radius),
-            border: border ? Border.all(color: a.btnBorder) : null,
-            // 0 6px 14px -8px rgba(217, 108, 74, 0.35); CSS blur 14 -> sigma 7 as in the design tokens.
-            boxShadow: const <BoxShadow>[BoxShadow(color: Color(0x59D96C4A), offset: Offset(0, 6), blurRadius: 11.258, spreadRadius: -8)],
+            shape: BoxShape.circle,
+            boxShadow: V4.cardShadow,
           ),
           child: IconTheme.merge(data: IconThemeData(color: foreground ?? a.ink), child: icon),
         ),
@@ -113,49 +112,18 @@ class ATopbar extends StatelessWidget {
   final Widget? leading;
 
   @override
-  Widget build(BuildContext context) {
-    return ConstrainedBox(
-      constraints: const BoxConstraints(minHeight: 64),
-      child: Padding(
-        padding: const EdgeInsets.symmetric(vertical: 12),
-        child: Row(
-          children: <Widget>[
-            Expanded(
-              child: leading ??
-                  Row(children: <Widget>[
-                    if (onBack != null) ...<Widget>[
-                      AIconBtn(
-                        onTap: onBack,
-                        tapScale: backScale,
-                        size: 44,
-                        semanticLabel: tr('common_geri', 'Geri'),
-                        icon: const AIcon(AIcons.arrowLeft, size: 16, mirrorInRtl: true),
-                      ),
-                      const SizedBox(width: 10),
-                    ],
-                    Flexible(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        mainAxisSize: MainAxisSize.min,
-                        children: <Widget>[
-                          if (eyebrow != null) AEyebrow(eyebrow!),
-                          AWordmark(title, fontSize: titleSize),
-                        ],
-                      ),
-                    ),
-                  ]),
-            ),
-            if (actions.isNotEmpty) ...<Widget>[const SizedBox(width: 12), Row(mainAxisSize: MainAxisSize.min, children: _gap(actions, 8))],
-          ],
-        ),
-      ),
-    );
-  }
+  Widget build(BuildContext context) => V4TopBar(
+        title: title,
+        // Locale-aware upper case (az/tr dotted İ), as `.a-eyebrow`.
+        eyebrowChild: eyebrow == null ? null : Text(cssUpper(eyebrow!), maxLines: 1, overflow: TextOverflow.ellipsis),
+        onBack: onBack,
+        actions: actions,
+        leading: leading,
+        backLabel: tr('common_geri', 'Geri'),
+        // v4: every inner-screen title is 22px; a caller's larger size is kept.
+        titleSize: titleSize > 22 ? titleSize : 22,
+      );
 }
-
-List<Widget> _gap(List<Widget> items, double gap) => <Widget>[
-      for (var i = 0; i < items.length; i++) ...<Widget>[if (i > 0) SizedBox(width: gap), items[i]],
-    ];
 
 /// Children separated by a fixed vertical gap (Tailwind `space-y-*`).
 class VGap extends StatelessWidget {

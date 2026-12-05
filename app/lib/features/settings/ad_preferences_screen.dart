@@ -113,18 +113,11 @@ class _AdPreferencesScreenState extends ConsumerState<AdPreferencesScreen> {
         child: SingleChildScrollView(
           padding: EdgeInsets.fromLTRB(20, 16 + MediaQuery.paddingOf(context).top * 0, 20, 96),
           child: VGap(gap: 20, children: <Widget>[
-            ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 64),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(vertical: 12),
-                child: Row(children: <Widget>[
-                  AIconBtn(size: 44, onTap: widget.onBack, semanticLabel: tr('ads_back', 'Geri'), icon: const AIcon(AIcons.arrowLeft, size: 18, mirrorInRtl: true)),
-                  const SizedBox(width: 12),
-                  Expanded(child: Text(tr('ads_preferences_title', 'Reklam seçimləri'), style: Tw.lg.copyWith(fontWeight: FontWeight.w700, color: a.ink))),
-                  const SizedBox(width: 12),
-                  AIcon(AIcons.slidersHorizontal, size: 18, color: a.ink),
-                ]),
-              ),
+            V4TopBar(
+              title: tr('ads_preferences_title', 'Reklam seçimləri'),
+              onBack: widget.onBack,
+              backLabel: tr('ads_back', 'Geri'),
+              actions: <Widget>[AIcon(AIcons.slidersHorizontal, size: 18, color: a.ink)],
             ),
             card(<Widget>[
               AIcon(AIcons.shieldCheck, size: 28, color: s.primary),

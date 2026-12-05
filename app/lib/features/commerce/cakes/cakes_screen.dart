@@ -21,7 +21,7 @@ import '../../../state/cake_cart_store.dart';
 import '../../../state/user_store.dart';
 import '../../baby/hooks/use_children.dart' show childrenProvider;
 import '../../baby/models/child.dart' show getChildAge;
-import '../../settings/ui/settings_ui.dart' show ALoader, toasts;
+import '../../settings/ui/settings_ui.dart' show ALoader, cssUpper, toasts;
 import '../commerce_backend.dart';
 import '../common/commerce_ui.dart';
 import '../qaygicash/qaygicash.dart';
@@ -571,30 +571,18 @@ class _CakesScreenState extends ConsumerState<CakesScreen> {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
         Padding(
-          padding: EdgeInsets.fromLTRB(18, 14, 18, 10),
-          child: Row(
-            children: [
-              if (widget.onBack != null) ...[
-                _CkIconBtn(icon: AIcons.arrowLeft, label: tr('common_back', 'Geri'), onTap: widget.onBack!),
-                const SizedBox(width: 10),
-              ],
-              Expanded(
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    Text(
-                      tr('cakesscreen_eyebrow_brand', 'Anacan tortları').toUpperCase(),
-                      style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 0.92, color: a.coralText),
-                    ),
-                    const SizedBox(height: 2),
-                    Text(
-                      tr('cakesscreen_title_v3', 'Hər ayın tortu'),
-                      style: TextStyle(fontSize: 25, fontWeight: FontWeight.w900, height: 1.15, color: a.ink),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(width: 12),
+          padding: const EdgeInsets.symmetric(horizontal: 18),
+          child: V4TopBar(
+            title: tr('cakesscreen_title_v3', 'Hər ayın tortu'),
+            eyebrowChild: Text(
+              cssUpper(tr('cakesscreen_eyebrow_brand', 'Anacan tortları')),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: TextStyle(color: a.coralText),
+            ),
+            onBack: widget.onBack,
+            backLabel: tr('common_back', 'Geri'),
+            actions: [
               _CkIconBtn(
                 btnKey: const ValueKey('cakes-cart'),
                 icon: AIcons.shoppingBag,
@@ -1612,28 +1600,17 @@ class _CakeOrderFormState extends ConsumerState<CakeOrderForm> {
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
               Padding(
-                padding: const EdgeInsets.fromLTRB(18, 14, 18, 10),
-                child: Row(
-                  children: [
-                    _CkIconBtn(icon: AIcons.arrowLeft, label: tr('common_back', 'Geri'), onTap: widget.onBack),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: Column(
-                        crossAxisAlignment: CrossAxisAlignment.start,
-                        children: [
-                          Text(
-                            '${items.length} ${tr('cakeorderform_cakes_n', 'tort')} · ${cakeMoney(cart.totalPrice)}'.toUpperCase(),
-                            style: TextStyle(fontSize: 11.5, fontWeight: FontWeight.w800, letterSpacing: 0.92, color: a.coralText),
-                          ),
-                          const SizedBox(height: 2),
-                          Text(
-                            tr('cakeorderform_title_v3', 'Sifariş'),
-                            style: TextStyle(fontSize: 22, fontWeight: FontWeight.w900, height: 1.15, color: a.ink),
-                          ),
-                        ],
-                      ),
-                    ),
-                  ],
+                padding: const EdgeInsets.symmetric(horizontal: 18),
+                child: V4TopBar(
+                  title: tr('cakeorderform_title_v3', 'Sifariş'),
+                  eyebrowChild: Text(
+                    cssUpper('${items.length} ${tr('cakeorderform_cakes_n', 'tort')} · ${cakeMoney(cart.totalPrice)}'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: a.coralText),
+                  ),
+                  onBack: widget.onBack,
+                  backLabel: tr('common_back', 'Geri'),
                 ),
               ),
               Padding(

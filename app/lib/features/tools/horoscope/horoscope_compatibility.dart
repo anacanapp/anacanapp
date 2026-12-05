@@ -12,7 +12,7 @@ import '../../../core/auth/auth.dart';
 import '../../../core/data/data.dart' show RowFields;
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
-import '../../settings/ui/settings_ui.dart' show ALoader, AEyebrow, AWordmark, FadeRise, ShadSelect, ShadSwitch, px;
+import '../../settings/ui/settings_ui.dart' show ALoader, FadeRise, cssUpper, ShadSelect, ShadSwitch, px;
 import '../health_common/health_ui.dart';
 import '../kit/kit.dart';
 import '../media_common/media_ports.dart';
@@ -544,33 +544,12 @@ class _HoroscopeCompatibilityState extends ConsumerState<HoroscopeCompatibility>
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          ConstrainedBox(
-            constraints: const BoxConstraints(minHeight: 64),
-            child: Padding(
-              padding: const EdgeInsets.symmetric(vertical: 12),
-              child: Row(
-                children: [
-                  ToolIconButton(
-                    key: const ValueKey('horo-result-back'),
-                    size: 44,
-                    semanticLabel: tr('common_back', 'Geri'),
-                    icon: const AIcon(AIcons.arrowLeft, size: 16, mirrorInRtl: true),
-                    onTap: () => setState(() => _result = null),
-                  ),
-                  const SizedBox(width: 10),
-                  Flexible(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      mainAxisSize: MainAxisSize.min,
-                      children: [
-                        AEyebrow(tr('horoscopecompatibility_ulduz_fali_344189', 'Ulduz Falı')),
-                        AWordmark(tr('horoscopecompatibility_neticeniz_d14591', 'Nəticəniz'), fontSize: 16),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-            ),
+          V4TopBar(
+            backKey: const ValueKey('horo-result-back'),
+            title: tr('horoscopecompatibility_neticeniz_d14591', 'Nəticəniz'),
+            eyebrowChild: Text(cssUpper(tr('horoscopecompatibility_ulduz_fali_344189', 'Ulduz Falı')), maxLines: 1, overflow: TextOverflow.ellipsis),
+            onBack: () => setState(() => _result = null),
+            backLabel: tr('common_back', 'Geri'),
           ),
           Padding(
             padding: const EdgeInsets.only(bottom: 12),

@@ -514,23 +514,15 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
                 child: Padding(
                   padding: const EdgeInsets.fromLTRB(20, 0, 20, 40),
                   child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: <Widget>[
-                    Padding(
-                      padding: const EdgeInsets.symmetric(vertical: 20),
-                      child: Row(children: <Widget>[
-                        AIconBtn(size: 44, semanticLabel: tr('common_geri', 'Geri'), onTap: widget.onBack, icon: const AIcon(AIcons.arrowLeft, size: 18, mirrorInRtl: true)),
-                        const SizedBox(width: 12),
-                        Expanded(
-                          child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
-                            Text(cssUpper(t('eyebrow')), style: todayInfoEyebrow(context)),
-                            Text(_platformName, style: px(20, weight: FontWeight.w700, color: a.ink, ls: -0.02)),
-                          ]),
-                        ),
-                        if (platform != null) ...<Widget>[
-                          const SizedBox(width: 12),
-                          // Long status copy (de, ru, kk) ellipsises inside the pill instead of pushing the header row.
-                          ConstrainedBox(constraints: const BoxConstraints(maxWidth: 160), child: _Status(cls: cls, label: statusLabel)),
-                        ],
-                      ]),
+                    V4TopBar(
+                      title: _platformName,
+                      eyebrowChild: Text(cssUpper(t('eyebrow')), maxLines: 1, overflow: TextOverflow.ellipsis),
+                      onBack: widget.onBack,
+                      backLabel: tr('common_geri', 'Geri'),
+                      actions: <Widget>[
+                        // Long status copy (de, ru, kk) ellipsises inside the pill instead of pushing the header row.
+                        if (platform != null) ConstrainedBox(constraints: const BoxConstraints(maxWidth: 160), child: _Status(cls: cls, label: statusLabel)),
+                      ],
                     ),
                     ...content,
                   ]),
