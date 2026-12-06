@@ -64,6 +64,32 @@ void main() {
     expect(root.offset, 500);
   });
 
+  test('a restore after scrollToTop wins without a jump to the top and back (Tools hub: tool → list)', () {
+    memory.container = root;
+    root.offset = 500;
+    memory.save('toolshub');
+    // ToolsHub._afterToolChange on the way back: useScrollToTop, then the list restore.
+    memory.scrollToTop();
+    memory.restore('toolshub');
+    expect(root.offset, 0, reason: 'the immediate scroll-to-top still runs');
+    final seen = <double>[];
+    for (var t = 0; t < 250; t += 5) {
+      scheduler.advance(5);
+      seen.add(root.offset);
+    }
+    final firstRestored = seen.indexOf(500);
+    expect(firstRestored, greaterThanOrEqualTo(0));
+    expect(seen.skip(firstRestored), everyElement(500), reason: 'the 60 ms scroll-to-top retry must not undo the restore');
+  });
+
+  test('scrollToTop without a later restore keeps its retries', () {
+    memory.container = root;
+    memory.scrollToTop();
+    root.offset = 300; // content grew / a late layout moved it
+    scheduler.advance(70);
+    expect(root.offset, 0);
+  });
+
   test('nothing saved, zero or cleared → no restore', () {
     memory.container = root;
     memory.restore('missing');

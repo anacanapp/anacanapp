@@ -78,9 +78,15 @@ class ScrollMemory {
     scheduler.after(resetDelay, apply);
   }
 
-  /// `useScrollToTop`: top now, next frame and at 60 ms.
+  /// `useScrollToTop`: top now, next frame and at 60 ms. A [restore] scheduled after this call wins: the delayed
+  /// retries stop, otherwise the 60 ms one lands between the restore's frame and 80 ms retries and the list jumps to
+  /// the top and back (Tools hub: tool → list).
   void scrollToTop([ScrollContainerHandle? el]) {
-    void apply() => (el ?? container)?.jumpTo(0);
+    final generation = _generation;
+    void apply() {
+      if (generation == _generation) (el ?? container)?.jumpTo(0);
+    }
+
     apply();
     scheduler.frame(apply);
     scheduler.after(scrollToTopDelay, apply);
