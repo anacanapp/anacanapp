@@ -177,7 +177,7 @@ Done on production, in this order:
   `CRON_SECRET` from functions.env and posts `{}` (same migration-phase gate as web-premium-nudge.py).
 - Red-flag lists gained falls and blows to the belly or the baby's head (az, tr, ru, en, kk, uz).
 - Prompt rule: no folk beliefs or myths (sex from belly shape, cravings and the like), deployed with /root/functions-communityai3.py.
-- Switches: `enabled=true`, `shadow=true`. Going live needs the owner's approval of the shadow drafts.
+- Switches: live on the owner's approval (`enabled=true`, `shadow=false`, `daily_reply_cap=30`). Reply and like RPCs checked as service_role in a rolled-back transaction first.
 
 ## 8. Open items for the team
 
