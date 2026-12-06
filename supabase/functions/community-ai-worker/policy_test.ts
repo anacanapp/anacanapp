@@ -1,7 +1,7 @@
 // deno-lint-ignore-file no-import-prefix
 import { assert, assertEquals } from 'jsr:@std/assert@1';
 import { findEntry, isGreetingOnly, LOSS, RED_FLAG, SELF_HARM } from './keywords.ts';
-import { filterReply, modelDecision, parseConfig, type PostContext, routePost, safetyRoute, buildUserPrompt, withLikeLimits } from './policy.ts';
+import { filterReply, modelDecision, parseConfig, type PostContext, routePost, safetyRoute, buildUserPrompt, SYSTEM_PROMPT, verifyPrompt, withLikeLimits } from './policy.ts';
 import { AMBULANCE, CRISIS_LINE, emergencyNumber, LOSS_LINE, RED_FLAG_LINE, templateLine } from './templates.ts';
 import { getEmergencyNumber } from '../../../src/lib/emergency.ts';
 
@@ -222,4 +222,10 @@ Deno.test('output filter rejects unsafe replies', () => {
     ["I'm a doctor and this is fine.", 'en', 'persona'],
   ];
   for (const [text, lang, code] of bad) assertEquals(filterReply(text, lang), code, text);
+});
+
+Deno.test('prompts forbid repeating folk beliefs and myths', () => {
+  assert(SYSTEM_PROMPT.includes('Folk beliefs and myths'));
+  assert(SYSTEM_PROMPT.includes('not a reliable way to know'));
+  assert(verifyPrompt('Salam', 'az').includes('folk belief'));
 });

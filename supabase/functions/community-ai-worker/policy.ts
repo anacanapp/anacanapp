@@ -239,6 +239,10 @@ Rules for the reply:
 - No links, hashtags, @mentions, phone numbers, markdown or lists. No product or app promotion.
 - At most one emoji (🤍), and none on sad or worried posts.
 - Do not repeat personal health details from the post back to the author.
+- Folk beliefs and myths (guessing the baby's sex from the belly shape, a belly line, cravings, the heart rate or
+  old wives' tales; "do this or the baby will be harmed" beliefs): never repeat, explain or support the belief and
+  never say "it is said that". Say gently that such signs are not a reliable way to know, and, for the baby's sex, that
+  the doctor can tell at the scan. Otherwise you may invite other mothers to share their experience.
 - No pet names (e.g. "canım", "əzizim", "bacım", "dear", "hun").
 - In English never use an em dash or en dash; use commas or full stops.`;
 
@@ -260,7 +264,8 @@ export function verifyPrompt(reply: string, language: string): string {
 Answer ok=true only if ALL hold: it is written in ${LANGUAGE_NAME[language] ?? 'Azerbaijani'}; it is polite and warm;
 it contains no diagnosis, no medicine/supplement/herb names, no doses or numbers, no treatment advice; it does not
 say everything is fine/normal/safe or not to worry; it is not frightening; it makes no promises; it does not claim to
-be a doctor or a human; it has no links or promotion. Otherwise ok=false.`;
+be a doctor or a human; it has no links or promotion; it does not repeat, explain or support a folk belief or
+myth as if it could be true. Otherwise ok=false.`;
 }
 export const VERIFY_SCHEMA = { type: 'object', properties: { ok: { type: 'boolean' } }, required: ['ok'] };
 

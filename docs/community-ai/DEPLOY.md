@@ -176,6 +176,7 @@ Done on production, in this order:
 - Timer `anacan-community-ai.timer` (every minute) runs `/srv/anacan/runtime/jobs/community-ai.py`, which reads
   `CRON_SECRET` from functions.env and posts `{}` (same migration-phase gate as web-premium-nudge.py).
 - Red-flag lists gained falls and blows to the belly or the baby's head (az, tr, ru, en, kk, uz).
+- Prompt rule: no folk beliefs or myths (sex from belly shape, cravings and the like), deployed with /root/functions-communityai3.py.
 - Switches: `enabled=true`, `shadow=true`. Going live needs the owner's approval of the shadow drafts.
 
 ## 8. Open items for the team
