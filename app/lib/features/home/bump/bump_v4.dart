@@ -145,11 +145,24 @@ const String _weekFront = '''
 
 /// The real fetus illustration of the month (remote, bundled fallback) for the hero art.
 class BumpFetus {
-  const BumpFetus({required this.remote, required this.month, required this.preload, required this.alt});
+  const BumpFetus({required this.remote, required this.month, required this.preload, required this.alt, this.week});
   final String? remote;
   final int month;
   final List<String?> preload;
   final String alt;
+
+  /// Pregnancy week (1-40). When set, the bundled week illustration (its own sac included) is shown.
+  final int? week;
+
+  bool get hasWeekArt => week != null && week! >= 1;
+
+  /// The bundled week illustration filling the sac circle.
+  Widget buildWeek(double size) => FetusHeroImage(
+    remoteSrc: null,
+    fallbackAsset: fetusWeekAsset(week!),
+    alt: alt,
+    size: size,
+  );
 
   Widget build(double size) => FetusHeroImage(
     remoteSrc: remote,
@@ -169,13 +182,16 @@ class BumpMainArt extends StatelessWidget {
   Widget build(BuildContext context) {
     // viewBox 150×160 in 140×150 → scale 0.9333, y offset 0.33; cell centre (78, 72), r 38.
     const s = 140 / 150;
-    const cx = 78 * s, cy = 72 * s + 0.33, img = 68.0;
+    const cx = 78 * s, cy = 72 * s + 0.33, img = 68.0, wk = 80.0;
     return SizedBox(
       width: 140,
       height: 150,
       child: Stack(clipBehavior: Clip.none, children: [
         Positioned.fill(child: SvgPicture.string(_mainBack)),
-        Positioned(left: cx - img / 2, top: cy - img / 2, width: img, height: img, child: fetus.build(img)),
+        if (fetus.hasWeekArt)
+          Positioned(left: cx - wk / 2, top: cy - wk / 2, width: wk, height: wk, child: fetus.buildWeek(wk))
+        else
+          Positioned(left: cx - img / 2, top: cy - img / 2, width: img, height: img, child: fetus.build(img)),
         Positioned.fill(child: IgnorePointer(child: SvgPicture.string(_mainFront))),
       ]),
     );
@@ -189,13 +205,16 @@ class BumpWeekArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const img = 70.0;
+    const img = 70.0, wk = 88.0;
     return SizedBox(
       width: 132,
       height: 132,
       child: Stack(clipBehavior: Clip.none, children: [
         Positioned.fill(child: SvgPicture.string(_weekBack)),
-        Positioned(left: 60 - img / 2, top: 62 - img / 2, width: img, height: img, child: fetus.build(img)),
+        if (fetus.hasWeekArt)
+          Positioned(left: 60 - wk / 2, top: 62 - wk / 2, width: wk, height: wk, child: fetus.buildWeek(wk))
+        else
+          Positioned(left: 60 - img / 2, top: 62 - img / 2, width: img, height: img, child: fetus.build(img)),
         Positioned.fill(child: IgnorePointer(child: SvgPicture.string(_weekFront))),
       ]),
     );

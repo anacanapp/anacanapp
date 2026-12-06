@@ -124,6 +124,7 @@ flutter:
     - assets/images/
     - assets/images/onboarding/
     - assets/images/fetus/
+    - assets/images/fetus/weeks/
     - assets/images/entry/
     - assets/images/entry/flags/
     - assets/images/entry/onboarding/

@@ -167,6 +167,7 @@ class BumpDashboard extends ConsumerWidget {
         fetus: BumpFetus(
           remote: fetusRemote,
           month: fetusMonth,
+          week: selectedWeek,
           preload: [fetusNext, fetusPrev],
           alt: '$selectedWeek ${tr('dashboard_week_baby', 'həftəlik körpə')}',
         ),

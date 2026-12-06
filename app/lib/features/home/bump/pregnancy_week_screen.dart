@@ -182,6 +182,7 @@ class _PregnancyWeekScreenState extends ConsumerState<PregnancyWeekScreen> {
     final fetus = BumpFetus(
       remote: fetusIllustrationForMonth(illustrations, month < 1 ? 1 : month),
       month: month,
+      week: week,
       preload: const [],
       alt: '$week ${tr('dashboard_week_baby', 'həftəlik körpə')}',
     );

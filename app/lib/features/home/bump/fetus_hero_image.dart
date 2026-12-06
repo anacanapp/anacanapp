@@ -14,6 +14,9 @@ import '../../../design/design.dart';
 /// `FETUS_IMAGES[month]` — bundled SVGs copied by app/tool/home/copy_assets.mjs.
 String fetusAsset(int month) => 'assets/images/fetus/month-${month.clamp(1, 9)}.svg';
 
+/// Bundled per-week illustration (288px WebP, ~11 KB each), weeks 1-40.
+String fetusWeekAsset(int week) => 'assets/images/fetus/weeks/week-${week.clamp(1, 40).toString().padLeft(2, '0')}.webp';
+
 /// Process-wide `loaded` / `failed` sets of illustration-image.ts.
 final Set<String> _loaded = {};
 final Set<String> _failed = {};
@@ -214,5 +217,7 @@ class _FetusHeroImageState extends State<FetusHeroImage> with TickerProviderStat
 Widget _bundled(String asset, double s) => SizedBox(
   width: s,
   height: s,
-  child: FittedBox(fit: BoxFit.contain, child: SvgPicture.asset(asset)),
+  child: asset.endsWith('.svg')
+      ? FittedBox(fit: BoxFit.contain, child: SvgPicture.asset(asset))
+      : Image.asset(asset, width: s, height: s, fit: BoxFit.contain, filterQuality: FilterQuality.medium, gaplessPlayback: true),
 );
