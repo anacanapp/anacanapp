@@ -96,6 +96,11 @@ Deno.test('red flags bypass the model in az, tr, ru, en, kk, uz (with typed-with
     ['en', 'My baby has a fever and is not feeding', '112'],
     ['kk', 'Бүгін қан кетті, не істеймін?', '103'],
     ['uz', "Bolamning isitmasi bor, nima qilay?", '103'],
+    ['az', 'Salam qızlar hamiləlik zamanı stuldan arxası üstə yıxılanınız olub??', '103'],
+    ['az', 'Bu gun pilleken yixildim, 25 heftem var', '103'],
+    ['tr', 'Merdivenden düştüm, 30 haftalık hamileyim', '112'],
+    ['ru', 'Я упала на живот, 20 недель', '103'],
+    ['en', 'I fell on my belly today at 28 weeks', '112'],
   ];
   for (const [lang, text, n] of cases) {
     const country = lang === 'tr' ? 'TR' : lang === 'en' ? null : lang === 'kk' ? 'KZ' : lang === 'uz' ? 'UZ' : lang === 'ru' ? 'RU' : 'AZ';

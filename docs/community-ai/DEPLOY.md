@@ -1,6 +1,6 @@
 # Anacan AI community bot: deploy runbook (lead only)
 
-Nothing here has been run. The code, migration and tests are in this branch. The lead deploys after review.
+Steps 1 to 4 and shadow mode were run on 2026-12-06 (see the deploy log below).
 Every step is idempotent. The bot starts **off** (kill switch `enabled=false`) and in **shadow** mode
 (`shadow=true`). In shadow mode it posts, likes, notifies and reports nothing; it only writes audit rows.
 
@@ -158,6 +158,25 @@ The response stays on the VM, so do not paste it into chats.
 2. Dry run (step 6). Check the red-flag, crisis and loss cases and the reply tone.
 3. Shadow on for at least 2 days. A native speaker (az, tr, ru at least) reviews `community_ai_actions`.
 4. Live, at first with lower caps (for example `daily_reply_cap` 30).
+
+## Deploy log (2026-12-06)
+
+Done on production, in this order:
+- Migration `20261206120000_community_ai_bot.sql` applied. The rolled-back test printed `COMMUNITY_AI_OK` after two
+  production-only fixture changes on the VM copy: `SET LOCAL ROLE postgres` around the profile writes
+  (`guard_partner_profile_fields` lets only service roles write profiles without a JWT) and `ad_moderation_revision = 1`
+  on the fixture post (`community_ad_post_enqueue_v1` needs a revision).
+- The VM has no Node, so the bot user was created with an equivalent Python call to the GoTrue admin API (same body,
+  random password never printed). `community_ai_bot_link.sql` now switches to `postgres` around the profile and
+  preference writes for the same guard.
+- Fix migration `20261206130000_community_ai_brand_check.sql`: `service_role` cannot read `ad_brand_members` on
+  production, so the brand check moved into a narrow SECURITY DEFINER helper (`community_ai_is_brand_member_v1`).
+- Functions image with the route below, `community-ai-worker` added to `ENABLED_FUNCTIONS` (/root/functions-communityai.py,
+  then /root/functions-communityai2.py for the keyword update).
+- Timer `anacan-community-ai.timer` (every minute) runs `/srv/anacan/runtime/jobs/community-ai.py`, which reads
+  `CRON_SECRET` from functions.env and posts `{}` (same migration-phase gate as web-premium-nudge.py).
+- Red-flag lists gained falls and blows to the belly or the baby's head (az, tr, ru, en, kk, uz).
+- Switches: `enabled=true`, `shadow=true`. Going live needs the owner's approval of the shadow drafts.
 
 ## 8. Open items for the team
 

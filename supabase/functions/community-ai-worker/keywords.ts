@@ -51,6 +51,9 @@ export const RED_FLAG: Record<KeywordLang, string[]> = {
     'nəfəs almır', 'dodaqları göyər', 'göyərib', 'qıcolma', 'qıcolur', 'tutması oldu', 'əmmir', 'süd əmmir', 'əmə bilmir',
     'oyanmır', 'çox yuxuludur', 'sarılığı artır', 'sarılıq artır', 'saralıb', 'əmgəyi qabar', 'bıldırğı qabar',
     'bayıldım', 'huşumu itirdim', 'huşunu itirdi',
+    // falls / blows (pregnancy or baby)
+    'yıxıl', 'qarnım üstə', 'qarnıma zərbə', 'qarnını vurdu', 'zərbə aldım', 'qəza keçirdim', 'qəzaya düşdüm',
+    'çarpayıdan düşdü', 'başını vurdu', 'başı vuruldu',
   ],
   tr: [
     'kanama', 'kanamam', 'kanaması', 'kan geldi', 'kan geliyor', 'lekelenme', 'suyum geldi', 'suyum aktı', 'su geldi',
@@ -64,6 +67,8 @@ export const RED_FLAG: Record<KeywordLang, string[]> = {
     'baldırım ağrıyor', 'bacağım şişti', 'pıhtı',
     'nefes almıyor', 'dudakları morar', 'morardı', 'havale', 'nöbet geçirdi', 'emmiyor', 'memeyi almıyor', 'uyanmıyor',
     'sarılık artı', 'sarardı', 'bıngıldak şiş', 'bayıldım', 'bayıldı',
+    'düştüm', 'yataktan düştü', 'karnımın üstüne', 'karnıma darbe', 'darbe aldım', 'kaza geçirdim',
+    'başını çarptı', 'başını vurdu',
   ],
   ru: [
     'кровотеч', 'кровянист', 'пошла кровь', 'идет кровь', 'кровь идет', 'отошли воды', 'подтекают воды', 'подтекание вод',
@@ -75,6 +80,8 @@ export const RED_FLAG: Record<KeywordLang, string[]> = {
     'отекла нога', 'болит икра', 'сгустки',
     'не дышит', 'посинел', 'синеют губы', 'судорог', 'не берет грудь', 'не просыпается', 'очень вялый',
     'желтуха усилив', 'пожелтел', 'родничок выбухает', 'потеряла сознание', 'потерял сознание', 'упала в обморок',
+    'я упала', 'упала на живот', 'упала на спину', 'удар в живот', 'ударилась животом', 'попала в аварию',
+    'упал с кровати', 'упал с дивана', 'ударился головой',
   ],
   en: [
     'bleeding', 'bleed', 'spotting', 'blood clots', 'waters broke', 'water broke', 'water has broken', 'leaking fluid',
@@ -88,6 +95,8 @@ export const RED_FLAG: Record<KeywordLang, string[]> = {
     'not breathing', 'blue lips', 'turning blue', 'seizure', 'convulsion', 'not feeding', "won't feed", 'refusing to feed',
     'floppy', 'hard to wake', "won't wake", 'jaundice getting worse', 'yellow skin', 'bulging soft spot',
     'rash that does not fade', 'passed out', 'fainted',
+    'i fell', 'had a fall', 'fell on my', 'hit my belly', 'hit my stomach', 'car accident',
+    'fell off the bed', 'hit his head', 'hit her head',
   ],
   kk: [
     'қан кет', 'қан келді', 'қанды бөлін', 'су кетті', 'сулары кетті', 'суым кетті',
@@ -97,6 +106,7 @@ export const RED_FLAG: Record<KeywordLang, string[]> = {
     'кеуде ауру', 'кеудем ауырады', 'тұншығ', 'дем ала алмай', 'аяғым ісіп',
     'тыныс алмай', 'ерні көгер', 'көгеріп', 'құрысу', 'құрысып', 'емшек ембей', 'оянбай',
     'сарғаю күшей', 'сарғайып', 'есімнен тан', 'талып қалдым',
+    'құлап қалдым', 'құлап түстім', 'іштің үстіне', 'кереуеттен құлап', 'басын соғып',
   ],
   uz: [
     'qon ket', 'qon kelyapti', 'qon keldi', 'suv ketdi', 'suvim ketdi', 'suvlari ketdi',
@@ -106,6 +116,7 @@ export const RED_FLAG: Record<KeywordLang, string[]> = {
     "ko'krak og'rig'i", "ko'kragim og'riyapti", 'nafas qisil', 'nafas ololmay', "oyog'im shish",
     'nafas olmayapti', "lablari ko'kar", "ko'karib", 'tutqanoq', 'talvasa', 'emmayapti', "uyg'onmayapti",
     'sariqlik kuchay', "sarg'ayib", 'hushimdan ket', 'hushidan ket',
+    'yiqil', "qornim ustiga", "qornimga zarba", 'zarba oldim', 'avariyaga tush', "karavotdan tush", 'boshini urib',
   ],
 };
 

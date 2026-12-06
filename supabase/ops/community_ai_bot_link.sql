@@ -29,6 +29,8 @@ BEGIN
   -- Confirmed e-mail (no confirmation mail is ever needed).
   UPDATE auth.users SET email_confirmed_at = now() WHERE id = v_bot AND email_confirmed_at IS NULL;
 
+  -- guard_partner_profile_fields only lets service roles write profiles without a JWT (supabase_admin is not one).
+  SET LOCAL ROLE postgres;
   IF EXISTS (SELECT 1 FROM public.profiles WHERE user_id = v_bot) THEN
     UPDATE public.profiles
        SET name = 'Anacan AI', badge_type = 'ai', is_bot = true, country_code = NULL,
@@ -51,6 +53,7 @@ BEGIN
     VALUES (v_bot, false, false, false, false, false, false, false, false);
   END IF;
   DELETE FROM public.device_tokens WHERE user_id = v_bot;
+  RESET ROLE;
 
   EXECUTE format('CREATE UNIQUE INDEX IF NOT EXISTS post_comments_one_ai_reply ON public.post_comments (post_id) WHERE user_id = %L::uuid AND parent_comment_id IS NULL', v_bot);
 
