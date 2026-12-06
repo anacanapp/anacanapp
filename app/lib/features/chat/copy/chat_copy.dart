@@ -1,6 +1,7 @@
 // Ported from: src/lib/chat-i18n.ts (tr), src/lib/group-i18n.ts (tr), src/lib/feature37-i18n.ts (feature37Text, chat_*
 //              keys), src/lib/followup-i18n.ts (followupText, media_* keys), src/lib/stickers.ts (stickerText),
 //              src/lib/date-utils.ts (getCurrentDateLocale) + date-fns formatDistanceToNow (addSuffix: false)
+import '../../../core/i18n/copy_tables.dart';
 import '../../../core/i18n/i18n.dart';
 import 'chat_copy.g.dart';
 
@@ -19,12 +20,8 @@ String groupTr(String key, [String? fallback]) {
   return chatTr(key, labels != null ? labels[index < 0 ? 0 : index] : fallback ?? key);
 }
 
-String _table(Map<String, Map<String, String>> table, String key, String? language) {
-  final lang = normalizeAppLanguage(language ?? currentLanguage());
-  final own = table[lang]?[key];
-  if (own != null && own.isNotEmpty) return own;
-  return table['en']?[key] ?? key;
-}
+String _table(CopyTable table, String key, String? language) =>
+    table.lookup(key, normalizeAppLanguage(language ?? currentLanguage())) ?? key;
 
 /// `feature37Text(key)` for the chat_* keys.
 String chatFeature37Text(String key, [String? language]) => _table(kChatFeature37Copy, key, language);
@@ -40,8 +37,8 @@ const int _minutesInAlmostTwoDays = 2520;
 const int _minutesInMonth = 43200;
 
 String _distance(String language, String token, int count) {
-  final table = kDistanceStrings[normalizeAppLanguage(language)] ?? kDistanceStrings['az']!;
-  final list = table[token]!;
+  final table = kDistanceStrings.of(normalizeAppLanguage(language));
+  final list = table[token]! as List<String>;
   if (count >= 1 && count <= list.length) return list[count - 1];
   // Counts past the generated range only occur for decades; reuse the last form with the number swapped.
   final last = list.last;

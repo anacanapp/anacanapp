@@ -6,6 +6,7 @@ import 'package:anacan/features/baby_chat/baby_chat.dart';
 import 'package:anacan/features/baby_chat/baby_chat_safety.dart';
 import 'package:anacan/features/baby_chat/data/baby_chat_text.g.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../support/copy_dictionaries.dart';
 
 final _dir = Directory('../src/data/baby-chat');
 final List<String> languages = (_dir.listSync().whereType<File>().map((f) => f.uri.pathSegments.last).where((n) => n.endsWith('.json')).map((n) => n.replaceAll('.json', '')).toList()..sort());
@@ -32,9 +33,11 @@ void main() {
     });
 
     test('the compiled packs match the JSON files', () {
-      expect(kBabyChatText.keys.toSet(), languages.toSet());
+      final packs = dictionaryPacks(kBabyChatText.section);
+      expect(packs.keys.toSet(), languages.toSet());
+      expect(kBabyChatLanguages.toSet(), languages.toSet());
       for (final lang in languages) {
-        expect(jsonEncode(kBabyChatText[lang]), jsonEncode(_json(lang)), reason: lang);
+        expect(jsonEncode(packs[lang]), jsonEncode(_json(lang)), reason: lang);
       }
       expect(loadBabyChatText('xx').language, 'en');
       expect(loadBabyChatText('ru').language, 'ru');

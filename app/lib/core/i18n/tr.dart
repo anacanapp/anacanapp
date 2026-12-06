@@ -11,9 +11,9 @@ import 'package:flutter/foundation.dart';
 import 'app_languages.dart';
 import 'count_format.dart';
 import 'generated/startup_copy.g.dart';
+import 'i18n_files.dart';
 import 'js_compat.dart';
 import 'language_preferences.dart';
-import 'sources.dart';
 import 'translation_store.dart';
 
 export 'js_compat.dart' show jsString;
@@ -24,10 +24,11 @@ const String kCopyKeyPrefix = '@copy.';
 /// Process-wide i18n state: the active language (read synchronously by [tr], like `readAppLanguage`)
 /// and the [TranslationStore]. Replace [I18nRuntime.instance] in tests or at bootstrap.
 class I18nRuntime {
-  I18nRuntime({required this.store, this.preferences, this.prepareContent});
+  I18nRuntime({required this.store, this.preferences, this.prepareContent, void Function(String language)? prefetchFiles})
+      : prefetchFiles = prefetchFiles ?? ((lang) => unawaited(I18nFiles.instance.prefetchLanguage(lang)));
 
   static I18nRuntime? _instance;
-  static I18nRuntime get instance => _instance ??= I18nRuntime(store: TranslationStore(assets: BundleI18nAssetSource()));
+  static I18nRuntime get instance => _instance ??= I18nRuntime(store: TranslationStore(assets: I18nFilesAssetSource()));
   static set instance(I18nRuntime runtime) => _instance = runtime;
 
   final TranslationStore store;
@@ -36,6 +37,10 @@ class I18nRuntime {
   /// Starts (never awaited) the background content-pack load for a language
   /// (`prepareContentLanguage`); wired by content_packs.
   void Function(String language)? prepareContent;
+
+  /// Starts (never awaited) the download of every not-bundled language file of a language (dictionary,
+  /// parenting / sleep / solid-food texts) so they are on the device for later, offline use.
+  void Function(String language) prefetchFiles;
 
   String _language = 'az';
   bool _hasSelectedLanguage = false;
@@ -106,7 +111,15 @@ class I18nRuntime {
   Future<void> ensureLanguageReady(String lang) async {
     lang = normalizeAppLanguage(lang);
     if (lang != 'az') prepareContent?.call(lang);
+    if (!kBundledI18nLanguages.contains(lang)) prefetchFiles(lang);
     await store.ensureLanguageReady(lang);
+  }
+
+  /// Connectivity regained: retries the dictionaries that fell back to English and the downloads of the
+  /// active language's files. Never throws.
+  void retryDownloads() {
+    store.retryFallbacks();
+    if (!kBundledI18nLanguages.contains(_language)) prefetchFiles(_language);
   }
 
   /// `loadTranslations` (DB overlay). The web calls it for every non-az language after startup and

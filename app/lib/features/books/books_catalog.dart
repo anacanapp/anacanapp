@@ -85,12 +85,7 @@ String formatAzn(num value) => '${value.toStringAsFixed(2).replaceAll('.', ',')}
 /// `booksText(key, language, vars)`: own language, else English, else Azerbaijani; `{name}` placeholders.
 String booksText(String key, [String? language, Map<String, Object?> vars = const {}]) {
   final lang = normalizeAppLanguage(language ?? currentLanguage());
-  String? pick(String l) {
-    final v = kBooksCopy[l]?[key];
-    return v != null && v.isNotEmpty ? v : null;
-  }
-
-  var text = pick(lang) ?? pick('en') ?? kBooksCopy['az']?[key] ?? key;
+  var text = kBooksCopy.lookup(key, lang) ?? key;
   vars.forEach((name, value) => text = text.split('{$name}').join('$value'));
   return text;
 }

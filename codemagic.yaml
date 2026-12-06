@@ -294,14 +294,18 @@ workflows:
       - name: Build IPA (Flutter)
         script: |
           cd app
+          # --obfuscate/--split-debug-info: smaller app binary; symbolize crash traces with the symbols artifact
           flutter build ipa --release \
             --build-name="$APP_VERSION" --build-number="$IOS_BUILD_VERSION" \
+            --obfuscate --split-debug-info=build/symbols/ios \
             --dart-define-from-file="$DART_DEFINES_FILE" \
             --export-options-plist="$HOME/export_options.plist"
+          (cd build/symbols && zip -qr "../flutter-symbols-ios-$APP_VERSION-$IOS_BUILD_VERSION.zip" ios)
       - name: Verify IPA (Customer.io write key not in Dart output)
         script: node app/tool/codemagic/apply_native_config.mjs verify ios
     artifacts:
       - app/build/ios/ipa/*.ipa
+      - app/build/flutter-symbols-ios-*.zip
       - /tmp/xcodebuild_logs/*.log
     publishing:
       app_store_connect:
@@ -351,8 +355,12 @@ workflows:
         script: |
           cd app
           VERSION_ARGS="--build-name=$APP_VERSION.$ANDROID_BUILD_SEQ --build-number=$(( 6000 + ANDROID_BUILD_SEQ ))"
-          flutter build appbundle --release $VERSION_ARGS --dart-define-from-file="$DART_DEFINES_FILE"
-          flutter build apk --release $VERSION_ARGS --dart-define-from-file="$DART_DEFINES_FILE"
+          # --obfuscate/--split-debug-info: smaller libapp.so (~3.7 MB less); crash stack traces are symbolized
+          # with the build's symbols artifact: flutter symbolize -i trace.txt -d app.android-arm64.symbols
+          SIZE_ARGS="--obfuscate --split-debug-info=build/symbols/android"
+          flutter build appbundle --release $VERSION_ARGS $SIZE_ARGS --dart-define-from-file="$DART_DEFINES_FILE"
+          flutter build apk --release $VERSION_ARGS $SIZE_ARGS --dart-define-from-file="$DART_DEFINES_FILE"
+          (cd build/symbols && zip -qr "../flutter-symbols-android-$APP_VERSION.$ANDROID_BUILD_SEQ.zip" android)
       - name: Verify packages (write key, upload signer, 16 KB alignment)
         script: |
           node app/tool/codemagic/apply_native_config.mjs verify android
@@ -375,6 +383,7 @@ workflows:
     artifacts:
       - app/build/app/outputs/bundle/release/*.aab
       - app/build/app/outputs/flutter-apk/app-release.apk
+      - app/build/flutter-symbols-android-*.zip
 
   flutter-goldens-linux:
     name: Flutter goldens on Linux (regenerate, no signing)

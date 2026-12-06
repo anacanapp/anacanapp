@@ -4,7 +4,7 @@
 #
 # Weights mirror what the web app loads:
 #   src/index.css @import  -> Nunito 400;500;600;700;800;900
-#                          -> Inter  ital,wght 0,400;0,500;0,600;0,700;0,800;1,400;1,600;1,700
+#                          -> Inter  ital,wght 0,400;0,500;0,600;0,700;0,800;1,400 (bold italics are synthesized)
 #   src/lib/rtl.ts         -> @fontsource/noto-sans-arabic 400/500/600/700/800
 #
 # Inter is served on the web as a variable font with an optical-size axis (opsz, auto);
@@ -56,9 +56,7 @@ fetch_family Inter inter \
   static/Inter_18pt-SemiBold.ttf=Inter-SemiBold.ttf \
   static/Inter_18pt-Bold.ttf=Inter-Bold.ttf \
   static/Inter_18pt-ExtraBold.ttf=Inter-ExtraBold.ttf \
-  static/Inter_18pt-Italic.ttf=Inter-Italic.ttf \
-  static/Inter_18pt-SemiBoldItalic.ttf=Inter-SemiBoldItalic.ttf \
-  static/Inter_18pt-BoldItalic.ttf=Inter-BoldItalic.ttf
+  static/Inter_18pt-Italic.ttf=Inter-Italic.ttf
 
 echo "Noto Sans Arabic"
 fetch_family "Noto+Sans+Arabic" noto_sans_arabic \
@@ -67,4 +65,6 @@ fetch_family "Noto+Sans+Arabic" noto_sans_arabic \
   static/NotoSansArabic-SemiBold.ttf=NotoSansArabic-SemiBold.ttf \
   static/NotoSansArabic-Bold.ttf=NotoSansArabic-Bold.ttf \
   static/NotoSansArabic-ExtraBold.ttf=NotoSansArabic-ExtraBold.ttf
+echo "Subsetting (app size)"
+bash tool/design/subset_fonts.sh
 echo "done"

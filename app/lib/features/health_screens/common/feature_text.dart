@@ -1,6 +1,8 @@
 // Ported from: src/lib/feature-text.ts (createFeatureText: own file, else en, else az; fill)
 //
-// Read access to the generated per-language copy maps (illness, pregnancy loss).
+// Read access to the generated per-language copy packs (illness, pregnancy loss; text in assets/i18n, see
+// core/i18n/copy_tables.dart).
+import '../../../core/i18n/copy_tables.dart';
 
 /// `fill(template, values)`: replaces `{name}` placeholders present in [values].
 String fill(String template, Map<String, Object?> values) =>
@@ -12,8 +14,7 @@ class FeatureText {
   final Map<String, Object?> data;
 
   /// `createFeatureText(...).load(language)`.
-  static FeatureText of(Map<String, Map<String, Object?>> table, String language) =>
-      FeatureText(table[language] ?? table['en'] ?? table['az']!);
+  static FeatureText of(CopyPack pack, String language) => FeatureText(pack.of(language));
 
   String s(String key) => data[key] is String ? data[key]! as String : '';
   List<String> list(String key) => [for (final v in (data[key] as List?) ?? const []) '$v'];

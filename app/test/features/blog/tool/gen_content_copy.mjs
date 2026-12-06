@@ -2,11 +2,14 @@
 //   app/lib/features/blog/copy/blog_copy.g.dart   scripts/i18n/blog-editorial-copy.json (blogText, the keys the reader
 //                                                  uses), scripts/i18n/followup36-copy.json (followupText, share /
 //                                                  unavailable keys), scripts/i18n/feature37-copy.json (blog_community_share)
-//   app/lib/features/books/books_copy.g.dart      scripts/i18n/books-copy.json (booksText, every key)
+//   app/lib/features/books/books_copy.g.dart      scripts/i18n/books-copy.json (booksText, every key); the text goes to
+//                                                  app/assets/i18n/<lang>.json (@copy.books.*, app/tool/i18n/copy_tables.mjs),
+//                                                  the .g.dart declares the table
 // Run from the repository root:  node app/test/features/blog/tool/gen_content_copy.mjs [--check]
 // --check writes nothing and exits 1 when a generated file differs from its source.
 import fs from 'node:fs';
 import path from 'node:path';
+import { emitCopySections, tableEntries } from '../../../../tool/i18n/copy_tables.mjs';
 
 const root = process.cwd();
 const check = process.argv.includes('--check');
@@ -38,9 +41,17 @@ files.set('app/lib/features/blog/copy/blog_copy.g.dart',
   + table('kBlogEditorialCopy', '`blog-editorial-copy.json` (blogText keys of the reader).', read('scripts/i18n/blog-editorial-copy.json'), blogKeys)
   + '\n' + table('kBlogFollowupCopy', '`followup36-copy.json` languages (blog share / unavailable keys).', read('scripts/i18n/followup36-copy.json').languages, followupKeys)
   + '\n' + table('kBlogFeature37Copy', '`feature37-copy.json` languages (blog_community_share).', read('scripts/i18n/feature37-copy.json').languages, feature37Keys));
+const books = read('scripts/i18n/books-copy.json').languages;
+const bookEntries = {};
+for (const lang of Object.keys(books)) {
+  const keys = Object.keys(books[lang]).filter((k) => typeof books[lang][k] === 'string');
+  if (keys.length) bookEntries[lang] = tableEntries('books', Object.fromEntries(keys.map((k) => [k, books[lang][k]])));
+}
 files.set('app/lib/features/books/books_copy.g.dart',
-  header('scripts/i18n/books-copy.json')
-  + table('kBooksCopy', '`books-copy.json` languages.', read('scripts/i18n/books-copy.json').languages));
+  header('scripts/i18n/books-copy.json').replace('// ignore_for_file: lines_longer_than_80_chars\n',
+    '// The text of every language is in assets/i18n/<lang>.json under @copy.books.* (core/i18n/copy_tables.dart).\n')
+  + "import '../../core/i18n/copy_tables.dart';\n\n"
+  + "/// `books-copy.json` languages.\nconst CopyTable kBooksCopy = CopyTable('books');\n");
 
 let drift = 0;
 for (const [p, text] of files) {
@@ -51,5 +62,6 @@ for (const [p, text] of files) {
   fs.mkdirSync(path.dirname(file), { recursive: true });
   fs.writeFileSync(file, text);
 }
-if (check && drift) process.exit(1);
-console.log(check ? 'up to date' : `checked ${files.size} files`);
+if (check && drift) process.exitCode = 1;
+console.log(check ? (drift ? 'out of date' : 'up to date') : `checked ${files.size} files`);
+emitCopySections('gen_content_copy', ['books'], bookEntries);

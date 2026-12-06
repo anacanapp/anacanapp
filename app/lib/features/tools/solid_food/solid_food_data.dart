@@ -6,11 +6,11 @@
 // file is missing, then Azerbaijani).
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../../../core/cache/cache.dart';
+import '../../../core/i18n/i18n_files.dart' show i18nFilesProvider, i18nFilesRevisionProvider, loadI18nText;
 import '../../../core/net/backend_providers.dart';
 
 /// 'iron' | 'ca' | 'omega' | 'c' | 'allergen'
@@ -156,16 +156,16 @@ class SolidFoodGuideText {
 /// Reads one language file (null when it is missing).
 typedef SolidFoodGuideAssetLoader = Future<String?> Function(String language);
 
-final solidFoodGuideAssetLoaderProvider = Provider<SolidFoodGuideAssetLoader>((ref) => (language) async {
-      try {
-        return await rootBundle.loadString('assets/i18n/solid-food-guide.$language.json');
-      } catch (_) {
-        return null;
-      }
-    });
+/// Bundled (core languages) or downloaded once (i18n_files.dart); null when not available (offline).
+final solidFoodGuideAssetLoaderProvider = Provider<SolidFoodGuideAssetLoader>((ref) {
+  final files = ref.watch(i18nFilesProvider);
+  return (language) => loadI18nText(files, 'solid-food-guide.$language.json');
+});
 
-/// `loadSolidFoodGuideText(language)`: the language file, else English, else Azerbaijani.
+/// `loadSolidFoodGuideText(language)`: the language file, else English, else Azerbaijani. Loads again when a
+/// downloaded language file arrives (the English fallback is replaced).
 final solidFoodGuideTextProvider = FutureProvider.family<SolidFoodGuideText, String>((ref, language) async {
+  ref.watch(i18nFilesRevisionProvider);
   final load = ref.watch(solidFoodGuideAssetLoaderProvider);
   final raw = await load(language) ?? await load('en') ?? await load('az');
   return SolidFoodGuideText(Map<String, dynamic>.from(jsonDecode(raw!) as Map));

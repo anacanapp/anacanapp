@@ -112,7 +112,28 @@ flutter:
     - assets/icons/lucide/
     - assets/icons/remix/
     - assets/icons/sonner/
-    - assets/i18n/
+    # Language files: only the core languages (az, en, ru, tr) and the shared files the app reads are bundled.
+    # The other languages are downloaded once from https://app.anacan.az/app-i18n/ (lib/core/i18n/i18n_files.dart,
+    # map in _remote.json: `node app/tool/i18n/remote_packs.mjs`). _manifest.json / _inline_index.json are tooling only.
+    - assets/i18n/_remote.json
+    - assets/i18n/followup36-content.json
+    - assets/i18n/parenting-sources.json
+    - assets/i18n/az.json
+    - assets/i18n/parenting.az.json
+    - assets/i18n/sleep-next.az.json
+    - assets/i18n/solid-food-guide.az.json
+    - assets/i18n/en.json
+    - assets/i18n/parenting.en.json
+    - assets/i18n/sleep-next.en.json
+    - assets/i18n/solid-food-guide.en.json
+    - assets/i18n/ru.json
+    - assets/i18n/parenting.ru.json
+    - assets/i18n/sleep-next.ru.json
+    - assets/i18n/solid-food-guide.ru.json
+    - assets/i18n/tr.json
+    - assets/i18n/parenting.tr.json
+    - assets/i18n/sleep-next.tr.json
+    - assets/i18n/solid-food-guide.tr.json
     - assets/games/word_garden/
     - assets/games/iki_dost/
     - assets/games/parking/
@@ -175,12 +196,6 @@ flutter:
           weight: 800
         - asset: assets/fonts/inter/Inter-Italic.ttf
           weight: 400
-          style: italic
-        - asset: assets/fonts/inter/Inter-SemiBoldItalic.ttf
-          weight: 600
-          style: italic
-        - asset: assets/fonts/inter/Inter-BoldItalic.ttf
-          weight: 700
           style: italic
     - family: Noto Sans Arabic
       fonts:

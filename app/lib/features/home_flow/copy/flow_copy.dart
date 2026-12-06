@@ -5,7 +5,5 @@ import 'flow_copy.g.dart';
 /// `feature37Text(key, language)`: own language, else English, else the key.
 String feature37Text(String key, [String? language]) {
   final lang = normalizeAppLanguage(language ?? currentLanguage());
-  final own = kFlowFeature37Copy[lang]?[key];
-  if (own != null && own.isNotEmpty) return own;
-  return kFlowFeature37Copy['en']?[key] ?? key;
+  return kFlowFeature37Copy.lookup(key, lang) ?? key;
 }

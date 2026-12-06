@@ -9,7 +9,7 @@ import 'package:go_router/go_router.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../core/i18n/app_languages.dart' show appLanguage;
-import '../core/i18n/language_controller.dart' show appLanguageProvider;
+import '../core/i18n/language_controller.dart' show appLanguageProvider, lateTranslationsProvider;
 import '../design/theme.dart';
 import '../design/widgets/a_toast.dart';
 import '../design/widgets/keyboard_dismiss.dart';
@@ -59,6 +59,12 @@ class _RoutedAppState extends ConsumerState<RoutedApp> {
     // ErrorBoundary "Yenidən cəhd et": render the failing subtrees again (React resets the boundary state).
     ref.listen(
       errorBoundaryResetProvider,
+      (_, _) => WidgetsBinding.instance.reassembleApplication(),
+    );
+    // A downloaded dictionary arrived after the language rendered with the English fallback: `tr` is read
+    // during build, so every widget renders again.
+    ref.listen(
+      lateTranslationsProvider,
       (_, _) => WidgetsBinding.instance.reassembleApplication(),
     );
     final language = ref.watch(appLanguageProvider);

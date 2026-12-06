@@ -9,10 +9,10 @@ import 'dart:async';
 import 'dart:convert';
 import 'dart:math' as math;
 
-import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
+import '../../../core/i18n/i18n_files.dart' show i18nFilesProvider, i18nFilesRevisionProvider, loadI18nText;
 import '../../../design/design.dart';
 import '../../../domain/notifications/local_notification_plan.dart' show StoredNotification;
 import '../../../domain/sleep/nap_alerts.dart';
@@ -41,16 +41,16 @@ String fill(String template, Map<String, Object?> values) =>
 
 typedef SleepNextAssetLoader = Future<String?> Function(String language);
 
-final sleepNextAssetLoaderProvider = Provider<SleepNextAssetLoader>((ref) => (language) async {
-      try {
-        return await rootBundle.loadString('assets/i18n/sleep-next.$language.json');
-      } catch (_) {
-        return null;
-      }
-    });
+/// Bundled (core languages) or downloaded once (i18n_files.dart); null when not available (offline).
+final sleepNextAssetLoaderProvider = Provider<SleepNextAssetLoader>((ref) {
+  final files = ref.watch(i18nFilesProvider);
+  return (language) => loadI18nText(files, 'sleep-next.$language.json');
+});
 
-/// `useSleepNextText(language)`: the language file, else English, else Azerbaijani.
+/// `useSleepNextText(language)`: the language file, else English, else Azerbaijani. Loads again when a
+/// downloaded language file arrives (the English fallback is replaced).
 final sleepNextTextProvider = FutureProvider.family<SleepNextText, String>((ref, language) async {
+  ref.watch(i18nFilesRevisionProvider);
   final load = ref.watch(sleepNextAssetLoaderProvider);
   final raw = await load(language) ?? await load('en') ?? await load('az');
   return SleepNextText(Map<String, dynamic>.from(jsonDecode(raw!) as Map));

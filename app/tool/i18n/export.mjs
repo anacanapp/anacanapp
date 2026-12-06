@@ -19,6 +19,7 @@ import ts from 'typescript';
 import { analyzeInlineCopy } from '../../../scripts/i18n/inline-localization.mjs';
 import { contentTranslationKey, canonicalContent } from '../../../scripts/i18n/content-translation-core.mjs';
 import { buildLanguagePacks, canonicalJson } from '../../../scripts/i18n/content-packs.mjs';
+import { GENERATED_COPY_SECTIONS, inSections } from './copy_tables.mjs';
 
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '../../..');
 const APP = join(ROOT, 'app');
@@ -118,13 +119,23 @@ function copyEntries(lang) {
   }
   return out;
 }
+// The generated copy tables of the feature generators (app/tool/i18n/copy_tables.mjs: @copy.<section>.* of
+// GENERATED_COPY_SECTIONS) are not exported from here: their keys are kept from the current file, after the sorted
+// keys, in their order (pack map order is entry order).
+const generatedEntries = lang => {
+  const path = join(APP, `assets/i18n/${lang}.json`);
+  if (!existsSync(path)) return {};
+  return Object.fromEntries(Object.entries(JSON.parse(readFileSync(path, 'utf8'))).filter(([key]) => inSections(key, GENERATED_COPY_SECTIONS)));
+};
 const maps = {};
 for (const lang of LANGS) {
   const map = { ...seeds[lang] };
   if (lang === 'az') for (const [key, { azText }] of Object.entries(inline)) if (!(key in map)) map[key] = azText;
   for (const key of Object.keys(map)) if (key.startsWith(COPY_PREFIX)) throw new Error(`COPY_NAMESPACE_COLLISION ${lang}:${key}`);
-  Object.assign(map, copyEntries(lang));
-  maps[lang] = sortObject(map);
+  const copy = copyEntries(lang);
+  for (const key of Object.keys(copy)) if (inSections(key, GENERATED_COPY_SECTIONS)) throw new Error(`COPY_NAMESPACE_COLLISION ${lang}:${key}`);
+  Object.assign(map, copy);
+  maps[lang] = { ...sortObject(map), ...generatedEntries(lang) };
 }
 
 const outputs = new Map(); // absolute path -> text

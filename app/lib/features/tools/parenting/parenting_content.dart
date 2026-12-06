@@ -9,10 +9,10 @@
 import 'dart:async';
 import 'dart:convert';
 
-import 'package:flutter/services.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../../../core/i18n/i18n_files.dart' show i18nFilesProvider, i18nFilesRevisionProvider, loadI18nText;
 import '../../../core/net/backend_providers.dart' show supabaseClientProvider;
 import '../../../domain/js_compat.dart';
 import '../../../domain/parenting/data/parenting_data.g.dart' show parentingContentLanguages;
@@ -521,16 +521,14 @@ Future<List<ParentingOverrideRow>> fetchPublishedOverrides(LocalStore store, Par
 
 // ── Registry (data/parenting/index.ts) ───────────────────────────────────────────────────────
 
-/// Reads one bundled language file (null when missing).
+/// Reads one language file (null when missing or not downloaded yet).
 typedef ParentingAssetLoader = Future<String?> Function(String file);
 
-final parentingAssetLoaderProvider = Provider<ParentingAssetLoader>((ref) => (file) async {
-      try {
-        return await rootBundle.loadString('assets/i18n/$file');
-      } catch (_) {
-        return null;
-      }
-    });
+/// Bundled (core languages, shared sources) or downloaded once (i18n_files.dart).
+final parentingAssetLoaderProvider = Provider<ParentingAssetLoader>((ref) {
+  final files = ref.watch(i18nFilesProvider);
+  return (file) => loadI18nText(files, file);
+});
 
 const int _refreshMs = 10 * 60 * 1000;
 
@@ -542,12 +540,35 @@ class ParentingContentRegistry {
   final ParentingOverridesFetcher fetchOverrides;
 
   final Map<String, Future<Json?>> _bundled = {};
+
+  /// Languages currently served with the English content because their file is not downloaded yet.
+  final Set<String> _onFallback = {};
   final Map<String, ({int at, ParentingContent content})> _merged = {};
   final Map<String, Future<ParentingContent?>> _inflight = {};
   Map<String, PSource>? _sourceList;
 
-  /// The bundled content JSON of a language (no overrides), loaded once; null when not registered.
-  Future<Json?> loadBundled(String language) {
+  /// The content JSON of a language (no overrides), loaded once; null when not registered. A language whose
+  /// file is not downloaded yet (offline first use) gets the English content, not cached, so a later call
+  /// tries the download again.
+  Future<Json?> loadBundled(String language) async {
+    if (language == 'en') return _loadOwn(language);
+    try {
+      final own = await _loadOwn(language);
+      _onFallback.remove(language);
+      return own;
+    } catch (error) {
+      if (!hasParentingContent('en')) rethrow;
+      try {
+        final english = await _loadOwn('en');
+        _onFallback.add(language);
+        return english;
+      } catch (_) {
+        throw error;
+      }
+    }
+  }
+
+  Future<Json?> _loadOwn(String language) {
     if (!hasParentingContent(language)) return Future.value(null);
     return _bundled.putIfAbsent(language, () async {
       try {
@@ -555,7 +576,10 @@ class ParentingContentRegistry {
         if (raw == null) throw StateError('missing');
         return Json.from(jsonDecode(raw) as Map);
       } catch (_) {
-        unawaited(Future<void>.microtask(() => _bundled.remove(language))); // a failed load can be retried
+        // a failed load can be retried (block body: returning the removed, failed future would re-raise it)
+        unawaited(Future<void>.microtask(() {
+          _bundled.remove(language);
+        }));
         rethrow;
       }
     });
@@ -582,10 +606,12 @@ class ParentingContentRegistry {
           } catch (_) {}
         }
         final content = ParentingContent.fromJson(json);
-        _merged[language] = (at: at, content: content);
+        if (!_onFallback.contains(language)) _merged[language] = (at: at, content: content);
         return content;
       } finally {
-        unawaited(Future<void>.microtask(() => _inflight.remove(language)));
+        unawaited(Future<void>.microtask(() {
+          _inflight.remove(language);
+        }));
       }
     }();
     _inflight[language] = job;
@@ -614,11 +640,15 @@ class ParentingContentRegistry {
   void reset([String? language]) => language == null ? _merged.clear() : _merged.remove(language);
 }
 
-final parentingContentRegistryProvider = Provider<ParentingContentRegistry>((ref) => ParentingContentRegistry(
+/// Rebuilt (fresh caches) when a downloaded language file arrives, so English fallback content is replaced.
+final parentingContentRegistryProvider = Provider<ParentingContentRegistry>((ref) {
+  ref.watch(i18nFilesRevisionProvider);
+  return ParentingContentRegistry(
       load: ref.watch(parentingAssetLoaderProvider),
       store: ref.watch(localStoreProvider),
       fetchOverrides: ref.watch(parentingOverridesFetcherProvider),
-    ));
+    );
+});
 
 /// `useParentingContent(language)`: the content of a language (null when not registered).
 final parentingContentProvider = FutureProvider.autoDispose.family<ParentingContent?, String>(

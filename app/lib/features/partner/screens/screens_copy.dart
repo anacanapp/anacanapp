@@ -9,9 +9,5 @@ import 'generated/partner_screens_copy.g.dart';
 /// partner core (pm_*, pn_*, …) come from the core table.
 String feature37Text(String key, [String? language]) {
   final lang = normalizeAppLanguage(language ?? currentLanguage());
-  final own = kPartnerScreensFeature37Copy[lang]?[key];
-  if (own != null && own.isNotEmpty) return own;
-  final en = kPartnerScreensFeature37Copy['en']?[key];
-  if (en != null) return en;
-  return core.feature37Text(key, language);
+  return kPartnerScreensFeature37Copy.lookup(key, lang) ?? core.feature37Text(key, language);
 }

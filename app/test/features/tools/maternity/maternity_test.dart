@@ -11,6 +11,7 @@ import 'package:anacan/features/tools/maternity/maternity_copy.g.dart';
 import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
+import '../../../support/copy_dictionaries.dart';
 import '../pregnancy_common/pregnancy_harness.dart';
 
 class FakeMaternityRepository implements MaternityRepository {
@@ -32,7 +33,7 @@ void main() {
   test('the generated copy matches scripts/i18n and src/data (run gen_pregnancy_copy.mjs after changes)', () {
     final maternity = _json('../scripts/i18n/maternity36-copy.json')['languages'] as Map<String, dynamic>;
     for (final lang in maternity.keys) {
-      expect(kMaternityCopy[lang], Map<String, String>.from(maternity[lang] as Map), reason: lang);
+      expect(dictionarySection(lang, kMaternityCopy.section), Map<String, String>.from(maternity[lang] as Map), reason: lang);
     }
     final policy = _json('../src/data/maternity-regional.json');
     expect(kMaternityReviewedAt, policy['reviewedAt']);

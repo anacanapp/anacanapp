@@ -96,11 +96,8 @@ String fill(String template, Map<String, Object?> values) =>
 /// `useTtcText(language)`: own file, else en, else az. Values are strings, string lists and nested maps.
 class TtcText {
   TtcText._(this._d);
-  final Map<String, Object> _d;
-  factory TtcText.of([String? language]) {
-    final lang = normalizeAppLanguage(language ?? currentLanguage());
-    return TtcText._(kTtcText[lang] ?? kTtcText['en'] ?? kTtcText['az']!);
-  }
+  final Map<String, Object?> _d;
+  factory TtcText.of([String? language]) => TtcText._(kTtcText.of(normalizeAppLanguage(language ?? currentLanguage())));
 
   /// `t.key` or `t.a.b`.
   String call(String path) {

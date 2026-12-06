@@ -65,7 +65,9 @@ void main() {
       expect(TtfParser(fonts.sans).fontName, contains('NotoSans'));
       expect(TtfParser(fonts.sans).charToGlyphIndexMap['Ə'.codeUnitAt(0)], greaterThan(0));
       for (final doc in [first, second]) {
-        expect(doc.bytes.length, greaterThan(10000));
+        // The (hinting-free, subset) TrueType font is embedded, not referenced.
+        expect(doc.bytes.length, greaterThan(5000));
+        expect(String.fromCharCodes(doc.bytes).contains('/FontFile2'), isTrue);
         expect(String.fromCharCodes(doc.bytes.sublist(0, 5)), '%PDF-');
       }
       expect(fontLoads, 2);

@@ -177,8 +177,7 @@ List<PartnerMissionDef> pickDailyMissions(MissionStageInput input, [DateTime? da
 String dailyMissionId(String key, [DateTime? date]) => 'daily-${missionDaySeed(date)}-$key';
 
 /// `loadPartnerMissionText(language)`: own language, else English, else Azerbaijani.
-Map<String, List<String>> partnerMissionText(String language) =>
-    kPartnerMissionText[language] ?? kPartnerMissionText['en'] ?? kPartnerMissionText['az']!;
+Map<String, List<String>> partnerMissionText(String language) => kPartnerMissionText.of(language).cast<String, List<String>>();
 
 /// `Mission` of usePartnerMissions.
 @immutable

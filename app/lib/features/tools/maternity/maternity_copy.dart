@@ -14,15 +14,11 @@ String _fill(String text, Map<String, Object?> values) => text.replaceAllMapped(
 /// `maternityText(key, language, values)`: own text, else English, else ''.
 String maternityText(String key, [String? language, Map<String, Object?> values = const {}]) {
   final lang = normalizeAppLanguage(language ?? currentLanguage());
-  final own = kMaternityCopy[lang]?[key];
-  final text = (own != null && own.isNotEmpty) ? own : (kMaternityCopy['en']?[key] ?? '');
-  return _fill(text, values);
+  return _fill(kMaternityCopy.lookup(key, lang) ?? '', values);
 }
 
 /// `followupText(key, language, values)` for `names_*` / `maternity_*`: own text, else English.
 String pregnancyFollowupText(String key, [String? language, Map<String, Object?> values = const {}]) {
   final lang = normalizeAppLanguage(language ?? currentLanguage());
-  final own = kPregnancyFollowupCopy[lang]?[key];
-  final text = (own != null && own.isNotEmpty) ? own : (kPregnancyFollowupCopy['en']?[key] ?? key);
-  return _fill(text, values);
+  return _fill(kPregnancyFollowupCopy.lookup(key, lang) ?? key, values);
 }

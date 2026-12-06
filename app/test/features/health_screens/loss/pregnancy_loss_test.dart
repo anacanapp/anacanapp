@@ -4,6 +4,7 @@ import 'package:anacan/features/health_screens/loss/pregnancy_loss.dart';
 import 'package:anacan/features/health_screens/loss/pregnancy_loss_text.g.dart';
 import 'package:anacan/state/local_store.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/copy_dictionaries.dart';
 
 Object? _shape(Object? value) {
   if (value is List) return value.isNotEmpty && value.first is String ? ['strings', value.length] : [for (final v in value) _shape(v)];
@@ -16,12 +17,13 @@ List<String> _placeholders(String s) => [for (final m in RegExp(r'\{\w+\}').allM
 void main() {
   group('pregnancy loss content', () {
     test('has the same shape, placeholders and an emergency number in all 21 languages', () {
-      final languages = kPregnancyLossText.keys.toList()..sort();
+      final table = dictionaryPacks(kPregnancyLossText.section);
+      final languages = table.keys.toList()..sort();
       expect(languages, (['ar', 'az', 'de', 'en', 'es', 'fr', 'hi', 'id', 'ja', 'ka', 'kk', 'ko', 'nl', 'pl', 'pt', 'ru', 'sv', 'tr', 'uz', 'vi', 'zh', 'ky', 'et', 'tk', 'uk']..sort()));
-      final az = kPregnancyLossText['az']!;
+      final az = table['az']!;
       final azUi = az['ui']! as Map;
       for (final lang in languages) {
-        final t = kPregnancyLossText[lang]!;
+        final t = table[lang]!;
         expect(_shape(t), _shape(az), reason: lang);
         final ui = t['ui']! as Map;
         for (final e in azUi.entries) {

@@ -124,6 +124,7 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
       _selected = language;
       if (_countryCodes.contains(geo)) _guessed = geo;
     });
+    _prefetch(language);
     WidgetsBinding.instance.addPostFrameCallback((_) {
       final ctx = _tileKeys[language]?.currentContext;
       if (ctx != null) unawaited(Scrollable.ensureVisible(ctx, alignmentPolicy: ScrollPositionAlignmentPolicy.keepVisibleAtEnd));
@@ -144,6 +145,13 @@ class _InitialLanguageScreenState extends ConsumerState<InitialLanguageScreen> {
       _selected = code;
       _languageError = false;
     });
+    _prefetch(code);
+  }
+
+  /// A not-bundled language starts downloading as soon as it is selected, so "Continue" does not wait for it.
+  void _prefetch(String code) {
+    if (kBundledI18nLanguages.contains(code)) return;
+    unawaited(ref.read(i18nFilesProvider).prefetchLanguage(code));
   }
 
   Future<void> _continue() async {

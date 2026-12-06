@@ -26,6 +26,22 @@ void main() {
       expect(await registry.loadBundled('xx'), isNull);
     });
 
+    test('a language whose file is not downloaded yet gets the English content, then its own once available', () async {
+      var online = false;
+      final registry = ParentingContentRegistry(
+        load: (file) async => file == 'parenting.de.json' && !online ? null : diskAsset(file),
+        store: LocalStore.memory(),
+        fetchOverrides: (_) async => const [],
+      );
+      expect(jsonEncode(await registry.loadBundled('de')), jsonEncode(contentJson('en')));
+      expect(registry.peek('de'), isNull);
+      await registry.loadContent('de', overrides: false);
+      expect(registry.peek('de'), isNull, reason: 'the English stand-in is not cached as German');
+      online = true;
+      await Future<void>.delayed(Duration.zero);
+      expect(jsonEncode(await registry.loadBundled('de')), jsonEncode(contentJson('de')));
+    });
+
     test('carries search / Anacan.AI tags on SOS cards and articles (ids all exist)', () {
       expect(c.sos.every((s) => (s.tags ?? const []).isNotEmpty), true);
       expect(c.articles.any((a) => (a.tags ?? const []).isNotEmpty), true);

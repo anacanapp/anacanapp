@@ -10,9 +10,7 @@ const List<String> moderatorScopes = <String>['community', 'post', 'story', 'com
 /// `moderatorText(key, language)`: the language's own string, else English (else the key).
 String moderatorText(String key, [String? language]) {
   final lang = normalizeAppLanguage(language ?? currentLanguage());
-  final own = kModeratorCopyAll[lang]?[key];
-  if (own != null && own.isNotEmpty) return own;
-  return kModeratorCopyAll['en']?[key] ?? key;
+  return kModeratorCopyAll.lookup(key, lang) ?? key;
 }
 
 /// `moderatorReason(value, language, body)`: unknown reasons read as 'other'.

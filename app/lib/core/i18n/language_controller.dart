@@ -25,6 +25,21 @@ final textDirectionProvider = Provider<TextDirection>((ref) => textDirectionFor(
 /// `Locale` of the active language (region from the registry tag).
 final appLocaleProvider = Provider<Locale>((ref) => appLanguage(ref.watch(appLanguageProvider)).locale);
 
+/// Bumped when a downloaded dictionary arrived for a language that was rendering with the English fallback
+/// (`TranslationStore.lateSeeds`); the app root re-renders everything once.
+final lateTranslationsProvider = NotifierProvider<LateTranslations, int>(LateTranslations.new);
+
+class LateTranslations extends Notifier<int> {
+  @override
+  int build() {
+    final seeds = ref.watch(i18nRuntimeProvider).store.lateSeeds;
+    void listener() => state = seeds.value;
+    seeds.addListener(listener);
+    ref.onDispose(() => seeds.removeListener(listener));
+    return seeds.value;
+  }
+}
+
 /// Remote `app_languages` merged with the bundle (`fetchActiveLanguages`).
 final activeLanguagesProvider = FutureProvider<List<RemoteAppLanguage>>(
   (ref) => fetchActiveLanguages(ref.watch(activeLanguagesFetcherProvider)),

@@ -7,6 +7,7 @@ import 'package:anacan/state/local_store.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support/copy_shape.dart';
+import '../../../support/copy_dictionaries.dart';
 
 final DateTime now0 = DateTime.parse('2026-11-08T12:00:00Z');
 String hoursAgo(num h, [DateTime? from]) => jsToIsoString(DateTime.fromMillisecondsSinceEpoch((from ?? now0).millisecondsSinceEpoch - (h * 3600000).round()));
@@ -206,7 +207,7 @@ void main() {
 
   group('feature copy', () {
     test('illness has 21 languages with the same shape and placeholders', () {
-      expectSameShape(kIllnessText);
+      expectSameShape(dictionaryPacks(kIllnessText.section));
     });
   });
 

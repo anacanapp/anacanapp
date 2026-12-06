@@ -161,17 +161,20 @@ class AnacanAppState extends State<AnacanApp> {
     );
     _teardown.add(lifecycle.dispose);
 
-    // Connectivity regained: content-pack retry (`online`), admission watcher wake.
+    // Connectivity regained: content-pack retry (`online`), language files that could not be downloaded yet,
+    // admission watcher wake.
     final connectivity = container.read(connectivitySourceProvider);
     final wakes = StreamController<void>.broadcast();
     _teardown.add(() => unawaited(wakes.close()));
     final online = connectivity.onlineChanges.listen((isOnline) {
       if (!isOnline) return;
       ContentTranslations.instance?.retry();
+      runtime.retryDownloads();
       if (!wakes.isClosed) wakes.add(null);
     });
     _teardown.add(() => unawaited(online.cancel()));
     final resumed = container.read(appResumeEventsProvider).listen((_) {
+      runtime.retryDownloads();
       if (!wakes.isClosed) wakes.add(null);
     });
     _teardown.add(() => unawaited(resumed.cancel()));

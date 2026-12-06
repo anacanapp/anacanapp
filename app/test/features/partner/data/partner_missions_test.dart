@@ -7,6 +7,7 @@ import 'package:anacan/features/partner/generated/partner_missions_text.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../support.dart';
+import '../../../support/copy_dictionaries.dart';
 
 Map<String, List<String>> _read(String lang) =>
     (jsonDecode(File('../src/data/partner-missions/$lang.json').readAsStringSync()) as Map<String, dynamic>)
@@ -33,7 +34,7 @@ void main() {
           expect(e.value.every((s) => s.trim().isNotEmpty), isTrue, reason: '$lang.${e.key}');
         }
         // The generated table is the JSON (app/tool/partner/gen_partner_data.mjs).
-        expect(kPartnerMissionText[lang], text, reason: 'generated $lang');
+        expect(dictionaryPack(lang, kPartnerMissionText.section), text, reason: 'generated $lang');
       }
     });
 
@@ -106,7 +107,7 @@ void main() {
       expect(m, hasLength(7));
       expect(m.first.id, startsWith('daily-20261030-'));
       expect(m.every((x) => x.title.isNotEmpty && x.description.isNotEmpty), isTrue);
-      expect(m.first.title, kPartnerMissionText['en']![m.first.id.substring('daily-20261030-'.length)]![0]);
+      expect(m.first.title, partnerMissionText('en')[m.first.id.substring('daily-20261030-'.length)]![0]);
     });
   });
 }

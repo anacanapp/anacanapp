@@ -1,5 +1,6 @@
 // Ported from: src/lib/i18n.ts (seed/cache/overlay merge order, paging, persistence signature),
 // src/hooks/useLanguage.ts + src/bootstrap-app.tsx (language switch, Preferences restore)
+import 'dart:async';
 import 'dart:convert';
 import 'dart:io';
 
@@ -18,6 +19,14 @@ class _Assets implements I18nAssetSource {
     if (value == null) throw StateError('BUNDLED_UI_LANGUAGE_MISSING');
     return Map.of(value);
   }
+}
+
+class _SlowAssets implements I18nAssetSource {
+  _SlowAssets(this.data);
+  final Map<String, Map<String, String>> data;
+  final Completer<Map<String, String>> release = Completer();
+  @override
+  Future<Map<String, String>> load(String lang) => data[lang] != null ? Future.value(Map.of(data[lang]!)) : release.future;
 }
 
 class _Overlay implements TranslationPageFetcher {
@@ -135,13 +144,54 @@ void main() {
     expect(store.lookup('a', 'en'), 'b');
   });
 
-  test('a missing bundled language rejects and can be retried', () async {
+  test('a missing language rejects only when English cannot be loaded either, and can be retried', () async {
     final assets = _Assets({});
     final store = TranslationStore(assets: assets);
     await expectLater(store.ensureLanguageReady('ja'), throwsStateError);
     assets.data['ja'] = {'a': 'あ'};
     await store.ensureLanguageReady('ja');
     expect(store.lookup('a', 'ja'), 'あ');
+  });
+
+  test('a dictionary that is not downloaded yet renders with English until it arrives', () async {
+    final assets = _Assets({'en': {'a': 'A-en', 'b': 'B-en'}});
+    final store = TranslationStore(assets: assets);
+    await store.ensureLanguageReady('de'); // offline first use: does not throw
+    expect(store.isOnFallback('de'), isTrue);
+    expect(store.lookup('a', 'de'), 'A-en');
+    expect(store.lookup('a', 'fr'), isNull, reason: 'only languages on the fallback borrow English');
+    final runtime = I18nRuntime(store: store, prefetchFiles: (_) {})..setLanguageInMemory('de');
+    expect(runtime.tr('a', 'az-a'), 'A-en');
+    expect(runtime.tr('missing', 'az-default'), 'az-default');
+
+    // The download succeeds later (connectivity regained): the language fills in and the UI is told once.
+    assets.data['de'] = {'a': 'A-de'};
+    store.retryFallbacks();
+    await Future<void>.delayed(Duration.zero);
+    await store.loadLocalSeed('de');
+    expect(store.isOnFallback('de'), isFalse);
+    expect(store.lateSeeds.value, 1);
+    expect(store.lookup('a', 'de'), 'A-de');
+    expect(store.lookup('b', 'de'), isNull);
+  });
+
+  test('a slow download does not hold the switch longer than seedWait; it fills in when done', () async {
+    final slow = _SlowAssets({'en': {'a': 'A-en'}});
+    final store = TranslationStore(assets: slow, seedWait: const Duration(milliseconds: 10));
+    await store.ensureLanguageReady('de');
+    expect(store.lookup('a', 'de'), 'A-en');
+    slow.release.complete({'a': 'A-de'});
+    await store.loadLocalSeed('de');
+    expect(store.lookup('a', 'de'), 'A-de');
+    expect(store.lateSeeds.value, 1);
+  });
+
+  test('the DB overlay still loads when the dictionary is not downloaded yet', () async {
+    final store = TranslationStore(assets: _Assets({'en': {'a': 'A-en'}}), overlay: _Overlay([(key: 'b', value: 'db-b')]));
+    await store.ensureLanguageReady('de');
+    await store.loadTranslations('de');
+    expect(store.lookup('b', 'de'), 'db-b');
+    expect(store.lookup('a', 'de'), 'A-en');
   });
 
   group('runtime and language switching', () {

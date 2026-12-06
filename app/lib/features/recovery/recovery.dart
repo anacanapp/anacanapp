@@ -74,7 +74,7 @@ String? flagSeverity(List<String> flags, int? bleeding) {
 
 /// `useRecoveryText(language)`: own file, else en, else az.
 Map<String, Object?> recoveryText(String language) =>
-    kRecoveryText[normalizeAppLanguage(language)] ?? kRecoveryText['en'] ?? kRecoveryText['az']!;
+    kRecoveryText.of(normalizeAppLanguage(language));
 
 /// `fill(template, values)`: replaces `{name}` placeholders present in [values].
 String fill(String template, Map<String, Object?> values) => template.replaceAllMapped(

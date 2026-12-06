@@ -4,6 +4,7 @@ import 'package:anacan/features/recovery/recovery_text.g.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 import '../health_screens/support/copy_shape.dart';
+import '../../support/copy_dictionaries.dart';
 
 void main() {
   group('postpartum recovery', () {
@@ -33,7 +34,7 @@ void main() {
 
   group('feature copy', () {
     test('recovery has 21 languages with the same shape and placeholders', () {
-      expectSameShape(kRecoveryText);
+      expectSameShape(dictionaryPacks(kRecoveryText.section));
     });
   });
 }

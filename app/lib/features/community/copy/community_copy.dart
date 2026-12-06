@@ -1,15 +1,12 @@
 // Ported from: src/lib/community-moderation-i18n.ts (moderationText), src/lib/feature37-i18n.ts (feature37Text, blog_*
 //              keys), src/lib/date-utils.ts (getCurrentDateLocale) + date-fns formatDistanceToNow({ addSuffix: true }) and
 //              formatDistanceToNowStrict
+import '../../../core/i18n/copy_tables.dart';
 import '../../../core/i18n/i18n.dart';
 import 'community_copy.g.dart';
 
-String _table(Map<String, Map<String, String>> table, String key, String? language) {
-  final lang = normalizeAppLanguage(language ?? currentLanguage());
-  final own = table[lang]?[key];
-  if (own != null && own.isNotEmpty) return own;
-  return table['en']?[key] ?? key;
-}
+String _table(CopyTable table, String key, String? language) =>
+    table.lookup(key, normalizeAppLanguage(language ?? currentLanguage())) ?? key;
 
 /// `moderationText(key, language)`: the language's own string, else English.
 String moderationText(String key, [String? language]) => _table(kCommunityModerationCopy, key, language);
@@ -23,15 +20,15 @@ const int _minutesInMonth = 43200;
 const int _minutesInYear = 525600;
 
 String _suffix(String language, String token, int count, bool future) {
-  final table = kSuffixDistance[normalizeAppLanguage(language)] ?? kSuffixDistance['az']!;
-  final list = table[token]![future ? 1 : 0];
+  final table = kSuffixDistance.of(normalizeAppLanguage(language));
+  final list = (table[token]! as List<List<String>>)[future ? 1 : 0];
   if (count >= 1 && count <= list.length) return list[count - 1];
   return list.last.replaceFirst('${list.length}', '$count');
 }
 
 String _strict(String language, String token, int count) {
-  final table = kStrictDistance[normalizeAppLanguage(language)] ?? kStrictDistance['az']!;
-  final list = table[token]!;
+  final table = kStrictDistance.of(normalizeAppLanguage(language));
+  final list = table[token]! as List<String>;
   if (count >= 0 && count < list.length) return list[count];
   return list.last.replaceFirst('${list.length - 1}', '$count');
 }

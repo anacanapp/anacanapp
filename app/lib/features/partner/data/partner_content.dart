@@ -102,4 +102,4 @@ class PostpartumPartnerText {
 
 /// `loadPostpartumPartnerText(language)`: own language, else English, else Azerbaijani.
 PostpartumPartnerText postpartumPartnerText(String language) =>
-    PostpartumPartnerText(kPostpartumPartnerText[language] ?? kPostpartumPartnerText['en'] ?? kPostpartumPartnerText['az']!);
+    PostpartumPartnerText(kPostpartumPartnerText.of(language));

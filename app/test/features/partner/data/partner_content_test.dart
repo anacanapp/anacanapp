@@ -7,6 +7,7 @@ import 'package:anacan/features/partner/data/partner_content.dart';
 import 'package:anacan/features/partner/data/partner_family.dart';
 import 'package:anacan/features/partner/generated/postpartum_partner_text.g.dart';
 import 'package:flutter_test/flutter_test.dart';
+import '../../../support/copy_dictionaries.dart';
 
 Object? _shape(Object? x) => x is List
     ? [for (final e in x) _shape(e)]
@@ -40,7 +41,7 @@ void main() {
         // The urgent-sign result carries the local emergency number used by the call button.
         expect(RegExp(r'\b\d{3}\b').hasMatch(t.ui('signs_urgent')), isTrue, reason: lang);
         // The generated table is the JSON (app/tool/partner/gen_partner_data.mjs).
-        expect(kPostpartumPartnerText[lang], text, reason: 'generated $lang');
+        expect(dictionaryPack(lang, kPostpartumPartnerText.section), text, reason: 'generated $lang');
       }
     });
 
@@ -60,7 +61,7 @@ void main() {
       expect(t.weeks.first.say, hasLength(2));
       expect(t.phrases, hasLength(8));
       expect(t.tasks, hasLength(10));
-      expect(postpartumPartnerText('xx').raw, kPostpartumPartnerText['en']);
+      expect(postpartumPartnerText('xx').raw, dictionaryPack('en', kPostpartumPartnerText.section));
     });
   });
 
