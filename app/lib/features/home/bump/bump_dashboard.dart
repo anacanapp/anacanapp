@@ -178,6 +178,7 @@ class BumpDashboard extends ConsumerWidget {
         onGuide: () => openPregnancyWeek(context),
       ),
       homeSlot(context, slots.babyChatCard),
+      if (showBirthButton) _BirthCta(onTap: () => slots.showBirthOnboarding?.call(context)),
       if (reads.isNotEmpty) ...[
         BumpSectionHeader(title: trInline(_file, 'Bu həftə'), trailingText: weekDay),
         _WeekReadCard(reads: reads, language: language),
@@ -264,7 +265,6 @@ class BumpDashboard extends ConsumerWidget {
           BumpAptekRail(products: offer)
         else
           slots.aptekHomeCard!(context, 'bump'),
-      if (showBirthButton) _BirthCta(week: selectedWeek, onTap: () => slots.showBirthOnboarding?.call(context)),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children);
   }
@@ -716,41 +716,51 @@ class _Organ extends StatelessWidget {
 }
 
 class _BirthCta extends StatelessWidget {
-  const _BirthCta({required this.week, required this.onTap});
-  final int week;
+  const _BirthCta({required this.onTap});
   final VoidCallback onTap;
 
+  /// Compact row under the hero (same shape as the "Körpəm" chat row): coral icon tile, title + sub, coral pill.
   @override
   Widget build(BuildContext context) {
-    final label = tr('dashboard_dogum_etdim_e3eca9', 'Doğum etdim! 🎉');
+    final label = tr('dashboard_dogum_etdim_e3eca9', 'Doğum etdim! 🎉').replaceAll(RegExp(r'[!\s]*🎉'), '').trim();
     return Padding(
-      padding: const EdgeInsets.only(top: 26),
-      child: GestureDetector(
-        key: const ValueKey('birth-cta'),
-        behavior: HitTestBehavior.opaque,
-        onTap: onTap,
-        child: Container(
-          padding: const EdgeInsets.all(18),
-          decoration: BoxDecoration(borderRadius: BorderRadius.circular(28), gradient: V4.heroGradient, boxShadow: V4.heroShadow),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-            Row(children: [
-              BumpBadge('${tr('dashboard_hefte_3aa886', 'Həftə')} $week 🎉'),
-              const Spacer(),
+      padding: const EdgeInsets.only(top: 12),
+      child: Semantics(
+        button: true,
+        label: label,
+        excludeSemantics: true,
+        child: PressScale(
+          key: const ValueKey('birth-cta'),
+          scale: 0.98,
+          onTap: onTap,
+          child: Container(
+            padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+            decoration: BoxDecoration(color: V4.coralTint, borderRadius: BorderRadius.circular(22)),
+            child: Row(children: [
               Container(
-                width: 44,
-                height: 44,
+                width: 40,
+                height: 40,
                 alignment: Alignment.center,
-                decoration: const BoxDecoration(color: V4.white, shape: BoxShape.circle),
-                child: const AIcon(AIcons.partyPopper, size: 20, color: V4.primaryText),
+                decoration: const BoxDecoration(color: V4.surface, shape: BoxShape.circle),
+                child: const AIcon(AIcons.partyPopper, size: 18, color: V4.primaryText),
               ),
+              const SizedBox(width: 12),
+              Expanded(
+                child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                  Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(14, weight: FontWeight.w600, height: 1.3)),
+                  const SizedBox(height: 2),
+                  Text(
+                    tr('dashboard_analiq_seyahetinize_baslayin_b03582', 'Analıq səyahətinizə başlayın'),
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: V4.t(12, color: V4.soft, height: 1.3),
+                  ),
+                ]),
+              ),
+              const SizedBox(width: 8),
+              const AIcon(AIcons.chevronRight, size: 18, color: V4.primaryText),
             ]),
-            const SizedBox(height: 14),
-            Text(label, style: V4.t(20, weight: FontWeight.w600, ls: -0.01, height: 1.2)),
-            const SizedBox(height: 6),
-            Text(tr('dashboard_analiq_seyahetinize_baslayin_b03582', 'Analıq səyahətinizə başlayın'), style: V4.t(13, color: V4.soft3, height: 1.45)),
-            const SizedBox(height: 14),
-            V4Button(label: label.replaceAll(' 🎉', ''), height: 44, expand: false, fontSize: 14, onTap: onTap),
-          ]),
+          ),
         ),
       ),
     );
