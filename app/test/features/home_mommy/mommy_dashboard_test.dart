@@ -8,6 +8,8 @@ import 'package:anacan/features/home_mommy/widgets/baby_crisis_widget.dart';
 import 'package:anacan/features/home_mommy/widgets/mommy_aptek_rail.dart';
 import 'package:anacan/features/home_mommy/widgets/prematurity_backfill_card.dart';
 import 'package:anacan/features/home_mommy/widgets/teething_widget.dart';
+import 'package:anacan/features/tools/parenting/parenting_content.dart' show ParentingHomeContent;
+import 'package:anacan/features/tools/parenting/programme_ports.dart' show ProgrammeInputs;
 import 'package:anacan/state/timer_store.dart';
 import 'package:flutter/widgets.dart' hide FocusManager;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
@@ -258,6 +260,65 @@ void main() {
     h.repo.children = [childRow('c1', name: 'Aylin', birth: '2026-08-01', due: '2026-09-26')];
     await pumpHome(tester);
     expect(find.text('KORREKSİYA OLUNMUŞ YAŞ:'), findsOneWidget);
+    await h.finish(tester);
+  });
+
+  testWidgets('Tərbiyə tab: Premium sees today\'s tip in the reading card; the link opens the tool', (tester) async {
+    seedParentingPremium(h);
+    final tools = <String>[];
+    await pumpHome(tester, body: MommyDashboard(onNavigateToTool: tools.add));
+    expect(find.byKey(const ValueKey('reading-tab-dev')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reading-tab-mom')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reading-tab-edu')), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const ValueKey('reading-tab-edu')), matching: find.text('Tərbiyə')), findsOneWidget);
+    // Card height does not depend on the selected tab (no jumping below the card).
+    final before = tester.getSize(find.byKey(const ValueKey('today-info'))).height;
+    await tap(tester, find.byKey(const ValueKey('reading-tab-edu')));
+    final card = find.byKey(const ValueKey('parenting-tip'));
+    expect(tester.getSize(card).height, before);
+    expect(find.descendant(of: card, matching: find.text('TƏRBİYƏ · 0–1 YAŞ')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('Fixture tərbiyə məsləhəti')), findsOneWidget);
+    expect(find.descendant(of: card, matching: find.text('Günün məsləhəti')), findsOneWidget);
+    final body = tester.widget<Text>(find.descendant(of: card, matching: find.textContaining('Fixture mətn')));
+    expect(body.maxLines, 3);
+    expect(find.textContaining('Körpəniz artıq əşyaları'), findsNothing);
+    await tap(tester, find.byKey(const ValueKey('reading-link-edu')));
+    expect(tools, ['parenting']);
+    await h.finish(tester);
+  });
+
+  testWidgets('Tərbiyə tab: hidden for free users and when no tip fits', (tester) async {
+    seedParentingPremium(h, premium: false);
+    await pumpHome(tester);
+    expect(find.byKey(const ValueKey('reading-tab-dev')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reading-tab-mom')), findsOneWidget);
+    expect(find.byKey(const ValueKey('reading-tab-edu')), findsNothing);
+    await h.finish(tester);
+
+    resetChildrenSeedGuard();
+    h = MommyHarness(babyBirthDate: '2026-05-20');
+    seedMommyFixture(h);
+    seedParentingPremium(h);
+    h.parentingTips = const ParentingHomeContent(tips: {}, programmes: []);
+    await pumpHome(tester);
+    expect(find.byKey(const ValueKey('reading-tab-edu')), findsNothing);
+    await h.finish(tester);
+
+    resetChildrenSeedGuard();
+    h = MommyHarness(babyBirthDate: '2026-05-20');
+    seedMommyFixture(h);
+    seedParentingPremium(h);
+    h.programmeInputs = ProgrammeInputs(
+      userId: 'u1',
+      lifeStage: 'mommy',
+      language: 'az',
+      isPremium: true,
+      parentingSetting: 'off',
+      selectedChild: h.programmeInputs.selectedChild,
+      children: h.programmeInputs.children,
+    );
+    await pumpHome(tester);
+    expect(find.byKey(const ValueKey('reading-tab-edu')), findsNothing, reason: 'tool switched off');
     await h.finish(tester);
   });
 }

@@ -6,6 +6,9 @@ import 'package:anacan/features/ai_chat/ai_chat_inputs.dart' show aiChatClockPro
 import 'package:anacan/features/ai_chat/ai_chat_logic.dart' show AiWomanContext;
 import 'package:anacan/features/baby/models/child.dart' show Child, getChildAge;
 import 'package:anacan/features/ai_chat/ai_chat_screen.dart';
+import 'package:anacan/features/ai_chat/ai_voice.dart';
+import 'package:anacan/features/chat/data/chat.dart' show ChatMediaFile;
+import 'package:anacan/features/chat/platform/chat_audio.dart' show ChatAudioRecorder;
 import 'package:anacan/shell/nav/ids.dart';
 import 'package:anacan/shell/shell_inputs.dart' show BottomNavStyle;
 import 'package:anacan/shell/widgets/bottom_nav_capsule.dart' show BottomNavBar;
@@ -14,6 +17,17 @@ import 'package:flutter_test/flutter_test.dart';
 
 import '../../design/harness.dart';
 import 'support.dart';
+
+class _SilentRecorder implements ChatAudioRecorder {
+  @override
+  Future<void> open() async {}
+  @override
+  Future<void> start() async {}
+  @override
+  Future<ChatMediaFile?> stop() async => null;
+  @override
+  Future<void> release() async {}
+}
 
 class _Frame extends StatelessWidget {
   const _Frame();
@@ -74,6 +88,21 @@ void main() {
     ]);
     await env.pump(tester, const _Frame(), size: const Size(390, 844));
     await _golden(tester, 'v4_anacan_ai_chat');
+    await env.finish(tester);
+  });
+
+  testWidgets('golden: v4 AnacanAI voice question (mic, then recording bar)', (tester) async {
+    final env = AiChatEnv(extra: [
+      aiChatClockProvider.overrideWithValue(() => DateTime(2026, 11, 20, 9)),
+      aiVoiceAvailableProvider.overrideWithValue(true),
+      aiVoiceRecorderProvider.overrideWithValue(_SilentRecorder.new),
+    ]);
+    await env.pump(tester, const _Frame(), size: const Size(390, 844));
+    await _golden(tester, 'v4_anacan_ai_mic');
+    await tester.tap(find.byKey(const ValueKey('ai-mic')));
+    await _golden(tester, 'v4_anacan_ai_recording');
+    await tester.tap(find.byKey(const ValueKey('ai-voice-cancel')));
+    await tester.pump(const Duration(milliseconds: 300));
     await env.finish(tester);
   });
 }

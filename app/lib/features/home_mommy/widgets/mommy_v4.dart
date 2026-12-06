@@ -255,6 +255,9 @@ class MommyReading {
     required this.body,
     required this.meta,
     this.contentKey,
+    this.bodyMaxLines,
+    this.link,
+    this.onLink,
   });
   final String id;
   final String label;
@@ -265,9 +268,17 @@ class MommyReading {
   final String body;
   final String meta;
   final Key? contentKey;
+
+  /// Clamp of the body (ellipsis); null = full text.
+  final int? bodyMaxLines;
+
+  /// Optional link at the end of the meta line (e.g. "Davamını oxu" into a tool).
+  final String? link;
+  final VoidCallback? onLink;
 }
 
-/// Tab chips + the white article card of the selected reading.
+/// Tab chips + the white article card of the selected reading. Every reading's card is laid out and the card takes
+/// the tallest one's height, so switching tabs never moves the sections below (only the selected card is shown).
 class MommyReadingTabs extends StatefulWidget {
   const MommyReadingTabs({super.key, required this.items});
   final List<MommyReading> items;
@@ -279,27 +290,7 @@ class MommyReadingTabs extends StatefulWidget {
 class _MommyReadingTabsState extends State<MommyReadingTabs> {
   String? _tab;
 
-  @override
-  Widget build(BuildContext context) {
-    final items = widget.items;
-    final art = items.firstWhere((r) => r.id == _tab, orElse: () => items.first);
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      const SizedBox(height: 10),
-      MommyBleed(
-        height: 44,
-        child: V4ChipRow(children: [
-          for (final r in items)
-            V4Chip(
-              key: ValueKey('reading-tab-${r.id}'),
-              label: r.label,
-              selected: r.id == art.id,
-              dot: r.id == art.id ? V4.onPrimary : r.dot,
-              onTap: () => setState(() => _tab = r.id),
-            ),
-        ]),
-      ),
-      const SizedBox(height: 12),
-      Container(
+  Widget _card(MommyReading art) => Container(
         key: art.contentKey,
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
         decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
@@ -327,14 +318,68 @@ class _MommyReadingTabsState extends State<MommyReadingTabs> {
             ),
           ]),
           const SizedBox(height: 10),
-          Text(art.body, style: V4.t(14, height: 1.6, color: V4.body)),
+          Text(
+            art.body,
+            maxLines: art.bodyMaxLines,
+            overflow: art.bodyMaxLines == null ? null : TextOverflow.ellipsis,
+            style: V4.t(14, height: 1.6, color: V4.body),
+          ),
+          // A shorter reading keeps the meta line at the card's bottom.
+          const Spacer(),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.only(top: 4),
             decoration: const BoxDecoration(border: Border(top: BorderSide(color: V4.line))),
-            child: Text(art.meta, style: V4.t(11, color: V4.soft)),
+            child: Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+              Expanded(child: Text(art.meta, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(11, color: V4.soft))),
+              if (art.link != null && art.onLink != null)
+                Semantics(
+                  button: true,
+                  child: GestureDetector(
+                    key: ValueKey('reading-link-${art.id}'),
+                    behavior: HitTestBehavior.opaque,
+                    onTap: art.onLink,
+                    child: Padding(
+                      padding: const EdgeInsetsDirectional.only(start: 12, top: 4, bottom: 2),
+                      child: Row(mainAxisSize: MainAxisSize.min, children: [
+                        Text(art.link!, style: V4.t(12, weight: FontWeight.w600, color: V4.primaryText)),
+                        const SizedBox(width: 2),
+                        const V4Svg(MommyIcons.chevronRight, size: 14, color: V4.primaryText, strokeWidth: 2),
+                      ]),
+                    ),
+                  ),
+                ),
+            ]),
           ),
         ]),
+      );
+
+  @override
+  Widget build(BuildContext context) {
+    final items = widget.items;
+    final art = items.firstWhere((r) => r.id == _tab, orElse: () => items.first);
+    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      const SizedBox(height: 10),
+      MommyBleed(
+        height: 44,
+        child: V4ChipRow(children: [
+          for (final r in items)
+            V4Chip(
+              key: ValueKey('reading-tab-${r.id}'),
+              label: r.label,
+              selected: r.id == art.id,
+              dot: r.id == art.id ? V4.onPrimary : r.dot,
+              onTap: () => setState(() => _tab = r.id),
+            ),
+        ]),
+      ),
+      const SizedBox(height: 12),
+      IntrinsicHeight(
+        child: IndexedStack(
+          index: items.indexOf(art),
+          sizing: StackFit.expand,
+          children: [for (final r in items) _card(r)],
+        ),
       ),
     ]);
   }

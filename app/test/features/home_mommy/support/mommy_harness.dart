@@ -13,6 +13,8 @@ import 'package:anacan/features/baby/hooks/baby_services.dart';
 import 'package:anacan/features/home_mommy/mommy_dashboard.dart';
 import 'package:anacan/features/home_mommy/period/mommy_period.dart';
 import 'package:anacan/features/home_mommy/widgets/mommy_aptek_rail.dart';
+import 'package:anacan/features/tools/parenting/parenting_content.dart' show ParentingHomeContent, parentingTipsProvider;
+import 'package:anacan/features/tools/parenting/programme_ports.dart' show ProgrammeInputs, programmeInputsProvider;
 import 'package:anacan/state/local_store.dart';
 import 'package:anacan/state/persisted_store.dart';
 import 'package:anacan/state/timer_store.dart';
@@ -255,6 +257,13 @@ class MommyHarness {
   /// The Aptek offer of the home rail (null: no store / no offer, the commerce slot renders instead).
   MommyAptekOffer? aptekOffer;
 
+  /// What the Tərbiyə tab reads (subscription, app setting, children as the programme tools see them). Default: a
+  /// free account, so the home shows no Tərbiyə tab.
+  ProgrammeInputs programmeInputs = const ProgrammeInputs();
+
+  /// The Tərbiyə tips bundle (null: none for the language).
+  ParentingHomeContent? parentingTips;
+
   List<Override> get overrides => overridesWith();
 
   List<Override> overridesWith({QueryClient? client}) => [
@@ -269,6 +278,8 @@ class MommyHarness {
         mommyHomeEnvProvider.overrideWith((ref) => env),
         mommyDisabledToolsProvider.overrideWith((ref) => disabledTools),
         mommyAptekOfferProvider.overrideWith((ref, months) => aptekOffer),
+        programmeInputsProvider.overrideWith((ref) => programmeInputs),
+        parentingTipsProvider.overrideWith((ref, language) async => parentingTips),
         babyInsightBackendProvider.overrideWithValue('https://api.anacan.az'),
         timerNativeHooksProvider.overrideWithValue(timerHooks),
         timerClockProvider.overrideWithValue(() => nowMs),

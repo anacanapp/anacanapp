@@ -24,6 +24,9 @@ verify_jwt = false
 [functions.analyze-cry]
 verify_jwt = false
 
+[functions.ai-voice-transcribe]
+verify_jwt = false
+
 [functions.analyze-poop]
 verify_jwt = false
 

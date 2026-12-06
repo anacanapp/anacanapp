@@ -31,6 +31,7 @@ import '../baby/hooks/use_children.dart';
 import '../baby/hooks/use_content_queries.dart';
 import '../baby/widgets/child_selector.dart';
 import 'mommy_home_slots.dart';
+import 'mommy_parenting_tip.dart';
 import 'widgets/care_trackers.dart';
 import 'widgets/development_tips_widget.dart';
 import 'widgets/mommy_aptek_rail.dart';
@@ -294,6 +295,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
       return (null, lines.isEmpty ? '' : lines.first);
     }
 
+    final parentingTip = ref.watch(mommyParentingTipProvider);
     final readings = <MommyReading>[
       if (dailyInfo != null)
         () {
@@ -325,6 +327,22 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
             contentKey: const ValueKey('mommy-message'),
           );
         }(),
+      // Tərbiyə: today's parenting tip, Premium only (null for free users or when no tip fits: no tab).
+      if (parentingTip != null)
+        MommyReading(
+          id: 'edu',
+          label: tr('par_tool_name', 'Tərbiyə'),
+          dot: V4.amberInk,
+          kicker: upper('${tr('par_tool_name', 'Tərbiyə')} · ${parentingTip.bandLabel}'),
+          kickerColor: const V4Color(0xFF8A4E00, Color(0xFFF0BE73)),
+          title: parentingTip.title,
+          body: parentingTip.text,
+          bodyMaxLines: 3,
+          meta: tr('par_tip_title', 'Günün məsləhəti'),
+          link: tr('partnerv2_davamini_oxu', 'Davamını oxu'),
+          onLink: () => _navigateTool('parenting'),
+          contentKey: const ValueKey('parenting-tip'),
+        ),
     ];
 
     final achievedCount = achieved.where((a) => a).length;

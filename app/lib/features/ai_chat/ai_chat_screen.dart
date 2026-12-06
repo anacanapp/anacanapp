@@ -31,8 +31,11 @@ import 'ai_chat_history.dart';
 import 'ai_chat_inputs.dart';
 import 'ai_chat_logic.dart';
 import 'ai_chat_session.dart';
+import 'ai_voice.dart';
 import 'chat_media.dart';
 import 'copy/ai_copy.dart';
+import '../chat/platform/chat_audio.dart' show ChatAudioRecorder, getAudioErrorToast;
+import '../settings/ui/settings_ui.dart' show ALoader;
 
 const String kAiWarnDismissedKey = 'anacan_ai_warn_dismissed';
 const int _maxImageBytes = 15 * 1024 * 1024;
@@ -61,6 +64,13 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
   AiPickedImage? _attached;
   String? _copiedId;
   Timer? _copiedTimer;
+
+  // ── voice question ──
+  _VoiceState _voice = _VoiceState.idle;
+  ChatAudioRecorder? _recorder;
+  DateTime? _voiceStart;
+  Duration _voiceElapsed = Duration.zero;
+  Timer? _voiceTicker;
 
   AiPartnerContext? get _partner => widget.partner;
 
@@ -104,6 +114,10 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
   @override
   void dispose() {
     _copiedTimer?.cancel();
+    _voiceTicker?.cancel();
+    final recorder = _recorder;
+    _recorder = null;
+    if (recorder != null) unawaited(recorder.release());
     _session
       ..removeListener(_onSession)
       ..dispose();
@@ -230,6 +244,113 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
   void _send([String? text]) => unawaited(_session.send(text ?? _input.text, image: _attached));
 
   Future<void> _clearChat() => _session.clear(_welcome());
+
+  Future<void> _startVoice() async {
+    if (_voice != _VoiceState.idle) return;
+    final recorder = ref.read(aiVoiceRecorderProvider)();
+    _recorder = recorder;
+    setState(() => _voice = _VoiceState.opening);
+    try {
+      await recorder.open();
+    } catch (e) {
+      _recorder = null;
+      unawaited(recorder.release());
+      if (!mounted) return;
+      setState(() => _voice = _VoiceState.idle);
+      final t = getAudioErrorToast(e);
+      toast(title: t.title ?? '', description: t.description, destructive: true);
+      return;
+    }
+    if (!mounted || !identical(_recorder, recorder)) {
+      unawaited(recorder.release());
+      return;
+    }
+    try {
+      await recorder.start();
+    } catch (e) {
+      _recorder = null;
+      unawaited(recorder.release());
+      if (!mounted) return;
+      setState(() => _voice = _VoiceState.idle);
+      final t = getAudioErrorToast(e, source: 'audio');
+      toast(title: t.title ?? '', description: t.description, destructive: true);
+      return;
+    }
+    if (!mounted) return;
+    _focus.unfocus();
+    _voiceStart = DateTime.now();
+    _voiceElapsed = Duration.zero;
+    _voiceTicker?.cancel();
+    _voiceTicker = Timer.periodic(const Duration(milliseconds: 250), (_) {
+      final start = _voiceStart;
+      if (!mounted || start == null) return;
+      final elapsed = DateTime.now().difference(start);
+      if (elapsed >= kAiVoiceMaxDuration) {
+        unawaited(_finishVoice());
+      } else if (elapsed.inSeconds != _voiceElapsed.inSeconds) {
+        setState(() => _voiceElapsed = elapsed);
+      }
+    });
+    setState(() => _voice = _VoiceState.recording);
+  }
+
+  Future<void> _cancelVoice() async {
+    _voiceTicker?.cancel();
+    final recorder = _recorder;
+    _recorder = null;
+    _voiceStart = null;
+    if (recorder != null) await recorder.release();
+    if (mounted) setState(() => _voice = _VoiceState.idle);
+  }
+
+  Future<void> _finishVoice() async {
+    final recorder = _recorder;
+    final start = _voiceStart;
+    if (_voice != _VoiceState.recording || recorder == null || start == null) return;
+    _voiceTicker?.cancel();
+    _recorder = null;
+    _voiceStart = null;
+    final duration = DateTime.now().difference(start);
+    setState(() => _voice = _VoiceState.transcribing);
+    try {
+      final file = await recorder.stop();
+      if (file == null || duration < kAiVoiceMinDuration) {
+        if (mounted) setState(() => _voice = _VoiceState.idle);
+        if (file != null) toast(title: trInline('AIChatScreen.dart', 'Səs çox qısadır. Düyməyə basıb sualınızı deyin.'));
+        return;
+      }
+      final language = ref.read(userStoreProvider).language;
+      final result = await ref.read(aiVoiceTranscriberProvider)(
+        audio: file.bytes,
+        mimeType: file.type,
+        duration: duration > kAiVoiceMaxDuration ? kAiVoiceMaxDuration : duration,
+        language: language,
+      );
+      if (!mounted) return;
+      setState(() => _voice = _VoiceState.idle);
+      switch (result) {
+        case AiVoiceText(:final text) when text.isNotEmpty:
+          _input.value = TextEditingValue(
+            text: appendTranscript(_input.text, text),
+            selection: TextSelection.collapsed(offset: appendTranscript(_input.text, text).length),
+          );
+          _focus.requestFocus();
+        case AiVoiceText():
+          toast(title: trInline('AIChatScreen.dart', 'Səs aydın eşidilmədi. Yenidən cəhd edin.'));
+        case AiVoiceLimit():
+          showPremium();
+        case AiVoiceFailed():
+          toast(title: trInline('AIChatScreen.dart', 'Səsi mətnə çevirmək alınmadı. Yenidən cəhd edin.'), destructive: true);
+      }
+    } catch (e) {
+      if (!mounted) return;
+      setState(() => _voice = _VoiceState.idle);
+      final t = getAudioErrorToast(e, source: 'audio');
+      toast(title: t.title ?? '', description: t.description, destructive: true);
+    } finally {
+      unawaited(recorder.release());
+    }
+  }
 
   Future<void> _pickImage() async {
     final picked = await ref.read(aiImagePickerProvider)();
@@ -372,6 +493,11 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
           onRemoveImage: clearAttachedImage,
           onSend: () => _send(),
           onStop: _session.stop,
+          voice: _voice,
+          voiceElapsed: _voiceElapsed,
+          onVoiceStart: ref.watch(aiVoiceAvailableProvider) ? () => unawaited(_startVoice()) : null,
+          onVoiceFinish: () => unawaited(_finishVoice()),
+          onVoiceCancel: () => unawaited(_cancelVoice()),
         ),
       ]),
     );
@@ -900,8 +1026,18 @@ class _InputArea extends StatelessWidget {
     required this.onRemoveImage,
     required this.onSend,
     required this.onStop,
+    this.voice = _VoiceState.idle,
+    this.voiceElapsed = Duration.zero,
+    this.onVoiceStart,
+    this.onVoiceFinish,
+    this.onVoiceCancel,
   });
 
+  final _VoiceState voice;
+  final Duration voiceElapsed;
+  final VoidCallback? onVoiceStart;
+  final VoidCallback? onVoiceFinish;
+  final VoidCallback? onVoiceCancel;
   final TextEditingController controller;
   final FocusNode focus;
   final bool loading;
@@ -916,6 +1052,9 @@ class _InputArea extends StatelessWidget {
     final canSend = controller.text.trim().isNotEmpty || attached != null;
     final image = attached;
     const fontSize = 15.0;
+    // Empty composer: the coral button is the microphone (voice question); with text or an image it sends.
+    final showMic = !loading && !canSend && onVoiceStart != null;
+    final voiceBusy = voice != _VoiceState.idle;
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 2),
       child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -963,7 +1102,9 @@ class _InputArea extends StatelessWidget {
               borderRadius: BorderRadius.circular(28),
               boxShadow: [v4Shadow(8, 24, const V4Auto(0x1F782837))],
             ),
-            child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+            child: voiceBusy
+                ? _VoiceBar(state: voice, elapsed: voiceElapsed, onFinish: onVoiceFinish, onCancel: onVoiceCancel)
+                : Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
               Expanded(
                 child: Opacity(
                   opacity: loading ? 0.5 : 1,
@@ -1035,6 +1176,14 @@ class _InputArea extends StatelessWidget {
                   onTap: onStop,
                   child: Container(width: 12, height: 12, decoration: BoxDecoration(color: _white, borderRadius: BorderRadius.circular(3))),
                 )
+              else if (showMic)
+                _SendButton(
+                  key: const ValueKey('ai-mic'),
+                  label: trInline('AIChatScreen.dart', 'Səslə soruş'),
+                  enabled: true,
+                  onTap: onVoiceStart!,
+                  child: const V4Svg(_micSvg, size: 19, color: _white, strokeWidth: 1.8),
+                )
               else
                 _SendButton(
                   key: const ValueKey('ai-send'),
@@ -1078,4 +1227,109 @@ class _SendButton extends StatelessWidget {
       ),
     );
   }
+}
+
+enum _VoiceState { idle, opening, recording, transcribing }
+
+const String _micSvg =
+    '<rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 10v1a7 7 0 0 0 14 0v-1M12 18v4M8 22h8"/>';
+
+/// The composer while a voice question is recorded / transcribed: cancel (x), pulsing dot + timer or
+/// "converting" line, and the coral stop button (stops and converts to text).
+class _VoiceBar extends StatelessWidget {
+  const _VoiceBar({required this.state, required this.elapsed, required this.onFinish, required this.onCancel});
+  final _VoiceState state;
+  final Duration elapsed;
+  final VoidCallback? onFinish;
+  final VoidCallback? onCancel;
+
+  @override
+  Widget build(BuildContext context) {
+    final recording = state == _VoiceState.recording;
+    final transcribing = state == _VoiceState.transcribing;
+    return Row(key: const ValueKey('ai-voice-bar'), children: [
+      Semantics(
+        button: true,
+        enabled: !transcribing,
+        label: tr('consent_cancel', 'Ləğv et'),
+        child: GestureDetector(
+          key: const ValueKey('ai-voice-cancel'),
+          behavior: HitTestBehavior.opaque,
+          onTap: transcribing ? null : onCancel,
+          child: Opacity(
+            opacity: transcribing ? 0.4 : 1,
+            child: Container(
+              width: 44,
+              height: 44,
+              decoration: const BoxDecoration(color: V4Auto(0xFFF6EFEE), shape: BoxShape.circle),
+              child: const Center(child: AIcon(AIcons.x, size: 18, strokeWidth: 2, color: V4.soft3)),
+            ),
+          ),
+        ),
+      ),
+      const SizedBox(width: 12),
+      Expanded(
+        child: Row(children: [
+          if (recording) const _RecDot() else if (transcribing) const ALoader(size: 14, color: V4.primary),
+          const SizedBox(width: 8),
+          Expanded(
+            child: Text(
+              transcribing
+                  ? trInline('AIChatScreen.dart', 'Səs mətnə çevrilir…')
+                  : recording
+                      ? '${trInline('AIChatScreen.dart', 'Dinləyirəm…')}  ${formatVoiceElapsed(elapsed)}'
+                      : trInline('AIChatScreen.dart', 'Dinləyirəm…'),
+              key: const ValueKey('ai-voice-status'),
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: V4.t(14, weight: FontWeight.w500, color: recording ? V4.ink : V4.soft, height: 1.3),
+            ),
+          ),
+        ]),
+      ),
+      const SizedBox(width: 6),
+      _SendButton(
+        key: const ValueKey('ai-voice-stop'),
+        label: trInline('AIChatScreen.dart', 'Dayandır və mətnə çevir'),
+        enabled: recording,
+        onTap: onFinish ?? () {},
+        child: transcribing
+            ? const ALoader(size: 16, color: _white)
+            : Container(width: 12, height: 12, decoration: BoxDecoration(color: _white, borderRadius: BorderRadius.circular(3))),
+      ),
+    ]);
+  }
+}
+
+/// A coral dot that pulses while recording.
+class _RecDot extends StatefulWidget {
+  const _RecDot();
+  @override
+  State<_RecDot> createState() => _RecDotState();
+}
+
+class _RecDotState extends State<_RecDot> with SingleTickerProviderStateMixin {
+  late final AnimationController _c = AnimationController(vsync: this, duration: const Duration(milliseconds: 900));
+
+  @override
+  void didChangeDependencies() {
+    super.didChangeDependencies();
+    if (animationsDisabled(context)) {
+      _c.value = 1;
+    } else if (!_c.isAnimating) {
+      unawaited(_c.repeat(reverse: true));
+    }
+  }
+
+  @override
+  void dispose() {
+    _c.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) => FadeTransition(
+        opacity: Tween<double>(begin: 0.35, end: 1).animate(_c),
+        child: Container(width: 10, height: 10, decoration: const BoxDecoration(color: V4.primary, shape: BoxShape.circle)),
+      );
 }

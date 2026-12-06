@@ -33,11 +33,12 @@ void main() {
   });
   tearDown(DomainClock.reset);
 
-  Future<void> golden(WidgetTester tester, String name, {String? section, double offset = 0}) async {
+  Future<void> golden(WidgetTester tester, String name, {String? section, double offset = 0, String? tab, Brightness brightness = Brightness.light}) async {
     resetChildrenSeedGuard();
     final h = MommyHarness(babyBirthDate: '2026-05-20');
     seedMommyFixture(h);
     h.aptekOffer = fixtureAptekOffer;
+    if (tab != null) seedParentingPremium(h);
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -45,6 +46,7 @@ void main() {
     await tester.pumpWidget(mommyApp(
       overrides: h.overrides,
       scroll: false,
+      brightness: brightness,
       child: Stack(children: [
         const Positioned.fill(child: V4PageBackground()),
         Positioned.fill(
@@ -57,6 +59,12 @@ void main() {
       ]),
     ));
     for (var i = 0; i < 10; i++) {
+      await tester.pump(const Duration(milliseconds: 100));
+    }
+    if (tab != null) {
+      await tester.ensureVisible(find.byKey(ValueKey('reading-tab-$tab')));
+      await tester.pump();
+      await tester.tap(find.byKey(ValueKey('reading-tab-$tab')));
       await tester.pump(const Duration(milliseconds: 100));
     }
     if (section != null) {
@@ -75,5 +83,9 @@ void main() {
 
   testWidgets('v4 mommy home top', (tester) => golden(tester, 'main_top'));
   testWidgets('v4 mommy home trackers + milestones', (tester) => golden(tester, 'main_trackers', section: 'care-sleep', offset: -60));
+  testWidgets('v4 mommy home, Premium: Tərbiyə tab selected',
+      (tester) => golden(tester, 'main_reading_edu', section: 'parenting-tip', offset: -120, tab: 'edu'));
+  testWidgets('v4 mommy home, Premium: Tərbiyə tab selected (dark)',
+      (tester) => golden(tester, 'main_reading_edu_dark', section: 'parenting-tip', offset: -120, tab: 'edu', brightness: Brightness.dark));
   testWidgets('v4 mommy home aptek + milestones', (tester) => golden(tester, 'main_bottom', section: 'mommy-aptek', offset: -40));
 }

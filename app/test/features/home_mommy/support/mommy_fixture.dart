@@ -1,5 +1,7 @@
 // Ported from: (test support) — fixture data for the mommy home widget tests and goldens.
 import 'package:anacan/domain/js_compat.dart';
+import 'package:anacan/features/tools/parenting/parenting_content.dart' show ParentingHomeContent, Tip;
+import 'package:anacan/features/tools/parenting/programme_ports.dart' show ProgrammeChild, ProgrammeInputs;
 
 import 'mommy_harness.dart';
 
@@ -58,4 +60,30 @@ void seedMommyFixture(MommyHarness h, {bool withDueDate = true}) {
     {'id': 'g2', 'child_id': 'c1', 'weight_kg': 6.9, 'height_cm': 64, 'head_cm': 41.8, 'entry_date': '2026-10-20'},
     {'id': 'g1', 'child_id': 'c1', 'weight_kg': 6.1, 'height_cm': 61.5, 'head_cm': 40.9, 'entry_date': '2026-09-20'},
   ];
+}
+
+/// A Premium account with the Tərbiyə tool on and one fixture tip for Aylin's band (0–1). Test data, not app content.
+void seedParentingPremium(MommyHarness h, {bool premium = true}) {
+  h.programmeInputs = ProgrammeInputs(
+    userId: 'u1',
+    lifeStage: 'mommy',
+    language: 'az',
+    isPremium: premium,
+    parentingSetting: 'on',
+    children: const [ProgrammeChild(id: 'c1', name: 'Aylin', birthDate: '2026-05-20')],
+    selectedChild: const ProgrammeChild(id: 'c1', name: 'Aylin', birthDate: '2026-05-20'),
+  );
+  h.parentingTips = const ParentingHomeContent(
+    tips: {
+      '0-1': [
+        Tip(
+          title: 'Fixture tərbiyə məsləhəti',
+          text: 'Fixture mətn: körpə ilə gün ərzində sakit səslə danış, hərəkətlərini sözlə izah et və cavab verməsinə vaxt '
+              'ver. Bu, ünsiyyətin ilk addımıdır və hər gün təkrar etmək olar. Uzun mətn kartın tərtibini yoxlamaq üçündür, '
+              'dörd sətirdən sonra kəsilməlidir.',
+        ),
+      ],
+    },
+    programmes: [],
+  );
 }
