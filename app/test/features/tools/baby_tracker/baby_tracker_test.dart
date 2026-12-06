@@ -126,7 +126,7 @@ void main() {
 
     await tester.pump(const Duration(seconds: 6)); // the saved toast sits over the header
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
-    await tester.tap(find.byKey(const ValueKey('bt-add-detailed')));
+    await tester.tap(find.byKey(const ValueKey('bt-add')));
     await tester.pumpAndSettle(const Duration(milliseconds: 100));
     await tester.tap(find.byKey(const ValueKey('bt-cat-diaper')));
     await tester.pump();

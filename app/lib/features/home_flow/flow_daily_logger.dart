@@ -536,7 +536,7 @@ class _FlowDailyLoggerState extends ConsumerState<FlowDailyLogger> {
                   const SizedBox(width: 12),
                   Expanded(
                     child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                      Text(tr('flowdailylogger_gundelik_qeyd_32e154', 'Gündəlik Qeyd'), style: V4.t(15, weight: FontWeight.w700, height: 1.3)),
+                      Text(flowSentence(tr('flowdailylogger_gundelik_qeyd_32e154', 'Gündəlik Qeyd')), style: V4.t(15, weight: FontWeight.w700, height: 1.3)),
                       const SizedBox(height: 2),
                       Text(flowFormat(_date, 'd MMMM, EEEE'), style: V4.t(12, color: V4.soft2, height: 1.3)),
                     ]),

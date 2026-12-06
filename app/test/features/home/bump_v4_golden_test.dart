@@ -3,15 +3,28 @@
 // the shell's floating bottom nav is not part of these widgets. Compared by eye with design-src/shots/*.png.
 import 'dart:io';
 
+import 'package:anacan/core/auth/auth.dart' show authUserProvider;
 import 'package:anacan/core/i18n/i18n.dart' show ensureDateLocales;
 import 'package:anacan/design/design.dart';
+import 'package:anacan/domain/aptek/aptek_pricing.dart' show defaultAptekConfig;
+import 'package:anacan/features/baby_chat/register.dart' show babyChatCardSlot;
+import 'package:anacan/features/baby_chat/use_baby_chat.dart' show babyChatClockProvider;
+import 'package:anacan/features/commerce/aptek/aptek_data.dart';
+import 'package:anacan/features/commerce/aptek/aptek_entry.dart' show AptekHomeCard;
+import 'package:anacan/features/commerce/commerce_backend.dart';
+import 'package:anacan/features/commerce/common/commerce_ui.dart' show commerceImageProvider;
 import 'package:anacan/features/home/bump/fetus_hero_image.dart';
 import 'package:anacan/features/home/bump/pregnancy_week_screen.dart';
 import 'package:anacan/features/home/dashboard.dart';
+import 'package:anacan/features/home/home_slots.dart';
 import 'package:flutter/services.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
+import 'package:supabase_flutter/supabase_flutter.dart' show User;
 
+import '../baby_chat/support.dart' show FixedBabyChatClock;
+import '../commerce/support.dart' show FakeCommerceBackend;
 import 'home_fixtures.dart';
 import 'home_test_support.dart';
 
@@ -31,10 +44,32 @@ Future<void> loadBumpV4Fonts() async {
   await loader.load();
 }
 
+/// What the real app wires around the bump body: the baby chat slot, the Aptek store (test catalogue: newborn
+/// products for the pregnancy offer) and grey image boxes.
+List<Override> bumpV4Overrides(DateTime now) {
+  final backend = FakeCommerceBackend()
+    ..products = [
+      {'id': 'p1', 'name': 'Anti-kolik butulka, 150 ml', 'category': 'feeding', 'price': 12.9, 'original_price': 15.9, 'min_age_months': 0, 'sales_count': 40},
+      {'id': 'p2', 'name': 'Silikon əmzik, 0-6 ay', 'category': 'feeding', 'price': 6.5, 'min_age_months': 0, 'sales_count': 30},
+      {'id': 'p3', 'name': 'Körpə yaş salfetləri', 'category': 'care', 'price': 3.2, 'min_age_months': 0, 'sales_count': 20},
+    ];
+  return [
+    homeSlotsProvider.overrideWithValue(
+      HomeSlots(babyChatCard: babyChatCardSlot, aptekHomeCard: (context, stage) => AptekHomeCard(stage: stage)),
+    ),
+    authUserProvider.overrideWithValue(User(id: 'u1', appMetadata: const {}, userMetadata: const {}, aud: 'authenticated', createdAt: '2026-01-01T00:00:00Z')),
+    babyChatClockProvider.overrideWith(() => FixedBabyChatClock(now)),
+    commerceBackendProvider.overrideWithValue(backend),
+    commerceBackendUrlProvider.overrideWithValue('https://api.test'),
+    commerceImageProvider.overrideWithValue((context, src, fit) => const SizedBox.shrink()),
+    aptekAvailableProvider.overrideWith(
+      (ref) => AptekAvailability(available: true, config: defaultAptekConfig.copyWith(enabled: true, placements: {'home': true})),
+    ),
+  ];
+}
+
 void seedV4Content(FakeHomeRepository r) {
   seedBumpFixtures(r);
-  // The shared blog rail below the bump body is not part of the artboard.
-  r.blogRows = [];
   r.pregnancyContent[171] = {
     ...r.pregnancyContent[171]!,
     'baby_development':
@@ -60,7 +95,7 @@ void main() {
   });
 
   Future<HomeTestEnv> pump(WidgetTester tester, Widget child, {bool scroll = true}) async {
-    final env = HomeTestEnv(now: fixtureNow, lastPeriod: fixtureLmp);
+    final env = HomeTestEnv(now: fixtureNow, lastPeriod: fixtureLmp, storiesSetting: 'on', extra: bumpV4Overrides(fixtureNow));
     addTearDown(env.dispose);
     registerBumpHomeBody();
     seedV4Content(env.repo);

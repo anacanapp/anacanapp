@@ -199,7 +199,7 @@ class _FlowPeriodCalendarState extends ConsumerState<FlowPeriodCalendar> {
     Widget legend(Widget mark, String label) => Row(mainAxisSize: MainAxisSize.min, children: [
           mark,
           const SizedBox(width: 6),
-          Text(label, style: V4.t(11, color: V4.soft2, height: 1.3)),
+          Text(label, style: V4.t(11, color: V4.soft2, height: 13 / 11)),
         ]);
     Widget square(Color? color, {bool dashed = false}) {
       final box = Container(width: 12, height: 12, decoration: BoxDecoration(color: color, borderRadius: BorderRadius.circular(4)));
@@ -248,7 +248,7 @@ class _FlowPeriodCalendarState extends ConsumerState<FlowPeriodCalendar> {
               const SizedBox(width: 8),
               Expanded(
                 child: Text(tr('flowperiodcalendar_gune_toxunaraq_period_gunlerin_3b5f8a', 'Günə toxunaraq period günlərini qeyd edin'),
-                    style: V4.t(12, color: V4.soft2, height: 1.35)),
+                    style: V4.t(12, color: V4.soft2, height: 16 / 12)),
               ),
             ]),
           ),
@@ -297,7 +297,7 @@ class _FlowPeriodCalendarState extends ConsumerState<FlowPeriodCalendar> {
               Expanded(
                 child: Padding(
                   padding: const EdgeInsets.symmetric(vertical: 4),
-                  child: Text(dayLabels[i], textAlign: TextAlign.center, style: V4.t(11, weight: FontWeight.w600, color: V4.soft, height: 1.3)),
+                  child: Text(dayLabels[i], textAlign: TextAlign.center, style: V4.t(11, weight: FontWeight.w600, color: V4.soft, height: 13 / 11)),
                 ),
               ),
             ],

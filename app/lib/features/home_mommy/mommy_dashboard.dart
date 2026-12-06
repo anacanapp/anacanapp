@@ -1,8 +1,11 @@
 // Ported from: src/components/Dashboard.tsx (MommyDashboard, getBabyFunFacts / getBabyDailyFunFact are unused there)
 //
-//              v4 look: design artboard `Main` (headline + child switcher, baby hero card, "Körpənin inkişafı"
-//              reading tabs, "Bu günü qeyd et" tiles, Aptek slot, milestone strip); blocks the artboard does not
-//              show follow below in the v4 card style.
+//              v4 look: design artboard `Main`, section for section: headline + child switcher, baby hero card,
+//              "Körpənin inkişafı" reading tabs, "Bu günü qeyd et" tiles, "Anacan Aptek" product rail, "İnkişaf
+//              mərhələləri" strip. The shared home frame adds "Kəşf et" (stories) and the disclaimer below this body.
+//              Blocks the artboard does not have are no longer rendered here; their features stay reachable from
+//              their own tools and screens. Only two conditional cards remain: an active illness (health safety) and
+//              the birth-term question that the corrected age depends on.
 //
 // The mommy stage body of the shared home (inside `.a-shell`, below stories / banners / recap). Blocks owned by
 // other features come from [MommyHomeSlots]. Navigation defaults to the shell (`openScreen` / `openToolId`).
@@ -17,7 +20,6 @@ import '../../core/i18n/count_format.dart' show getOrdinal;
 import '../../core/i18n/tr.dart';
 import '../../core/offline/outbox_copy.dart';
 import '../../design/design.dart';
-import '../../shell/nav/ids.dart' show isCakesAvailable;
 import '../../shell/nav/shell_controller.dart';
 import '../../state/persisted_store.dart';
 import '../baby/data/baby_repository.dart';
@@ -27,20 +29,15 @@ import '../baby/hooks/use_baby_logs.dart';
 import '../baby/hooks/use_baby_records.dart';
 import '../baby/hooks/use_children.dart';
 import '../baby/hooks/use_content_queries.dart';
-import '../baby/models/baby_rules.dart' show solidFoodGuideRelevant;
 import '../baby/widgets/child_selector.dart';
-import '../recovery/recovery_home_card.dart';
 import 'mommy_home_slots.dart';
-import 'period/mommy_period_banner.dart';
-import 'widgets/baby_crisis_widget.dart';
 import 'widgets/care_trackers.dart';
 import 'widgets/development_tips_widget.dart';
-import 'widgets/growth_tracker_widget.dart';
+import 'widgets/mommy_aptek_rail.dart';
 import 'widgets/mommy_ui.dart' show upper;
 import 'widgets/mommy_v4.dart';
 import 'widgets/prematurity_backfill_card.dart';
-import 'widgets/quick_stats_widget.dart';
-import 'widgets/teething_widget.dart';
+import 'widgets/teething_widget.dart' show APulseBox;
 
 /// Account facts the mommy home reads (`useAuth().isAdmin`, `profile.country_code`); tests override it.
 class MommyHomeEnv {
@@ -113,7 +110,6 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
   bool _railPositioned = false;
   int _tipOffset = 0;
   final _trackersKey = GlobalKey<MommyCareTrackersState>();
-  final _summaryKey = GlobalKey();
 
   static const _file = 'mommy_dashboard.dart';
 
@@ -150,8 +146,6 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
     final language = ref.watch(appLanguageProvider);
     final children = ref.watch(childrenProvider);
     final slots = ref.watch(mommyHomeSlotsProvider);
-    final env = ref.watch(mommyHomeEnvProvider);
-    final disabled = ref.watch(mommyDisabledToolsProvider);
     final selected = children.selectedChild;
     final age = selected == null ? null : getChildAge(selected);
 
@@ -240,7 +234,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
       final first = achieved.indexOf(false);
       if (first > 0) {
         WidgetsBinding.instance.addPostFrameCallback((_) {
-          if (_rail.hasClients) _rail.jumpTo((first * 72.0).clamp(0, _rail.position.maxScrollExtent));
+          if (_rail.hasClients) _rail.jumpTo(((first - 1) * 72.0).clamp(0, _rail.position.maxScrollExtent));
         });
       }
     }
@@ -270,8 +264,6 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
     Widget sec({double top = 26, required Widget child}) => section(child, top: top);
     Widget gate(String feature, String title, String subtitle, Widget child, {String? blur}) =>
         slots.gate(context, PremiumGateArgs(feature: feature, title: title, subtitle: subtitle, blur: blur, child: child));
-
-    final weeks = (age.days / 7).floor();
 
     // Hero: development tip of the (corrected) age group; tapping the card shows the next tip.
     final tipMonths = age.correctionApplied ? age.correctedMonths : months;
@@ -336,6 +328,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
     ];
 
     final achievedCount = achieved.where((a) => a).length;
+    final aptekOffer = ref.watch(mommyAptekOfferProvider(months));
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       // Headline + child switcher
@@ -385,20 +378,9 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
         ),
       ),
 
+      // Shown only while the child is ill (health safety) or when the birth term is unknown (corrected age).
       slots.slot(context, MommySlot.illnessActive, slotArgs),
       PrematurityBackfillCard(child: selected, onSaved: () => ref.read(childrenActionsProvider).refetch()),
-      slots.slot(context, MommySlot.weaningHome, slotArgs),
-
-      if (!disabled.contains('preemie-hub') && age.isPremature && months < 36)
-        sec(
-          top: 12,
-          child: _NavCard(
-            emoji: '💛',
-            title: tr('preemie_dash_entry_title', 'Preemie Bələdçisi'),
-            subtitle: tr('preemie_dash_entry_sub', 'NICU, kenquru qayğısı, qidalanma və korreksiya olunmuş yaş'),
-            onTap: () => _navigateTool('preemie-hub'),
-          ),
-        ),
 
       // Körpənin inkişafı: today's info / message for mom
       if (readings.isNotEmpty)
@@ -413,10 +395,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
           title: tr('mommy_log_today_title', 'Bu günü qeyd et'),
           link: trInline(_file, 'Statistika'),
           linkKey: const ValueKey('care-stats-link'),
-          onLink: () {
-            final c = _summaryKey.currentContext;
-            if (c != null) Scrollable.ensureVisible(c, alignment: 0.1, duration: const Duration(milliseconds: 300));
-          },
+          onLink: () => _navigateTool('baby-tracker'),
         ),
         const SizedBox(height: 6),
         gate(
@@ -432,11 +411,13 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
             onNavigateToTool: _navigateTool,
           ),
         ),
-        if (slots.has(MommySlot.waterWidget)) Padding(padding: const EdgeInsets.only(top: 10), child: slots.slot(context, MommySlot.waterWidget, slotArgs)),
       ])),
 
-      // Anacan Aptek (commerce feature slot)
-      if (slots.has(MommySlot.aptekHome)) section(slots.slot(context, MommySlot.aptekHome, slotArgs)),
+      // Anacan Aptek: the age-based offer as the compact product rail; without an offer, the commerce slot (store banner).
+      if (aptekOffer != null)
+        section(MommyAptekRail(offer: aptekOffer, onOpen: _navigate))
+      else if (slots.has(MommySlot.aptekHome))
+        slots.slot(context, MommySlot.aptekHome, slotArgs),
 
       // İnkişaf mərhələləri: milestone strip + progress
       if (all.isNotEmpty)
@@ -479,114 +460,6 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
           ),
         ])),
 
-      // Blocks the design has no place for, kept below in the v4 card style.
-      if (solidFoodGuideRelevant(months)) section(SolidFoodGuideEntry(months: months, onOpen: () => _navigateTool('solid-food-guide')), top: 14),
-      Padding(
-        padding: const EdgeInsets.only(top: 14),
-        child: gate(
-          'baby_care_tracking',
-          tr('premiumgate_babycare_title', 'Qulluq izləmə alətləri'),
-          tr('premiumgate_babycare_sub', 'Yuxu, qidalanma və bez dəyişmə qeydləri Premium-da'),
-          KeyedSubtree(
-            key: _summaryKey,
-            child: MommyCareSummary(
-              insight: insight,
-              onNavigate: _navigate,
-              onOpenDiaper: () {
-                _trackersKey.currentState?.openDiaperPicker();
-                final c = _trackersKey.currentContext;
-                if (c != null) Scrollable.ensureVisible(c, alignment: 0.2, duration: const Duration(milliseconds: 300));
-              },
-            ),
-          ),
-        ),
-      ),
-
-      MommyPeriodBanner(onOpen: () => _navigate('mommy-period')),
-      slots.slot(context, MommySlot.upcomingAppointments, slotArgs),
-      RecoveryHomeCard(onOpen: () => _navigate('recovery')),
-      slots.slot(context, MommySlot.illnessEntry, slotArgs),
-      slots.slot(context, MommySlot.parentingHome, slotArgs),
-      if (env.isAdmin || language == 'az') slots.slot(context, MommySlot.booksCarousel, slotArgs),
-
-      gate(
-        'weekly_stats',
-        tr('premiumgate_weekly_title', 'Həftəlik inkişaf icmalı'),
-        tr('premiumgate_weekly_sub', 'Yuxu, qidalanma və bez statistikası — körpənizin həftəlik analizi Premium-da'),
-        const QuickStatsWidget(),
-      ),
-
-      sec(
-        top: 22,
-        child: gate(
-          'teething',
-          tr('premiumgate_teething_title', 'Diş çıxarma izləyicisi'),
-          tr('premiumgate_teething_sub', 'Hər dişin vaxtı, simptomlar və rahatlatma bələdçisi Premium-da'),
-          TeethingWidget(onOpen: () => _navigateTool('teething')),
-          blur: 'sm',
-        ),
-      ),
-
-      sec(
-        top: 22,
-        child: gate(
-          'growth',
-          tr('premiumgate_growth_title', 'Boy-çəki artım əyriləri'),
-          tr('premiumgate_growth_sub', 'ÜST standartları ilə müqayisəli inkişaf qrafikləri Premium-da'),
-          const GrowthTrackerWidget(),
-        ),
-      ),
-
-      slots.slot(context, MommySlot.partnerHome, slotArgs),
-
-      if (!disabled.contains('cakes') && isCakesAvailable(env.countryCode, language) && months < 12)
-        sec(
-          top: 22,
-          child: _NavCard(
-            emoji: '🎂',
-            title: tr('dashboard_xususi_tortlar_ba1400', 'Xüsusi Tortlar'),
-            subtitle: months > 0
-                ? tr('dashboard_order_monthly_cake', '{n}-ci aylıq tortunu sifariş ver!').replaceFirst('{n}', '${months + 1}')
-                : tr('dashboard_korpeniz_ucun_milestone_tortla_3bcbc1', 'Körpəniz üçün milestone tortları'),
-            onTap: () => _navigateTool('cakes'),
-          ),
-        ),
-
-      // Baby crisis calendar: hidden after week 75 (last crisis ends)
-      if (weeks <= 75) section(BabyCrisisWidget(babyAgeWeeks: weeks, babyName: selected.name), top: 22),
     ]);
-  }
-}
-
-/// v4 navigation row card (emoji tile, title, subtitle, chevron).
-class _NavCard extends StatelessWidget {
-  const _NavCard({required this.emoji, required this.title, required this.subtitle, required this.onTap});
-  final String emoji;
-  final String title;
-  final String subtitle;
-  final VoidCallback onTap;
-
-  @override
-  Widget build(BuildContext context) {
-    return PressScale(
-      scale: 0.98,
-      onTap: onTap,
-      child: V4Card(
-        padding: const EdgeInsets.all(16),
-        child: Row(children: [
-          V4IconTile(size: 44, radius: 14, tint: V4.coralTint, ink: V4.primaryText, child: Text(emoji, style: const TextStyle(fontSize: 20))),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(title, style: V4.t(15, weight: FontWeight.w600)),
-              const SizedBox(height: 2),
-              Text(subtitle, style: V4.t(12, color: V4.soft, height: 1.35)),
-            ]),
-          ),
-          const SizedBox(width: 12),
-          const V4Svg(MommyIcons.chevronRight, size: 18, color: V4.faint, strokeWidth: 1.8),
-        ]),
-      ),
-    );
   }
 }

@@ -71,7 +71,7 @@ void main() {
 
   testWidgets('home card (unread)', (tester) async {
     final env = BabyChatEnv();
-    await env.pump(tester, Padding(padding: const EdgeInsets.all(16), child: BabyChatCard(onOpen: () {})));
+    await env.pump(tester, Align(alignment: Alignment.topCenter, child: Padding(padding: const EdgeInsets.all(16), child: BabyChatCard(onOpen: () {}))));
     await _golden(tester, 'baby_chat_card_light');
     await env.finish(tester);
   });

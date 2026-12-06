@@ -4,6 +4,8 @@ import 'package:anacan/core/i18n/date_utils.dart' show ensureDateLocales;
 import 'package:anacan/domain/js_compat.dart';
 import 'package:anacan/features/baby/hooks/use_children.dart';
 import 'package:anacan/features/home_mommy/mommy_dashboard.dart';
+import 'package:anacan/features/home_mommy/widgets/baby_crisis_widget.dart';
+import 'package:anacan/features/home_mommy/widgets/mommy_aptek_rail.dart';
 import 'package:anacan/features/home_mommy/widgets/prematurity_backfill_card.dart';
 import 'package:anacan/features/home_mommy/widgets/teething_widget.dart';
 import 'package:anacan/state/timer_store.dart';
@@ -28,13 +30,13 @@ void main() {
   });
   tearDown(DomainClock.reset);
 
-  Future<void> pumpHome(WidgetTester tester, {Widget? top}) async {
+  Future<void> pumpHome(WidgetTester tester, {Widget? top, Widget body = const MommyDashboard()}) async {
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
     await tester.pumpWidget(mommyApp(
       overrides: h.overrides,
-      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [?top, const MommyDashboard()]),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [?top, body]),
     ));
     for (var i = 0; i < 6; i++) {
       await tester.pump(const Duration(milliseconds: 100));
@@ -67,9 +69,12 @@ void main() {
     expect(find.textContaining('Özünüzə də vaxt ayırın'), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('care-feeding')), matching: find.text('2 dəfə')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('care-diaper')), matching: find.text('2 dəfə')), findsOneWidget);
-    expect(find.text('Kriz Təqvimi'), findsOneWidget);
-    expect(find.text('Diş Çıxarma'), findsOneWidget);
     expect(find.textContaining('2/6'), findsOneWidget); // milestones achieved
+    // Artboard `Main` only: blocks it does not have are not rendered on the home.
+    for (final gone in ['Kriz Təqvimi', 'Diş Çıxarma', 'Bugünkü xülasə', 'Əlavə Qida Bələdçisi']) {
+      expect(find.text(gone), findsNothing, reason: gone);
+    }
+    expect(find.byKey(const ValueKey('mommy-aptek')), findsNothing, reason: 'no store offer in the fixture');
     await h.finish(tester);
   });
 
@@ -165,29 +170,41 @@ void main() {
     await h.finish(tester);
   });
 
-  testWidgets('crisis widget: active crisis at 27 weeks, hidden after week 75', (tester) async {
-    await pumpHome(tester);
+  testWidgets('crisis widget: active crisis at 27 weeks', (tester) async {
+    await pumpHome(tester, body: const BabyCrisisWidget(babyAgeWeeks: 27, babyName: 'Aylin'));
     expect(find.text('AKTİV KRİZ DÖVRÜ'), findsOneWidget);
     expect(find.text('Məsafələr'), findsOneWidget);
     expect(find.text('+1'), findsOneWidget);
     await h.finish(tester);
-
-    h = MommyHarness(babyBirthDate: '2025-01-01');
-    seedMommyFixture(h);
-    h.repo.children = [childRow('c1', name: 'Aylin', birth: '2025-03-01', due: '2025-03-01')];
-    await pumpHome(tester);
-    expect(find.text('Kriz Təqvimi'), findsNothing);
-    await h.finish(tester);
   });
 
   testWidgets('crisis widget: upcoming crises before the first leap; detail sheets open', (tester) async {
-    h.repo.children = [childRow('c1', name: 'Aylin', birth: '2026-08-01', due: '2026-08-01')];
-    await pumpHome(tester);
+    await pumpHome(tester, body: const BabyCrisisWidget(babyAgeWeeks: 17, babyName: 'Aylin'));
     expect(find.text('Növbəti: 26. həftə'), findsOneWidget);
     expect(find.text('📏 Məsafələr'), findsOneWidget);
     await tap(tester, find.text('📏 Məsafələr'));
     await tester.pump(const Duration(milliseconds: 600));
     expect(find.textContaining('Aylin • '), findsOneWidget);
+    await h.finish(tester);
+  });
+
+  testWidgets('Aptek rail: the age offer as product cards; add toggles the cart', (tester) async {
+    final qty = <String, int>{};
+    h.aptekOffer = MommyAptekOffer(
+      subtitle: 'Əlavə qidaya keçid üçün',
+      items: const [
+        MommyAptekItem(id: 'p1', name: 'Test product one', price: '9,80 ₼', cash: '+0,09 ₼ bonus'),
+        MommyAptekItem(id: 'p2', name: 'Test product two', price: '5,40 ₼'),
+      ],
+      qtyOf: (id) => qty[id] ?? 0,
+      setQty: (id, n) async => qty[id] = n,
+    );
+    await pumpHome(tester);
+    expect(find.byKey(const ValueKey('mommy-aptek')), findsOneWidget);
+    expect(find.text('9,80 ₼'), findsOneWidget);
+    expect(find.text('+0,09 ₼ bonus'), findsOneWidget);
+    await tap(tester, find.byKey(const ValueKey('mommy-aptek-add-p1')));
+    expect(qty['p1'], 1);
     await h.finish(tester);
   });
 
@@ -198,7 +215,7 @@ void main() {
   });
 
   testWidgets('teething widget shows emerged / expected teeth for the child age', (tester) async {
-    await pumpHome(tester);
+    await pumpHome(tester, body: TeethingWidget(onOpen: () {}));
     expect(find.text('1/20'), findsOneWidget);
     expect(find.text('6 aylıq üçün ~2 diş gözlənilir'), findsOneWidget);
     expect(find.text('Normal inkişaf'), findsOneWidget);
@@ -237,11 +254,10 @@ void main() {
     await h.finish(tester);
   });
 
-  testWidgets('premature child: corrected age line and the Preemie entry', (tester) async {
+  testWidgets('premature child: corrected age line', (tester) async {
     h.repo.children = [childRow('c1', name: 'Aylin', birth: '2026-08-01', due: '2026-09-26')];
     await pumpHome(tester);
     expect(find.text('KORREKSİYA OLUNMUŞ YAŞ:'), findsOneWidget);
-    expect(find.text('Preemie Bələdçisi'), findsOneWidget);
     await h.finish(tester);
   });
 }

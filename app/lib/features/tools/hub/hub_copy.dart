@@ -53,5 +53,19 @@ String parentingTileText(String key) => switch (key) {
       _ => key,
     };
 
-/// `bc(key)`: babycare section copy.
-String babycareText(String key) => copyText('babycare', key);
+/// Azerbaijani source texts of the babycare keys the hub uses, for when the `@copy.babycare.*` dictionary entry is
+/// not loaded (cold start before the dictionary is ready, or a language pack without that section): `copyText`
+/// then returns the bare key, which used to leak onto the tile as `babytracker_tool_name`.
+const Map<String, String> _kBabycareAzDefaults = {
+  'babytracker_tool_name': 'Körpə İzləyicisi',
+  'babytracker_tool_desc': 'Qidalanma, yuxu və bez qeydləri bir yerdə',
+  'sleeptraining_title': 'Yuxu təlimi',
+  'sleeptraining_tool_desc': '1–12 aylıq körpələr üçün yuxu cədvəli, rutin və 14 günlük plan',
+};
+
+/// `bc(key)`: babycare section copy, falling back to the az source text instead of the raw key.
+String babycareText(String key) {
+  final text = copyText('babycare', key);
+  if (text.isNotEmpty && text != key) return text;
+  return _kBabycareAzDefaults[key] ?? key;
+}

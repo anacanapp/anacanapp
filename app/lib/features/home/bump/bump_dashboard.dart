@@ -1,8 +1,12 @@
 // Ported from: src/components/Dashboard.tsx (BumpDashboard: hero, trimester tips, daily content cards, upcoming
 //              appointments, development trio, weekly tip, water + quick logs, store cards, "I gave birth").
-// Visual: v4 "Yeni Dizayn" HamileMain artboard (fetus size hero, Körpəm card slot, "Bu həftə" tabbed reading card,
-//         "Bu günü qeyd et" trackers, trimester tips, "Körpənin inkişafı" organ row, Aptek slot). The headline with
-//         the mode switcher is [BumpHeader] (placed by dashboard.dart instead of the greeting top bar).
+// Visual: v4 "Yeni Dizayn" HamileMain artboard, full page 1:1: fetus size hero, "Körpəm · N. həftə" chat row
+//         (baby chat slot), "Bu həftə" tabbed reading card, "Bu günü qeyd et" trackers, trimester tips checklist
+//         ("Bu gün x/y yerinə yetirildi", device-local ticks per day), "Körpənin inkişafı" organ row, "Anacan Aptek ·
+//         Doğuşa hazırlıq" product rail; "Kəşf et" and the compact disclaimer footnote follow in dashboard.dart.
+//         Not on this page (the artboard has none; they stay reachable from their own screens): appointments
+//         calendar, books card, partner shop card, recent blog posts. The headline with the mode switcher is
+//         [BumpHeader] (placed by dashboard.dart instead of the greeting top bar).
 import 'dart:async';
 import 'dart:math' as math;
 
@@ -14,15 +18,17 @@ import '../../../core/data/row.dart' hide Row;
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../domain/js_compat.dart' show jsNumberToString;
+import '../../../domain/dates/local_date.dart' show todayKey;
 import '../../../domain/pregnancy/fetal_size.dart';
+import '../../../state/persisted_store.dart' show localStoreProvider;
 import '../../../state/user_store.dart';
-import '../appointments/upcoming_appointments.dart';
 import '../dashboard/red_flag_banner.dart';
 import '../data/daily_logs.dart';
 import '../data/pregnancy_content.dart';
 import '../home_inputs.dart';
 import '../home_slots.dart';
 import '../widgets/home_widgets.dart';
+import 'bump_aptek_rail.dart';
 import 'bump_v4.dart';
 import 'pregnancy_week_screen.dart';
 
@@ -75,9 +81,7 @@ class BumpDashboard extends ConsumerWidget {
     final nav = ref.watch(homeNavigationProvider);
     final slots = ref.watch(homeSlotsProvider);
     final profile = ref.watch(homeProfileRowProvider);
-    final isAdmin = ref.watch(homeIsAdminProvider);
     final language = user.language;
-    final booksLanguageOk = language == 'az';
     final multiples = profile?['multiples_type'];
     final isMultiple = multiples is String && multiples.isNotEmpty && multiples != 'single';
 
@@ -173,7 +177,7 @@ class BumpDashboard extends ConsumerWidget {
         ),
         onGuide: () => openPregnancyWeek(context),
       ),
-      if (dayContent != null) homeSlot(context, slots.babyChatCard),
+      homeSlot(context, slots.babyChatCard),
       if (reads.isNotEmpty) ...[
         BumpSectionHeader(title: trInline(_file, 'Bu həftə'), trailingText: weekDay),
         _WeekReadCard(reads: reads, language: language),
@@ -253,11 +257,13 @@ class BumpDashboard extends ConsumerWidget {
         onLink: () => openPregnancyWeek(context),
       ),
       _Development(week: selectedWeek),
-      // Calendar after the daily messages (bump).
-      const UpcomingAppointments(),
-      if ((isAdmin || booksLanguageOk) && slots.booksHomeCard != null) slots.booksHomeCard!(context, preg.currentWeek),
-      if (slots.aptekHomeCard != null) slots.aptekHomeCard!(context, 'bump'),
-      if (slots.partnerHomeCard != null) slots.partnerHomeCard!(context, preg.currentWeek),
+      // Aptek (only where the app wires the store): the compact "Doğuşa hazırlıq" rail, or the store's own card
+      // when nothing matches the pregnancy offer.
+      if (slots.aptekHomeCard != null)
+        if (bumpAptekOffer(ref) case final offer when offer.isNotEmpty)
+          BumpAptekRail(products: offer)
+        else
+          slots.aptekHomeCard!(context, 'bump'),
       if (showBirthButton) _BirthCta(week: selectedWeek, onTap: () => slots.showBirthOnboarding?.call(context)),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children);
@@ -527,11 +533,17 @@ class _Tracker extends StatelessWidget {
   }
 }
 
-class _TrimesterTips extends StatelessWidget {
+/// Trimester tips as a daily checklist: coloured icon tile, text, tick circle; ticks are device-local per day.
+class _TrimesterTips extends ConsumerStatefulWidget {
   const _TrimesterTips({required this.trimester, required this.tips});
   final int trimester;
   final Rows tips;
 
+  @override
+  ConsumerState<_TrimesterTips> createState() => _TrimesterTipsState();
+}
+
+class _TrimesterTipsState extends ConsumerState<_TrimesterTips> {
   static const _tints = [
     (V4.greenTint, V4.greenInk),
     (V4.amberTint, V4.amberInk),
@@ -542,43 +554,93 @@ class _TrimesterTips extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final tips = widget.tips;
+    final store = ref.watch(localStoreProvider);
+    final uid = ref.watch(homeUserIdProvider);
+    final key = bumpChecksKey(uid, 'tips:${todayKey()}');
+    final done = readBumpChecks(store, key);
+    String id(int i) => tips[i].str('id') ?? '$i';
+    final doneCount = [for (var i = 0; i < tips.length; i++) id(i)].where(done.contains).length;
+    void toggle(String tipId) {
+      final next = {...done};
+      if (!next.remove(tipId)) next.add(tipId);
+      writeBumpChecks(store, key, next, dropPrefix: bumpChecksKey(uid, 'tips:'));
+      setState(() {});
+    }
+
     return Column(
       key: const ValueKey('trimester-tips'),
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        BumpSectionHeader(title: _tipsTitle(trimester)),
+        BumpSectionHeader(
+          title: _tipsTitle(widget.trimester),
+          subtitle: formatTrInline(_file, 'Bu gün {inline_0}/{inline_1} yerinə yetirildi', [doneCount, tips.length]),
+        ),
         Container(
           margin: const EdgeInsets.only(top: 8),
           padding: const EdgeInsets.symmetric(vertical: 4),
           decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
           child: Column(mainAxisSize: MainAxisSize.min, children: [
             for (var i = 0; i < tips.length; i++)
-              Container(
-                constraints: const BoxConstraints(minHeight: 56),
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
-                decoration: BoxDecoration(
-                  border: i == tips.length - 1 ? null : const Border(bottom: BorderSide(color: V4Auto(0xFFF4ECEC))),
+              Semantics(
+                button: true,
+                checked: done.contains(id(i)),
+                child: GestureDetector(
+                  key: ValueKey('tip-${id(i)}'),
+                  behavior: HitTestBehavior.opaque,
+                  onTap: () => toggle(id(i)),
+                  child: Container(
+                    constraints: const BoxConstraints(minHeight: 56),
+                    padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 6),
+                    decoration: BoxDecoration(
+                      border: i == tips.length - 1 ? null : const Border(bottom: BorderSide(color: V4Auto(0xFFF4ECEC))),
+                    ),
+                    child: Row(children: [
+                      Container(
+                        width: 36,
+                        height: 36,
+                        alignment: Alignment.center,
+                        decoration: BoxDecoration(color: _tints[i % _tints.length].$1, borderRadius: BorderRadius.circular(12)),
+                        child: AEmoji(tips[i].str('icon') ?? '', size: 17),
+                      ),
+                      const SizedBox(width: 12),
+                      Expanded(
+                        child: Text(
+                          tips[i].str('tip_text') ?? '',
+                          style: V4.t(13, weight: FontWeight.w500, color: done.contains(id(i)) ? V4.soft : V4.ink, height: 1.35),
+                        ),
+                      ),
+                      const SizedBox(width: 12),
+                      _TickCircle(on: done.contains(id(i))),
+                    ]),
+                  ),
                 ),
-                child: Row(children: [
-                  Container(
-                    width: 36,
-                    height: 36,
-                    alignment: Alignment.center,
-                    decoration: BoxDecoration(color: _tints[i % _tints.length].$1, borderRadius: BorderRadius.circular(12)),
-                    child: AEmoji(tips[i].str('icon') ?? '', size: 17),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Text(tips[i].str('tip_text') ?? '', style: V4.t(13, weight: FontWeight.w500, height: 1.35)),
-                  ),
-                ]),
               ),
           ]),
         ),
       ],
     );
   }
+}
+
+/// 24 px tick circle: white with a 1.5 px #D9C9CC ring, or green with a white tick.
+class _TickCircle extends StatelessWidget {
+  const _TickCircle({required this.on});
+  final bool on;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    width: 24,
+    height: 24,
+    alignment: Alignment.center,
+    decoration: BoxDecoration(
+      color: on ? V4.green2 : V4.surface,
+      shape: BoxShape.circle,
+      border: Border.all(color: on ? V4.green2 : const V4Auto(0xFFD9C9CC), width: 1.5),
+    ),
+    child: on ? const V4Svg(bumpCheck, size: 12, color: V4.onPrimary, strokeWidth: 3) : null,
+  );
 }
 
 /// "Körpənin inkişafı" organ row (the app's milestone weeks: eyes 8, fingers 10, ears 16, kicks 18, hair 22).

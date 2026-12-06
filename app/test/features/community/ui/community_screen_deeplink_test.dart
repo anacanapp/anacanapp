@@ -143,8 +143,13 @@ void main() {
   }
 
   group('Community push deep links', () {
-    testWidgets('opens the signed-in user community profile from its header', (tester) async {
+    testWidgets('opens the signed-in user community profile from the "Mənim postlarım" section', (tester) async {
       await mount(tester);
+      await tester.ensureVisible(find.byKey(const ValueKey('community-filter-mine')));
+      await settleUi(tester);
+      await tester.tap(find.byKey(const ValueKey('community-filter-mine')));
+      await settleUi(tester);
+      await tester.ensureVisible(find.byKey(const ValueKey('community-own-profile')));
       await tester.tap(find.bySemanticsLabel('Cəmiyyət profilim'));
       await settleUi(tester);
       expect(find.text('profile:$other'), findsOneWidget);

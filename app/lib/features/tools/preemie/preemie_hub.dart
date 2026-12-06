@@ -322,18 +322,11 @@ class _PreemieHubScreenState extends ConsumerState<PreemieHubScreen> {
               const SizedBox(width: 10),
               Flexible(
                 child: Text('≈ ${age.correctedDisplayText}',
-                    textAlign: TextAlign.end, style: V4.t(22, weight: FontWeight.w700, ls: -0.02, color: V4.primaryText, height: 1.2)),
+                    textAlign: TextAlign.end, style: V4.t(26, weight: FontWeight.w700, ls: -0.02, color: V4.primaryText, height: 1.2)),
               ),
             ]),
           ),
         ),
-        if (age.correctionApplied) ...[
-          const SizedBox(height: 10),
-          Text(
-            tr('preemie_hub_status_note', 'Böyümə qrafiki, inkişaf məzmunu və oyun tövsiyələri avtomatik korreksiya olunmuş yaşla işləyir.'),
-            style: V4.t(11.5, color: V4.soft3, height: 1.45),
-          ),
-        ],
       ]),
     );
   }

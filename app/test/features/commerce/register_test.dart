@@ -19,7 +19,7 @@ void main() {
   });
 
   test('exposes the wiring overrides and the slot builders', () {
-    expect(commerceWiringOverrides(), hasLength(3));
+    expect(commerceWiringOverrides(), hasLength(4));
     expect(commerceMommySlots.keys, containsAll([MommySlot.aptekHome, MommySlot.partnerHome]));
     expect(commercePaywallExtensions.epointOption, isNotNull);
     expect(commercePaywallExtensions.qaygiCashOption, isNotNull);

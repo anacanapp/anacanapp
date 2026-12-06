@@ -16,7 +16,6 @@ import 'support/mommy_harness.dart';
 const sections = <String, String?>{
   'top': null,
   'care': 'care-sleep',
-  'summary': 'care-summary',
   'growth': 'milestone-rail',
 };
 

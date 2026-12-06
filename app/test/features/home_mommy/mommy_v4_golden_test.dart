@@ -5,6 +5,7 @@ import 'package:anacan/design/design.dart';
 import 'package:anacan/domain/js_compat.dart';
 import 'package:anacan/features/baby/hooks/use_children.dart';
 import 'package:anacan/features/home_mommy/mommy_dashboard.dart';
+import 'package:anacan/features/home_mommy/widgets/mommy_aptek_rail.dart';
 import 'package:flutter/widgets.dart' hide FocusManager;
 import 'package:flutter_test/flutter_test.dart';
 
@@ -12,6 +13,18 @@ import '../../design/harness.dart';
 import 'support/mommy_fixture.dart';
 import 'support/mommy_v4_fonts.dart';
 import 'support/mommy_harness.dart';
+
+/// Fixture catalogue rows for the Aptek rail (test data, not app content).
+final fixtureAptekOffer = MommyAptekOffer(
+  subtitle: 'Əlavə qidaya keçid üçün',
+  items: const [
+    MommyAptekItem(id: 'p1', name: 'Fixture məhsul A, 120 ml', price: '9,80 ₼', cash: '+0,09 ₼ bonus'),
+    MommyAptekItem(id: 'p2', name: 'Fixture məhsul B', price: '5,40 ₼', cash: '+0,05 ₼ bonus'),
+    MommyAptekItem(id: 'p3', name: 'Fixture məhsul C', price: '14,90 ₼'),
+  ],
+  qtyOf: (_) => 0,
+  setQty: (_, _) async {},
+);
 
 void main() {
   setUpAll(() async {
@@ -24,6 +37,7 @@ void main() {
     resetChildrenSeedGuard();
     final h = MommyHarness(babyBirthDate: '2026-05-20');
     seedMommyFixture(h);
+    h.aptekOffer = fixtureAptekOffer;
     tester.view.physicalSize = const Size(390, 844);
     tester.view.devicePixelRatio = 1;
     addTearDown(tester.view.reset);
@@ -61,5 +75,5 @@ void main() {
 
   testWidgets('v4 mommy home top', (tester) => golden(tester, 'main_top'));
   testWidgets('v4 mommy home trackers + milestones', (tester) => golden(tester, 'main_trackers', section: 'care-sleep', offset: -60));
-  testWidgets('v4 mommy home summary', (tester) => golden(tester, 'main_summary', section: 'care-summary', offset: -20));
+  testWidgets('v4 mommy home aptek + milestones', (tester) => golden(tester, 'main_bottom', section: 'mommy-aptek', offset: -40));
 }

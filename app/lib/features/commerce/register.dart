@@ -16,7 +16,8 @@ import '../../shell/shell.dart';
 import '../books/books_qaygicash.dart' show booksQaygiCashProvider;
 import '../home_mommy/mommy_home_slots.dart' show MommySlot, MommySlotArgs;
 import '../premium/paywall_extensions.dart';
-import '../profile/profile_interfaces.dart' show qaygiCashRowProvider;
+import '../profile/profile_interfaces.dart' show profileOrdersAvailableProvider, qaygiCashRowProvider;
+import 'aptek/aptek_data.dart' show aptekAvailableProvider;
 import 'aptek/aptek_entry.dart';
 import 'aptek/aptek_screen.dart';
 import 'cakes/cakes_screen.dart';
@@ -97,6 +98,8 @@ List<Override> commerceWiringOverrides() => [
   paywallExtensionsProvider.overrideWithValue(commercePaywallExtensions),
   // `useQaygiCashWallet().wallet` → the profile row.
   qaygiCashRowProvider.overrideWith((ref) => ref.watch(qaygiCashProfileRowProvider)),
+  // Aptek availability → the profile's "Sifarişlərim" (aptek/orders) row.
+  profileOrdersAvailableProvider.overrideWith((ref) => ref.watch(aptekAvailableProvider).available),
   // The book store's QayğıCash parts (wallet, redeem row, badges, earn box, errors).
   booksQaygiCashProvider.overrideWith(CommerceBooksQaygiCash.new),
 ];

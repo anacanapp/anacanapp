@@ -1265,7 +1265,8 @@ class _BabyPhotoshootState extends ConsumerState<BabyPhotoshoot> {
                 columns: 3,
                 gap: 8,
                 children: [
-                  for (var i = 0; i < _photos.length; i++)
+                  // The artboard's 2 rows of 3: the `N foto` link opens all of them.
+                  for (var i = 0; i < _photos.length && i < 6; i++)
                     GestureDetector(
                       key: ValueKey('photo-thumb-${_photos[i].id}'),
                       onTap: () => _openGallery(i),

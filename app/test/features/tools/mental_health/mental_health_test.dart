@@ -102,6 +102,8 @@ void main() {
     await h.pump(tester, MentalHealthTracker(onBack: () {}));
     await tester.enterText(find.byKey(const ValueKey('mh-notes')), 'yorğunam');
     await tester.tap(semanticsWidget('Yaxşı'));
+    await tester.pump();
+    await tester.tap(find.byKey(const ValueKey('mh-save')));
     await settle(tester);
     final checkin = h.db.rows('mood_checkins').single;
     expect([checkin['mood_level'], checkin['checked_at'], checkin['notes']], [4, todayKey(), 'yorğunam']);

@@ -8,6 +8,7 @@
 // payload) and falls back to the conversation list.
 import 'dart:async';
 
+import 'package:flutter/services.dart' show TextInputAction;
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -87,6 +88,12 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   int _deepLinkKey = 0;
   void Function()? _cancelDmLookup;
 
+  /// Artboard header search: the field is open and the (debounced) query passed to the feed (`p_search`).
+  bool _searchOpen = false;
+  String _search = '';
+  final TextEditingController _searchCtrl = TextEditingController();
+  Timer? _searchDebounce;
+
   @override
   void initState() {
     super.initState();
@@ -104,6 +111,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
   @override
   void dispose() {
     _cancelDmLookup?.call();
+    _searchDebounce?.cancel();
+    _searchCtrl.dispose();
+    _searchFocus.dispose();
     super.dispose();
   }
 
@@ -277,6 +287,74 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     return KeyedSubtree(key: ValueKey('community-$_deepLinkKey'), child: _feed(context, parts));
   }
 
+  void _toggleSearch() {
+    setState(() {
+      _searchOpen = !_searchOpen;
+      if (!_searchOpen) {
+        _searchDebounce?.cancel();
+        _searchCtrl.clear();
+        _search = '';
+      } else if (_activeTab != 'feed') {
+        _activeTab = 'feed';
+      }
+    });
+  }
+
+  void _onSearchChanged(String value) {
+    _searchDebounce?.cancel();
+    _searchDebounce = Timer(const Duration(milliseconds: 350), () {
+      if (mounted && value.trim() != _search) setState(() => _search = value.trim());
+    });
+  }
+
+  /// White search pill (height 52, radius 26, search icon soft, no border) of the v4 kit.
+  Widget _searchField() {
+    final style = V4.t(15, color: V4.ink, height: 1.3);
+    return Container(
+      key: const ValueKey('community-search'),
+      height: 52,
+      padding: const EdgeInsetsDirectional.only(start: 18, end: 6),
+      decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(26), boxShadow: V4.cardShadow),
+      child: Row(children: [
+        const V4Svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', size: 18, color: V4.soft, strokeWidth: 1.8),
+        const SizedBox(width: 10),
+        Expanded(
+          child: Stack(alignment: AlignmentDirectional.centerStart, children: [
+            ValueListenableBuilder<TextEditingValue>(
+              valueListenable: _searchCtrl,
+              builder: (context, v, _) => v.text.isEmpty
+                  ? IgnorePointer(child: Text(tr('countryselect_axtar', 'Axtar...'), maxLines: 1, overflow: TextOverflow.ellipsis, style: style.copyWith(color: V4.faint)))
+                  : const SizedBox.shrink(),
+            ),
+            EditableText(
+            controller: _searchCtrl,
+            focusNode: _searchFocus,
+            autofocus: true,
+            style: style,
+            cursorColor: V4.primary,
+            backgroundCursorColor: V4.faint,
+            textInputAction: TextInputAction.search,
+            onChanged: _onSearchChanged,
+            onSubmitted: (v) {
+              _searchDebounce?.cancel();
+              setState(() => _search = v.trim());
+            },
+          ),
+          ]),
+        ),
+        V4RoundButton(
+          size: 40,
+          color: const V4Auto(0x00FFFFFF),
+          semanticLabel: tr('common_bagla', 'Bağla'),
+          onTap: _toggleSearch,
+          child: const V4Svg('<path d="M18 6L6 18M6 6l12 12"/>', size: 16, color: V4.soft, strokeWidth: 1.8),
+        ),
+      ]),
+    );
+  }
+
+  final FocusNode _searchFocus = FocusNode();
+
   Widget _feed(BuildContext context, CommunityScreenParts parts) {
     final user = ref.watch(authUserProvider);
     final profile = ref.watch(authProfileProvider);
@@ -318,16 +396,14 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             ),
           ]),
         ),
-        if (user != null) ...[
-          const SizedBox(width: 10),
-          round(
-            label: tr('community_my_profile', 'Cəmiyyət profilim'),
-            onTap: () => _userClick(user.id),
-            icon: (own?.avatarUrl ?? '').isNotEmpty
-                ? CommunityAvatar(size: 46, url: own!.avatarUrl, fallbackColor: V4.white, fallbackWidget: const V4Svg(_userSvg, size: 20, strokeWidth: 1.8))
-                : const V4Svg(_userSvg, size: 20, strokeWidth: 1.8),
-          ),
-        ],
+        // Artboard: search, notifications, messages. The own community profile moved to the "Mənim postlarım"
+        // section (link above that feed).
+        const SizedBox(width: 10),
+        round(
+          label: copyText('redesign', 'search'),
+          icon: const V4Svg('<circle cx="11" cy="11" r="7"/><path d="M21 21l-4.3-4.3"/>', size: 20, strokeWidth: 1.8),
+          onTap: _toggleSearch,
+        ),
         if (widget.onOpenNotifications != null) ...[
           const SizedBox(width: 10),
           round(
@@ -386,8 +462,9 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
     void create() => setState(() => _showCreatePost = true);
     final feed = parts.feed?.call(context, onCreatePost: create, onUserClick: _userClick) ??
         CommunityPostFeed(
-          key: ValueKey('feed-${_feedView.id}'),
+          key: ValueKey('feed-${_feedView.id}-$_search'),
           view: _feedView,
+          search: _search,
           onUserClick: _userClick,
           onCreatePost: create,
           onExplore: () => setState(() => _feedView = CommunityFeedView.recent),
@@ -405,6 +482,7 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
             fab,
             Padding(padding: const EdgeInsets.symmetric(horizontal: 20), child: banner(context, 'community_banner')),
             header,
+            if (_searchOpen) Padding(padding: const EdgeInsets.fromLTRB(20, 14, 20, 0), child: _searchField()),
             const SizedBox(height: 18),
             Padding(
               padding: const EdgeInsets.symmetric(horizontal: 20),
@@ -428,6 +506,8 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
               child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                 banner(context, 'community_top'),
                 banner(context, 'community_inline'),
+                if (user != null && _feedView == CommunityFeedView.mine)
+                  Padding(padding: const EdgeInsets.only(top: 14), child: _OwnProfileLink(avatarUrl: own?.avatarUrl, onTap: () => _userClick(user.id))),
                 const SizedBox(height: 14),
               ]),
             ),
@@ -440,6 +520,46 @@ class _CommunityScreenState extends ConsumerState<CommunityScreen> {
 }
 
 const String _userSvg = '<circle cx="12" cy="8" r="4"/><path d="M4 21a8 8 0 0 1 16 0"/>';
+
+/// "Cəmiyyət profilim" row above the own-posts feed (the header profile button of the old design): white list card
+/// (radius 24, padding 12x14), 36px avatar, 14px w600 label, chevron.
+class _OwnProfileLink extends StatelessWidget {
+  const _OwnProfileLink({required this.avatarUrl, required this.onTap});
+  final String? avatarUrl;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final label = tr('community_my_profile', 'Cəmiyyət profilim');
+    return Semantics(
+      button: true,
+      label: label,
+      excludeSemantics: true,
+      child: GestureDetector(
+        key: const ValueKey('community-own-profile'),
+        behavior: HitTestBehavior.opaque,
+        onTap: onTap,
+        child: Container(
+          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+          decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
+          child: Row(children: [
+            (avatarUrl ?? '').isNotEmpty
+                ? CommunityAvatar(size: 36, url: avatarUrl, fallbackColor: V4.coralTint, fallbackWidget: const V4Svg(_userSvg, size: 18, strokeWidth: 1.8))
+                : Container(
+                    width: 36,
+                    height: 36,
+                    alignment: Alignment.center,
+                    decoration: const BoxDecoration(color: V4.coralTint, shape: BoxShape.circle),
+                    child: const V4Svg(_userSvg, size: 18, color: V4.primaryText, strokeWidth: 1.8),
+                  ),
+            const SizedBox(width: 12),
+            Expanded(child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(14, weight: FontWeight.w600, height: 1.3))),
+            const AIcon(AIcons.chevronRight, size: 16, color: V4Auto(0xFFA99A9E), strokeWidth: 1.8, mirrorInRtl: true),
+          ]),
+        ),
+      ),
+    );
+  }
+}
 
 /// Header count badge: `top -2, right -4, h 20, min-w 20, padding 0 5, radius 10, #D93A40, 10px w700 white`.
 class _V4CountBadge extends StatelessWidget {

@@ -22,6 +22,7 @@ import '../../shell/nav/admin_web.dart';
 import '../../shell/nav/shell_controller.dart';
 import '../../shell/shell_inputs.dart';
 import '../../state/state.dart';
+import '../baby/hooks/use_baby_records.dart' show babyGrowthQuery;
 import '../settings/copy/feature_copy.dart';
 import '../settings/ui/settings_ui.dart';
 import '../settings/data/preferences.dart' show NotificationSettings, notificationSettingsQuery, settingsActionsProvider;
@@ -91,6 +92,9 @@ class ProfileScreen extends ConsumerStatefulWidget {
 
 class _ProfileScreenState extends ConsumerState<ProfileScreen> {
   String? _partnerCode;
+
+  /// The "Digər" section (rows that are not on the artboard page) is expanded.
+  bool _more = false;
 
   void _navigate(String id) {
     if (widget.onNavigate != null) {
@@ -239,6 +243,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final showWidgets = lifeStage == 'bump' || lifeStage == 'mommy';
     final displayName = (profile?.name.isNotEmpty ?? false) ? profile!.name : (store.name?.isNotEmpty ?? false) ? store.name! : tr('profilescreen_i_stifadeci_b6bdd6', 'İstifadəçi');
     final avatarBuilder = ref.watch(profileAvatarBuilderProvider);
+    final ordersAvailable = ref.watch(profileOrdersAvailableProvider);
     final notificationsOn = (ref.watch(notificationSettingsQuery).data ?? const NotificationSettings()).notificationsEnabled;
 
     final adminRows = <_V4Row>[
@@ -249,20 +254,24 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
         _V4Row('admin', AIcons.shieldCheck, tr('profilescreen_admin_panel', 'Admin Panel'), badge: 'Admin'),
       ],
     ];
-    // The artboard menu (Abunəlik, Dil, Məxfilik və təhlükəsizlik, Kömək və əlaqə, Bildirişlər) with the app's own
-    // account rows in between.
+    // The artboard menu exactly: Sifarişlərim (when the Aptek store, and so its order history, is available),
+    // Abunəlik, Dil, Məxfilik və təhlükəsizlik, Kömək və əlaqə, Bildirişlər. ("Saxlanılanlar" has no screen in the
+    // app yet, so it is not shown.)
     final mainRows = <_V4Row>[
+      if (ordersAvailable) _V4Row('aptek/orders', AIcons.shoppingBag, trInline(_f, 'Sifarişlərim'), svg: _bagPath),
       _V4Row('billing', AIcons.crown, trInline(_f, 'Abunəlik'), value: isPremium ? 'Premium' : null, svg: _crownPath),
+      _V4Row('language', AIcons.globe, trInline(_f, 'Dil'), value: _languageName(language), svg: _globePath),
+      _V4Row('privacy', AIcons.shield, trInline(_f, 'Məxfilik və təhlükəsizlik'), svg: _shieldPath),
+      _V4Row('help', AIcons.circleHelp, trInline(_f, 'Kömək və əlaqə'), svg: _helpPath),
+    ];
+    // The app's other account / settings / admin rows and the legal links are not on the artboard page; they stay
+    // reachable behind the compact "Digər" toggle under the menu.
+    final moreRows = <_V4Row>[
       if (recap != null) _V4Row(recap.id, AIcons.clapperboard, recap.label, badge: '✨'),
       _V4Row('referral', AIcons.gift, tr('profilescreen_referral', 'Dostunu dəvət et'), badge: tr('profilescreen_referral_badge', '+7 gün')),
       _V4Row('gift-code', AIcons.ticket, promo('profile_title')),
       _V4Row('partners', AIcons.sparkles, tr('profilescreen_partnyor_endirimleri_e44036', 'Partnyor Endirimləri'), badge: tr('profilescreen_badge_yeni', 'Yeni')),
       _V4Row('doctor-report', AIcons.fileText, tr('profilescreen_hekim_hesabati', 'Həkim Hesabatı (PDF)')),
-      _V4Row('language', AIcons.globe, trInline(_f, 'Dil'), value: _languageName(language), svg: _globePath),
-      _V4Row('privacy', AIcons.shield, trInline(_f, 'Məxfilik və təhlükəsizlik'), svg: _shieldPath),
-      _V4Row('help', AIcons.circleHelp, trInline(_f, 'Kömək və əlaqə'), svg: _helpPath),
-    ];
-    final moreRows = <_V4Row>[
       _V4Row('appearance', AIcons.palette, tr('profilescreen_gorunus_165fe3', 'Görünüş')),
       _V4Row('calendar', AIcons.calendar, tr('profilescreen_teqvim_ayarlari_012790', 'Təqvim Ayarları')),
       _V4Row('health-sync', AIcons.heartPulse, tr('settingsscreen_health_sync', 'Sağlamlıq inteqrasiyası')),
@@ -332,8 +341,11 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
             onPick: pick,
             footer: _V4SwitchRow(label: trInline(_f, 'Bildirişlər'), value: notificationsOn, onChanged: (v) => unawaited(_setNotifications(v))),
           ),
-          if (moreRows.isNotEmpty) _V4Menu(rows: moreRows, onPick: pick, top: 12),
-          _V4Menu(rows: legalRows, onPick: _navigate, top: 12, title: tr('profilescreen_huquqi_ceb5d3', 'Hüquqi'), compact: true),
+          _MoreToggle(open: _more, onTap: () => setState(() => _more = !_more)),
+          if (_more) ...<Widget>[
+            _V4Menu(rows: moreRows, onPick: pick, top: 8, compact: true),
+            _V4Menu(rows: legalRows, onPick: _navigate, top: 12, title: tr('profilescreen_huquqi_ceb5d3', 'Hüquqi'), compact: true),
+          ],
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 16, 20, 0),
             child: Semantics(
@@ -359,6 +371,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
 
 // ── v4 "Profil" artboard pieces ──
 
+const String _bagPath = '<path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4zM3 6h18M16 10a4 4 0 0 1-8 0"/>';
 const String _crownPath = '<path d="M2 18h20M4 18l-1-11 5 4 4-7 4 7 5-4-1 11"/>';
 const String _globePath = '<path d="M12 2a10 10 0 1 1 0 20 10 10 0 0 1 0-20zM2 12h20M12 2a15 15 0 0 1 0 20M12 2a15 15 0 0 0 0 20"/>';
 const String _shieldPath = '<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>';
@@ -374,6 +387,49 @@ const String _gearSvg = '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1
 
 /// `0 6px 18px rgba(196,38,46,.06)`: the white list / child / partner cards.
 final List<BoxShadow> _softShadow = [v4Shadow(6, 18, const V4Auto(0x0FC4262E))];
+
+/// `9.1` / `74`: one decimal at most, no trailing `.0`.
+String _num1(num v) {
+  final r = (v * 10).round() / 10;
+  return r == r.roundToDouble() ? r.toStringAsFixed(0) : r.toStringAsFixed(1);
+}
+
+/// Compact "Digər" toggle under the menu: opens the app's other rows and the legal links in place.
+class _MoreToggle extends StatelessWidget {
+  const _MoreToggle({required this.open, required this.onTap});
+  final bool open;
+  final VoidCallback onTap;
+  @override
+  Widget build(BuildContext context) {
+    final label = copyText('redesign', 'cat_more');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(20, 10, 20, 0),
+      child: Semantics(
+        button: true,
+        expanded: open,
+        label: label,
+        excludeSemantics: true,
+        child: GestureDetector(
+          key: const ValueKey<String>('profile-more'),
+          behavior: HitTestBehavior.opaque,
+          onTap: onTap,
+          child: SizedBox(
+            height: 36,
+            child: Row(mainAxisAlignment: MainAxisAlignment.center, children: <Widget>[
+              Text(label, style: V4.t(13, weight: FontWeight.w600, color: V4.soft3, height: 1)),
+              const SizedBox(width: 4),
+              AnimatedRotation(
+                turns: open ? 0.5 : 0,
+                duration: const Duration(milliseconds: 180),
+                child: const AIcon(AIcons.chevronDown, size: 16, color: V4.soft3, strokeWidth: 1.8),
+              ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
 
 String _initial(String name) {
   final t = name.trim();
@@ -544,6 +600,15 @@ class _V4Children extends ConsumerWidget {
     final children = ref.watch(childrenQuery).data ?? const <Child>[];
     final selectedId = ref.watch(childStoreProvider.select((s) => s.selectedChildId));
     final activeId = children.where((c) => c.id == selectedId).firstOrNull?.id ?? children.firstOrNull?.id;
+    // Latest growth entry of the selected child (the home "Çəki / Boy" source): "9.1 kq · 74 sm" after the age.
+    final growth = ref.watch(babyGrowthQuery).data ?? const <Map<String, dynamic>>[];
+    final latest = growth.isNotEmpty ? growth.first : null;
+    String? measure(Object? v, String unit) => v is num && v > 0 ? '${_num1(v)} $unit' : null;
+    final growthText = [
+      measure(latest?['weight_kg'], tr('growthtrackerwidget_unit_kg', 'kq')),
+      measure(latest?['height_cm'], tr('growthtrackerwidget_unit_cm', 'sm')),
+    ].whereType<String>().join(' · ');
+    String sub(Child c) => c.id == activeId && growthText.isNotEmpty ? '${childAgeText(c)} · $growthText' : childAgeText(c);
     Widget card({required Widget child, Key? key, VoidCallback? onTap, double top = 10}) => Padding(
           padding: EdgeInsets.fromLTRB(20, top, 20, 0),
           child: Semantics(
@@ -594,7 +659,7 @@ class _V4Children extends ConsumerWidget {
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: <Widget>[
                 Text(children[i].name, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
                 const SizedBox(height: 2),
-                Text(childAgeText(children[i]), maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, color: V4.soft, height: 1.3)),
+                Text(sub(children[i]), maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, color: V4.soft, height: 1.3)),
               ]),
             ),
             if (children[i].id == activeId) ...<Widget>[

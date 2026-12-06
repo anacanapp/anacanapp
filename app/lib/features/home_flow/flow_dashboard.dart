@@ -231,9 +231,9 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
       return tr(key, az);
     }
 
-    final labelNext = dyn(labels?['flow_label_next_period'], 'Növbəti Period', 'flowdashboard_novbeti_period_b29c4a', 'Upcoming Period');
-    final labelFertile = dyn(labels?['flow_label_fertile_window'], 'Reproduktiv Dövr', 'flowdashboard_reproduktiv_dovr_80642c', 'Fertile Window');
-    final labelOvulation = dyn(labels?['flow_label_ovulation_day'], 'Ovulyasiya Günü', 'flowdashboard_ovulyasiya_gunu_811e84', 'Ovulation Day');
+    final labelNext = flowSentence(dyn(labels?['flow_label_next_period'], 'Növbəti Period', 'flowdashboard_novbeti_period_b29c4a', 'Upcoming Period'));
+    final labelFertile = flowSentence(dyn(labels?['flow_label_fertile_window'], 'Reproduktiv Dövr', 'flowdashboard_reproduktiv_dovr_80642c', 'Fertile Window'));
+    final labelOvulation = flowSentence(dyn(labels?['flow_label_ovulation_day'], 'Ovulyasiya Günü', 'flowdashboard_ovulyasiya_gunu_811e84', 'Ovulation Day'));
 
     final lastPeriodDate = storedCalendarDate(cycleData?.lastPeriodDate) ?? now;
     final cl = cycleLength == 0 ? 28 : cycleLength;
@@ -254,7 +254,6 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
     final filtered = _category == 'all' ? tips : tips.where((t) => t['category'] == _category).toList();
     final daysUntil = differenceInDaysFns(nextPeriod, now);
     final info = kPhaseInfo[phase]!;
-    final slots = ref.watch(flowHomeSlotsProvider);
     final style = _phaseStyle[phase]!;
     final today = DateTime(now.year, now.month, now.day);
     int daysTo(DateTime d) => differenceInCalendarDays(DateTime(d.year, d.month, d.day), today);
@@ -272,7 +271,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
                   TextSpan(text: trInline('flow_dashboard.dart', 'Tsiklin {day} günü').replaceFirst('{day}', _dayLabel(currentDay))),
                   const TextSpan(text: '\n'),
                   TextSpan(
-                    text: info.labelAz,
+                    text: flowSentence(info.labelAz),
                     style: const TextStyle(fontWeight: FontWeight.w600),
                   ),
                 ],
@@ -457,7 +456,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
                 const V4Svg(FlowIcons.trend, size: 15, color: V4.primaryText, strokeWidth: 1.8),
                 const SizedBox(width: 8),
                 Expanded(
-                  child: Text(forecast, style: V4.t(12, color: V4.soft3, height: 1.4)),
+                  child: Text(forecast, style: V4.t(12, color: V4.soft3, height: 1.26)),
                 ),
               ],
             ),
@@ -545,7 +544,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
         children: [
           Text(
             dayLabels[i],
-            style: V4.t(11, weight: FontWeight.w600, color: V4.soft, height: 1.3),
+            style: V4.t(11, weight: FontWeight.w600, color: V4.soft, height: 13 / 11),
           ),
           const SizedBox(height: 4),
           Container(
@@ -580,7 +579,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
           ),
         ),
         const SizedBox(width: 5),
-        Text(label, style: V4.t(11, color: V4.soft2, height: 1.3)),
+        Text(label, style: V4.t(11, color: V4.soft2, height: 13 / 11)),
       ],
     );
 
@@ -674,7 +673,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: V4.t(14, weight: FontWeight.w600, height: 1.25),
+            style: V4.t(14, weight: FontWeight.w600, height: 18 / 14),
           ),
           const SizedBox(height: 2),
           Text(
@@ -682,7 +681,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
             maxLines: 1,
             overflow: TextOverflow.ellipsis,
             textAlign: TextAlign.center,
-            style: V4.t(11, color: V4.soft, height: 1.25),
+            style: V4.t(11, color: V4.soft, height: 13 / 11),
           ),
           const SizedBox(height: 6),
           Semantics(
@@ -783,7 +782,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
             for (final (i, cat) in _categories.indexed) ...[
               if (i > 0) const SizedBox(width: 8),
               V4Chip(
-                label: cat == 'all' ? tr('flowdashboard_hamisi_c73c4d', 'Hamısı') : kCategoryInfo[cat]!.labelAz,
+                label: cat == 'all' ? tr('flowdashboard_hamisi_c73c4d', 'Hamısı') : flowSentence(kCategoryInfo[cat]!.labelAz),
                 selected: _category == cat,
                 onTap: () => setState(() => _category = cat),
               ),
@@ -861,7 +860,8 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
       Color? chipFg,
       bool last = false,
     }) => Container(
-      constraints: const BoxConstraints(minHeight: 60),
+      // Artboard: content-box `min-height: 60px; padding: 8px 14px` + 1px divider → 76/77 tall rows.
+      constraints: BoxConstraints(minHeight: last ? 76 : 77),
       padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
       decoration: BoxDecoration(
         border: last ? null : const Border(bottom: BorderSide(color: FlowColors.divider)),
@@ -937,67 +937,6 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
       ),
     );
 
-    // ── daily insights (kept from the previous home; not in the artboard) ──
-    final hours = tr('common_hours', 'saat');
-    Widget insight(String icon, Color tint, Color ink, String label, String value) => Container(
-      padding: const EdgeInsets.all(12),
-      decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
-      child: Row(
-        children: [
-          V4IconTile(size: 36, radius: 12, tint: tint, ink: ink, svg: icon, iconSize: 18),
-          const SizedBox(width: 10),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(label, maxLines: 2, style: V4.t(11, color: V4.soft2, height: 1.3)),
-                const SizedBox(height: 1),
-                Text(value, style: V4.t(15, weight: FontWeight.w700, height: 1.3)),
-              ],
-            ),
-          ),
-        ],
-      ),
-    );
-    final insights = [
-      insight(
-        FlowIcons.bolt,
-        FlowColors.amberTint,
-        V4.amberInk,
-        tr('flowdashboard_enerji_seviyyesi_961691', 'Enerji Səviyyəsi'),
-        phase == 'follicular' || phase == 'ovulation' ? tr('flowdashboard_yuksek_492584', 'Yüksək') : tr('common_normal', 'Normal'),
-      ),
-      insight(
-        FlowIcons.clock,
-        V4.blueTint,
-        V4.blueInk,
-        tr('flowdashboard_tovsiye_edilen_yuxu_e219dd', 'Tövsiyə Edilən Yuxu'),
-        phase == 'luteal' ? '8-9 $hours' : '7-8 $hours',
-      ),
-      insight(
-        FlowIcons.food,
-        V4.pinkTint,
-        V4.primaryText,
-        tr('untranslated_fokus_qida_lyi3h2', 'Fokus Qida'),
-        phase == 'menstrual'
-            ? tr('flowdashboard_demir_30bf6c', 'Dəmir')
-            : phase == 'luteal'
-            ? tr('flowdashboard_maqnezium_f7238a', 'Maqnezium')
-            : tr('flowdashboard_protein_a47bc2', 'Protein'),
-      ),
-      insight(
-        FlowIcons.pulse,
-        FlowColors.greenTint,
-        V4.greenInk,
-        tr('flowdashboard_mesq_intensivliyi_f59d1b', 'Məşq İntensivliyi'),
-        phase == 'menstrual'
-            ? tr('flowdashboard_yungul_2a8010', 'Yüngül')
-            : phase == 'ovulation'
-            ? tr('flowdashboard_intensiv_f123bc', 'İntensiv')
-            : tr('common_orta', 'Orta'),
-      ),
-    ];
-
     return Column(
       crossAxisAlignment: CrossAxisAlignment.stretch,
       children: [
@@ -1016,51 +955,15 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
 
         FlowSectionTitle(
           trInline('flow_dashboard.dart', 'Faza məsləhətləri'),
-          trailing: FlowTag(info.labelAz, bg: style.$1, fg: style.$2, height: 28, fontSize: 12, padding: 12),
+          trailing: FlowTag(flowSentence(info.labelAz), bg: style.$1, fg: style.$2, height: 28, fontSize: 12, padding: 12),
         ),
         tipTabs,
         tipsCard,
 
-        FlowSectionTitle(tr('flowdashboard_qarsidan_gelenler_dc6614', 'Qarşıdan Gələnlər')),
+        FlowSectionTitle(flowSentence(tr('flowdashboard_qarsidan_gelenler_dc6614', 'Qarşıdan Gələnlər'))),
         upcoming,
-        if (slots.upcomingAppointments != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Builder(builder: slots.upcomingAppointments!),
-          ),
-        if (slots.partnerHomeCard != null)
-          Padding(
-            padding: const EdgeInsets.only(top: 14),
-            child: Builder(builder: (ctx) => slots.partnerHomeCard!(ctx, daysUntil)),
-          ),
-
         const DailyStoryCards(),
 
-        // Daily insights (not in the artboard): v4 tiles below the designed sections.
-        Padding(
-          padding: const EdgeInsets.only(top: 14),
-          child: Column(
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: insights[0]),
-                  const SizedBox(width: 8),
-                  Expanded(child: insights[1]),
-                ],
-              ),
-              const SizedBox(height: 8),
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Expanded(child: insights[2]),
-                  const SizedBox(width: 8),
-                  Expanded(child: insights[3]),
-                ],
-              ),
-            ],
-          ),
-        ),
       ],
     );
   }

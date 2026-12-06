@@ -57,8 +57,6 @@ void main() {
         const ValueKey('quick-vitamin'),
         const ValueKey('trimester-tips'),
         const ValueKey('dev-0-on'),
-        const ValueKey('upcoming-add'),
-        const ValueKey('blog-rail'),
         const ValueKey('medical-disclaimer'),
       ];
       final ys = [for (final k in keys) _y(tester, k)];
@@ -76,6 +74,24 @@ void main() {
       expect(find.text('61%'), findsOneWidget);
       // Organ milestones: eyes (8), ears (16), fingers (10), kicks (18) reached; hair (22) reached at week 24.
       expect(find.byKey(const ValueKey('dev-4-on')), findsOneWidget);
+      // Not on the artboard: appointments calendar and the blog rail.
+      expect(find.byKey(const ValueKey('upcoming-add')), findsNothing);
+      expect(find.byKey(const ValueKey('blog-rail')), findsNothing);
+      expect(find.text('Bu gün 0/4 yerinə yetirildi'), findsOneWidget);
+    });
+
+    testWidgets('trimester tips tick per day (device-local)', (tester) async {
+      final env = await pumpHome(tester);
+      await tester.ensureVisible(find.byKey(const ValueKey('tip-t2')));
+      await tester.tap(find.byKey(const ValueKey('tip-t2')));
+      await tester.pump();
+      expect(find.text('Bu gün 1/4 yerinə yetirildi'), findsOneWidget);
+      expect(env.store.keys.where((k) => k.startsWith('anacan_bump_checks_v1:u1:tips:')), hasLength(1));
+      await tester.tap(find.byKey(const ValueKey('tip-t2')));
+      await tester.pump();
+      expect(find.text('Bu gün 0/4 yerinə yetirildi'), findsOneWidget);
+      // LocalStore write debounce.
+      await tester.pump(const Duration(milliseconds: 300));
     });
 
     testWidgets('hides data blocks while empty and on errors (no skeleton except the blog card)', (tester) async {
@@ -97,17 +113,16 @@ void main() {
       expect(find.byKey(const ValueKey('medical-disclaimer')), findsOneWidget);
     });
 
-    testWidgets('shows the blog loading card while posts load, then the rail', (tester) async {
+    testWidgets('data blocks appear once loaded (no blog rail on the bump home)', (tester) async {
       final gate = Completer<void>();
       final env = await pumpHome(tester, seed: (r) => r.readGate = gate, settleAll: false);
       await tester.pump(const Duration(milliseconds: 100));
-      expect(find.byKey(const ValueKey('blog-rail')), findsNothing);
       expect(find.byKey(const ValueKey('trimester-tips')), findsNothing);
       env.repo.readGate = null;
       gate.complete();
       await settle(tester);
-      expect(find.byKey(const ValueKey('blog-rail')), findsOneWidget);
       expect(find.byKey(const ValueKey('trimester-tips')), findsOneWidget);
+      expect(find.byKey(const ValueKey('blog-rail')), findsNothing);
     });
 
     testWidgets('error from the backend leaves the hero and static blocks', (tester) async {
@@ -210,7 +225,7 @@ void main() {
       expect(find.byKey(const ValueKey('slot-sync')), findsOneWidget);
       expect(_y(tester, const ValueKey('slot-home_top')), lessThan(_y(tester, const ValueKey('bump-hero'))));
       expect(_y(tester, const ValueKey('slot-partner')), greaterThan(_y(tester, const ValueKey('quick-vitamin'))));
-      expect(_y(tester, const ValueKey('slot-home_bottom')), greaterThan(_y(tester, const ValueKey('blog-rail'))));
+      expect(_y(tester, const ValueKey('slot-home_bottom')), greaterThan(_y(tester, const ValueKey('slot-partner'))));
       await tester.tap(find.byKey(const ValueKey('recap-home-card')));
       expect(env.nav.single.toString(), 'screen:recap');
     });

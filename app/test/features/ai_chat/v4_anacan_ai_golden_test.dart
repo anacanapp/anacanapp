@@ -3,6 +3,8 @@
 import 'package:anacan/design/design.dart';
 import 'package:anacan/design/gallery.dart' show GalleryFrame;
 import 'package:anacan/features/ai_chat/ai_chat_inputs.dart' show aiChatClockProvider;
+import 'package:anacan/features/ai_chat/ai_chat_logic.dart' show AiWomanContext;
+import 'package:anacan/features/baby/models/child.dart' show Child, getChildAge;
 import 'package:anacan/features/ai_chat/ai_chat_screen.dart';
 import 'package:anacan/shell/nav/ids.dart';
 import 'package:anacan/shell/shell_inputs.dart' show BottomNavStyle;
@@ -51,7 +53,16 @@ void main() {
   });
 
   testWidgets('golden: v4 AnacanAI conversation (390x844)', (tester) async {
-    final env = AiChatEnv(extra: [aiChatClockProvider.overrideWithValue(() => DateTime(2026, 11, 20, 9))]);
+    // A child born 13 months and a few days ago (relative to the real clock the age helper uses): the header shows
+    // the artboard's "Atlas · … haqqında bilir" line.
+    final now = DateTime.now();
+    final born = DateTime(now.year, now.month - 13, now.day - 3);
+    final birth = '${born.year}-${born.month.toString().padLeft(2, '0')}-${born.day.toString().padLeft(2, '0')}';
+    final atlas = Child.fromRow({'id': 'c1', 'user_id': 'user-1', 'name': 'Atlas', 'birth_date': birth, 'gender': 'boy'});
+    final env = AiChatEnv(
+      womanContext: AiWomanContext(selectedChild: atlas, childAge: getChildAge(atlas)),
+      extra: [aiChatClockProvider.overrideWithValue(() => DateTime(2026, 11, 20, 9))],
+    );
     env.history.rows.addAll([
       {'id': 'r1', 'user_id': 'user-1', 'chat_type': 'woman', 'role': 'user', 'content': 'Körpəm gecələr 2-3 dəfə oyanır. Bu normaldır?', 'created_at': '2026-11-20T08:58:00Z'},
       {

@@ -127,6 +127,7 @@ class AiChatEnv {
     this.allowed = true,
     this.online = true,
     this.token = 'jwt-1',
+    AiWomanContext womanContext = const AiWomanContext(),
     List<Override> extra = const [],
   }) {
     container = ProviderContainer(overrides: [
@@ -149,7 +150,7 @@ class AiChatEnv {
         uploads.add(path);
         return path;
       }),
-      aiWomanContextProvider.overrideWithValue(const AiWomanContext()),
+      aiWomanContextProvider.overrideWithValue(womanContext),
       aiSuggestedQuestionsFetcherProvider.overrideWithValue((lifeStage, userType) async {
         suggestedArgs.add((lifeStage, userType));
         return suggested;

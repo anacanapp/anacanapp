@@ -34,7 +34,7 @@ class V4CommunityFrame extends StatelessWidget {
               const SizedBox(height: 47),
               Expanded(
                 child: CommunityToastListener(
-                  child: CommunityScope(child: CustomScrollView(slivers: [sliver, const SliverToBoxAdapter(child: SizedBox(height: 110))])),
+                  child: CommunityScope(background: false, child: CustomScrollView(slivers: [sliver, const SliverToBoxAdapter(child: SizedBox(height: 110))])),
                 ),
               ),
             ]),

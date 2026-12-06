@@ -849,15 +849,6 @@ class _BabyTrackerState extends ConsumerState<BabyTracker> {
         if (isToday) _AiCard(controller: insight, sections: aiSections),
         if (!running && live != null) live,
         ?details,
-        Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 0),
-          child: BtPrimaryButton(
-            key: const ValueKey('bt-add-detailed'),
-            label: trInline(_f, 'Ətraflı qeyd əlavə et'),
-            icon: BtV4.icPlus,
-            onTap: () => unawaited(openForm()),
-          ),
-        ),
       ],
     );
   }

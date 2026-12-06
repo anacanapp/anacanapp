@@ -18,6 +18,7 @@ import '../../../native/purchases/purchases_providers.dart' show analyticsSinkPr
 import '../../legal/medical_disclaimer.dart';
 import '../../settings/data/health_service.dart' show healthConnectedProvider, healthDailyQuery;
 import '../../settings/ui/settings_ui.dart' show FadeRise, px;
+import '../../../shell/nav/shell_controller.dart' show shellProvider;
 import '../health_common/health_common.dart';
 import '../health_common/health_ui.dart';
 import '../v4_common/v4_tool.dart';
@@ -119,6 +120,9 @@ class MentalHealthTracker extends ConsumerStatefulWidget {
 class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
   final TextEditingController _notes = TextEditingController();
   bool _checkinPending = false;
+
+  /// The mood picked in the check-in card, saved with the card's button (artboard: pick, then Yadda saxla).
+  num? _picked;
   Map<String, num> _epdsAnswers = {};
   int _currentQuestion = 0;
   bool _submitting = false;
@@ -199,6 +203,7 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
       // record is already saved).
       unawaited(ref.read(dailyLogActionsProvider).updateMood(level.toInt()));
       _notes.clear();
+      _picked = null;
       if (mounted) AToastHost.of(context).success(tr('mentalhealthtracker_ehvaliniz_qeyd_edildi_dd9071', 'Əhvalınız qeyd edildi ✨'));
     } catch (_) {
       // mutateAsync rejected: React lets the promise reject unhandled; nothing is shown.
@@ -466,12 +471,10 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
                   ),
                 ),
               ],
-              if (emergencyResources.isNotEmpty || emergencyPhone.isEmpty) ...[
+              // Hotlines from the resources table only (the support row above already calls the emergency number).
+              if (emergencyResources.isNotEmpty) ...[
                 _sectionTitle(tr('mentalhealthtracker_tecili_yardim_283100', 'Təcili Yardım')),
-                vgap(10, [
-                  for (final r in emergencyResources) _emergencyResource(context, r),
-                  if (emergencyPhone.isEmpty) _emergencyCallButton(context, emergency, 52),
-                ]),
+                vgap(10, [for (final r in emergencyResources) _emergencyResource(context, r)]),
               ],
               if (otherResources.isNotEmpty) ...[
                 _sectionTitle(tr('mentalhealthtracker_destek_resurslari_345241', 'Dəstək Resursları')),
@@ -572,6 +575,16 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
             ),
           ),
         ),
+        const SizedBox(width: 12),
+        // `Psixoloq`: the doctors & hospitals tool (providers of the user's country).
+        V4PillButton(
+          key: const ValueKey('mh-support-psychologist'),
+          expand: false,
+          label: trInline('MentalHealthTracker.dart', 'Psixoloq'),
+          height: 44,
+          fontSize: 13,
+          onTap: () => ref.read(shellProvider.notifier).openToolId('doctors'),
+        ),
       ],
     ),
   );
@@ -658,14 +671,17 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
                       excludeSemantics: true,
                       child: GestureDetector(
                         behavior: HitTestBehavior.opaque,
-                        onTap: _checkinPending ? null : () => _selectMood(moodLevels[i].value),
+                        onTap: _checkinPending ? null : () => setState(() => _picked = moodLevels[i].value),
                         child: Container(
                           constraints: const BoxConstraints(minHeight: 84),
                           padding: const EdgeInsets.symmetric(horizontal: 2, vertical: 8),
                           decoration: BoxDecoration(
                             color: _moodPalette[moodLevels[i].value]?.bg ?? moodLevels[i].soft,
                             borderRadius: BorderRadius.circular(20),
-                            border: Border.all(color: const Color(0x00FFFFFF), width: 2),
+                            border: Border.all(
+                              color: _picked == moodLevels[i].value ? (_moodPalette[moodLevels[i].value]?.fg ?? V4.primary) : const Color(0x00FFFFFF),
+                              width: 2,
+                            ),
                           ),
                           child: Column(
                             mainAxisAlignment: MainAxisAlignment.center,
@@ -693,6 +709,14 @@ class _MentalHealthTrackerState extends ConsumerState<MentalHealthTracker> {
               fieldKey: const ValueKey('mh-notes'),
               controller: _notes,
               placeholder: tr('mentalhealthtracker_i_steyirsinizse_qisa_qeyd_elave_edin_9043bb', 'İstəyirsinizsə, qısa qeyd əlavə edin...'),
+            ),
+            const SizedBox(height: 14),
+            // `height 52; radius 26`, #E9A2A8 until a mood is picked.
+            V4PillButton(
+              key: const ValueKey('mh-save'),
+              label: tr('untranslated_yadda_saxla_bpdu9v', 'Yadda saxla'),
+              bg: _picked == null ? const V4Auto(0xFFE9A2A8) : V4.primary,
+              onTap: _picked == null || _checkinPending ? null : () => _selectMood(_picked!),
             ),
           ],
         ],

@@ -113,7 +113,7 @@ void main() {
     expect(find.text('Köhnə sual'), findsOneWidget);
     expect(find.text('Partnyor'), findsNothing);
     expect(find.textContaining('Mən Anacan.AI'), findsNothing);
-    expect(find.byKey(const ValueKey('ai-suggestions')), findsNothing);
+    expect(find.byKey(const ValueKey('ai-suggestions')), findsOneWidget); // v4: the chips stay during the conversation
     await tester.tap(find.byKey(const ValueKey('ai-copy-r2')));
     await tester.pump();
     await tester.pump();

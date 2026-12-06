@@ -288,7 +288,6 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
                 ),
               ),
             if (advice != null && !_isLoading) FadeRise(child: _weather(context, advice, uc)),
-            if (uc.babyAgeMonths != null || (uc.pregnancyWeek ?? 0) != 0) _ageCard(uc),
           ]),
         ),
         if (_updatedAt != null && advice != null && !_isLoading)
@@ -303,45 +302,15 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
     );
   }
 
-  static String _two(int v) => v.toString().padLeft(2, '0');
+  /// The UV tile's level word (WHO UV index bands: under 3 low, under 6 moderate, else high).
+  static String _uvLevel(num uv) => (uv < 3
+          ? tr('flowdailylogger_asagi_1c27f1', 'Aşağı')
+          : uv < 6
+          ? tr('common_orta', 'Orta')
+          : tr('flowdailylogger_yuksek_492584', 'Yüksək'))
+      .toLowerCase();
 
-  /// The context the advice is computed for (kept from the old screen; the design shows it only in the eyebrow).
-  Widget _ageCard(WeatherUserContext uc) {
-    final baby = uc.babyAgeMonths != null;
-    return V4Card(
-      padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 14),
-      child: Row(
-        children: [
-          V4IconTile(
-            icon: baby ? AIcons.baby : AIcons.user,
-            size: 44,
-            radius: 14,
-            tint: baby ? V4.blueTint : V4.pinkTint,
-            ink: baby ? V4.blueInk : V4.primaryText,
-            iconSize: 20,
-          ),
-          const SizedBox(width: 12),
-          Expanded(
-            child: Column(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: baby
-                  ? [
-                      Text(tr('weatherclothing_korpenin_yasi_1dfff9', 'Körpənin yaşı'), style: V4.t(14, weight: FontWeight.w600, height: 1.3)),
-                      Text(
-                        '${uc.babyAgeMonths} ${tr('weatherclothing_ay_suffix_3c7a2d', 'ay')} (${uc.babyAgeDays} ${tr('weatherclothing_gun_4835dd', 'gün)')}',
-                        style: V4.t(12, color: V4.soft2, height: 1.4),
-                      ),
-                    ]
-                  : [
-                      Text(tr('weatherclothing_hamilelik_heftesi_c9e362', 'Hamiləlik həftəsi'), style: V4.t(14, weight: FontWeight.w600, height: 1.3)),
-                      Text('${uc.pregnancyWeek}${tr('weatherclothing_hefte_459cfe', '. həftə')}', style: V4.t(12, color: V4.soft2, height: 1.4)),
-                    ],
-            ),
-          ),
-        ],
-      ),
-    );
-  }
+  static String _two(int v) => v.toString().padLeft(2, '0');
 
   /// Hero illustration by temperature: the artboard's cloud + snowflakes below 5°, cloud + sun below 15°, sun above.
   String _art(num temp) {
@@ -453,7 +422,7 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
                   V4.amberInk,
                   '<circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/>',
                   trInline('WeatherClothing.tsx', 'UV'),
-                  '${advice.uvIndex}',
+                  '${advice.uvIndex} · ${_uvLevel(advice.uvIndex)}',
                 ),
               ],
             ),
@@ -556,13 +525,9 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
             ],
           ),
         ),
-      _notice(
-        advice.safeToGoOut ? const V4Auto(0xFFE6F5EA) : V4.coralTint,
-        advice.safeToGoOut ? const V4Auto(0xFF1F5C32) : V4.primaryText,
-        AIcons.cloudSun,
-        tr('weatherclothing_bayirda_gezme_0ae215', 'Bayırda gəzmə'),
-        advice.outdoorAdvice,
-      ),
+      // The artboard has no outing card: the hero's `Çıxmaq olar` badge covers a safe day; the advice shows when it is not.
+      if (!advice.safeToGoOut)
+        _notice(V4.coralTint, V4.primaryText, AIcons.cloudSun, tr('weatherclothing_bayirda_gezme_0ae215', 'Bayırda gəzmə'), advice.outdoorAdvice),
       if (advice.warnings.isNotEmpty)
         Container(
           padding: const EdgeInsets.all(18),

@@ -83,8 +83,11 @@ int? _monthsSince(String? iso, DateTime now) {
 /// Instagram-style story row (Azerbaijani; `app_settings.dashboard_stories` off / admin / on). Only stories that
 /// fit this user right now are shown; unseen ones first.
 class DashboardStories extends ConsumerStatefulWidget {
-  const DashboardStories({super.key, required this.stage, this.now});
+  const DashboardStories({super.key, required this.stage, this.now, this.v4 = false});
   final String stage;
+
+  /// v4 home style ("Kəşf et" title + rounded tiles).
+  final bool v4;
   final DateTime Function()? now;
 
   @override
@@ -207,6 +210,95 @@ class _DashboardStoriesState extends ConsumerState<DashboardStories> {
     }
 
     final t = context.a;
+    // v4 homes (HamileMain / Main artboards): "Kəşf et" title + 80×100 rounded tiles with a coral gradient ring.
+    if (widget.v4) {
+      return Semantics(
+        label: trInline('DashboardStories.tsx', 'Story-lər'),
+        container: true,
+        child: Column(
+          key: const ValueKey('dashboard-stories'),
+          crossAxisAlignment: CrossAxisAlignment.stretch,
+          children: [
+            Text(trInline('daily_story_cards.dart', 'Kəşf et'), style: V4.t(20, weight: FontWeight.w600, ls: -0.01, height: 1.25)),
+            const SizedBox(height: 10),
+            SizedBox(
+              height: 100 + 6 + 12 * 1.3 * 2 + 4,
+              child: ListView.separated(
+                scrollDirection: Axis.horizontal,
+                clipBehavior: Clip.none,
+                padding: EdgeInsets.zero,
+                itemCount: list.length,
+                separatorBuilder: (_, _) => const SizedBox(width: 10),
+                itemBuilder: (context, i) {
+                  final s = list[i];
+                  final th = storyThemeOf(s);
+                  final isSeen = seen.contains(s['id']);
+                  final title = fillStory(s['title'] as String?, vars);
+                  return Semantics(
+                    button: true,
+                    label: '$title${isSeen ? '' : ', yeni'}',
+                    child: GestureDetector(
+                      key: ValueKey('story-ring-${s['id']}'),
+                      behavior: HitTestBehavior.opaque,
+                      onTap: () => open(i),
+                      child: SizedBox(
+                        width: 80,
+                        child: Column(children: [
+                          PressScale.css(
+                            scale: 0.96,
+                            child: Container(
+                              width: 80,
+                              height: 100,
+                              padding: const EdgeInsets.all(2.5),
+                              decoration: BoxDecoration(
+                                borderRadius: BorderRadius.circular(24),
+                                color: isSeen ? t.lineStrong : null,
+                                gradient: isSeen ? null : V4.linear(160, const [V4Auto(0xFFFF8D89), V4.primary]),
+                              ),
+                              child: Container(
+                                clipBehavior: Clip.antiAlias,
+                                decoration: BoxDecoration(
+                                  color: th.bg,
+                                  borderRadius: BorderRadius.circular(21.5),
+                                  border: Border.all(color: V4.surface, width: 2.5),
+                                ),
+                                child: LayoutBuilder(
+                                  builder: (context, c) => OverflowBox(
+                                    maxWidth: c.maxWidth * 1.15,
+                                    minWidth: c.maxWidth * 1.15,
+                                    child: StoryArt(
+                                      name: s['illus'] as String?,
+                                      c: th.pop,
+                                      a: th.light ? th.ink : const Color(0xFFFFFFFF),
+                                      width: c.maxWidth * 1.15,
+                                    ),
+                                  ),
+                                ),
+                              ),
+                            ),
+                          ),
+                          const SizedBox(height: 6),
+                          Opacity(
+                            opacity: isSeen ? 0.7 : 1,
+                            child: Text(
+                              title,
+                              maxLines: 2,
+                              overflow: TextOverflow.ellipsis,
+                              textAlign: TextAlign.center,
+                              style: V4.t(12, weight: FontWeight.w500, height: 1.3),
+                            ),
+                          ),
+                        ]),
+                      ),
+                    ),
+                  );
+                },
+              ),
+            ),
+          ],
+        ),
+      );
+    }
     return Semantics(
       label: trInline('DashboardStories.tsx', 'Story-lər'),
       container: true,

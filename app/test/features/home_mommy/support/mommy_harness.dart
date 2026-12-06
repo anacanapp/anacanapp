@@ -12,6 +12,7 @@ import 'package:anacan/features/baby/data/baby_repository.dart';
 import 'package:anacan/features/baby/hooks/baby_services.dart';
 import 'package:anacan/features/home_mommy/mommy_dashboard.dart';
 import 'package:anacan/features/home_mommy/period/mommy_period.dart';
+import 'package:anacan/features/home_mommy/widgets/mommy_aptek_rail.dart';
 import 'package:anacan/state/local_store.dart';
 import 'package:anacan/state/persisted_store.dart';
 import 'package:anacan/state/timer_store.dart';
@@ -251,6 +252,9 @@ class MommyHarness {
   MommyHomeEnv env = const MommyHomeEnv();
   List<String> disabledTools = const [];
 
+  /// The Aptek offer of the home rail (null: no store / no offer, the commerce slot renders instead).
+  MommyAptekOffer? aptekOffer;
+
   List<Override> get overrides => overridesWith();
 
   List<Override> overridesWith({QueryClient? client}) => [
@@ -264,6 +268,7 @@ class MommyHarness {
         mommyPeriodSourceProvider.overrideWithValue(period),
         mommyHomeEnvProvider.overrideWith((ref) => env),
         mommyDisabledToolsProvider.overrideWith((ref) => disabledTools),
+        mommyAptekOfferProvider.overrideWith((ref, months) => aptekOffer),
         babyInsightBackendProvider.overrideWithValue('https://api.anacan.az'),
         timerNativeHooksProvider.overrideWithValue(timerHooks),
         timerClockProvider.overrideWithValue(() => nowMs),

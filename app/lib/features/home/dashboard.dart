@@ -20,6 +20,7 @@ import '../../state/user_store.dart';
 import '../stories/dashboard_stories.dart';
 import 'bump/bump_dashboard.dart';
 import 'bump/bump_header.dart';
+import 'bump/bump_v4.dart' show BumpDisclaimerFootnote;
 import 'dashboard/medical_disclaimer.dart';
 import 'dashboard/recap_home_card.dart';
 import 'dashboard/recent_blog_posts.dart';
@@ -70,7 +71,8 @@ List<Widget> _dashboardSlivers(BuildContext context, WidgetRef ref, DateTime Fun
       // Anacan Recap 2026: only while anacan_recap_v1 says available.
       box(RecapHomeCard(onOpen: () => nav.navigate('recap'))),
       ...buildHomeStageSlivers(context, lifeStage!),
-      if (lifeStage == 'bump' || lifeStage == 'mommy' || lifeStage == 'flow') box(Padding(padding: const EdgeInsets.only(top: 26), child: DashboardStories(stage: lifeStage))),
+      // v4 flow has its own "Kəşf et" (daily insights) in the body, so the story row is only for bump / mommy.
+      if (lifeStage == 'bump' || lifeStage == 'mommy') box(Padding(padding: const EdgeInsets.only(top: 26), child: DashboardStories(stage: lifeStage, v4: true))),
       if (slots.adInlineAnchor != null) box(slots.adInlineAnchor!(context, 'home_banner')),
     ],
     // Daily summary auto-syncs to the partner in the background.
@@ -78,10 +80,15 @@ List<Widget> _dashboardSlivers(BuildContext context, WidgetRef ref, DateTime Fun
     if (hasPartner && slots.partnerCareCard != null)
       box(Padding(padding: const EdgeInsets.only(top: 14), child: slots.partnerCareCard!(context, lifeStage!))),
     if (!recovering) ...[
-      box(RecentBlogPosts(onNavigate: nav.navigate, lifeStage: lifeStage)),
+      // v4 bump / mommy / flow: the artboards have no blog rail (the blog stays in its own tab).
+      if (lifeStage != 'bump' && lifeStage != 'mommy' && lifeStage != 'flow') box(RecentBlogPosts(onNavigate: nav.navigate, lifeStage: lifeStage)),
       if (slots.bannerSlot != null) box(Padding(padding: const EdgeInsets.only(top: 8), child: slots.bannerSlot!(context, 'home_bottom'))),
       // Small medical disclaimer (Google Play Health Content policy).
-      box(const MedicalDisclaimer()),
+      // v4 bump: a compact footnote ("Ətraflı" opens the full text).
+      if (lifeStage == 'bump' || lifeStage == 'mommy' || lifeStage == 'flow')
+        box(const BumpDisclaimerFootnote(key: ValueKey('medical-disclaimer'), margin: EdgeInsets.only(top: 22)))
+      else
+        box(const MedicalDisclaimer()),
       if (slots.adFreeOffer != null) box(slots.adFreeOffer!(context, 'bottom')),
     ],
     // `.a-dash pb-6`.

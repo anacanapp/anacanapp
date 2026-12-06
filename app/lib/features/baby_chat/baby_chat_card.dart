@@ -1,8 +1,8 @@
 // Ported from: src/components/baby-chat/BabyChatCard.tsx
 //
 // Pregnancy dashboard: today's message from the baby (or that it is still on its way).
+// Visual: v4 HamileMain "Körpəm · N. həftə" row (lavender card, 40 px chat icon circle, title + one line).
 import 'dart:async';
-import 'dart:ui' as ui;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:material_ui/material_ui.dart';
@@ -10,9 +10,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../design/design.dart';
 import '../../shell/nav/ids.dart' show ScreenId;
 import '../../shell/nav/shell_controller.dart' show shellProvider;
-import '../home/widgets/home_widgets.dart' show AHomeSection;
 import 'baby_chat_notifications.dart';
-import 'baby_chat_widgets.dart';
 import 'use_baby_chat.dart';
 
 class BabyChatCard extends ConsumerStatefulWidget {
@@ -37,7 +35,6 @@ class _BabyChatCardState extends ConsumerState<BabyChatCard> {
       _scheduledFor = key;
       unawaited(scheduleBabyChatNotifications(ref.read(babyChatNotificationPlannerProvider), chat.text, chat.userId).catchError((Object _) {}));
     }
-    final a = context.a;
     final u = chat.text.u;
     final unread = chat.unread;
     String? lastBaby;
@@ -47,31 +44,12 @@ class _BabyChatCardState extends ConsumerState<BabyChatCard> {
         break;
       }
     }
-    final preview = unread ? chat.dailyMessage : (lastBaby ?? (chat.arrived ? chat.dailyMessage : null));
-
-    Widget previewBubble(String text) {
-      final bubble = LayoutBuilder(
-        builder: (context, c) => Align(
-          alignment: AlignmentDirectional.centerStart,
-          child: ConstrainedBox(
-            constraints: BoxConstraints(maxWidth: c.maxWidth * 0.92),
-            child: DecoratedBox(
-              decoration: babyBubbleDecoration(a, mom: false, background: AV4.fieldFill(context, inCard: true), shadow: false),
-              child: Padding(
-                padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-                child: Text(text, style: V4.t(14.5, height: 1.5, color: a.ink)),
-              ),
-            ),
-          ),
-        ),
-      );
-      return Padding(
-        padding: const EdgeInsets.only(top: 12),
-        child: unread ? ImageFiltered(imageFilter: ui.ImageFilter.blur(sigmaX: 3, sigmaY: 3), child: bubble) : bubble,
-      );
-    }
-
-    return AHomeSection(
+    // v4 HamileMain "Körpəm · N. həftə" row: the new-message line while unread (blurred text stays private),
+    // else the last message from the baby, else the waiting line.
+    final line = unread ? u('card_new') : (lastBaby ?? (chat.arrived ? chat.dailyMessage : null) ?? u('card_wait'));
+    const titleInk = V4Auto(0xFF3D2780);
+    return Padding(
+      padding: const EdgeInsets.only(top: 12),
       child: Semantics(
         button: true,
         label: unread ? u('card_new') : u('title'),
@@ -79,45 +57,70 @@ class _BabyChatCardState extends ConsumerState<BabyChatCard> {
           scale: 0.99,
           onTap: widget.onOpen ?? () => ref.read(shellProvider.notifier).navigateScreen(ScreenId.babyChat.id),
           child: FadeRiseIn(
-            child: ACard(
+            child: Container(
               key: const ValueKey('baby-chat-card'),
-              padding: const EdgeInsets.all(16),
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                Row(children: [
-                  BabyChatAvatar(unread: unread),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                      Text('${u('title')} 💛', style: V4.t(17, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.35)),
-                      Text(
-                        unread ? u('card_new') : u('week').replaceAll('{n}', '${chat.facts.week}'),
-                        style: V4.t(12.5, height: 1.45, weight: unread ? FontWeight.w600 : FontWeight.w500, color: unread ? a.coralText : a.inkSoft),
+              padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+              decoration: BoxDecoration(color: const V4Auto(0xFFEFE9FD), borderRadius: BorderRadius.circular(22)),
+              child: Row(children: [
+                SizedBox.square(
+                  dimension: 40,
+                  child: Stack(clipBehavior: Clip.none, children: [
+                    Container(
+                      alignment: Alignment.center,
+                      decoration: const BoxDecoration(color: V4.surface, shape: BoxShape.circle),
+                      child: const V4Svg(
+                        '<path d="M7.9 20A9 9 0 1 0 4 16.1L2 22z"/><path d="M12 15s-3-1.8-3-3.8a1.7 1.7 0 0 1 3-1 1.7 1.7 0 0 1 3 1c0 2-3 3.8-3 3.8z"/>',
+                        size: 20,
+                        color: V4.lavInk,
+                        strokeWidth: 1.8,
+                      ),
+                    ),
+                    if (unread)
+                      PositionedDirectional(
+                        top: -1,
+                        end: -1,
+                        child: Container(
+                          key: const ValueKey('bc-unread-dot'),
+                          width: 12,
+                          height: 12,
+                          decoration: BoxDecoration(color: V4.primary, shape: BoxShape.circle, border: Border.all(color: V4.surface, width: 2)),
+                        ),
+                      ),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+                    Row(children: [
+                      Text('${u('title')} · ', style: V4.t(14, weight: FontWeight.w600, color: titleInk, height: 1.3)),
+                      Flexible(
+                        child: Text(
+                          u('week').replaceAll('{n}', '${chat.facts.week}'),
+                          maxLines: 1,
+                          overflow: TextOverflow.ellipsis,
+                          style: V4.t(14, weight: FontWeight.w600, color: titleInk, height: 1.3),
+                        ),
                       ),
                     ]),
+                    const SizedBox(height: 2),
+                    Text(
+                      line,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis,
+                      style: V4.t(12, weight: unread ? FontWeight.w600 : FontWeight.w400, color: unread ? V4.primaryText : V4.lavDeep, height: 1.35),
+                    ),
+                  ]),
+                ),
+                if (unread) ...[
+                  const SizedBox(width: 10),
+                  Container(
+                    height: 32,
+                    padding: const EdgeInsets.symmetric(horizontal: 12),
+                    alignment: Alignment.center,
+                    decoration: BoxDecoration(color: V4.primary, borderRadius: BorderRadius.circular(16)),
+                    child: Text(u('card_cta'), style: V4.t(12, weight: FontWeight.w600, color: V4.onPrimary, height: 1.2)),
                   ),
-                  const SizedBox(width: 12),
-                  AIcon(AIcons.messageCircleHeart, size: 20, color: a.coral),
-                ]),
-                if (preview != null)
-                  previewBubble(preview)
-                else
-                  Padding(
-                    padding: const EdgeInsets.only(top: 10),
-                    child: Text(u('card_wait'), style: V4.t(13, color: AV4.soft2(context), height: 1.5)),
-                  ),
-                if (unread || chat.arrived)
-                  Padding(
-                    padding: const EdgeInsets.only(top: 12),
-                    child: Row(children: [
-                      Container(
-                        height: 44,
-                        padding: const EdgeInsets.symmetric(horizontal: 20),
-                        alignment: Alignment.center,
-                        decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(22)),
-                        child: Text(u('card_cta'), style: V4.t(14, weight: FontWeight.w600, color: a.onCoral, height: 1.2)),
-                      ),
-                    ]),
-                  ),
+                ],
               ]),
             ),
           ),

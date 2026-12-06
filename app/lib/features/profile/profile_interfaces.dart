@@ -87,6 +87,10 @@ final recapProfileRowProvider = Provider<ProfileRowData?>((ref) => null);
 /// `useQaygiCashWallet().wallet` → `{label: QC_BRAND, badge: formatQc(available), sub: qf('qc_profile_sub')}`.
 final qaygiCashRowProvider = Provider<ProfileRowData?>((ref) => null);
 
+/// Whether the Aptek store (and so its order history, `aptek/orders`) is available to this user: the commerce
+/// feature overrides it with `aptekAvailableProvider`. Drives the artboard's "Sifarişlərim" row.
+final profileOrdersAvailableProvider = Provider<bool>((ref) => false);
+
 /// `nativeShare({title, text, url})` → true when shared.
 abstract interface class ShareService {
   Future<bool> share({String? title, String? text, String? url});

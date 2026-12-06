@@ -1,11 +1,15 @@
 // v4 "Yeni Dizayn" building blocks shared by the bump home (HamileMain artboard) and the pregnancy week page
 // (HamileHefte artboard): trimester labels, fruit capitalisation, the hero illustrations (design SVG backdrop with
-// the real per-month fetus illustration on top), progress bar, dashed tile border, full-bleed horizontal rails.
+// the real per-month fetus illustration on top), progress bar, dashed tile border, full-bleed horizontal rails,
+// the device-local tick lists (trimester tips per day, week checklist per week) and the compact disclaimer footnote.
+import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
 import 'package:material_ui/material_ui.dart';
 
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
+import '../../../state/local_store.dart';
+import '../dashboard/medical_disclaimer.dart' show MedicalDisclaimer, homeEmergencyNumberProvider;
 import 'fetus_hero_image.dart';
 
 const String _file = 'bump_v4.dart';
@@ -291,6 +295,84 @@ class BumpSectionHeader extends StatelessWidget {
                 ]),
               ),
             ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// The footnote strings keep the week page's translation keys.
+const String _weekFile = 'pregnancy_week_screen.dart';
+
+const String _checksPrefix = 'anacan_bump_checks_v1';
+
+/// LocalStore key of a tick list (scope `tips:YYYY-MM-DD` or `week:N`).
+String bumpChecksKey(String? uid, String scope) => '$_checksPrefix:${uid ?? 'local'}:$scope';
+
+/// Ticked ids of a list (device-local, like the artboard's toggles).
+Set<String> readBumpChecks(LocalStore store, String key) {
+  final v = store.readJson(key);
+  return v is List ? {for (final e in v) if (e is String) e} : <String>{};
+}
+
+/// Stores the ticked ids; [dropPrefix] removes older lists of the same kind (yesterday's tips).
+void writeBumpChecks(LocalStore store, String key, Set<String> ids, {String? dropPrefix}) {
+  if (dropPrefix != null) store.removeWhere((k) => k.startsWith(dropPrefix) && k != key);
+  if (ids.isEmpty) {
+    store.removeItem(key);
+  } else {
+    store.writeJson(key, ids.toList()..sort());
+  }
+}
+
+/// Compact medical disclaimer footnote (HamileHefte artboard): shield, one line, "Ətraflı" opens the full text.
+class BumpDisclaimerFootnote extends ConsumerStatefulWidget {
+  const BumpDisclaimerFootnote({super.key, this.margin = const EdgeInsets.only(top: 18), this.toggleKey});
+  final EdgeInsetsGeometry margin;
+  final Key? toggleKey;
+
+  @override
+  ConsumerState<BumpDisclaimerFootnote> createState() => _BumpDisclaimerFootnoteState();
+}
+
+class _BumpDisclaimerFootnoteState extends ConsumerState<BumpDisclaimerFootnote> {
+  bool _open = false;
+
+  @override
+  Widget build(BuildContext context) {
+    final emergency = ref.watch(homeEmergencyNumberProvider);
+    return Container(
+      margin: widget.margin,
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
+      decoration: BoxDecoration(color: V4.glass, borderRadius: BorderRadius.circular(20)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        Row(children: [
+          const V4Svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', size: 18, color: V4.soft2),
+          const SizedBox(width: 10),
+          Expanded(child: Text(trInline(_weekFile, 'Tibbi məsləhət əvəzi deyil.'), style: V4.t(12, color: V4.soft2, height: 1.3))),
+          Semantics(
+            button: true,
+            expanded: _open,
+            child: GestureDetector(
+              key: widget.toggleKey,
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => _open = !_open),
+              child: Container(
+                height: 44,
+                padding: const EdgeInsets.symmetric(horizontal: 6),
+                alignment: Alignment.center,
+                child: Text(
+                  _open ? trInline(_weekFile, 'Bağla') : trInline(_weekFile, 'Ətraflı'),
+                  style: V4.t(13, weight: FontWeight.w600, color: V4.primaryText, height: 1),
+                ),
+              ),
+            ),
+          ),
+        ]),
+        if (_open)
+          Padding(
+            padding: const EdgeInsets.only(top: 6, bottom: 4),
+            child: Text(MedicalDisclaimer.text(emergency), style: V4.t(12, color: V4.soft2, height: 1.55)),
           ),
       ]),
     );

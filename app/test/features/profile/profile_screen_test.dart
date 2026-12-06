@@ -76,10 +76,35 @@ bool hasRow(String id) => find.byKey(ValueKey<String>('profile-row-$id')).evalua
 void main() {
   setUpAll(loadHubV4Fonts);
 
-  Future<List<String>> open(WidgetTester tester, List<Override> o, {required void Function(String) nav}) async {
+  Future<List<String>> open(WidgetTester tester, List<Override> o, {required void Function(String) nav, bool expand = true}) async {
     await pumpApp(tester, ProfileScreen(onNavigate: nav), overrides: o, size: const Size(390, 2400));
+    if (expand) {
+      await tester.tap(find.byKey(const ValueKey<String>('profile-more')));
+      await tester.pump();
+    }
     return [];
   }
+
+  screenTest('artboard menu first; the other rows and Hüquqi stay behind "Digər"', (tester) async {
+    await open(tester, profileOverrides(), nav: (_) {}, expand: false);
+    for (final id in ['billing', 'language', 'privacy', 'help']) {
+      expect(hasRow(id), isTrue, reason: id);
+    }
+    expect(hasRow('aptek/orders'), isFalse);
+    expect(hasRow('referral'), isFalse);
+    expect(find.text('Hüquqi'), findsNothing);
+    await tester.tap(find.byKey(const ValueKey<String>('profile-more')));
+    await tester.pump();
+    expect(hasRow('referral'), isTrue);
+    expect(find.text('Hüquqi'), findsOneWidget);
+  });
+
+  screenTest('Sifarişlərim opens the Aptek orders when the store is available', (tester) async {
+    final opened = <String>[];
+    await open(tester, [...profileOverrides(), profileOrdersAvailableProvider.overrideWithValue(true)], nav: opened.add, expand: false);
+    await tester.tap(find.byKey(const ValueKey<String>('profile-row-aptek/orders')));
+    expect(opened, ['aptek/orders']);
+  });
 
   screenTest('the menu lists billing, referral, gift code, partners and doctor report', (tester) async {
     await open(tester, profileOverrides(), nav: (_) {});

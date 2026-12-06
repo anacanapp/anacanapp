@@ -1,6 +1,7 @@
 // v4 HamileHefte artboard: the pregnancy week guide opened from the bump home ("Həftənin bələdçisi", "Davamını oxu",
 // "Hamısı"). Week selector, hero (fruit size, pregnancy day, length, weight, progress), content tabs from the
-// day's `pregnancy_daily_content` row, the week's tests checklist and the medical disclaimer.
+// day's `pregnancy_daily_content` row, the week's tests checklist (device-local ticks per week, "x/N") and the
+// compact medical disclaimer footnote.
 //
 // A week other than the current one shows the content of its first day (the current week shows today).
 import 'dart:math' as math;
@@ -13,8 +14,8 @@ import '../../../design/design.dart';
 import '../../../domain/js_compat.dart' show jsNumberToString;
 import '../../../domain/pregnancy/fetal_size.dart';
 import '../../../domain/pregnancy/pregnancy_utils.dart' show getTrimester;
+import '../../../state/persisted_store.dart' show localStoreProvider;
 import '../../../state/user_store.dart';
-import '../dashboard/medical_disclaimer.dart' show MedicalDisclaimer, homeEmergencyNumberProvider;
 import '../data/pregnancy_content.dart';
 import '../home_inputs.dart';
 import '../widgets/home_widgets.dart' show cssUppercase;
@@ -51,6 +52,15 @@ List<String> _list(Object? v) {
 
 class _Block {
   const _Block(this.text, [this.heading]);
+
+  /// The first sentence as the coloured heading when the text has more than one sentence (artboard blocks).
+  factory _Block.lead(String text) {
+    final m = RegExp(r'^(.{12,90}?[.!?])\s+(\S.*)$', dotAll: true).firstMatch(text);
+    if (m == null) return _Block(text);
+    final h = m[1]!.endsWith('.') ? m[1]!.substring(0, m[1]!.length - 1) : m[1]!;
+    return _Block(m[2]!, h);
+  }
+
   final String? heading;
   final String text;
 }
@@ -80,7 +90,7 @@ List<_Panel> _panels(Map<String, dynamic>? c, {required bool isMultiple}) {
     V4.greenInk,
     '<path d="M7 20h10M10 20c5.5-2.5.8-6.4 3-10M9.5 9.4c1.1.8 1.8 2.2 2.3 3.7-2 .4-3.5.4-4.8-.3-1.2-.6-2.3-1.9-3-4.2 2.8-.5 4.4 0 5.5.8zM14.1 6a7 7 0 0 0-1.1 4c1.9-.1 3.3-.6 4.3-1.4 1-1 1.6-2.3 1.7-4.6-2.7.1-4 1-4.9 2z"/>',
     [
-      if (_str(c['baby_development']) case final t?) _Block(t),
+      if (_str(c['baby_development']) case final t?) _Block.lead(t),
       if (_str(c['baby_message']) case final t?) _Block(t, trInline(_file, 'Körpədən mesaj')),
     ],
     const [],
@@ -93,7 +103,7 @@ List<_Panel> _panels(Map<String, dynamic>? c, {required bool isMultiple}) {
     V4.lavInk,
     '<path d="M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 8v4l3 2"/>',
     [
-      if (_str(c['body_changes']) case final t?) _Block(t),
+      if (_str(c['body_changes']) case final t?) _Block.lead(t),
       if (_str(c['mother_tips']) case final t?) _Block(t, trInline(_file, 'Ana üçün məsləhət')),
     ],
     const [],
@@ -150,7 +160,6 @@ class PregnancyWeekScreen extends ConsumerStatefulWidget {
 class _PregnancyWeekScreenState extends ConsumerState<PregnancyWeekScreen> {
   int? _week;
   late PregnancyWeekTab _tab = widget.initialTab;
-  bool _disclaimerOpen = false;
   ScrollController? _weeks;
 
   @override
@@ -192,7 +201,21 @@ class _PregnancyWeekScreenState extends ConsumerState<PregnancyWeekScreen> {
     final panel = panels.where((p) => p.tab == _tab).firstOrNull ?? panels.firstOrNull;
     final tests = _list(content?['tests_to_do']);
     final doctorTip = _str(content?['doctor_visit_tip']);
-    final emergency = ref.watch(homeEmergencyNumberProvider);
+    final store = ref.watch(localStoreProvider);
+    final checksKey = bumpChecksKey(ref.watch(homeUserIdProvider), 'week:$week');
+    final checked = readBumpChecks(store, checksKey);
+    final checks = [
+      if (doctorTip != null) (id: 'doctor', label: trInline(_file, 'Həkim görüşü'), note: doctorTip),
+      for (final t in tests) (id: 'test:$t', label: t, note: null as String?),
+    ];
+    final doneCount = checks.where((c) => checked.contains(c.id)).length;
+    void toggle(String id) {
+      final next = {...checked};
+      if (!next.remove(id)) next.add(id);
+      writeBumpChecks(store, checksKey, next);
+      setState(() {});
+    }
+
     final top = MediaQuery.paddingOf(context).top;
 
     return V4Screen(
@@ -406,12 +429,12 @@ class _PregnancyWeekScreenState extends ConsumerState<PregnancyWeekScreen> {
           ),
         ],
         // Checklist: the week's tests and doctor visit tip.
-        if (tests.isNotEmpty || doctorTip != null) ...[
+        if (checks.isNotEmpty) ...[
           Padding(
             padding: const EdgeInsets.fromLTRB(20, 24, 20, 0),
             child: Row(children: [
               Expanded(child: Text(trInline(_file, 'Bu həftə üçün yoxlama siyahısı'), style: V4.t(18, weight: FontWeight.w700, height: 1.25))),
-              Text('${tests.length + (doctorTip != null ? 1 : 0)}', style: V4.t(13, weight: FontWeight.w600, color: V4.soft2)),
+              Text('$doneCount/${checks.length}', key: const ValueKey('pregnancy-week-checks-count'), style: V4.t(13, weight: FontWeight.w600, color: V4.soft2)),
             ]),
           ),
           Container(
@@ -420,47 +443,23 @@ class _PregnancyWeekScreenState extends ConsumerState<PregnancyWeekScreen> {
             clipBehavior: Clip.antiAlias,
             decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(24), boxShadow: V4.cardShadow),
             child: Column(children: [
-              if (doctorTip != null) _CheckRow(label: trInline(_file, 'Həkim görüşü'), note: doctorTip, last: tests.isEmpty),
-              for (var i = 0; i < tests.length; i++) _CheckRow(label: tests[i], last: i == tests.length - 1),
+              for (var i = 0; i < checks.length; i++)
+                _CheckRow(
+                  key: ValueKey('week-check-${checks[i].id}'),
+                  label: checks[i].label,
+                  note: checks[i].note,
+                  done: checked.contains(checks[i].id),
+                  last: i == checks.length - 1,
+                  onTap: () => toggle(checks[i].id),
+                ),
             ]),
           ),
         ],
         // Disclaimer.
-        Container(
-          key: const ValueKey('pregnancy-week-disclaimer'),
-          margin: const EdgeInsets.fromLTRB(20, 18, 20, 0),
-          padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 10),
-          decoration: BoxDecoration(color: const V4Auto(0xB3FFFFFF), borderRadius: BorderRadius.circular(20)),
-          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-            Row(children: [
-              const V4Svg('<path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>', size: 18, color: V4.soft2),
-              const SizedBox(width: 10),
-              Expanded(child: Text(trInline(_file, 'Tibbi məsləhət əvəzi deyil.'), style: V4.t(12, color: V4.soft2, height: 1.3))),
-              Semantics(
-                button: true,
-                expanded: _disclaimerOpen,
-                child: GestureDetector(
-                  key: const ValueKey('pregnancy-week-disclaimer-toggle'),
-                  behavior: HitTestBehavior.opaque,
-                  onTap: () => setState(() => _disclaimerOpen = !_disclaimerOpen),
-                  child: Container(
-                    height: 44,
-                    padding: const EdgeInsets.symmetric(horizontal: 6),
-                    alignment: Alignment.center,
-                    child: Text(
-                      _disclaimerOpen ? trInline(_file, 'Bağla') : trInline(_file, 'Ətraflı'),
-                      style: V4.t(13, weight: FontWeight.w600, color: V4.primaryText, height: 1),
-                    ),
-                  ),
-                ),
-              ),
-            ]),
-            if (_disclaimerOpen)
-              Padding(
-                padding: const EdgeInsets.only(top: 6, bottom: 4),
-                child: Text(MedicalDisclaimer.text(emergency), style: V4.t(12, color: V4.soft2, height: 1.55)),
-              ),
-          ]),
+        const BumpDisclaimerFootnote(
+          key: ValueKey('pregnancy-week-disclaimer'),
+          margin: EdgeInsets.fromLTRB(20, 18, 20, 0),
+          toggleKey: ValueKey('pregnancy-week-disclaimer-toggle'),
         ),
       ],
     );
@@ -484,34 +483,51 @@ class _Stat extends StatelessWidget {
 }
 
 class _CheckRow extends StatelessWidget {
-  const _CheckRow({required this.label, this.note, required this.last});
+  const _CheckRow({super.key, required this.label, this.note, required this.done, required this.last, required this.onTap});
   final String label;
   final String? note;
-  final bool last;
+  final bool done, last;
+  final VoidCallback onTap;
 
   @override
-  Widget build(BuildContext context) => Container(
-    constraints: const BoxConstraints(minHeight: 60),
-    padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
-    decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: V4Auto(0xFFF4ECEC)))),
-    child: Row(children: [
-      Container(
-        width: 26,
-        height: 26,
-        alignment: Alignment.center,
-        decoration: BoxDecoration(color: V4.coralTint, borderRadius: BorderRadius.circular(9)),
-        child: const V4Svg('<path d="M9 11l3 3L22 4"/><path d="M21 12v7a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11"/>', size: 14, color: V4.primaryText, strokeWidth: 2),
-      ),
-      const SizedBox(width: 12),
-      Expanded(
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-          Text(label, style: V4.t(14, weight: FontWeight.w600, height: 1.3)),
-          if (note != null) ...[
-            const SizedBox(height: 2),
-            Text(note!, style: V4.t(12, color: V4.soft2, height: 1.4)),
-          ],
+  Widget build(BuildContext context) => Semantics(
+    checked: done,
+    button: true,
+    child: GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: onTap,
+      child: Container(
+        constraints: const BoxConstraints(minHeight: 60),
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
+        decoration: BoxDecoration(border: last ? null : const Border(bottom: BorderSide(color: V4Auto(0xFFF4ECEC)))),
+        child: Row(children: [
+          // Checkbox 26, radius 9, 1.8 px border (#D9C9CC; done: coral fill with a white tick).
+          Container(
+            width: 26,
+            height: 26,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: done ? V4.primary : V4.surface,
+              borderRadius: BorderRadius.circular(9),
+              border: Border.all(color: done ? V4.primary : const V4Auto(0xFFD9C9CC), width: 1.8),
+            ),
+            child: done ? const V4Svg(bumpCheck, size: 14, color: V4.onPrimary, strokeWidth: 2.6) : null,
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(
+                label,
+                style: V4.t(14, weight: FontWeight.w600, height: 1.3).copyWith(decoration: done ? TextDecoration.lineThrough : null),
+              ),
+              if (note != null) ...[
+                const SizedBox(height: 2),
+                Text(note!, style: V4.t(12, color: V4.soft2, height: 1.4)),
+              ],
+            ]),
+          ),
         ]),
       ),
-    ]),
+    ),
   );
 }

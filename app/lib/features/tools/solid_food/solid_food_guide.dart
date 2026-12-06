@@ -290,13 +290,17 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
               ]),
             ),
             for (var i = 0; i < t.sampleDay.length; i++)
+              if ((
+                milk: '${t.sampleDay[i]['what']}'.trim().toLowerCase() == t.u('fact_milk').trim().toLowerCase(),
+                timeW: t.sampleDay.every((m) => RegExp(r'^\d{1,2}:\d{2}$').hasMatch('${m['time']}')) ? 44.0 : 60.0,
+              ) case (:final milk, :final timeW))
               IntrinsicHeight(
                 child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
                   SizedBox(
-                    width: 52,
+                    width: timeW,
                     child: Padding(
                       padding: const EdgeInsets.only(top: 14),
-                      child: Text('${t.sampleDay[i]['time']}', style: V4.t(13, weight: FontWeight.w600, color: V4.soft2, height: 1.3)),
+                      child: Text('${t.sampleDay[i]['time']}', style: V4.t(timeW > 44 ? 12 : 13, weight: FontWeight.w600, color: V4.soft2, height: 1.3)),
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -304,7 +308,7 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                     width: 14,
                     child: Column(children: [
                       Container(width: 2, height: 16, color: i == 0 ? const Color(0x00FFFFFF) : V4.line),
-                      Container(width: 10, height: 10, decoration: const BoxDecoration(color: V4Auto(0xFFFF8D89), shape: BoxShape.circle)),
+                      Container(width: 10, height: 10, decoration: BoxDecoration(color: milk ? const V4Auto(0xFF97CBEF) : const V4Auto(0xFFFF8D89), shape: BoxShape.circle)),
                       Expanded(child: Container(width: 2, color: i == t.sampleDay.length - 1 ? const Color(0x00FFFFFF) : V4.line)),
                     ]),
                   ),
@@ -317,36 +321,18 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
                       decoration: BoxDecoration(
                         border: i == t.sampleDay.length - 1 ? null : const Border(bottom: BorderSide(color: V4Auto(0xFFF4ECEC))),
                       ),
-                      child: Text('${t.sampleDay[i]['what']}', style: V4.t(14, weight: FontWeight.w500, height: 1.35)),
+                      // `justify-content: space-between`: the entry and its 24px tag (milk blue, meal coral).
+                      child: Row(children: [
+                        Expanded(child: Text('${t.sampleDay[i]['what']}', style: V4.t(14, weight: FontWeight.w500, height: 1.35))),
+                        const SizedBox(width: 8),
+                        _DayTag(milk ? t.u('fact_milk') : t.u('fact_meals'), bg: milk ? V4.blueTint : V4.coralTint, fg: milk ? V4.blueInk : V4.primaryText),
+                      ]),
                     ),
                   ),
                 ]),
               ),
           ]),
         ),
-      if (stage.id != '0-6')
-        card([
-          heading(t.u('dishes_title')),
-          divided([
-            for (var i = 0; i < dishNames.length; i++)
-              Padding(
-                padding: const EdgeInsets.symmetric(vertical: 8),
-                child: Row(children: [
-                  Expanded(child: Text(dishNames[i], style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: a.ink, height: 1.5))),
-                  const SizedBox(width: 8),
-                  Flexible(child: Align(alignment: AlignmentDirectional.centerEnd, child: tags(i < (dishTags[dishKey]?.length ?? 0) ? dishTags[dishKey]![i] : const []))),
-                ]),
-              ),
-          ]),
-          gap(Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: GestureDetector(
-              key: const ValueKey('sfg-see-recipes'),
-              onTap: () => setState(() => _tab = 'recipes'),
-              child: Text(t.u('see_recipes'), style: V4.t(13, weight: FontWeight.w600, color: V4.primaryText)),
-            ),
-          )),
-        ]),
       ]),
     ]);
 
@@ -545,6 +531,22 @@ class _SolidFoodGuideState extends ConsumerState<SolidFoodGuide> {
     ]);
 
     final recipesTab = stack([
+      // The stage's dish ideas (the artboard's stage tab shows only the stage card and the sample day).
+      if (stage.id != '0-6')
+        card([
+          heading(t.u('dishes_title')),
+          divided([
+            for (var i = 0; i < dishNames.length; i++)
+              Padding(
+                padding: const EdgeInsets.symmetric(vertical: 8),
+                child: Row(children: [
+                  Expanded(child: Text(dishNames[i], style: TextStyle(fontSize: 13.5, fontWeight: FontWeight.w600, color: a.ink, height: 1.5))),
+                  const SizedBox(width: 8),
+                  Flexible(child: Align(alignment: AlignmentDirectional.centerEnd, child: tags(i < (dishTags[dishKey]?.length ?? 0) ? dishTags[dishKey]![i] : const []))),
+                ]),
+              ),
+          ]),
+        ]),
       Text(t.u('recipes_intro'), style: meta),
       V4Card(
         padding: EdgeInsets.zero,
@@ -678,6 +680,23 @@ Widget _grid2(List<Widget> cells, {required double gap}) => Column(crossAxisAlig
         ),
       ],
     ]);
+
+/// Sample-day tag: `height 24; padding 0 9; radius 12; 11px w600`.
+class _DayTag extends StatelessWidget {
+  const _DayTag(this.label, {required this.bg, required this.fg});
+  final String label;
+  final Color bg;
+  final Color fg;
+
+  @override
+  Widget build(BuildContext context) => Container(
+    height: 24,
+    padding: const EdgeInsets.symmetric(horizontal: 9),
+    alignment: Alignment.center,
+    decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+    child: Text(label, style: V4.t(11, weight: FontWeight.w600, color: fg, height: 1)),
+  );
+}
 
 class _NeedsTable extends StatelessWidget {
   const _NeedsTable({required this.ages, required this.rows});

@@ -5,7 +5,7 @@
  "inlineKeysAdminOnly": 1944,
  "languages": {
   "az": {
-   "keys": 12086,
+   "keys": 12087,
    "missingVsAz": 0,
    "extraVsAz": 0,
    "inlineTranslated": 2606,
@@ -14,7 +14,7 @@
    "source": "src/locales/az.json"
   },
   "en": {
-   "keys": 11234,
+   "keys": 11235,
    "missingVsAz": 2343,
    "extraVsAz": 1491,
    "inlineTranslated": 263,
@@ -23,7 +23,7 @@
    "source": "src/locales/en.json"
   },
   "tr": {
-   "keys": 11241,
+   "keys": 11242,
    "missingVsAz": 2347,
    "extraVsAz": 1502,
    "inlineTranslated": 263,
@@ -32,7 +32,7 @@
    "source": "scripts/i18n/tr.seed.json"
   },
   "ru": {
-   "keys": 11241,
+   "keys": 11242,
    "missingVsAz": 2347,
    "extraVsAz": 1502,
    "inlineTranslated": 263,
@@ -41,7 +41,7 @@
    "source": "scripts/i18n/ru.seed.json"
   },
   "de": {
-   "keys": 11241,
+   "keys": 11242,
    "missingVsAz": 2347,
    "extraVsAz": 1502,
    "inlineTranslated": 263,
@@ -50,7 +50,7 @@
    "source": "scripts/i18n/de.seed.json"
   },
   "ar": {
-   "keys": 11241,
+   "keys": 11242,
    "missingVsAz": 2347,
    "extraVsAz": 1502,
    "inlineTranslated": 263,
@@ -59,7 +59,7 @@
    "source": "scripts/i18n/ar.seed.json"
   },
   "ka": {
-   "keys": 11241,
+   "keys": 11242,
    "missingVsAz": 2347,
    "extraVsAz": 1502,
    "inlineTranslated": 263,
@@ -68,7 +68,7 @@
    "source": "scripts/i18n/ka.seed.json"
   },
   "kk": {
-   "keys": 11241,
+   "keys": 11242,
    "missingVsAz": 2347,
    "extraVsAz": 1502,
    "inlineTranslated": 263,
@@ -77,7 +77,7 @@
    "source": "scripts/i18n/kk.seed.json"
   },
   "uz": {
-   "keys": 11241,
+   "keys": 11242,
    "missingVsAz": 2347,
    "extraVsAz": 1502,
    "inlineTranslated": 263,
@@ -86,7 +86,7 @@
    "source": "scripts/i18n/uz.seed.json"
   },
   "zh": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -95,7 +95,7 @@
    "source": "scripts/i18n/zh.seed.json"
   },
   "id": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -104,7 +104,7 @@
    "source": "scripts/i18n/id.seed.json"
   },
   "fr": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -113,7 +113,7 @@
    "source": "scripts/i18n/fr.seed.json"
   },
   "es": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -122,7 +122,7 @@
    "source": "scripts/i18n/es.seed.json"
   },
   "pt": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -131,7 +131,7 @@
    "source": "scripts/i18n/pt.seed.json"
   },
   "vi": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -140,7 +140,7 @@
    "source": "scripts/i18n/vi.seed.json"
   },
   "hi": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -149,7 +149,7 @@
    "source": "scripts/i18n/hi.seed.json"
   },
   "ja": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -158,7 +158,7 @@
    "source": "scripts/i18n/ja.seed.json"
   },
   "ko": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -167,7 +167,7 @@
    "source": "scripts/i18n/ko.seed.json"
   },
   "pl": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -176,7 +176,7 @@
    "source": "scripts/i18n/pl.seed.json"
   },
   "nl": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -185,7 +185,7 @@
    "source": "scripts/i18n/nl.seed.json"
   },
   "sv": {
-   "keys": 13391,
+   "keys": 13392,
    "missingVsAz": 1068,
    "extraVsAz": 2373,
    "inlineTranslated": 1539,
@@ -194,7 +194,7 @@
    "source": "scripts/i18n/sv.seed.json"
   },
   "ky": {
-   "keys": 13469,
+   "keys": 13470,
    "missingVsAz": 1036,
    "extraVsAz": 2419,
    "inlineTranslated": 1571,
@@ -203,7 +203,7 @@
    "source": "scripts/i18n/ky.seed.json"
   },
   "et": {
-   "keys": 13469,
+   "keys": 13470,
    "missingVsAz": 1036,
    "extraVsAz": 2419,
    "inlineTranslated": 1571,
@@ -212,7 +212,7 @@
    "source": "scripts/i18n/et.seed.json"
   },
   "tk": {
-   "keys": 13469,
+   "keys": 13470,
    "missingVsAz": 1036,
    "extraVsAz": 2419,
    "inlineTranslated": 1571,
@@ -221,7 +221,7 @@
    "source": "scripts/i18n/tk.seed.json"
   },
   "uk": {
-   "keys": 13469,
+   "keys": 13470,
    "missingVsAz": 1036,
    "extraVsAz": 2419,
    "inlineTranslated": 1571,

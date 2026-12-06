@@ -23,7 +23,6 @@ import '../../domain/health/emergency.dart' show fillEmergencyNumber;
 import '../../shell/widgets/bottom_nav_capsule.dart' show kPbNav;
 import '../../state/persisted_store.dart' show localStoreProvider;
 import '../../state/user_store.dart';
-import '../baby/locale_format.dart' show localeTimeHm;
 import '../home/data/pregnancy_content.dart';
 import '../legal/content/content_typography.dart' show ContentTypography, ContentVariant;
 import '../legal/content/markdown_content.dart';
@@ -269,7 +268,13 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
     final lifeStage = partner != null ? partner.lifeStage : user.lifeStage;
     final online = ref.watch(onlineStatusProvider);
     final emergency = ref.watch(emergencyNumberProvider);
-    if (partner == null) ref.watch(aiWomanContextProvider);
+    final womanContext = partner == null ? ref.watch(aiWomanContextProvider) : null;
+    // Artboard header line "Atlas · 13 ay ...": the child whose age and logs the answers use (mommy).
+    final child = lifeStage == 'mommy' ? womanContext?.selectedChild : null;
+    final childAge = womanContext?.childAge?.displayText ?? '';
+    final knows = child != null && child.name.trim().isNotEmpty && childAge.isNotEmpty
+        ? '${child.name.trim()} · $childAge'
+        : null;
     // Day content + fruit images for the welcome message (`usePregnancyContentByDay`, `useFruitImages`).
     if (lifeStage == 'bump') {
       final day = PregnancyDayNavigation.of(partner != null ? partner.lastPeriodDate : user.lastPeriodDate).actualCurrentDay;
@@ -328,7 +333,8 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
       ],
     );
 
-    final showSuggestions = messages.length <= 1 && !loading;
+    // Artboard: the suggestion chips stay above the composer during the conversation too (hidden while answering).
+    final showSuggestions = !loading;
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
       child: Column(children: [
@@ -339,7 +345,7 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
               top: 0,
               left: 0,
               right: 0,
-              child: _Header(partner: partner != null, online: online, onReset: () => unawaited(_clearChat())),
+              child: _Header(partner: partner != null, online: online, knows: knows, onReset: () => unawaited(_clearChat())),
             ),
             if (_showJumpDown)
               PositionedDirectional(
@@ -377,9 +383,13 @@ const String _sparkleSvg = '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1
 /// v4 header: 46px coral-gradient avatar, title 18px w600, status line 12px soft, 46px white "new chat" button; it
 /// floats over the list on `linear-gradient(180deg, #F9CFD0 70%, transparent)`.
 class _Header extends StatelessWidget {
-  const _Header({required this.partner, required this.online, required this.onReset});
+  const _Header({required this.partner, required this.online, required this.knows, required this.onReset});
   final bool partner;
   final bool online;
+
+  /// "Atlas · 1 yaş 1 ay" (the child whose context the answers use); shown while online instead of the
+  /// status dot line.
+  final String? knows;
   final VoidCallback onReset;
 
   @override
@@ -419,6 +429,9 @@ class _Header extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 2),
+            if (online && knows != null)
+              Text(knows!, key: const ValueKey('ai-knows'), maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, color: V4.soft, height: 1.3))
+            else
             Row(children: [
               Container(
                 key: const ValueKey('ai-status-dot'),
@@ -649,14 +662,13 @@ class _AiMessageRow extends StatelessWidget {
         ]),
       ),
     );
-    final time = message.isStreaming
+    // Artboard bubbles carry no time row; the AI answer keeps only its small copy action.
+    final time = message.isStreaming || user || message.content.isEmpty
         ? null
         : Padding(
-            padding: const EdgeInsets.only(top: 5, left: 6, right: 6),
+            padding: const EdgeInsets.only(top: 4, left: 6, right: 6),
             child: Row(mainAxisSize: MainAxisSize.min, children: [
-              Text(localeTimeHm(message.timestamp), style: V4.t(10, weight: FontWeight.w500, color: V4.faint, height: 1.5)),
-              if (!user && message.content.isNotEmpty) ...[
-                const SizedBox(width: 8),
+              ...[
                 Semantics(
                   button: true,
                   label: tr('aichat_copy', 'Kopyala'),
@@ -685,22 +697,13 @@ class _AiMessageRow extends StatelessWidget {
         mainAxisAlignment: user ? MainAxisAlignment.end : MainAxisAlignment.start,
         textDirection: rtl ? TextDirection.rtl : TextDirection.ltr,
         children: [
-          // The AI answer uses the full row width (long answers read badly at the 290px bubble width); the user's
-          // own message keeps the narrow right-aligned bubble.
-          if (user)
-            Flexible(
-              child: ConstrainedBox(
-                constraints: const BoxConstraints(maxWidth: 290),
-                child: Column(crossAxisAlignment: align, mainAxisSize: MainAxisSize.min, children: [bubble, ?time]),
-              ),
-            )
-          else
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                bubble,
-                if (time != null) Align(alignment: AlignmentDirectional.centerStart, child: time),
-              ]),
+          // Artboard: `max-width: 290px` of content + 16px padding each side for both bubbles.
+          Flexible(
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 322),
+              child: Column(crossAxisAlignment: align, mainAxisSize: MainAxisSize.min, children: [bubble, ?time]),
             ),
+          ),
         ],
       ),
     );

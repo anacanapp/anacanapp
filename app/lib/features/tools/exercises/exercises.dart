@@ -174,16 +174,18 @@ class _ExercisesState extends ConsumerState<Exercises> {
                 Text(tr('exercises_20_deq_gezinti_kegel_mesqleri_797636', '20 dəq gəzinti + Kegel məşqləri'), style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
               ]),
             ),
-            const SizedBox(width: 12),
-            Container(
-              height: 32,
-              padding: const EdgeInsets.symmetric(horizontal: 12),
-              decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(16)),
-              child: Align(
-                widthFactor: 1,
-                child: Text(tr('exercises_tovsiye_712d0f', 'Tövsiyə'), style: V4.t(12, weight: FontWeight.w600, color: V4.primaryText, height: 1.2)),
+            // `Başla`: `height 44; padding 0 16; radius 22; #D93A40; 14px w600`, opens the plan's walk (or Kegel) exercise.
+            if (_planStart(filtered) case final start?) ...[
+              const SizedBox(width: 12),
+              V4PillButton(
+                key: const ValueKey('exercises-plan-start'),
+                expand: false,
+                label: tr('mentalhealthtracker_basla_4820bc', 'Başla'),
+                height: 44,
+                fontSize: 14,
+                onTap: () => setState(() => _selectedId = start.id),
               ),
-            ),
+            ],
           ]),
         ),
       ),
@@ -243,6 +245,28 @@ class _ExercisesState extends ConsumerState<Exercises> {
     ]);
   }
 
+  /// The exercise the recommendation's `Başla` opens: the walk, else Kegel, else the first of the list.
+  static ExerciseItem? _planStart(List<ExerciseItem> list) {
+    bool has(ExerciseItem e, List<String> words) => words.any((w) => e.name.toLowerCase().contains(w));
+    return list.where((e) => has(e, const ['gəzinti', 'walk', 'yürüyüş'])).firstOrNull ??
+        list.where((e) => has(e, const ['kegel'])).firstOrNull ??
+        list.firstOrNull;
+  }
+
+  /// The artboard's line icon of a known exercise (by name or emoji), null for others (their emoji is shown).
+  static String? _iconPath(ExerciseItem e) {
+    final n = e.name.toLowerCase();
+    bool any(List<String> words) => words.any(n.contains) || words.contains(e.icon.trim());
+    if (any(const ['kegel', '🧘'])) return 'M12 3a9 9 0 1 1 0 18 9 9 0 0 1 0-18zM12 8a4 4 0 1 1 0 8 4 4 0 0 1 0-8z';
+    if (any(const ['gəzinti', 'walk', 'yürüyüş', '🚶', '🚶‍♀️'])) return 'M13 4a1 1 0 1 0 2 0 1 1 0 1 0-2 0M4 17l5-1 2-4 3 3v5M9 9l3-2 3 2 2 3h3';
+    if (any(const ['üzgüçülük', 'swim', 'yüzme', '🏊', '🏊‍♀️'])) {
+      return 'M2 18c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M2 22c2 0 2-1.5 4-1.5s2 1.5 4 1.5 2-1.5 4-1.5 2 1.5 4 1.5 2-1.5 4-1.5M17 7a2 2 0 1 0 0-.01M5 14l5-5 3 2 3-3';
+    }
+    if (any(const ['nəfəs', 'breath', 'nefes', '🌬️', '🌬', '💨'])) return 'M17.7 7.7a2.5 2.5 0 1 1 1.8 4.3H2M9.6 4.6A2 2 0 1 1 11 8H2M12.6 19.4A2 2 0 1 0 14 16H2';
+    if (any(const ['çanaq əyil', 'pelvic', 'pelvik'])) return 'M3 18c3-6 6-9 9-9s6 3 9 9M7 18h10M12 9V5';
+    return null;
+  }
+
   /// Icon tile tints of the list, cycled (lavender, mint, sky, pink, amber like the artboard).
   static const List<(Color, Color)> _tints = [
     (V4Auto(0xFFEFE9FD), V4.lavInk),
@@ -282,14 +306,17 @@ class _ExercisesState extends ConsumerState<Exercises> {
             height: 52,
             alignment: Alignment.center,
             decoration: BoxDecoration(color: tint.$1, borderRadius: BorderRadius.circular(18)),
-            child: Text(e.icon, style: const TextStyle(fontSize: 24, height: 1.2)),
+            child: switch (_iconPath(e)) {
+              final d? => V4Svg('<path d="$d"/>', size: 24, color: tint.$2),
+              null => Text(e.icon, style: const TextStyle(fontSize: 24, height: 1.2)),
+            },
           ),
           const SizedBox(width: 12),
           Expanded(
             child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-              Text(e.name, style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
+              Text(e.name, style: V4.t(15, weight: FontWeight.w600, height: 1.26)),
               const SizedBox(height: 5),
-              Text(e.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, color: V4.soft2, height: 1.3)),
+              Text(e.description, maxLines: 1, overflow: TextOverflow.ellipsis, style: V4.t(12, color: V4.soft2, height: 1.26)),
               const SizedBox(height: 5),
               Wrap(spacing: 6, runSpacing: 6, children: [
                 _chip('${_n(e.duration)} ${tr('exercises_deq_780a5c', 'dəq')}', clock: true),

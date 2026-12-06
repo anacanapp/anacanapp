@@ -4,6 +4,7 @@ import 'dart:math' as math;
 
 import 'package:material_ui/material_ui.dart';
 
+import '../../../core/i18n/i18n.dart';
 import '../../../design/design.dart';
 
 /// Inline icon paths of the artboards (`.ic` stroke icons, viewBox 24).
@@ -240,6 +241,25 @@ Widget flowEyebrow(String text, {FontWeight weight = FontWeight.w600}) =>
     Text(_upper(text), style: V4.t(11, weight: weight, color: V4.soft, ls: 0.06, height: 1.3));
 
 String _upper(String text) => text.replaceAll('i', 'İ').toUpperCase();
+
+/// Sentence case for Azerbaijani UI labels whose shared copy is Title Cased (`Follikulyar Faza` → `Follikulyar faza`),
+/// as the v4 artboards write them. Only words written `Xxxx` are lowered (acronyms such as `PMS`, `LH` stay);
+/// other languages are returned unchanged.
+String flowSentence(String text) {
+  if (currentLanguage() != 'az') return text;
+  final words = text.split(' ');
+  for (var i = 1; i < words.length; i++) {
+    final w = words[i];
+    if (w.length < 2) continue;
+    final first = w[0], second = w[1];
+    final isCap = first != first.toLowerCase() || first == 'İ';
+    final restLower = second == second.toLowerCase() && second != second.toUpperCase();
+    if (!isCap || !restLower) continue;
+    final lowered = first == 'I' ? 'ı' : (first == 'İ' ? 'i' : first.toLowerCase());
+    words[i] = lowered + w.substring(1);
+  }
+  return words.join(' ');
+}
 
 /// The cycle ring of the hero card (viewBox 120 → [size]): white .7 disc, four phase arcs (stroke 10, round caps,
 /// painted in order so a later cap overlaps the previous arc like the SVG) and the today marker.

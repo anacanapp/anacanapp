@@ -84,4 +84,16 @@ void main() {
     expect(find.text('Bağla'), findsOneWidget);
     expect(find.textContaining('müraciət'), findsWidgets);
   });
+
+  testWidgets('checklist ticks are kept per week and counted', (tester) async {
+    final env = await pumpWeek(tester);
+    expect(find.text('0/2'), findsOneWidget);
+    await tester.ensureVisible(find.byKey(const ValueKey('week-check-doctor')));
+    await tester.tap(find.byKey(const ValueKey('week-check-doctor')));
+    await tester.pump();
+    expect(find.text('1/2'), findsOneWidget);
+    expect(env.store.readJson('anacan_bump_checks_v1:u1:week:24'), ['doctor']);
+    // LocalStore write debounce.
+    await tester.pump(const Duration(milliseconds: 300));
+  });
 }
