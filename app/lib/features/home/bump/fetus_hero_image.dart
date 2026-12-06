@@ -14,7 +14,7 @@ import '../../../design/design.dart';
 /// `FETUS_IMAGES[month]` — bundled SVGs copied by app/tool/home/copy_assets.mjs.
 String fetusAsset(int month) => 'assets/images/fetus/month-${month.clamp(1, 9)}.svg';
 
-/// Bundled per-week illustration (288px WebP, ~11 KB each), weeks 1-40.
+/// Bundled per-week illustration (360px WebP, ~16 KB each), weeks 1-40.
 String fetusWeekAsset(int week) => 'assets/images/fetus/weeks/week-${week.clamp(1, 40).toString().padLeft(2, '0')}.webp';
 
 /// Process-wide `loaded` / `failed` sets of illustration-image.ts.

@@ -182,7 +182,7 @@ class BumpMainArt extends StatelessWidget {
   Widget build(BuildContext context) {
     // viewBox 150×160 in 140×150 → scale 0.9333, y offset 0.33; cell centre (78, 72), r 38.
     const s = 140 / 150;
-    const cx = 78 * s, cy = 72 * s + 0.33, img = 68.0, wk = 80.0;
+    const cx = 78 * s, cy = 72 * s + 0.33, img = 68.0, wk = 112.0;
     return SizedBox(
       width: 140,
       height: 150,
@@ -205,7 +205,7 @@ class BumpWeekArt extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    const img = 70.0, wk = 88.0;
+    const img = 70.0, wk = 116.0;
     return SizedBox(
       width: 132,
       height: 132,
