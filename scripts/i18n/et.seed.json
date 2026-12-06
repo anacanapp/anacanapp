@@ -12667,5 +12667,8 @@
   "partnershop_prices_note": "Hindu haldavad partnerid ja need võivad muutuda. Tellimus vormistatakse partneri saidil.",
   "partnershop_partners": "Partnerid",
   "partnershop_preview": "Eelvaade",
-  "partnershop_from_price": "Alates {price}"
+  "partnershop_from_price": "Alates {price}",
+  "community_ai_badge": "Tehisintellekt - AI-giid",
+  "privacy_ai_no_replies_title": "Anacan AI ei vasta minu postitustele",
+  "privacy_ai_no_replies_desc": "AI-giid ei kommenteeri ega meeldi sinu postitustele"
 }

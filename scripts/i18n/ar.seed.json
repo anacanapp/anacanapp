@@ -10439,5 +10439,8 @@
   "partnershop_prices_note": "الأسعار يديرها الشركاء وقد تتغير. يُكمَل الطلب على موقع الشريك.",
   "partnershop_partners": "الشركاء",
   "partnershop_preview": "معاينة",
-  "partnershop_from_price": "من {price}"
+  "partnershop_from_price": "من {price}",
+  "community_ai_badge": "ذكاء اصطناعي - مرشد AI",
+  "privacy_ai_no_replies_title": "لا يرد Anacan AI على منشوراتي",
+  "privacy_ai_no_replies_desc": "لن يعلّق مرشد الذكاء الاصطناعي على منشوراتكِ ولن يعجب بها"
 }

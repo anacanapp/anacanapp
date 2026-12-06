@@ -10439,5 +10439,8 @@
   "partnershop_prices_note": "Narxlarni hamkorlar boshqaradi va o'zgarishi mumkin. Buyurtma hamkor saytida yakunlanadi.",
   "partnershop_partners": "Hamkorlar",
   "partnershop_preview": "Ko'rib chiqish",
-  "partnershop_from_price": "{price} dan"
+  "partnershop_from_price": "{price} dan",
+  "community_ai_badge": "Sun'iy intellekt - AI yo'lboshchi",
+  "privacy_ai_no_replies_title": "Anacan AI postlarimga javob bermasin",
+  "privacy_ai_no_replies_desc": "AI yo'lboshchi postlaringizga izoh yozmaydi va ularni yoqtirmaydi"
 }

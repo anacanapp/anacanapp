@@ -12667,5 +12667,8 @@
   "partnershop_prices_note": "Бааларды өнөктөштөр башкарат жана өзгөрүшү мүмкүн. Заказ өнөктөштүн сайтында аякталат.",
   "partnershop_partners": "Өнөктөштөр",
   "partnershop_preview": "Алдын ала көрүү",
-  "partnershop_from_price": "{price} баштап"
+  "partnershop_from_price": "{price} баштап",
+  "community_ai_badge": "Жасалма интеллект - AI гид",
+  "privacy_ai_no_replies_title": "Anacan AI постторума жооп бербесин",
+  "privacy_ai_no_replies_desc": "AI гид постторуңузга комментарий жазбайт жана жактырбайт"
 }

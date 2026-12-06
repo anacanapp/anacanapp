@@ -2,21 +2,22 @@
 //              .a-verified-tick)
 import 'package:flutter/widgets.dart';
 
+import '../../../core/i18n/i18n.dart';
 import '../../../design/design.dart';
 import '../../chat/copy/chat_copy.dart' show groupTr;
 import '../../settings/ui/settings_ui.dart' show cssUpper;
 import 'community_widgets.dart';
 
-/// `UserBadge type premium`: staff badge (admin / moderator) and the Premium badge (an explicit `premium: false`
-/// hides it even for a stale `premium` badge type).
+/// `UserBadge type premium`: staff badge (admin / moderator), the Anacan AI bot badge (`ai`) and the Premium badge
+/// (an explicit `premium: false` hides it even for a stale `premium` badge type; the bot never shows Premium).
 class UserBadge extends StatelessWidget {
   const UserBadge({super.key, required this.type, this.premium});
   final String? type;
   final bool? premium;
 
   static List<String> kinds(String? type, bool? premium) => [
-        if (type == 'admin' || type == 'moderator') type!,
-        if (premium == true || (premium == null && type == 'premium')) 'premium',
+        if (type == 'admin' || type == 'moderator' || type == 'ai') type!,
+        if (type != 'ai' && (premium == true || (premium == null && type == 'premium'))) 'premium',
       ];
 
   @override
@@ -36,13 +37,16 @@ class _Badge extends StatelessWidget {
     final (Gradient bg, Color ink, AIconData icon) = switch (kind) {
       'admin' => (a.gradPink, a.alertInk, AIcons.shield),
       'moderator' => (a.gradBlue, a.blueInk, AIcons.shield),
+      'ai' => (a.gradLav, a.lavInk, AIcons.bot),
       _ => (a.gradYellow, a.warnInk, AIcons.sparkles),
     };
     final label = kind == 'admin'
         ? groupTr('group_administrator')
         : kind == 'moderator'
             ? groupTr('community_moderator_label')
-            : 'Premium';
+            : kind == 'ai'
+                ? tr('community_ai_badge', 'Süni Zəka - AI Bələdçi')
+                : 'Premium';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(gradient: bg, borderRadius: BorderRadius.circular(999)),

@@ -12667,5 +12667,8 @@
   "partnershop_prices_note": "Bahalary hyzmatdaşlar dolandyrýar we üýtgäp biler. Sargyt hyzmatdaşyň saýtynda tamamlanýar.",
   "partnershop_partners": "Hyzmatdaşlar",
   "partnershop_preview": "Deslapky görnüş",
-  "partnershop_from_price": "{price}-dan"
+  "partnershop_from_price": "{price}-dan",
+  "community_ai_badge": "Emeli aň - AI ýolbelet",
+  "privacy_ai_no_replies_title": "Anacan AI ýazgylaryma jogap bermesin",
+  "privacy_ai_no_replies_desc": "AI ýolbelet ýazgylaryňyza teswir ýazmaz we halamaz"
 }

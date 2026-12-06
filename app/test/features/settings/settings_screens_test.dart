@@ -48,6 +48,19 @@ class FakePrefs implements UserPreferencesRepository {
   }
 }
 
+/// Records the selected column lists; `missingColumn` makes a select of privacy_ai_no_replies fail like PostgREST.
+class _AiPrefs extends FakePrefs {
+  _AiPrefs({this.missingColumn = false, Map<String, dynamic>? row}) : super(row);
+  final bool missingColumn;
+  final selects = <String>[];
+  @override
+  Future<Map<String, dynamic>?> select(String userId, String columns) async {
+    selects.add(columns);
+    if (missingColumn && columns.contains('privacy_ai_no_replies')) throw const PostgrestException(message: 'column does not exist', code: '42703');
+    return super.select(userId, columns);
+  }
+}
+
 class RecordingScheduler implements ReminderScheduler {
   final calls = <String>[];
   @override
@@ -188,6 +201,36 @@ void main() {
     await tester.tap(find.byKey(const ValueKey<String>('privacy-privacy_profile_visible')));
     await tester.pumpAndSettle();
     expect((tester.widget(find.byKey(const ValueKey<String>('privacy-privacy_profile_visible'))) as dynamic).checked, isTrue);
+  });
+
+  screenTest('Anacan AI opt-out: loads its own column, off by default, toggles privacy_ai_no_replies', (tester) async {
+    final prefs = _AiPrefs();
+    await pumpApp(tester, PrivacyScreen(onBack: () {}), scroll: false, overrides: [...baseOverrides(), userPreferencesRepositoryProvider.overrideWithValue(prefs)]);
+    await tester.pumpAndSettle();
+    expect(find.text('Anacan AI postlarıma cavab verməsin'), findsOneWidget);
+    expect(prefs.selects, contains('privacy_ai_no_replies'));
+    expect(prefs.selects.first, isNot(contains('privacy_ai_no_replies')));
+    final key = find.byKey(const ValueKey<String>('privacy-privacy_ai_no_replies'));
+    await tester.ensureVisible(key);
+    expect((tester.widget(key) as dynamic).checked, isFalse);
+    await tester.tap(key);
+    await tester.pumpAndSettle();
+    expect(prefs.upserts.last, {'privacy_ai_no_replies': true});
+    expect((tester.widget(key) as dynamic).checked, isTrue);
+    // the partner screen has no AI row
+    await pumpApp(tester, PrivacyScreen(onBack: () {}, partner: true), scroll: false, overrides: [...baseOverrides(), userPreferencesRepositoryProvider.overrideWithValue(_AiPrefs())]);
+    await tester.pumpAndSettle();
+    expect(find.byKey(const ValueKey<String>('privacy-privacy_ai_no_replies')), findsNothing);
+  });
+
+  screenTest('Anacan AI opt-out: a missing column keeps the other privacy settings', (tester) async {
+    final prefs = _AiPrefs(missingColumn: true, row: {'privacy_allow_messages': false});
+    await pumpApp(tester, PrivacyScreen(onBack: () {}), scroll: false, overrides: [...baseOverrides(), userPreferencesRepositoryProvider.overrideWithValue(prefs)]);
+    await tester.pumpAndSettle();
+    expect((tester.widget(find.byKey(const ValueKey<String>('privacy-privacy_allow_messages'))) as dynamic).checked, isFalse);
+    final key = find.byKey(const ValueKey<String>('privacy-privacy_ai_no_replies'));
+    await tester.ensureVisible(key);
+    expect((tester.widget(key) as dynamic).checked, isFalse);
   });
 
   screenTest('widget settings persist under anacan.widgets.settings.v1 and notify the native sync', (tester) async {

@@ -348,7 +348,7 @@ const PostCard = memo(({ post, groupId, onUserClick, forceShowComments, highligh
     setImageViewerIndex(Math.max(0, imgIdx));
     setImageViewerOpen(true);
   };
-  const authorBadge = post.author?.badge_type as 'admin' | 'premium' | 'moderator' | null;
+  const authorBadge = post.author?.badge_type as 'admin' | 'premium' | 'moderator' | 'ai' | null;
   const authorVerified = isVerifiedActive(post.author?.is_verified, post.author?.verified_until);
   // Hamilə/Ana/Flow — anonim postlarda göstərilmir (enrichPosts() onsuz da null verir, əlavə qoruma)
   const authorLifeStage = isAnonymous ? null : getLifeStageMeta(post.author?.life_stage);

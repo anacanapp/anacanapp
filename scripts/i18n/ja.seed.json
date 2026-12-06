@@ -12589,5 +12589,8 @@
   "partnershop_prices_note": "価格はパートナーが管理し、変更される場合があります。注文はパートナーのサイトで完了します。",
   "partnershop_partners": "パートナー",
   "partnershop_preview": "プレビュー",
-  "partnershop_from_price": "{price}から"
+  "partnershop_from_price": "{price}から",
+  "community_ai_badge": "人工知能 - AIガイド",
+  "privacy_ai_no_replies_title": "Anacan AIが私の投稿に返信しない",
+  "privacy_ai_no_replies_desc": "AIガイドはあなたの投稿にコメントや「いいね」をしません"
 }

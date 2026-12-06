@@ -12589,5 +12589,8 @@
   "partnershop_prices_note": "Los precios los gestionan los socios y pueden cambiar. El pedido se completa en el sitio del socio.",
   "partnershop_partners": "Socios",
   "partnershop_preview": "Vista previa",
-  "partnershop_from_price": "Desde {price}"
+  "partnershop_from_price": "Desde {price}",
+  "community_ai_badge": "Inteligencia artificial - Guía IA",
+  "privacy_ai_no_replies_title": "Anacan AI no responde a mis publicaciones",
+  "privacy_ai_no_replies_desc": "La guía IA no comentará ni dará me gusta a tus publicaciones"
 }

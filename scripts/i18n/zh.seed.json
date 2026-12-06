@@ -12589,5 +12589,8 @@
   "partnershop_prices_note": "价格由合作伙伴管理，可能会变动。订单在合作伙伴网站上完成。",
   "partnershop_partners": "合作伙伴",
   "partnershop_preview": "预览",
-  "partnershop_from_price": "{price} 起"
+  "partnershop_from_price": "{price} 起",
+  "community_ai_badge": "人工智能 - AI 向导",
+  "privacy_ai_no_replies_title": "Anacan AI 不回复我的帖子",
+  "privacy_ai_no_replies_desc": "AI 向导不会评论或点赞您的帖子"
 }

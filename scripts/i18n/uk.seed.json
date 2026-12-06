@@ -12667,5 +12667,8 @@
   "partnershop_prices_note": "Ціни встановлюють партнери, вони можуть змінюватися. Замовлення оформлюється на сайті партнера.",
   "partnershop_partners": "Партнери",
   "partnershop_preview": "Попередній перегляд",
-  "partnershop_from_price": "від {price}"
+  "partnershop_from_price": "від {price}",
+  "community_ai_badge": "Штучний інтелект - AI-гід",
+  "privacy_ai_no_replies_title": "Anacan AI не відповідає на мої дописи",
+  "privacy_ai_no_replies_desc": "AI-гід не коментує і не вподобає ваші дописи"
 }

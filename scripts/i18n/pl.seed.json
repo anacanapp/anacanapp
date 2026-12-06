@@ -12589,5 +12589,8 @@
   "partnershop_prices_note": "Ceny ustalają partnerzy i mogą się zmieniać. Zamówienie finalizuje się na stronie partnera.",
   "partnershop_partners": "Partnerzy",
   "partnershop_preview": "Podgląd",
-  "partnershop_from_price": "Od {price}"
+  "partnershop_from_price": "Od {price}",
+  "community_ai_badge": "Sztuczna inteligencja - Przewodnik AI",
+  "privacy_ai_no_replies_title": "Anacan AI nie odpowiada na moje posty",
+  "privacy_ai_no_replies_desc": "Przewodnik AI nie będzie komentować ani polubiać Twoich postów"
 }

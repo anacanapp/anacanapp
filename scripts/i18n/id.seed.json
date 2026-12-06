@@ -12589,5 +12589,8 @@
   "partnershop_prices_note": "Harga dikelola oleh mitra dan dapat berubah. Pesanan diselesaikan di situs mitra.",
   "partnershop_partners": "Mitra",
   "partnershop_preview": "Pratinjau",
-  "partnershop_from_price": "Mulai {price}"
+  "partnershop_from_price": "Mulai {price}",
+  "community_ai_badge": "Kecerdasan Buatan - Pemandu AI",
+  "privacy_ai_no_replies_title": "Anacan AI tidak membalas postingan saya",
+  "privacy_ai_no_replies_desc": "Pemandu AI tidak akan mengomentari atau menyukai postingan Anda"
 }

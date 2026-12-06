@@ -1,0 +1,38 @@
+{
+  "protocol": "anacan-cdc-enrollment-request-v1",
+  "migration": "20261206120000_community_ai_bot.sql",
+  "runtime": "google-community-ai",
+  "install": "/home/anacan-runner/run-sql.py on anacan-gcp-candidate; refuses unless the guard catalog exists and profiles, user_preferences and app_settings are guarded; the three new relations are registered in guarded_relations with the three standard triggers (verified: 1 relation / 3 triggers each)",
+  "preserve": [
+    "cron0; no timer in this migration. One new 1-minute timer (anacan-community-ai) calls the cron-secret edge function community-ai-worker (docs/community-ai/DEPLOY.md)",
+    "profiles / user_preferences own-row RLS, grants, the three CDC triggers and prevent_profile_privilege_escalation unchanged (a separate BEFORE trigger guards is_bot)",
+    "community_posts policies unchanged; one AFTER trigger queues posts that become visible and never blocks the write",
+    "the bot account is not created here (supabase/ops/community-ai-bot-user.mjs + supabase/ops/community_ai_bot_link.sql); app_settings.community_ai starts with enabled=false, shadow=true"
+  ],
+  "relations": [
+    { "relation": "public.profiles", "change": "altered", "cdc": true, "writer_guard": true, "private": false, "pii": false, "primary_key": ["id"],
+      "columns_added": ["is_bot"], "note": "is_bot boolean not null default false; trigger community_ai_protect_bot_flag keeps clients from setting it or badge_type 'ai'" },
+    { "relation": "public.user_preferences", "change": "altered", "cdc": true, "writer_guard": true, "private": true, "pii": false, "primary_key": ["id"],
+      "columns_added": ["privacy_ai_no_replies"], "note": "boolean not null default false; written by the apps (own-row RLS)" },
+    { "relation": "public.app_settings", "change": "row inserted", "cdc": true, "writer_guard": true, "private": false, "pii": false, "primary_key": ["id"],
+      "note": "community_ai = {enabled:false, shadow:true, bot_user_id:null, delays, caps}; not in the get_public_app_setting allowlist" },
+    { "relation": "public.community_ai_queue", "change": "created", "cdc": true, "writer_guard": true, "private": true, "pii": false, "primary_key": ["post_id"],
+      "note": "one row per post that became visible: state, attempts, not_before (random 180-240 s after the post became visible), lease; RLS on, service_role only" },
+    { "relation": "public.community_ai_replies", "change": "created", "cdc": true, "writer_guard": true, "private": true, "pii": false, "primary_key": ["post_id"],
+      "note": "one bot reply per post (primary key = post_id), comment_id, kind; RLS on, service_role only" },
+    { "relation": "public.community_ai_actions", "change": "created", "cdc": true, "writer_guard": true, "private": true, "pii": false, "primary_key": ["id"],
+      "note": "audit: post_id, action, reason_code, model, language, shadow, liked, comment_id, bot_text (the bot's own words), created_at; never the post text; pruned after 180 days" }
+  ],
+  "functions": [
+    { "name": "public.community_ai_enqueue_v1()", "security": "definer", "grant": [], "note": "AFTER INSERT/UPDATE OF is_active, moderation_removed_at, ad_moderation_state trigger on community_posts" },
+    { "name": "public.community_ai_protect_bot_flag()", "security": "definer", "grant": [], "note": "BEFORE INSERT/UPDATE OF is_bot, badge_type trigger on profiles" },
+    { "name": "public.community_ai_config_v1()", "security": "definer", "grant": ["service_role"] },
+    { "name": "public.community_ai_claim_v1(integer, integer)", "security": "invoker", "grant": ["service_role"] },
+    { "name": "public.community_ai_finish_v1(uuid, text, text)", "security": "invoker", "grant": ["service_role"] },
+    { "name": "public.community_ai_post_context_v1(uuid, uuid, boolean)", "security": "invoker", "grant": ["service_role"] },
+    { "name": "public.community_ai_post_reply_v1(uuid, uuid, text, text)", "security": "invoker", "grant": ["service_role"], "note": "claim + top-level post_comments insert as the bot in one transaction" },
+    { "name": "public.community_ai_like_v1(uuid, uuid)", "security": "invoker", "grant": ["service_role"] },
+    { "name": "public.community_ai_recent_posts_v1(integer)", "security": "invoker", "grant": ["service_role"] },
+    { "name": "public.community_ai_prune_v1()", "security": "invoker", "grant": ["service_role"] }
+  ]
+}

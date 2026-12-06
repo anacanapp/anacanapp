@@ -293,6 +293,10 @@ const Map<String, bool> kDefaultPrivacy = {
   'privacy_notification_sounds': true,
 };
 
+/// `user_preferences.privacy_ai_no_replies` (community AI bot opt-out, migration 20261206120000). Read in its own
+/// select so the other privacy settings still load where the column does not exist yet.
+const String kPrivacyAiNoReplies = 'privacy_ai_no_replies';
+
 final privacyPreferencesQuery = queryProvider<Map<String, bool>>((ref) {
   final uid = ref.watch(authUserProvider)?.id;
   return QueryOptions<Map<String, bool>>(
@@ -309,6 +313,11 @@ final privacyPreferencesQuery = queryProvider<Map<String, bool>>((ref) {
             if (d[k] is bool) next[k] = d[k] as bool;
           }
         }
+      } catch (_) {}
+      next[kPrivacyAiNoReplies] = false;
+      try {
+        final d = await ref.read(userPreferencesRepositoryProvider).select(uid!, kPrivacyAiNoReplies);
+        if (d != null && d[kPrivacyAiNoReplies] is bool) next[kPrivacyAiNoReplies] = d[kPrivacyAiNoReplies] as bool;
       } catch (_) {}
       return next;
     },

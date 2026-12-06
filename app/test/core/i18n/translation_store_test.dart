@@ -51,7 +51,7 @@ void main() {
     expect(dictionarySignature({'b': '1', 'a': 'xyz', '10': 'ten', '2': 'two', 'ə': 'Ə😀'}), 'v1:5:7padpo');
     expect(dictionarySignature({}), 'v1:0:ztntfp');
     final en = (jsonDecode(File('../src/locales/en.json').readAsStringSync()) as Map).cast<String, String>();
-    expect(dictionarySignature(en), 'v1:10434:173qhay');
+    expect(dictionarySignature(en), 'v1:10437:1j085nf');
   });
 
   test('merge order: seed < disk cache < DB overlay', () async {

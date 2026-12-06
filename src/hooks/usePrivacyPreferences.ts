@@ -17,6 +17,8 @@ export interface PrivacyPrefs {
   privacy_share_analytics: boolean;
   privacy_location_sharing: boolean;
   privacy_notification_sounds: boolean;
+  /** Anacan AI community bot opt-out (migration 20261206120000); read in its own select. */
+  privacy_ai_no_replies: boolean;
 }
 
 export const DEFAULT_PRIVACY: PrivacyPrefs = {
@@ -25,10 +27,13 @@ export const DEFAULT_PRIVACY: PrivacyPrefs = {
   privacy_allow_messages: true,
   privacy_share_analytics: false,
   privacy_location_sharing: true,
-  privacy_notification_sounds: true
+  privacy_notification_sounds: true,
+  privacy_ai_no_replies: false
 };
 
-const KEYS = Object.keys(DEFAULT_PRIVACY) as (keyof PrivacyPrefs)[];
+const AI_KEY = 'privacy_ai_no_replies' as const;
+// The AI opt-out column is read separately so the other settings still load where it does not exist yet.
+const KEYS = (Object.keys(DEFAULT_PRIVACY) as (keyof PrivacyPrefs)[]).filter((k) => k !== AI_KEY);
 
 export const usePrivacyPreferences = () => {
   const { user } = useAuth();
@@ -46,13 +51,16 @@ export const usePrivacyPreferences = () => {
         eq('user_id', user.id).
         maybeSingle();
 
-        if (!cancelled && !error && data) {
-          const next = { ...DEFAULT_PRIVACY };
+        const next = { ...DEFAULT_PRIVACY };
+        if (!error && data) {
           for (const k of KEYS) {
             if (typeof data[k] === 'boolean') next[k] = data[k];
           }
-          setPrefs(next);
         }
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any -- column not in the generated types yet
+        const ai = await (supabase as any).from('user_preferences').select(AI_KEY).eq('user_id', user.id).maybeSingle();
+        if (!ai.error && typeof ai.data?.[AI_KEY] === 'boolean') next[AI_KEY] = ai.data[AI_KEY];
+        if (!cancelled && ((!error && data) || (!ai.error && ai.data))) setPrefs(next);
       } catch (e) {
         console.warn('privacy prefs unavailable:', e);
       } finally {

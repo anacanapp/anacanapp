@@ -10432,5 +10432,8 @@
   "partnershop_prices_note": "Prices are managed by partners and may change. The order is completed on the partner's site.",
   "partnershop_partners": "Partners",
   "partnershop_preview": "Preview",
-  "partnershop_from_price": "From {price}"
+  "partnershop_from_price": "From {price}",
+  "community_ai_badge": "Artificial Intelligence - AI Guide",
+  "privacy_ai_no_replies_title": "Anacan AI won't reply to my posts",
+  "privacy_ai_no_replies_desc": "The AI guide will not comment on or like your posts"
 }

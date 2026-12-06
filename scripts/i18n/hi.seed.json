@@ -12589,5 +12589,8 @@
   "partnershop_prices_note": "कीमतें पार्टनर तय करते हैं और बदल सकती हैं। ऑर्डर पार्टनर की साइट पर पूरा होता है।",
   "partnershop_partners": "पार्टनर",
   "partnershop_preview": "पूर्वावलोकन",
-  "partnershop_from_price": "{price} से"
+  "partnershop_from_price": "{price} से",
+  "community_ai_badge": "आर्टिफ़िशियल इंटेलिजेंस - AI गाइड",
+  "privacy_ai_no_replies_title": "Anacan AI मेरी पोस्ट का जवाब न दे",
+  "privacy_ai_no_replies_desc": "AI गाइड आपकी पोस्ट पर टिप्पणी या लाइक नहीं करेगा"
 }

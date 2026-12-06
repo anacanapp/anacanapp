@@ -10439,5 +10439,8 @@
   "partnershop_prices_note": "Цены устанавливают партнёры, они могут меняться. Заказ оформляется на сайте партнёра.",
   "partnershop_partners": "Партнёры",
   "partnershop_preview": "Предпросмотр",
-  "partnershop_from_price": "от {price}"
+  "partnershop_from_price": "от {price}",
+  "community_ai_badge": "Искусственный интеллект - AI-гид",
+  "privacy_ai_no_replies_title": "Anacan AI не отвечает на мои посты",
+  "privacy_ai_no_replies_desc": "AI-гид не комментирует и не лайкает ваши посты"
 }

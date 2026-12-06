@@ -8941,5 +8941,8 @@
   "partnershop_prices_note": "Qiymətləri partnyorlar idarə edir və dəyişə bilər. Sifariş partnyorun saytında tamamlanır.",
   "partnershop_partners": "Partnyorlar",
   "partnershop_preview": "Önizləmə",
-  "partnershop_from_price": "{price}-dan"
+  "partnershop_from_price": "{price}-dan",
+  "community_ai_badge": "Süni Zəka - AI Bələdçi",
+  "privacy_ai_no_replies_title": "Anacan AI postlarıma cavab verməsin",
+  "privacy_ai_no_replies_desc": "Süni zəka bələdçisi paylaşımlarınıza şərh yazmır və onları bəyənmir"
 }

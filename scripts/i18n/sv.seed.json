@@ -12589,5 +12589,8 @@
   "partnershop_prices_note": "Priserna hanteras av partner och kan ändras. Beställningen slutförs på partnerns webbplats.",
   "partnershop_partners": "Partner",
   "partnershop_preview": "Förhandsvisning",
-  "partnershop_from_price": "Från {price}"
+  "partnershop_from_price": "Från {price}",
+  "community_ai_badge": "Artificiell intelligens - AI-guide",
+  "privacy_ai_no_replies_title": "Anacan AI svarar inte på mina inlägg",
+  "privacy_ai_no_replies_desc": "AI-guiden kommenterar eller gillar inte dina inlägg"
 }

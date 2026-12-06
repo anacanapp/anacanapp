@@ -2,7 +2,7 @@
 import { motion } from 'framer-motion';
 import {
   ArrowLeft, Shield, Lock, Eye, Trash2,
-  Download, UserX, AlertTriangle } from
+  Download, UserX, AlertTriangle, Bot } from
 'lucide-react';
 import { Switch } from '@/components/ui/switch';
 import { Button } from '@/components/ui/button';
@@ -133,6 +133,13 @@ const PrivacyScreen = ({ onBack, onOpenAdSettings, onOpenLegal }: PrivacyScreenP
     description: tr("privacyscreen_diger_istifadeciler_size_mesaj_gondere_b_c1b1fc", 'Digər istifadəçilər sizə mesaj göndərə bilər'),
     key: 'privacy_allow_messages' as const,
     bg: 'var(--a-pink-1)', ink: 'var(--a-pink-ink)'
+  },
+  {
+    icon: Bot,
+    title: tr('privacy_ai_no_replies_title', 'Anacan AI postlarıma cavab verməsin'),
+    description: tr('privacy_ai_no_replies_desc', 'Süni zəka bələdçisi paylaşımlarınıza şərh yazmır və onları bəyənmir'),
+    key: 'privacy_ai_no_replies' as const,
+    bg: 'var(--a-lav-1)', ink: 'var(--a-lav-ink)'
   }
   ];
 

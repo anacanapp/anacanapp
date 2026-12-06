@@ -78,7 +78,7 @@ export default function UserProfileScreen({ userId, onBack, onUserClick, onSendM
               <div className="flex flex-wrap items-center gap-2">
                 <h2 className="text-xl font-extrabold break-words">{profile.name || tr('usecommunity_istifadeci_b6bdd6', 'İstifadəçi')}</h2>
                 {verified && <VerifiedTick size={17} />}
-                <UserBadge type={profile.badge_type as 'admin' | 'premium' | 'moderator' | null} premium={profile.is_premium ?? undefined} />
+                <UserBadge type={profile.badge_type as 'admin' | 'premium' | 'moderator' | 'ai' | null} premium={profile.is_premium ?? undefined} />
               </div>
               {lifeStage && <span className="inline-block rounded-full px-3 py-1 mt-2 text-xs font-bold" style={{ background: lifeStage.bg, color: lifeStage.ink }}>{lifeStage.label}</span>}
               {profile.created_at && <p className="mt-2 text-xs" style={{ color: 'var(--a-ink-soft)' }}>

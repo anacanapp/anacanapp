@@ -1851,6 +1851,12 @@
   color: var(--a-blue-ink);
 }
 
+/* Anacan AI community bot */
+.a-post-badge.ai {
+  background: var(--a-grad-lav);
+  color: var(--a-lav-ink);
+}
+
 /* Instagram-tipli mavi tik — ad ilə birlikdə axan kiçik ikon */
 .a-verified-tick {
   display: inline-flex;

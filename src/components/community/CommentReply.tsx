@@ -154,7 +154,7 @@ const CommentReply = ({ comment, postId, allComments, onReply, onRefetch, onUser
   };
   // Instagram shows a bare short distance ("3 saat", "2 gün") without "əvvəl".
   const timeAgo = formatDistanceToNowStrict(new Date(comment.created_at), { locale: getCurrentDateLocale() });
-  const authorBadge = (comment.author?.badge_type as 'admin' | 'premium' | 'moderator' | null) || null;
+  const authorBadge = (comment.author?.badge_type as 'admin' | 'premium' | 'moderator' | 'ai' | null) || null;
   const authorVerified = isVerifiedActive(comment.author?.is_verified, comment.author?.verified_until);
 
   return (

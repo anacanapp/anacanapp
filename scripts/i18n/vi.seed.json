@@ -12589,5 +12589,8 @@
   "partnershop_prices_note": "Giá do đối tác quản lý và có thể thay đổi. Đơn hàng được hoàn tất trên trang của đối tác.",
   "partnershop_partners": "Đối tác",
   "partnershop_preview": "Xem trước",
-  "partnershop_from_price": "Từ {price}"
+  "partnershop_from_price": "Từ {price}",
+  "community_ai_badge": "Trí tuệ nhân tạo - Hướng dẫn AI",
+  "privacy_ai_no_replies_title": "Anacan AI không trả lời bài viết của tôi",
+  "privacy_ai_no_replies_desc": "Hướng dẫn AI sẽ không bình luận hoặc thích bài viết của bạn"
 }

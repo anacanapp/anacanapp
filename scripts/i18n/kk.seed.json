@@ -10439,5 +10439,8 @@
   "partnershop_prices_note": "Бағаларды серіктестер басқарады және өзгеруі мүмкін. Тапсырыс серіктестің сайтында аяқталады.",
   "partnershop_partners": "Серіктестер",
   "partnershop_preview": "Алдын ала қарау",
-  "partnershop_from_price": "{price} бастап"
+  "partnershop_from_price": "{price} бастап",
+  "community_ai_badge": "Жасанды интеллект - AI гид",
+  "privacy_ai_no_replies_title": "Anacan AI жазбаларыма жауап бермесін",
+  "privacy_ai_no_replies_desc": "AI гид жазбаларыңызға пікір жазбайды және ұнатпайды"
 }

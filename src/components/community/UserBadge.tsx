@@ -1,5 +1,6 @@
-import { Shield, Sparkles, BadgeCheck } from 'lucide-react';
+import { Shield, Sparkles, BadgeCheck, Bot } from 'lucide-react';
 import { tr } from '@/lib/group-i18n';
+import { tr as trText } from '@/lib/tr';
 
 /**
  * Paylaşılan community "author badge" komponentləri — əvvəllər PostCard.tsx
@@ -8,21 +9,24 @@ import { tr } from '@/lib/group-i18n';
  * post və şərh görünüşləri tam vizual uyğunluqda olsun.
  */
 
-export type BadgeType = 'admin' | 'premium' | 'moderator' | null | undefined;
+/** `ai` = the Anacan AI community bot (profiles.is_bot, set only by the ops script). */
+export type BadgeType = 'admin' | 'premium' | 'moderator' | 'ai' | null | undefined;
 
 const BADGE_CONFIG: Record<string, { label: string; icon: typeof Shield; className: string }> = {
   admin: { label: 'Admin', icon: Shield, className: 'admin' },
   premium: { label: 'Premium', icon: Sparkles, className: '' },
-  moderator: { label: 'Mod', icon: Shield, className: 'moderator' }
+  moderator: { label: 'Mod', icon: Shield, className: 'moderator' },
+  ai: { label: 'AI', icon: Bot, className: 'ai' }
 };
 
 export const UserBadge = ({ type, premium }: { type: BadgeType; premium?: boolean }) => {
   const kinds: string[] = [];
-  if (type === 'admin' || type === 'moderator') kinds.push(type);
-  if (premium === true || premium === undefined && type === 'premium') kinds.push('premium');
+  if (type === 'admin' || type === 'moderator' || type === 'ai') kinds.push(type);
+  if (type !== 'ai' && (premium === true || premium === undefined && type === 'premium')) kinds.push('premium');
   return <>{kinds.map(kind => {
     const badge = BADGE_CONFIG[kind], Icon = badge.icon;
-    const label = kind === 'admin' ? tr('group_administrator') : kind === 'moderator' ? tr('community_moderator_label') : badge.label;
+    const label = kind === 'admin' ? tr('group_administrator') : kind === 'moderator' ? tr('community_moderator_label')
+      : kind === 'ai' ? trText('community_ai_badge', 'Süni Zəka - AI Bələdçi') : badge.label;
     return <span key={kind} className={`a-post-badge ${badge.className}`}><Icon size={9} />{label}</span>;
   })}</>;
 };

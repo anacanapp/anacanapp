@@ -10439,5 +10439,8 @@
   "partnershop_prices_note": "Fiyatları iş ortakları belirler ve değişebilir. Sipariş iş ortağının sitesinde tamamlanır.",
   "partnershop_partners": "İş ortakları",
   "partnershop_preview": "Önizleme",
-  "partnershop_from_price": "{price}'den itibaren"
+  "partnershop_from_price": "{price}'den itibaren",
+  "community_ai_badge": "Yapay Zekâ - AI Rehber",
+  "privacy_ai_no_replies_title": "Anacan AI gönderilerime yanıt vermesin",
+  "privacy_ai_no_replies_desc": "Yapay zekâ rehberi gönderilerinize yorum yapmaz ve beğenmez"
 }

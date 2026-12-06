@@ -10439,5 +10439,8 @@
   "partnershop_prices_note": "Die Preise werden von Partnern verwaltet und können sich ändern. Die Bestellung wird auf der Website des Partners abgeschlossen.",
   "partnershop_partners": "Partner",
   "partnershop_preview": "Vorschau",
-  "partnershop_from_price": "Ab {price}"
+  "partnershop_from_price": "Ab {price}",
+  "community_ai_badge": "Künstliche Intelligenz - KI-Guide",
+  "privacy_ai_no_replies_title": "Anacan AI antwortet nicht auf meine Beiträge",
+  "privacy_ai_no_replies_desc": "Der KI-Guide kommentiert und liked deine Beiträge nicht"
 }

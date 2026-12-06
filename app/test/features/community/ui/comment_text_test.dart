@@ -1,4 +1,5 @@
 // Ported from: src/components/community/CommentText.test.tsx
+import 'package:anacan/design/design.dart';
 import 'package:anacan/features/community/ui/comment_text.dart';
 import 'package:anacan/features/community/ui/user_badge.dart';
 import 'package:anacan/features/settings/ui/settings_ui.dart' show cssUpper;
@@ -34,6 +35,16 @@ void main() {
     expect(find.text(cssUpper('İdarəçi')), findsOneWidget);
     await pumpCommunity(tester, const UserBadge(type: 'premium', premium: false), overrides: communityOverrides(backend: FakeCommunityBackend()));
     expect(find.text(cssUpper('Premium')), findsNothing);
+    await flushCommunity(tester);
+  });
+
+  testWidgets('shows the Anacan AI badge with the bot icon and never Premium for the bot', (tester) async {
+    expect(UserBadge.kinds('ai', null), ['ai']);
+    expect(UserBadge.kinds('ai', true), ['ai']);
+    await pumpCommunity(tester, const UserBadge(type: 'ai', premium: true), overrides: communityOverrides(backend: FakeCommunityBackend()));
+    expect(find.text(cssUpper('Süni Zəka - AI Bələdçi')), findsOneWidget);
+    expect(find.text(cssUpper('Premium')), findsNothing);
+    expect(find.byWidgetPredicate((w) => w is AIcon && w.icon == AIcons.bot), findsOneWidget);
     await flushCommunity(tester);
   });
 

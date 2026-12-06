@@ -12589,5 +12589,8 @@
   "partnershop_prices_note": "Prijzen worden beheerd door partners en kunnen wijzigen. De bestelling wordt afgerond op de site van de partner.",
   "partnershop_partners": "Partners",
   "partnershop_preview": "Voorbeeld",
-  "partnershop_from_price": "Vanaf {price}"
+  "partnershop_from_price": "Vanaf {price}",
+  "community_ai_badge": "Kunstmatige intelligentie - AI-gids",
+  "privacy_ai_no_replies_title": "Anacan AI reageert niet op mijn berichten",
+  "privacy_ai_no_replies_desc": "De AI-gids reageert niet op je berichten en liket ze niet"
 }

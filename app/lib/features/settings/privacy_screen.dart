@@ -126,6 +126,7 @@ class _PrivacyScreenState extends ConsumerState<PrivacyScreen> {
             (icon: AIcons.eye, title: tr('privacyscreen_profil_gorunurluyu_deeea5', 'Profil görünürlüyü'), desc: tr('privacyscreen_diger_istifadeciler_profilinizi_gore_bil_f3544c', 'Digər istifadəçilər profilinizi görə bilər'), key: 'privacy_profile_visible', bg: a.blue1, ink: a.blueInk),
             (icon: AIcons.userX, title: tr('privacyscreen_cemiyyetde_goster_3e9674', 'Cəmiyyətdə göstər'), desc: tr('privacyscreen_post_ve_story_leriniz_digerlerine_gorunu_cf12e6', 'Post və story-ləriniz digərlərinə görünür'), key: 'privacy_show_in_community', bg: a.lav1, ink: a.lavInk),
             (icon: AIcons.lock, title: tr('privacyscreen_mesajlara_icaze_ver_99d96f', 'Mesajlara icazə ver'), desc: tr('privacyscreen_diger_istifadeciler_size_mesaj_gondere_b_c1b1fc', 'Digər istifadəçilər sizə mesaj göndərə bilər'), key: 'privacy_allow_messages', bg: a.pink1, ink: a.pinkInk),
+            (icon: AIcons.bot, title: tr('privacy_ai_no_replies_title', 'Anacan AI postlarıma cavab verməsin'), desc: tr('privacy_ai_no_replies_desc', 'Süni zəka bələdçisi paylaşımlarınıza şərh yazmır və onları bəyənmir'), key: kPrivacyAiNoReplies, bg: a.lav1, ink: a.lavInk),
           ];
     final accent = _partner ? a.blueInk : a.accentInk;
     Widget cardTitle(AIconData icon, String text, {double bottom = 12}) => Padding(

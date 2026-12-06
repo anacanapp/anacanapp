@@ -10439,5 +10439,8 @@
   "partnershop_prices_note": "ფასებს მართავენ პარტნიორები და შეიძლება შეიცვალოს. შეკვეთა სრულდება პარტნიორის საიტზე.",
   "partnershop_partners": "პარტნიორები",
   "partnershop_preview": "გადახედვა",
-  "partnershop_from_price": "{price}-დან"
+  "partnershop_from_price": "{price}-დან",
+  "community_ai_badge": "ხელოვნური ინტელექტი - AI გიდი",
+  "privacy_ai_no_replies_title": "Anacan AI არ უპასუხოს ჩემს პოსტებს",
+  "privacy_ai_no_replies_desc": "AI გიდი არ დააკომენტარებს და არ მოიწონებს თქვენს პოსტებს"
 }
