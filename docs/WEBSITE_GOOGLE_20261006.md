@@ -305,3 +305,9 @@ handoff-a daxil edilmir.
   `rollback-biz4-web-plan.json` → `3fa0c5fd…`; `rollback-biz3-web-plan.json` → `6453fbd8…`). Canary: other pages identical
   except the new ru/en menu link. Migration and functions are NOT deployed yet, so the form uses mailto and the HR
   dashboard cannot load data.
+- Employee page "Şirkətinizə Anacan təklif edin" (2026-12-07, commit 1da68828): `/az/biznes/sirketinize-teklif-edin/`,
+  `/ru/biznes/predlozhite-kompanii/`, `/en/business/suggest-to-your-employer/` with hreflang + sitemap; letter generator,
+  "biz yazaq" form (business-lead, mailto fallback), five `ask-*.webp` images; band on the business page. Website
+  `88bf0ae2…` (rollback `website-runtime-plan.before-bizask.json` → `9fde61f9…`), gateway `a45415e1…` (FROM `7910536f…`
+  appi18n; plan `bizask-web-plan.json`, rollback `rollback-bizask-web-plan.json`). Canary: other pages identical, business
+  pages differ only by the new band.
