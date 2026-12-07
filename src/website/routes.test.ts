@@ -55,6 +55,18 @@ describe('shop pages (Azerbaijani only)', () => {
     expect(alternateRoute({ language: 'az', kind: 'business' }, 'ru')).toBe('/ru/biznes/');
     expect(alternateRoute({ language: 'az', kind: 'business' }, 'de')).toBeUndefined();
   });
+  it('resolves the employee page under the business page', async () => {
+    const { resolveWebsiteRoute, sitePath, alternateRoute } = await import('./routes');
+    expect(resolveWebsiteRoute('/az/biznes/sirketinize-teklif-edin/').route).toEqual({ language: 'az', kind: 'businessAsk' });
+    expect(resolveWebsiteRoute('/az/biznes/sirketinize-teklif-edin').redirect).toBe('/az/biznes/sirketinize-teklif-edin/');
+    expect(resolveWebsiteRoute('/ru/biznes/predlozhite-kompanii/').route).toEqual({ language: 'ru', kind: 'businessAsk' });
+    expect(resolveWebsiteRoute('/en/business/suggest-to-your-employer/').route).toEqual({ language: 'en', kind: 'businessAsk' });
+    expect(resolveWebsiteRoute('/en/business/sirketinize-teklif-edin/').route.kind).toBe('notFound');
+    expect(resolveWebsiteRoute('/tr/biznes/sirketinize-teklif-edin/').route.kind).toBe('notFound');
+    expect(sitePath('de', 'businessAsk')).toBe('/az/biznes/sirketinize-teklif-edin/');
+    expect(alternateRoute({ language: 'az', kind: 'businessAsk' }, 'en')).toBe('/en/business/suggest-to-your-employer/');
+    expect(alternateRoute({ language: 'az', kind: 'businessAsk' }, 'de')).toBeUndefined();
+  });
 });
 
 describe('news pages (English)', () => {

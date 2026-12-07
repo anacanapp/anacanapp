@@ -25,6 +25,7 @@ export interface BusinessCopy {
   fMeeting: string; fTime: string; fTimePlaceholder: string; fSubmit: string; fSending: string; fConsent: string;
   sent: string; rateLimited: string; fallback: string; sizes: [string, string][]; mailSubject: string;
   faqEyebrow: string; faqTitle: string; faq: [string, string][];
+  askTitle: string; askText: string; askCta: string;
 }
 
 const AZ: BusinessCopy = {
@@ -95,6 +96,7 @@ const AZ: BusinessCopy = {
   sent: 'Təşəkkür edirik! Müraciətiniz bizə çatdı. Tezliklə sizinlə əlaqə saxlayacağıq.', rateLimited: 'Çox sayda müraciət göndərildi. Bir az sonra yenidən yoxlayın və ya bizə birbaşa yazın.',
   fallback: 'Forma göndərilmədi, ona görə e-poçt proqramınızı hazır məktubla açdıq. Məktubu göndərin.',
   sizes: [['1–49', '1–49'], ['50–249', '50–249'], ['250–999', '250–999'], ['1000+', '1000 və daha çox']], mailSubject: 'Korporativ təklif',
+  askTitle: 'İşçisiniz və şirkətinizdə Anacan istəyirsiniz?', askText: 'Hazır məktubu götürün və ya şirkətinizin adını bizə verin.', askCta: 'Şirkətinizə təklif edin',
   faqEyebrow: 'Suallar', faqTitle: 'Tez-tez verilən suallar',
   faq: [
     ['Şirkət işçilərin sağlamlıq məlumatlarını görəcəkmi?', 'Xeyr. Şirkət yalnız ümumi sayları görür: neçə işçinin qoşulduğunu və 10 nəfərdən az olmayan qruplar üzrə anonim mərhələ bölgüsünü. Kimin qoşulduğu, menstrual dövr, hamiləlik və ya digər sağlamlıq qeydləri işəgötürənə heç vaxt açılmır.'],
@@ -173,6 +175,7 @@ const RU: BusinessCopy = {
   sent: 'Спасибо! Ваш запрос получен. Мы скоро свяжемся с вами.', rateLimited: 'Слишком много запросов. Попробуйте позже или напишите нам напрямую.',
   fallback: 'Форма не отправилась, поэтому мы открыли почтовую программу с готовым письмом. Отправьте его.',
   sizes: [['1–49', '1–49'], ['50–249', '50–249'], ['250–999', '250–999'], ['1000+', '1000 и больше']], mailSubject: 'Корпоративное предложение',
+  askTitle: 'Вы сотрудник и хотите Anacan в своей компании?', askText: 'Возьмите готовое письмо или назовите нам вашу компанию.', askCta: 'Предложить компании',
   faqEyebrow: 'Вопросы', faqTitle: 'Частые вопросы',
   faq: [
     ['Увидит ли компания данные о здоровье сотрудников?', 'Нет. Компания видит только общие цифры: сколько сотрудников подключилось и анонимное распределение по этапам для групп не меньше 10 человек. Кто подключился, данные о цикле, беременности и здоровье работодателю не открываются.'],
@@ -251,6 +254,7 @@ const EN: BusinessCopy = {
   sent: 'Thank you! We have received your request and will be in touch soon.', rateLimited: 'Too many requests. Please try again later or write to us directly.',
   fallback: 'The form could not be sent, so we opened your e-mail app with a ready message. Please send it.',
   sizes: [['1–49', '1–49'], ['50–249', '50–249'], ['250–999', '250–999'], ['1000+', '1000 or more']], mailSubject: 'Corporate proposal',
+  askTitle: 'Work somewhere without Anacan yet?', askText: 'Take a ready letter or tell us your company.', askCta: 'Suggest it to your employer',
   faqEyebrow: 'Questions', faqTitle: 'Frequently asked questions',
   faq: [
     ['Will the company see employees\' health data?', 'No. The company only sees totals: how many employees joined and an anonymous split by life stage for groups of at least 10 people. Who joined and any cycle, pregnancy or health records are never shown to the employer.'],

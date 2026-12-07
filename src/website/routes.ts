@@ -21,7 +21,10 @@ export const BUSINESS_SLUGS={az:'biznes',ru:'biznes',en:'business'} as const;
 export type BusinessLanguage=keyof typeof BUSINESS_SLUGS;
 export const isBusinessLanguage=(language:string):language is BusinessLanguage=>Object.prototype.hasOwnProperty.call(BUSINESS_SLUGS,language);
 export const businessLanguage=(language:string):BusinessLanguage=>isBusinessLanguage(language)?language:'az';
-export type BusinessPage='business';
+/** Employee page under the business page: "Suggest Anacan to your employer" (/az/biznes/sirketinize-teklif-edin/ …). */
+export const BUSINESS_ASK_SLUGS={az:'sirketinize-teklif-edin',ru:'predlozhite-kompanii',en:'suggest-to-your-employer'} as const;
+export type BusinessPage='business'|'businessAsk';
+export const isBusinessPage=(kind:string):kind is BusinessPage=>kind==='business'||kind==='businessAsk';
 /** News in az and en (data in news.ts): list /az/xeberler/ and /en/news/, detail /<lang>/<list>/<localized-slug>/.
  * Other languages have no news pages; an item without a translation exists only in Azerbaijani. */
 export const NEWS_SLUG='xeberler';
@@ -126,6 +129,7 @@ export function sitePath(language: WebsiteLanguageCode, kind: WebsitePage = 'hom
   if (kind === 'notFound') return `/${language}/404/`;
   if (isShopPage(kind)) return `/az/${SHOP_SLUGS[kind]}/`;
   if (kind === 'business') { const code = businessLanguage(language); return `/${code}/${BUSINESS_SLUGS[code]}/`; }
+  if (kind === 'businessAsk') { const code = businessLanguage(language); return `/${code}/${BUSINESS_SLUGS[code]}/${BUSINESS_ASK_SLUGS[code]}/`; }
   if (kind === 'news') { const code = newsLanguage(language); return `/${code}/${NEWS_SLUGS[code]}/`; }
   if (kind === 'newsArticle') {
     if (!validWebsiteSlug(slug)) throw new Error('WEBSITE_NEWS_SLUG_REQUIRED');
@@ -154,7 +158,7 @@ export function alternateRoute(route: WebsiteRoute, language: WebsiteLanguageCod
   if (route.kind === 'article') return article?.slugs[language] ? sitePath(language, 'article', article.slugs[language]) : undefined;
   if (isNewsPage(route.kind)) return newsAlternate(route, language);
   if (isAzOnlyPage(route.kind)) return language === 'az' ? sitePath('az', route.kind, route.slug) : undefined;
-  if (route.kind === 'business') return isBusinessLanguage(language) ? sitePath(language, 'business') : undefined;
+  if (isBusinessPage(route.kind)) return isBusinessLanguage(language) ? sitePath(language, route.kind) : undefined;
   if (isToolPage(route.kind)) return toolAlternatePath(route, language);
   return sitePath(language, route.kind, undefined, route.page);
 }
@@ -190,6 +194,7 @@ export function resolveWebsiteRoute(pathname: string, articles: readonly Article
   const shop = language === 'az' && rest.length === 1 ? SHOP_PAGES.find(item => SHOP_SLUGS[item] === rest[0]) : undefined;
   if (shop) return {route:{language,kind:shop},...(!raw.endsWith('/') ? {redirect:sitePath('az',shop)} : {})};
   if (isBusinessLanguage(language) && rest.length === 1 && rest[0] === BUSINESS_SLUGS[language]) return {route:{language,kind:'business'},...(!raw.endsWith('/') ? {redirect:sitePath(language,'business')} : {})};
+  if (isBusinessLanguage(language) && rest.length === 2 && rest[0] === BUSINESS_SLUGS[language] && rest[1] === BUSINESS_ASK_SLUGS[language]) return {route:{language,kind:'businessAsk'},...(!raw.endsWith('/') ? {redirect:sitePath(language,'businessAsk')} : {})};
   if (isNewsLanguage(language) && rest[0] === NEWS_SLUGS[language] && rest.length <= 2) {
     if (rest.length === 1) return {route:{language,kind:'news'},...(!raw.endsWith('/') ? {redirect:sitePath(language,'news')} : {})};
     const item = findNews(rest[1], language);

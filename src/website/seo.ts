@@ -2,7 +2,8 @@ import { WEBSITE_LANGUAGES, type WebsiteLanguageCode } from '../lib/app-language
 import type { WebsiteArticle, WebsiteBoot, WebsiteCopyKey } from './model';
 import COVER_SIZES from './cover-sizes.json';
 const coverSize=(cover?:string|null)=>cover?(COVER_SIZES as unknown as Record<string,[number,number]|undefined>)[cover]:undefined;
-import { alternateRoute, APP_STORE_URL, GOOGLE_PLAY_URL, routePath, sitePath, WEBSITE_ORIGIN,DETAIL_PAGES,type DetailPage,isShopPage,isAzOnlyPage,isCalcPage,isNewsPage,isBusinessLanguage,businessLanguage,type BusinessLanguage } from './routes';
+import { alternateRoute, APP_STORE_URL, GOOGLE_PLAY_URL, routePath, sitePath, WEBSITE_ORIGIN,DETAIL_PAGES,type DetailPage,isShopPage,isAzOnlyPage,isCalcPage,isNewsPage,isBusinessLanguage,businessLanguage,isBusinessPage,type BusinessLanguage } from './routes';
+import { BUSINESS_ASK_META } from './business-ask-copy';
 import { findNews, isNewsLanguage, NEWS_LABELS, newsIn } from './news';
 
 /** Azerbaijani-only shop pages (Kitablar, Tortlar): their own copy, no other-language alternates. */
@@ -71,7 +72,7 @@ export function websiteMeta(boot:WebsiteBoot) {
   const news=newsItem(boot);
   const tool=toolMeta(boot.route,{home:boot.copy.home,tools:boot.copy.tools});
   const calc=isCalcPage(kind)?calcContent(boot.route.language)[kind]:undefined;
-  const shop=isShopPage(kind)?SHOP_META[kind]:kind==='business'?BUSINESS_META[businessLanguage(boot.route.language)]:kind==='news'?newsMeta(boot.route.language):news?[fitNewsTitle(news.title),fitDescription(news.lead)] as const:tool?[tool.title,tool.description] as const:calc?[calc.title,calc.description] as const:undefined;
+  const shop=isShopPage(kind)?SHOP_META[kind]:kind==='business'?BUSINESS_META[businessLanguage(boot.route.language)]:kind==='businessAsk'?BUSINESS_ASK_META[businessLanguage(boot.route.language)]:kind==='news'?newsMeta(boot.route.language):news?[fitNewsTitle(news.title),fitDescription(news.lead)] as const:tool?[tool.title,tool.description] as const:calc?[calc.title,calc.description] as const:undefined;
   const title=shop?shop[0]:kind==='article'?boot.article?.seoTitle||copy.notFound:detail?copy[`${kind}Title` as WebsiteCopyKey]:copy[labels[0]];
   const baseDescription=shop?shop[1]:kind==='article'?boot.article?.seoDescription||copy.notFoundDescription:detail?copy[`${kind}Description` as WebsiteCopyKey]:copy[labels[1]];
   // Journal page 2+ is indexable with its own title and description ("… – Səhifə 2").
@@ -80,7 +81,7 @@ export function websiteMeta(boot:WebsiteBoot) {
   const description=pageLabel?`${pageLabel} · ${fitDescription(baseDescription,SEO_DESCRIPTION_MAX-seoTextWidth(pageLabel)-3)}`:baseDescription;
   const canonical=WEBSITE_ORIGIN+routePath(boot.route);
   const image=new URL(boot.article?.cover||(news?news.cover.src:'/website/og-cover.jpg'),WEBSITE_ORIGIN).href;
-  const available=boot.route.kind==='article'?WEBSITE_LANGUAGES.filter(item=>boot.article?.slugs[item.code]):isNewsPage(kind)?WEBSITE_LANGUAGES.filter(item=>alternateRoute(boot.route,item.code)):isAzOnlyPage(kind)?WEBSITE_LANGUAGES.filter(item=>item.code==='az'):kind==='business'?WEBSITE_LANGUAGES.filter(item=>isBusinessLanguage(item.code)):isToolPage(kind)?WEBSITE_LANGUAGES.filter(item=>toolAlternateLanguages(boot.route).includes(item.code)):WEBSITE_LANGUAGES;
+  const available=boot.route.kind==='article'?WEBSITE_LANGUAGES.filter(item=>boot.article?.slugs[item.code]):isNewsPage(kind)?WEBSITE_LANGUAGES.filter(item=>alternateRoute(boot.route,item.code)):isAzOnlyPage(kind)?WEBSITE_LANGUAGES.filter(item=>item.code==='az'):isBusinessPage(kind)?WEBSITE_LANGUAGES.filter(item=>isBusinessLanguage(item.code)):isToolPage(kind)?WEBSITE_LANGUAGES.filter(item=>toolAlternateLanguages(boot.route).includes(item.code)):WEBSITE_LANGUAGES;
   const alternates=available.map(({code,locale})=>({code,locale,url:WEBSITE_ORIGIN+alternateRoute(boot.route,code,boot.article)}));
   alternates.push({code:'x-default' as WebsiteLanguageCode,locale:'az-AZ',url:WEBSITE_ORIGIN+((isToolPage(kind)?toolXDefaultPath(boot.route):undefined)||alternateRoute(boot.route,'az',boot.article)||sitePath('az'))});
   return {title:brandTitle(title+suffix),description,canonical,image,

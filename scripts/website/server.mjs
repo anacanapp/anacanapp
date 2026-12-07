@@ -100,8 +100,9 @@ const SHOP_IN_SITEMAP=false;
 const shopEntries=generatedAt=>(SHOP_IN_SITEMAP?(renderer.SHOP_PAGES||[]):[]).map(kind=>({path:sitePath('az',kind),updated:generatedAt}));
 // The business page exists in az, ru and en (/az/biznes/, /ru/biznes/, /en/business/), with hreflang between the three.
 const BUSINESS_LANGUAGES=['az','ru','en'];
-const businessEntries=(language,generatedAt)=>BUSINESS_LANGUAGES.includes(language)?[{path:sitePath(language,'business'),updated:generatedAt,
-  alternates:[...BUSINESS_LANGUAGES.map(code=>({code,path:sitePath(code,'business')})),{code:'x-default',path:sitePath('az','business')}]}]:[];
+// The employee page "Şirkətinizə Anacan təklif edin" (/az/biznes/sirketinize-teklif-edin/) follows the same three languages.
+const businessEntries=(language,generatedAt)=>BUSINESS_LANGUAGES.includes(language)?['business','businessAsk'].map(kind=>({path:sitePath(language,kind),updated:generatedAt,
+  alternates:[...BUSINESS_LANGUAGES.map(code=>({code,path:sitePath(code,kind)})),{code:'x-default',path:sitePath('az',kind)}]})):[];
 const escape=value=>String(value).replace(/[&<>"']/g,character=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[character]));
 async function sitemap(kind) {
   const entries=[];

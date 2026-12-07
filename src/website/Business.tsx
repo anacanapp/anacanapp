@@ -172,6 +172,8 @@ export default function BusinessPage() {
       </form>}
     </section>
 
+    <section className="site-section"><div className="biz-ask-band"><div><b>{c.askTitle}</b><span>{c.askText}</span></div><a className="biz-secondary" href={href('businessAsk')}>{c.askCta}<Arrow diagonal/></a></div></section>
+
     <section className="site-section biz-faq">
       <div className="biz-heading"><Eyebrow>{c.faqEyebrow}</Eyebrow><h2>{c.faqTitle}</h2></div>
       <div className="site-faq-list">{c.faq.map(([question, answer]) => <details key={question}><summary>{question}<span aria-hidden="true">+</span></summary><p>{answer}</p></details>)}</div>
