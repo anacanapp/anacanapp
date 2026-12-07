@@ -28,5 +28,7 @@
   "d_three_month": "3 maanden",
   "d_six_month": "6 maanden",
   "d_yearly": "1 jaar",
-  "d_lifetime": "levenslang"
+  "d_lifetime": "levenslang",
+  "discount_success": "{title}: je korting is actief. Je ziet de nieuwe prijs op de Premium-pagina.",
+  "discount_code": "Kortingscode: {code}"
 }

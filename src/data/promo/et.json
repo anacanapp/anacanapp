@@ -28,5 +28,7 @@
   "d_three_month": "3 kuud",
   "d_six_month": "6 kuud",
   "d_yearly": "1 aasta",
-  "d_lifetime": "eluaegne"
+  "d_lifetime": "eluaegne",
+  "discount_success": "{title}: soodustus on aktiivne. Uut hinda näed Premiumi lehel.",
+  "discount_code": "Sooduskood: {code}"
 }

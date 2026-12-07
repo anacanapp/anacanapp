@@ -28,5 +28,7 @@
   "d_three_month": "3 месяца",
   "d_six_month": "6 месяцев",
   "d_yearly": "1 год",
-  "d_lifetime": "навсегда"
+  "d_lifetime": "навсегда",
+  "discount_success": "{title}: скидка активна. Новую цену вы увидите на странице Premium.",
+  "discount_code": "Код скидки: {code}"
 }

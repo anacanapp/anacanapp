@@ -28,5 +28,7 @@
   "d_three_month": "3 aý",
   "d_six_month": "6 aý",
   "d_yearly": "1 ýyl",
-  "d_lifetime": "ömürlik"
+  "d_lifetime": "ömürlik",
+  "discount_success": "{title}: arzanladyş işjeň. Täze bahany Premium sahypasynda görersiňiz.",
+  "discount_code": "Arzanladyş kody: {code}"
 }

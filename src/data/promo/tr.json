@@ -28,5 +28,7 @@
   "d_three_month": "3 ay",
   "d_six_month": "6 ay",
   "d_yearly": "1 yıl",
-  "d_lifetime": "ömür boyu"
+  "d_lifetime": "ömür boyu",
+  "discount_success": "{title}: indiriminiz aktif. Yeni fiyatı Premium sayfasında göreceksiniz.",
+  "discount_code": "İndirim kodu: {code}"
 }

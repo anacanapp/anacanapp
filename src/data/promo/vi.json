@@ -28,5 +28,7 @@
   "d_three_month": "3 tháng",
   "d_six_month": "6 tháng",
   "d_yearly": "1 năm",
-  "d_lifetime": "trọn đời"
+  "d_lifetime": "trọn đời",
+  "discount_success": "{title}: ưu đãi đã được kích hoạt. Bạn sẽ thấy giá mới ở trang Premium.",
+  "discount_code": "Mã giảm giá: {code}"
 }

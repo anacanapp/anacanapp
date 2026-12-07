@@ -28,5 +28,7 @@
   "d_three_month": "3 ай",
   "d_six_month": "6 ай",
   "d_yearly": "1 жыл",
-  "d_lifetime": "өмүр бою"
+  "d_lifetime": "өмүр бою",
+  "discount_success": "{title}: арзандатуу иштеп жатат. Жаңы бааны Premium баракчасынан көрөсүз.",
+  "discount_code": "Арзандатуу коду: {code}"
 }

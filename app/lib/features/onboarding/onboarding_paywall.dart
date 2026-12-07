@@ -13,6 +13,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/i18n/i18n.dart';
 import '../../design/design.dart';
 import '../../native/purchases/purchases.dart';
+import '../premium/discount.dart';
 import '../premium/effect_tracker.dart';
 import '../premium/paywall_extensions.dart';
 import 'onboarding_companion.dart';
@@ -74,8 +75,12 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
     super.dispose();
   }
 
-  RcPackage? _find(String type) {
-    for (final pkg in purchases.packages) {
+  /// Influencer discount (premium/discount.dart): the code's offering replaces the regular packages on the paywall
+  /// page (not on the one-time monthly offer) and the purchase is attributed to the code.
+  ActiveDiscount? _discount;
+
+  RcPackage? _find(String type, [List<RcPackage>? packages]) {
+    for (final pkg in packages ?? paywallPackages(purchases, _discount)) {
       if (pkg.packageType == type && pkg.productIdentifier.split(':')[0] != onboardingOfferProduct) return pkg;
     }
     return null;
@@ -101,7 +106,7 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
     }
   }
 
-  String get _source => widget.mode == 'offer' ? 'onboarding_offer' : 'onboarding';
+  String get _source => widget.mode == 'offer' ? 'onboarding_offer' : _discount?.source ?? 'onboarding';
 
   Future<void> _purchase(StorePlan? choice, bool waiting) => _run(() async {
         if (choice == null || !purchases.isSupported || waiting) return;
@@ -166,7 +171,14 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
     final sub = ref.watch(subscriptionProvider);
     final rc = iap.deps.rc;
     final platform = rc.getPlatform();
+    final activeDiscount = ref.watch(activeDiscountProvider);
+    _discount = widget.mode == 'paywall' && discountLive(iap, activeDiscount) ? activeDiscount : null;
     final yearPkg = _find('ANNUAL'), monthPkg = _find('MONTHLY');
+    // The regular prices, struck through on a plan the code makes cheaper.
+    final regularYear = _discount == null ? null : annualStorePlan(_find('ANNUAL', iap.packages)?.js, platform, iap.introEligibility[_find('ANNUAL', iap.packages)?.productIdentifier ?? '']);
+    final regularMonth = _discount == null
+        ? null
+        : standardStorePlan(_find('MONTHLY', iap.packages)?.js, platform, 'monthly', iap.introEligibility[_find('MONTHLY', iap.packages)?.productIdentifier ?? '']);
     final yearly = annualStorePlan(yearPkg?.js, platform, iap.introEligibility[yearPkg?.productIdentifier ?? '']);
     final monthly = standardStorePlan(monthPkg?.js, platform, 'monthly', iap.introEligibility[monthPkg?.productIdentifier ?? '']);
     final choice = widget.mode == 'offer' ? monthly : (_plan == 'yearly' ? yearly : monthly);
@@ -207,6 +219,8 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
       final pressed = _plan == kind;
       final off = busy || value == null || waiting;
       final discount = value != null && value.price < value.renewalPrice;
+      final regular = kind == 'yearly' ? regularYear : regularMonth;
+      final codeOld = value != null && regular != null && value.price < regular.price ? regular.priceString : null;
       final soft = AV4.soft2(context);
       // v4 plan card (as the Premium modal): white, radius 24, card shadow; selected = 2px coral ring + coral radio.
       Widget body = AnimatedContainer(
@@ -261,8 +275,8 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
             child: Align(
               alignment: AlignmentDirectional.topEnd,
               child: Column(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.end, children: [
-                if (discount)
-                  Text(t('per_year', {'price': value.renewalPriceString}),
+                if (codeOld != null || discount)
+                  Text(t(codeOld != null && kind != 'yearly' ? 'per_month' : 'per_year', {'price': codeOld ?? value!.renewalPriceString}),
                       textAlign: TextAlign.end,
                       style: AV4.text(12, weight: FontWeight.w500, color: a.inkSoft).copyWith(decoration: TextDecoration.lineThrough)),
                 Text(
@@ -332,6 +346,7 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
     } else if (widget.mode == 'paywall') {
       // Stacked full-width plan rows, as in the v4 Premium modal.
       status = Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+        if (_discount != null) Padding(padding: const EdgeInsets.only(bottom: 4), child: DiscountBanner(discount: _discount!, language: widget.language)),
         card('yearly', yearly),
         const SizedBox(height: 10),
         card('monthly', monthly),

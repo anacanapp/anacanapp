@@ -28,5 +28,7 @@
   "d_three_month": "3 个月",
   "d_six_month": "6 个月",
   "d_yearly": "1 年",
-  "d_lifetime": "终身"
+  "d_lifetime": "终身",
+  "discount_success": "{title}：折扣已生效。您将在 Premium 页面看到新价格。",
+  "discount_code": "折扣码：{code}"
 }

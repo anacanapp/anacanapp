@@ -28,5 +28,7 @@
   "d_three_month": "3 ай",
   "d_six_month": "6 ай",
   "d_yearly": "1 жыл",
-  "d_lifetime": "өмір бойы"
+  "d_lifetime": "өмір бойы",
+  "discount_success": "{title}: жеңілдік белсенді. Жаңа бағаны Premium бетінде көресіз.",
+  "discount_code": "Жеңілдік коды: {code}"
 }

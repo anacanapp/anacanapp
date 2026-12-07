@@ -28,5 +28,7 @@
   "d_three_month": "3 أشهر",
   "d_six_month": "6 أشهر",
   "d_yearly": "سنة",
-  "d_lifetime": "مدى الحياة"
+  "d_lifetime": "مدى الحياة",
+  "discount_success": "{title}: الخصم مفعّل. سترين السعر الجديد في صفحة Premium.",
+  "discount_code": "رمز الخصم: {code}"
 }

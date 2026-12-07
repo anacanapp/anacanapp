@@ -82,3 +82,10 @@ native paywall come from purchases_ui_flutter (Android requires `FlutterFragment
 * Call `bootstrapRevenueCat(container)` at start (React: `initRevenueCat()` in App.tsx).
 * Override `analyticsSinkProvider` once analytics exists; optionally `appSettingProvider` with a shared settings source.
 * `deviceTimeZone` returns `Asia/Baku` (no IANA zone without a plugin such as flutter_timezone).
+
+## Influencer discount codes
+
+`discount.dart`: an applied code (`activeDiscountProvider`) points `PaywallCore` and the onboarding paywall at the code's
+RevenueCat offering, shows the code line and today's regular price struck through, and sends the purchase intent with
+source `influencer:<code>`. Without the offering in the store response the paywall keeps the regular prices. See
+`docs/DISCOUNT_CODES.md`.

@@ -28,5 +28,7 @@
   "d_three_month": "3か月",
   "d_six_month": "6か月",
   "d_yearly": "1年",
-  "d_lifetime": "永久"
+  "d_lifetime": "永久",
+  "discount_success": "{title}：割引が有効になりました。新しい価格は Premium ページで確認できます。",
+  "discount_code": "割引コード：{code}"
 }

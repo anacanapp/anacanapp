@@ -28,5 +28,7 @@
   "d_three_month": "3 თვით",
   "d_six_month": "6 თვით",
   "d_yearly": "1 წლით",
-  "d_lifetime": "სამუდამოდ"
+  "d_lifetime": "სამუდამოდ",
+  "discount_success": "{title}: ფასდაკლება აქტიურია. ახალ ფასს Premium-ის გვერდზე ნახავთ.",
+  "discount_code": "ფასდაკლების კოდი: {code}"
 }

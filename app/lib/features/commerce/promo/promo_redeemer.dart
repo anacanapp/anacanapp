@@ -16,9 +16,11 @@ import '../../../core/cache/cache.dart';
 import '../../../core/i18n/i18n.dart';
 import '../../../design/design.dart';
 import '../../../state/persisted_store.dart' show localStoreProvider;
+import '../../premium/discount.dart' show activeDiscountProvider;
 import '../../settings/copy/feature_copy.dart' as copy show fill, promoText;
 import '../../settings/ui/settings_ui.dart' show ShadButton, ShadDialogFrame, ShadInput, shadDescription, shadTitle, toasts;
 import '../commerce_backend.dart';
+import 'discount_codes.dart';
 import 'promo.dart';
 
 void _refreshPremium(QueryClient client) =>
@@ -46,16 +48,21 @@ class _PromoRedeemerState extends ConsumerState<PromoRedeemer> {
     final toast = toasts(context);
     final client = ref.read(queryClientProvider);
     try {
-      final result = await redeemPromo(ref.read(commerceBackendProvider), code);
+      final result = await redeemCode(ref.read(commerceBackendProvider), code);
+      if (!mounted) return;
       final text = copy.promoText(currentLanguage());
       if (!result.ok) {
-        if (promoFinalErrors.contains(result.code)) {
+        if (result.isFinalError) {
           clearPendingPromo(store);
-          toast.error(promoErrorText(text, result.code!));
+          toast.error(codeErrorText(text, result.error!));
         }
+      } else if (result.discount != null) {
+        clearPendingPromo(store);
+        ref.read(activeDiscountProvider.notifier).set(result.discount);
+        toast.success(copy.fill(text('discount_success'), {'title': result.discount!.title}));
       } else {
         clearPendingPromo(store);
-        toast.success(copy.fill(text('success'), {'duration': promoDurationLabel(text, result.duration)}));
+        toast.success(copy.fill(text('success'), {'duration': promoDurationLabel(text, result.gift!.duration)}));
         _refreshPremium(client);
       }
     } finally {
@@ -63,15 +70,28 @@ class _PromoRedeemerState extends ConsumerState<PromoRedeemer> {
     }
   }
 
+  /// The paywall discount follows the server (another device, an expired or switched-off code).
+  Future<void> _syncDiscount(String userId) async {
+    final sync = await fetchMyDiscount(ref.read(commerceBackendProvider));
+    if (!mounted || !sync.known || ref.read(authUserProvider)?.id != userId) return;
+    if (ref.read(activeDiscountProvider) != sync.card) ref.read(activeDiscountProvider.notifier).set(sync.card);
+  }
+
   @override
   void initState() {
     super.initState();
     _pending = promoPendingEvents.stream.listen((_) => unawaited(_run()));
     WidgetsBinding.instance.addPostFrameCallback((_) {
-      if (mounted) unawaited(_run());
+      if (!mounted) return;
+      unawaited(_run());
+      final user = ref.read(authUserProvider)?.id;
+      if (user != null) unawaited(_syncDiscount(user));
     });
     ref.listenManual(authUserProvider.select((u) => u?.id), (_, next) {
-      if (next != null) unawaited(_run());
+      if (next != null) {
+        unawaited(_run());
+        unawaited(_syncDiscount(next));
+      }
     });
   }
 
@@ -122,16 +142,21 @@ class _PromoCodeDialogState extends ConsumerState<PromoCodeDialog> {
     final client = ref.read(queryClientProvider);
     final store = ref.read(localStoreProvider);
     final nav = Navigator.of(context);
-    final result = await redeemPromo(ref.read(commerceBackendProvider), code);
+    final result = await redeemCode(ref.read(commerceBackendProvider), code);
     if (!mounted) return;
     setState(() => _busy = false);
     if (!result.ok) {
-      setState(() => _error = promoErrorText(text, result.code!));
+      setState(() => _error = codeErrorText(text, result.error!));
       return;
     }
     clearPendingPromo(store);
-    toast.success(copy.fill(text('success'), {'duration': promoDurationLabel(text, result.duration)}));
-    _refreshPremium(client);
+    if (result.discount != null) {
+      ref.read(activeDiscountProvider.notifier).set(result.discount);
+      toast.success(copy.fill(text('discount_success'), {'title': result.discount!.title}));
+    } else {
+      toast.success(copy.fill(text('success'), {'duration': promoDurationLabel(text, result.gift!.duration)}));
+      _refreshPremium(client);
+    }
     _value.clear();
     nav.pop();
   }

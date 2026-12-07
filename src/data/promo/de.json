@@ -28,5 +28,7 @@
   "d_three_month": "3 Monate",
   "d_six_month": "6 Monate",
   "d_yearly": "1 Jahr",
-  "d_lifetime": "lebenslang"
+  "d_lifetime": "lebenslang",
+  "discount_success": "{title}: Dein Rabatt ist aktiv. Den neuen Preis siehst du auf der Premium-Seite.",
+  "discount_code": "Rabattcode: {code}"
 }

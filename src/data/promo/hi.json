@@ -28,5 +28,7 @@
   "d_three_month": "3 महीने",
   "d_six_month": "6 महीने",
   "d_yearly": "1 साल",
-  "d_lifetime": "आजीवन"
+  "d_lifetime": "आजीवन",
+  "discount_success": "{title}: आपकी छूट सक्रिय है। नई कीमत Premium पेज पर दिखेगी।",
+  "discount_code": "छूट कोड: {code}"
 }

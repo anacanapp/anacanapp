@@ -1,0 +1,15 @@
+{
+  "protocol": "anacan-cdc-enrollment-request-v1",
+  "migration": "20261207100000_influencer_discount_codes.sql",
+  "runtime": "google-discount-codes",
+  "install": "/home/anacan-runner/run-sql.py on anacan-gcp-candidate; enrolls the two discount relations in guarded_relations with the three standard triggers (the migration refuses without the guard catalog, promo_campaigns or premium_purchases, and verifies 2 relations / 6 triggers). Adds the non-guard trigger discount_code_clash to promo_campaigns and discount_campaigns",
+  "preserve": ["cron0", "8 enabled business timers", "Source sealed; new Google-only relations"],
+  "relations": [
+    { "relation": "public.discount_campaigns", "change": "created", "cdc": true, "writer_guard": true, "pii": false, "primary_key": ["id"],
+      "note": "Influencer discount code: code, title, partner name, RevenueCat offering id, display percent, eligibility (new_users within N days | everyone), max applications, date window, active switch" },
+    { "relation": "public.discount_applications", "change": "created", "cdc": true, "writer_guard": true, "pii": true, "primary_key": ["id"],
+      "note": "user ↔ discount code, applied_at; one row per user and code" },
+    { "relation": "public.promo_campaigns", "change": "trigger added", "cdc": true, "writer_guard": true, "pii": false, "primary_key": ["id"],
+      "note": "BEFORE INSERT OR UPDATE OF code trigger discount_code_clash: a QR code may not reuse a discount code" }
+  ]
+}

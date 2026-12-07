@@ -28,5 +28,7 @@
   "d_three_month": "3 meses",
   "d_six_month": "6 meses",
   "d_yearly": "1 ano",
-  "d_lifetime": "vitalício"
+  "d_lifetime": "vitalício",
+  "discount_success": "{title}: o seu desconto está ativo. Verá o novo preço na página Premium.",
+  "discount_code": "Código de desconto: {code}"
 }

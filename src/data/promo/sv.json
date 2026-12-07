@@ -28,5 +28,7 @@
   "d_three_month": "3 månader",
   "d_six_month": "6 månader",
   "d_yearly": "1 år",
-  "d_lifetime": "livstid"
+  "d_lifetime": "livstid",
+  "discount_success": "{title}: din rabatt är aktiv. Du ser det nya priset på Premium-sidan.",
+  "discount_code": "Rabattkod: {code}"
 }

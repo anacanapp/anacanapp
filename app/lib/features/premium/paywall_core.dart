@@ -18,6 +18,7 @@ import '../../domain/js_compat.dart' show jsRoundInt;
 import '../../native/purchases/purchases.dart';
 import '../../state/user_store.dart';
 import '../onboarding/onboarding_i18n.dart';
+import 'discount.dart';
 import 'effect_tracker.dart';
 import 'paywall_extensions.dart';
 import 'paywall_stage_copy.dart';
@@ -53,7 +54,10 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
   bool _refreshing = false;
   final EffectTracker _fx = EffectTracker();
 
-  String get _src => widget.analyticsSource ?? widget.feature ?? 'general';
+  /// An applied discount code attributes the funnel and the purchase to the code ('influencer:<code>').
+  String? _codeSource;
+
+  String get _src => _codeSource ?? widget.analyticsSource ?? widget.feature ?? 'general';
 
   @override
   void dispose() {
@@ -61,8 +65,8 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
     super.dispose();
   }
 
-  RcPackage? _findPkg(String type, String idPart) {
-    for (final p in purchases.packages) {
+  RcPackage? _findPkg(List<RcPackage> packages, String type, String idPart) {
+    for (final p in packages) {
       if (p.packageType == type ||
           p.identifier == '\$rc_${idPart == 'yearly' ? 'annual' : idPart}' ||
           p.productIdentifier.contains(idPart) ||
@@ -94,11 +98,24 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
     final isNative = rc.isNativePlatform;
     final platform = rc.getPlatform();
 
-    final yearlyPkg = _findPkg('ANNUAL', 'yearly');
-    final monthlyPkg = _findPkg('MONTHLY', 'monthly');
-    final lifetimePkg = _findPkg('LIFETIME', 'lifetime');
+    // Influencer discount: its own offering replaces the regular packages once the store returned it.
+    final activeDiscount = ref.watch(activeDiscountProvider);
+    final discount = discountLive(iap, activeDiscount) ? activeDiscount : null;
+    _codeSource = discount?.source;
+    final pkgs = paywallPackages(iap, discount);
+    final yearlyPkg = _findPkg(pkgs, 'ANNUAL', 'yearly');
+    final monthlyPkg = _findPkg(pkgs, 'MONTHLY', 'monthly');
+    final lifetimePkg = _findPkg(pkgs, 'LIFETIME', 'lifetime');
     final yearlyPlan = annualStorePlan(yearlyPkg?.js, platform, iap.introEligibility[yearlyPkg?.productIdentifier ?? '']);
     final monthlyPlan = standardStorePlan(monthlyPkg?.js, platform, 'monthly', iap.introEligibility[monthlyPkg?.productIdentifier ?? '']);
+    // What the person would pay today without the code (the first-year price when the regular plan has one), struck
+    // through on the plan cards and used for the savings badge, so the shown saving is never larger than the real one.
+    final baseYearlyPkg = discount == null ? null : _findPkg(iap.packages, 'ANNUAL', 'yearly');
+    final baseMonthlyPkg = discount == null ? null : _findPkg(iap.packages, 'MONTHLY', 'monthly');
+    final baseYearlyPlan = annualStorePlan(baseYearlyPkg?.js, platform, iap.introEligibility[baseYearlyPkg?.productIdentifier ?? '']);
+    final baseMonthlyPlan = standardStorePlan(baseMonthlyPkg?.js, platform, 'monthly', iap.introEligibility[baseMonthlyPkg?.productIdentifier ?? '']);
+    final yearlyCodeDiscount = baseYearlyPlan != null && yearlyPlan != null && yearlyPlan.price < baseYearlyPlan.price;
+    final monthlyCodeDiscount = baseMonthlyPlan != null && monthlyPlan != null && monthlyPlan.price < baseMonthlyPlan.price;
 
     String? nonEmpty(String? s) => s == null || s.isEmpty ? null : s;
     // Web display reference only; native charges always use the actual store price.
@@ -121,7 +138,9 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
             .replaceFirst('{regular}', yearlyPlan.renewalPriceString)
         : null;
     final pricesMissing = isNative && !iap.isLoading && yearlyPlan == null && monthlyPlan == null && lifetimePkg == null;
-    final savings = annualDiscount
+    final savings = yearlyCodeDiscount
+        ? jsRoundInt((1 - yearlyPlan.price / baseYearlyPlan.price) * 100)
+        : annualDiscount
         ? jsRoundInt((1 - yearlyPlan.price / yearlyPlan.renewalPrice) * 100)
         : monthlyPrice > 0
             ? (jsRoundInt((1 - yearlyPrice / 12 / monthlyPrice) * 100)).clamp(0, 1 << 30)
@@ -307,7 +326,7 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
         label: cfg.yearlyLabel,
         priceMain: yearlyStr,
         suffix: cfg.yearlyTotalSuffix,
-        oldPrice: annualDiscount ? yearlyPlan.renewalPriceString : null,
+        oldPrice: yearlyCodeDiscount ? baseYearlyPlan.priceString : annualDiscount ? yearlyPlan.renewalPriceString : null,
         sub: isNative && yearlyPlan == null
             ? text('store_unavailable')
             : introUncertainText ?? (annualDiscount ? text('first_year', {'price': yearlyStr}) : '$yearlyPerMonth${cfg.yearlySuffix} · ${tr('pw_billed_yearly', 'ildə bir dəfə ödənilir')}'),
@@ -319,6 +338,7 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
         label: cfg.monthlyLabel,
         priceMain: monthlyStr,
         suffix: cfg.monthlySuffix,
+        oldPrice: monthlyCodeDiscount ? baseMonthlyPlan.priceString : null,
         sub: isNative && monthlyPlan == null ? text('store_unavailable') : tr('pw_flexible', 'Çevik — istənilən ay dayandır'),
         extra: ref.watch(paywallExtensionsProvider).qaygiCashEarnLine?.call(context, plan: 'monthly'),
       ),
@@ -358,6 +378,7 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
           decoration: BoxDecoration(color: t.surface, borderRadius: BorderRadius.circular(22), boxShadow: V4.cardShadow),
           child: Text(paywallHeadline(stage), textAlign: TextAlign.center, style: AV4.text(14.5, height: 20 / 14.5, weight: FontWeight.w600, color: t.ink)),
         ),
+        if (discount != null) Padding(padding: const EdgeInsets.only(bottom: 12), child: DiscountBanner(discount: discount, language: language)),
         if (iap.error != null)
           Container(
             margin: const EdgeInsets.only(bottom: 12),

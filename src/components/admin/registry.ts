@@ -1,6 +1,6 @@
 import type { LucideIcon } from 'lucide-react';
 import {
-  Activity, AlertTriangle, Baby, Eye, BadgeCheck, Ban, BarChart3, Bell, BookOpen, Cake, Camera, CreditCard, Crown, Database, FileText, Flag,
+  Activity, AlertTriangle, Baby, Eye, BadgeCheck, BadgePercent, Ban, BarChart3, Bell, BookOpen, Cake, Camera, CreditCard, Crown, Database, FileText, Flag,
   Gift, Globe, Globe2, HeartHandshake, HeartPulse, Image, Images, KeyRound, Languages, LayoutDashboard, LifeBuoy, Link2, Map, Megaphone, MessageCircle,
   MessagesSquare, Package, Palette, PiggyBank, Pill, Rocket, Scale, Settings, ShieldCheck, ShoppingBag, ShoppingCart, Smartphone, Sparkles,
   Stethoscope, Store, Syringe, Tag, Ticket, TrendingUp, QrCode, Users, Utensils, Wallet, Wrench, Zap, LayoutGrid,
@@ -67,6 +67,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   s('epoint-evidence', 'Epoint sübutu', 'commerce', 'AdminEpointEvidence', FileText, 'epoint sübut compliance chargeback transaction əməliyyat'),
   s('coupons', 'Kuponlar', 'commerce', 'AdminCoupons', Ticket, 'coupon kupon endirim promo kod'),
   s('promo-qr', 'QR kampaniyalar', 'commerce', 'AdminPromoQr', QrCode, 'qr kod promo hədiyyə premium kampaniya gift code qeydiyyat'),
+  s('discount-codes', 'Endirim kodları', 'commerce', 'AdminDiscountCodes', BadgePercent, 'endirim kodu influenser influencer discount promo kod qiymət premium satış'),
   s('products', 'Məhsullar', 'commerce', 'AdminProducts', Store, 'products məhsul aptek mağaza'),
   s('shop-partners', 'Partnyor mağazaları', 'commerce', 'AdminShopPartners', ShoppingBag, 'olivia partnyor tərəfdaş mağaza brend məhsul kampaniya shop partner'),
   s('admob', 'AdMob reklamları', 'commerce', 'AdminAdmob', Megaphone, 'admob ads reklam banner'),

@@ -28,5 +28,7 @@
   "d_three_month": "3 oy",
   "d_six_month": "6 oy",
   "d_yearly": "1 yil",
-  "d_lifetime": "umrbod"
+  "d_lifetime": "umrbod",
+  "discount_success": "{title}: chegirma faol. Yangi narxni Premium sahifasida ko‘rasiz.",
+  "discount_code": "Chegirma kodi: {code}"
 }

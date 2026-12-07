@@ -28,5 +28,7 @@
   "d_three_month": "3 bulan",
   "d_six_month": "6 bulan",
   "d_yearly": "1 tahun",
-  "d_lifetime": "seumur hidup"
+  "d_lifetime": "seumur hidup",
+  "discount_success": "{title}: diskon aktif. Kamu akan melihat harga baru di halaman Premium.",
+  "discount_code": "Kode diskon: {code}"
 }
