@@ -1,6 +1,7 @@
 // Ported from: src/components/supermama/SupermamaGating.test.tsx (home card gating), src/components/ToolsHub.gating.test.tsx
 //              (Supermama tile), plus Dart-side widget cases: the partner page when the integration is off, booking and
-//              request consent, ask-an-expert safety lines and the course page purchase rule.
+//              request consent, ask-an-expert safety lines and the course page Epoint purchase (hidden until Epoint
+//              is ready, checkout in the browser, payment check on resume, promo codes and the QR prefill).
 import 'dart:convert';
 
 import 'package:anacan/core/auth/auth.dart';
@@ -118,6 +119,7 @@ void main() {
   group('partner page', () {
     late FakeBackend backend;
     final calls = <String>[];
+    final opened = <String>[];
 
     Map<String, Object?> catalog(Map<String, bool> f, {bool enabled = true}) => {
           'enabled': enabled,
@@ -137,6 +139,8 @@ void main() {
     setUp(() {
       backend = FakeBackend();
       calls.clear();
+      opened.clear();
+      backend.answers['GET supermama-pay'] = (_) => {'epoint': false};
       backend.answers['supermama_schedule_v1'] = (_) => [
             {
               'id': 'k1',
@@ -199,7 +203,11 @@ void main() {
           smTextProvider.overrideWithValue(SmText(language)),
           queryClientProvider.overrideWithValue(QueryClient(defaults: const QueryDefaults(retry: noRetry, gcTime: Duration(seconds: 1)))),
           backDispatcherProvider.overrideWithValue(BackDispatcher()),
-          supermamaStoreProvider.overrideWithValue(SupermamaStore(platform: 'ios', nativeStore: true, buy: (_) async {})),
+          supermamaCheckoutOpenerProvider.overrideWithValue((url) async {
+            opened.add(url);
+            return true;
+          }),
+          supermamaPayPollWaitsProvider.overrideWithValue(const [0]),
         ],
         child: MaterialApp(
           theme: buildAnacanTheme(Brightness.light, locale: const Locale('en'), lite: false),
@@ -270,7 +278,7 @@ void main() {
       expect(find.byKey(const ValueKey('sm-disclaimer')), findsOneWidget);
     });
 
-    testWidgets('course page: server price, locked lessons, and no buy button until store products are configured', (tester) async {
+    testWidgets('course page: server price, locked lessons, and no buy button while Epoint is not ready', (tester) async {
       await pumpTool(tester, catalog({'courses': true}));
       expect(find.text('14.99 ₼'), findsOneWidget);
       expect(find.text('20.00 ₼'), findsOneWidget);
@@ -281,6 +289,107 @@ void main() {
       expect(find.byKey(const ValueKey('sm-buy')), findsNothing);
       expect(find.text('Buying is not available on this device yet.'), findsOneWidget);
       expect(find.text('This course gives general information. Talk to your doctor before you start exercising in pregnancy or after birth.'), findsOneWidget);
+    });
+
+    testWidgets('Epoint checkout opens in the browser; the payment is checked on tap and when the app resumes', (tester) async {
+      backend.answers['GET supermama-pay'] = (_) => {'epoint': true};
+      var status = 'pending';
+      backend.answers['supermama-pay'] = (p) => switch (p!['action']) {
+            'epoint_start' => {'checkout_url': 'https://epoint.az/checkout/abc', 'order_id': 'o1', 'amount': 14.99},
+            'order_status' => {'status': status, 'course_id': 'c1', 'amount': 14.99},
+            _ => throw const SmError('unsupported_action'),
+          };
+      await pumpTool(tester, catalog({'courses': true}));
+      await tapKey(tester, 'sm-course-row-c1');
+      expect(find.text('Buy for 14.99 ₼'), findsOneWidget);
+      expect(find.byKey(const ValueKey('sm-promo-toggle')), findsNothing, reason: 'promo codes are off for this course');
+      expect(find.byKey(const ValueKey('sm-pay-check')), findsNothing);
+
+      await tapKey(tester, 'sm-buy');
+      expect(opened, ['https://epoint.az/checkout/abc']);
+      expect(backend.calls.last.$2, {'action': 'epoint_start', 'course_id': 'c1', 'promo': null, 'language': 'en'});
+      expect(find.text('Opening the payment page…'), findsOneWidget);
+
+      await tapKey(tester, 'sm-pay-check');
+      expect(backend.calls.last.$2, {'action': 'order_status', 'order_id': 'o1'});
+      expect(find.text('The payment is not confirmed yet. Check your courses in a few minutes.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('sm-pay-check')), findsOneWidget, reason: 'the order is still pending');
+
+      status = 'paid';
+      final before = backend.calls.where((c) => c.$1 == 'supermama_course_v1').length;
+      for (final state in [AppLifecycleState.inactive, AppLifecycleState.hidden, AppLifecycleState.paused, AppLifecycleState.hidden, AppLifecycleState.inactive, AppLifecycleState.resumed]) {
+        tester.binding.handleAppLifecycleStateChanged(state);
+      }
+      await tester.pumpAndSettle();
+      expect(find.text('The course is unlocked'), findsOneWidget);
+      expect(backend.calls.where((c) => c.$1 == 'supermama_course_v1').length, greaterThan(before), reason: 'the course reloads');
+    });
+
+    testWidgets('a failed order says so; a free promo unlocks at once', (tester) async {
+      backend.answers['GET supermama-pay'] = (_) => {'epoint': true};
+      var free = false;
+      backend.answers['supermama-pay'] = (p) => switch (p!['action']) {
+            'epoint_start' => free ? {'free': true, 'order_id': 'o2'} : {'checkout_url': 'https://epoint.az/checkout/abc', 'order_id': 'o1'},
+            'order_status' => {'status': 'failed'},
+            _ => throw const SmError('unsupported_action'),
+          };
+      await pumpTool(tester, catalog({'courses': true}));
+      await tapKey(tester, 'sm-course-row-c1');
+      await tapKey(tester, 'sm-buy');
+      await tapKey(tester, 'sm-pay-check');
+      expect(find.text('The purchase did not go through. Please try again.'), findsOneWidget);
+      expect(find.byKey(const ValueKey('sm-pay-check')), findsNothing);
+
+      free = true;
+      opened.clear();
+      await tapKey(tester, 'sm-buy');
+      expect(opened, isEmpty);
+      expect(find.text('The course is unlocked.'), findsOneWidget);
+    });
+
+    testWidgets('promo codes: QR prefill, refusal text, applied quote and the code sent with the order', (tester) async {
+      backend.answers['GET supermama-pay'] = (_) => {'epoint': true};
+      final course = backend.answers['supermama_course_v1']!;
+      backend.answers['supermama_course_v1'] = (p) => {...(course(p)! as Map<String, Object?>), 'promo_codes': true};
+      backend.answers['supermama_quote_v1'] = (p) => p!['p_promo'] == 'OLD10'
+          ? {'course_id': 'c1', 'list': 14.99, 'discount': 0, 'amount': 14.99, 'promo_code': null, 'promo_error': 'PROMO_EXPIRED'}
+          : {'course_id': 'c1', 'list': 14.99, 'discount': 4.99, 'amount': 10, 'promo_code': 'MAMA10', 'promo_error': null};
+      backend.answers['supermama-pay'] = (p) => switch (p!['action']) {
+            'epoint_start' => {'checkout_url': 'https://epoint.az/checkout/abc', 'order_id': 'o1'},
+            _ => throw const SmError('unsupported_action'),
+          };
+      await pumpTool(tester, catalog({'courses': true}));
+      // The QR link `/tool/supermama?promo=OLD10` left its code before the course was opened.
+      ProviderScope.containerOf(tester.element(find.byType(SupermamaTool))).read(supermamaPendingPromoProvider.notifier).set('OLD10');
+      await tapKey(tester, 'sm-course-row-c1');
+      expect(find.byKey(const ValueKey('sm-promo-toggle')), findsNothing);
+      final field = find.byKey(const ValueKey('sm-promo-input'));
+      expect(tester.widget<TextField>(field).controller!.text, 'OLD10');
+
+      await tapKey(tester, 'sm-promo-apply');
+      expect(find.text('This promo code has expired.'), findsOneWidget);
+      expect(find.text('Buy for 14.99 ₼'), findsOneWidget);
+
+      await tester.enterText(field, 'mama10');
+      await tester.pumpAndSettle();
+      expect(tester.widget<TextField>(field).controller!.text, 'MAMA10');
+      await tapKey(tester, 'sm-promo-apply');
+      expect(find.text('Promo code applied: −4.99 ₼'), findsOneWidget);
+      expect(find.text('Buy for 10.00 ₼'), findsOneWidget);
+
+      await tapKey(tester, 'sm-buy');
+      expect(backend.calls.last.$2, {'action': 'epoint_start', 'course_id': 'c1', 'promo': 'MAMA10', 'language': 'en'});
+      expect(opened, ['https://epoint.az/checkout/abc']);
+    });
+
+    testWidgets('a refused checkout shows the already-owned text and opens nothing', (tester) async {
+      backend.answers['GET supermama-pay'] = (_) => {'epoint': true};
+      backend.answers['supermama-pay'] = (_) => throw const SmError('SM_ALREADY_OWNED');
+      await pumpTool(tester, catalog({'courses': true}));
+      await tapKey(tester, 'sm-course-row-c1');
+      await tapKey(tester, 'sm-buy');
+      expect(find.text('You already own this course.'), findsOneWidget);
+      expect(opened, isEmpty);
     });
   });
 }

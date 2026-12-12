@@ -3,8 +3,9 @@
 // Typed calls to the Supermama RPCs and functions. The database decides everything (flags, prices, access); these
 // wrappers only shape the answers. All calls go through [SupermamaBackend], so tests swap one object.
 //
-// Not ported: `epointStart`, `epointReady`, `orderStatus` (Epoint web checkout: the native app never offers it, see
-// purchase.dart) and `staffLabels` (the community label is not part of the app port yet).
+// Payments: `epointReady`, `epointStart` and `orderStatus` of supermama-pay (Epoint card checkout, the only way to buy a
+// course, see purchase.dart). Not ported: `storeConfirm` (there are no store products for Supermama courses) and
+// `staffLabels` (the community label is not part of the app port yet).
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException, HttpMethod, PostgrestException;
 
@@ -31,10 +32,15 @@ String smLanguage(String language) => language == 'az' || language == 'ru' ? lan
 const String kSmContactConsent = 'supermama-contact-v1';
 const String kSmQuestionConsent = 'supermama-question-v1';
 
-/// Transport for the Supermama RPCs and edge functions. Both throw [SmError] on a refusal.
+/// Transport for the Supermama RPCs and edge functions. All throw [SmError] on a refusal.
 abstract interface class SupermamaBackend {
   Future<Object?> rpc(String name, [Map<String, dynamic>? params]);
+
+  /// POST with a JSON body.
   Future<Object?> invoke(String name, Map<String, dynamic> body);
+
+  /// GET without a body (`functions.invoke(name, { method: 'GET' })`).
+  Future<Object?> invokeGet(String name);
 }
 
 /// [SupermamaBackend] on the app's Supabase client.
@@ -53,6 +59,14 @@ class DbSupermamaBackend implements SupermamaBackend {
   @override
   Future<Object?> invoke(String name, Map<String, dynamic> body) async {
     final result = await db.invoke(name, body: body, method: HttpMethod.post);
+    final error = result.error;
+    if (error == null) return result.data;
+    throw SmError(functionErrorCode(error));
+  }
+
+  @override
+  Future<Object?> invokeGet(String name) async {
+    final result = await db.invoke(name, method: HttpMethod.get);
     final error = result.error;
     if (error == null) return result.data;
     throw SmError(functionErrorCode(error));
@@ -333,6 +347,37 @@ class SmSignedVideo {
   final int expiresAt;
 }
 
+/// `SmQuote` (supermama_quote_v1).
+@immutable
+class SmQuote {
+  const SmQuote({required this.courseId, required this.list, this.compareAt, this.discount = 0, required this.amount, this.currency = 'AZN', this.promoCode, this.promoError});
+  factory SmQuote.fromJson(Json j) => SmQuote(
+      courseId: _s(j['course_id']), list: _dn(j['list']) ?? 0, compareAt: _dn(j['compare_at']), discount: _dn(j['discount']) ?? 0,
+      amount: _dn(j['amount']) ?? 0, currency: _sn(j['currency']) ?? 'AZN', promoCode: _sn(j['promo_code']), promoError: _sn(j['promo_error']));
+  final String courseId, currency;
+  final double list, discount, amount;
+  final double? compareAt;
+  final String? promoCode, promoError;
+}
+
+/// supermama-pay `epoint_start` answer.
+@immutable
+class SmEpointStart {
+  const SmEpointStart({this.free = false, this.orderId = '', this.checkoutUrl, this.amount});
+  final bool free;
+  final String orderId;
+  final String? checkoutUrl;
+  final double? amount;
+}
+
+/// supermama-pay `order_status` answer: `pending` | `paid` | `failed` | `refunded` | `cancelled`.
+@immutable
+class SmOrderStatus {
+  const SmOrderStatus({required this.status, this.courseId = '', this.amount});
+  final String status, courseId;
+  final double? amount;
+}
+
 /// The one-tap request (`SmRequestInput`).
 @immutable
 class SmRequestInput {
@@ -413,7 +458,28 @@ class SupermamaApi {
     return SmSignedVideo(url: _s(j['url']), expiresAt: expires?.millisecondsSinceEpoch ?? -1);
   }
 
-  /// `storeConfirm`: true when the server granted access.
-  Future<bool> storeConfirm(String courseId, String platform) async =>
-      _b(_map(await backend.invoke('supermama-pay', {'action': 'store_confirm', 'course_id': courseId, 'platform': platform}))['ok']);
+  /// `quote(courseId, promo)`: the server price of the course with an optional promo code.
+  Future<SmQuote> quote(String courseId, String? promo) async =>
+      SmQuote.fromJson(_map(await backend.rpc('supermama_quote_v1', {'p_course': courseId, 'p_promo': promo == null || promo.isEmpty ? null : promo})));
+
+  /// `epointReady()`: GET supermama-pay → `{epoint}`; false on any failure.
+  Future<bool> epointReady() async {
+    try {
+      return _map(await backend.invokeGet('supermama-pay'))['epoint'] == true;
+    } catch (_) {
+      return false;
+    }
+  }
+
+  /// `epointStart(courseId, promo, language)`: the server-priced order and its Epoint checkout URL, or `free`.
+  Future<SmEpointStart> epointStart(String courseId, String? promo, String language) async {
+    final j = _map(await backend.invoke('supermama-pay', {'action': 'epoint_start', 'course_id': courseId, 'promo': promo, 'language': language}));
+    return SmEpointStart(free: _b(j['free']), orderId: _s(j['order_id']), checkoutUrl: _sn(j['checkout_url']), amount: _dn(j['amount']));
+  }
+
+  /// `orderStatus(orderId)`: the caller's own order.
+  Future<SmOrderStatus> orderStatus(String orderId) async {
+    final j = _map(await backend.invoke('supermama-pay', {'action': 'order_status', 'order_id': orderId}));
+    return SmOrderStatus(status: _s(j['status']), courseId: _s(j['course_id']), amount: _dn(j['amount']));
+  }
 }

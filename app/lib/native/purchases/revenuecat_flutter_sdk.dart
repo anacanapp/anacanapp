@@ -122,15 +122,6 @@ class RevenueCatFlutterSdk implements PurchasesSdk {
   Future<Map<String, Object?>?> restorePurchases() async => customerInfoJson(await _configuredCall(rc.Purchases.restorePurchases));
 
   @override
-  Future<Map<String, Object?>?> purchaseNonSubscriptionProduct(String productIdentifier) async {
-    final products = await _configuredCall(() => rc.Purchases.getProducts([productIdentifier], productCategory: rc.ProductCategory.nonSubscription));
-    final product = products.where((p) => p.identifier == productIdentifier).firstOrNull;
-    if (product == null) throw const PurchasesSdkException(code: '5', message: 'PURCHASE_OPTION_UNAVAILABLE');
-    final result = await _configuredCall(() => rc.Purchases.purchase(rc.PurchaseParams.storeProduct(product)));
-    return customerInfoJson(result.customerInfo);
-  }
-
-  @override
   Future<List<Map<String, Object?>>> getProducts(List<String> productIdentifiers) async {
     final products = await _configuredCall(() => rc.Purchases.getProducts(productIdentifiers));
     return [for (final p in products) _product(p)];

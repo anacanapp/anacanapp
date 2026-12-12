@@ -1,16 +1,19 @@
 // Ported from: src/lib/supermama/app.ts (smApi, useSupermamaFlags), src/data/supermama/index.ts (useSupermamaText),
 //              the useQuery calls of src/components/supermama/*.tsx (keys, staleTime, persist: false)
+//
+// Payments are Epoint only (data/purchase.dart): the checkout opens in the system browser, the pending order waits
+// here until the server answers `paid`, and a QR promo code (`/tool/supermama?promo=CODE`) waits for the course page.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
+import 'package:url_launcher/url_launcher.dart';
 
 import '../../core/auth/auth_providers.dart' show authUserProvider;
 import '../../core/cache/cache.dart';
 import '../../core/data/db.dart';
 import '../../core/i18n/language_controller.dart' show appLanguageProvider;
-import '../../native/purchases/purchases_providers.dart' show revenueCatServiceProvider;
 import 'data/api.dart';
 import 'data/flags.dart';
-import 'data/purchase.dart' show SmStoreBuy;
+import 'data/purchase.dart' show kSmPayPollWaits;
 import 'data/stage.dart' show smFill;
 import 'supermama_copy.g.dart';
 
@@ -108,16 +111,41 @@ final supermamaQuestionsQuery = queryProvider<List<SmQuestion>>((ref) => QueryOp
 void invalidateSupermama(WidgetRef ref, [QueryKey key = const ['supermama']]) =>
     ref.read(queryClientProvider).invalidateQueries(queryKey: key);
 
-/// What the course page needs of the store SDK (`getPlatform`, `hasRevenueCatPlugin`, the purchase call).
-@immutable
-class SupermamaStore {
-  const SupermamaStore({required this.platform, required this.nativeStore, required this.buy});
-  final String platform;
-  final bool nativeStore;
-  final SmStoreBuy buy;
+/// `useQuery(['supermama', 'epoint-ready'])`: whether Epoint card checkout can start (GET supermama-pay).
+final supermamaEpointReadyQuery = queryProvider<bool>((ref) => QueryOptions<bool>(
+      queryKey: const ['supermama', 'epoint-ready'],
+      staleTime: const Duration(minutes: 5),
+      meta: _noPersist,
+      queryFn: (_) => ref.read(supermamaApiProvider).epointReady(),
+    ), name: 'supermamaEpointReadyQuery');
+
+/// Opens the Epoint checkout page in the system browser (`window.location.assign(url)` on the web).
+final supermamaCheckoutOpenerProvider = Provider<Future<bool> Function(String url)>(
+  (ref) => (url) => launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication).catchError((Object _) => false),
+  name: 'supermamaCheckoutOpenerProvider',
+);
+
+/// Spacing of the order status checks after the person comes back from the checkout (tests shorten it).
+final supermamaPayPollWaitsProvider = Provider<List<int>>((ref) => kSmPayPollWaits, name: 'supermamaPayPollWaitsProvider');
+
+/// The promo code of the last `/tool/supermama?promo=CODE` link (QR on the partner's promo screen); the course page
+/// starts with it filled in, and it is cleared once a checkout started with it.
+class SupermamaPendingPromo extends Notifier<String?> {
+  @override
+  String? build() => null;
+  void set(String? code) => state = code;
 }
 
-final supermamaStoreProvider = Provider<SupermamaStore>((ref) {
-  final rc = ref.watch(revenueCatServiceProvider);
-  return SupermamaStore(platform: rc.getPlatform(), nativeStore: rc.hasRevenueCatPlugin(), buy: rc.purchaseOneTimeProduct);
-}, name: 'supermamaStoreProvider');
+final supermamaPendingPromoProvider = NotifierProvider<SupermamaPendingPromo, String?>(SupermamaPendingPromo.new, name: 'supermamaPendingPromoProvider');
+
+/// Epoint orders opened in the browser and not confirmed yet: course id → order id. Kept while the app runs, so the
+/// course page can check the payment again after the person leaves and reopens it.
+class SupermamaPendingOrders extends Notifier<Map<String, String>> {
+  @override
+  Map<String, String> build() => const {};
+  void put(String courseId, String orderId) => state = {...state, courseId: orderId};
+  void remove(String courseId) => state = {...state}..remove(courseId);
+}
+
+final supermamaPendingOrdersProvider =
+    NotifierProvider<SupermamaPendingOrders, Map<String, String>>(SupermamaPendingOrders.new, name: 'supermamaPendingOrdersProvider');

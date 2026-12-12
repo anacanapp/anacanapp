@@ -9,7 +9,9 @@
 // backend is open); links that arrive during a restart wait for the next handler. Routing ([routeIncomingLink]):
 //   1. the browser OAuth callback → AuthController.completeNativeOAuthCallback (Capacitor's second listener);
 //   2. a promo gift link `/h/<CODE>` → pending promo (LocalStore `anacan:promo-code`; the redeemer grants it);
-//   3. anything else → the shell's `openUrl` (parseDeeplink; non-app links are ignored, like React).
+//   3. anything else → the shell's `openUrl` (parseDeeplink; non-app links are ignored, like React). A Supermama QR
+//      link `/tool/supermama?promo=CODE` also leaves its code for the course page's promo field (React reads it from
+//      the page URL with `promoFromUrl`).
 import 'dart:async';
 
 import 'package:app_links/app_links.dart';
@@ -19,6 +21,8 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/auth/auth.dart' show authControllerProvider, isNativeOAuthCallback;
 import '../features/entry/auth/promo.dart' show normalizePromoCode, savePendingPromo;
+import '../features/supermama/data/purchase.dart' show supermamaPromoFromUrl;
+import '../features/supermama/supermama_providers.dart' show supermamaPendingPromoProvider;
 import '../shell/links/js_url.dart';
 import '../shell/nav/shell_controller.dart' show shellProvider;
 import '../state/persisted_store.dart' show localStoreProvider;
@@ -146,6 +150,8 @@ class _IncomingLinkHostState extends ConsumerState<IncomingLinkHost> {
 
   void _handle(String url) {
     if (!mounted) return;
+    final supermamaPromo = supermamaPromoFromUrl(url);
+    if (supermamaPromo != null) ref.read(supermamaPendingPromoProvider.notifier).set(supermamaPromo);
     routeIncomingLink(
       url,
       completeOAuth: (u) => ref.read(authControllerProvider.notifier).completeNativeOAuthCallback(u),

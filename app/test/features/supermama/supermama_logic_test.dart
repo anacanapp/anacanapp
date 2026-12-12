@@ -1,6 +1,6 @@
-// Ported from: src/lib/supermama/supermama.test.ts (flags, signed video URL refresh, store purchase configuration,
-//              api errors, stage note), plus Dart-side cases for the API mapping, the request / booking / question
-//              rules and the lesson session refresh scheduling.
+// Ported from: src/lib/supermama/supermama.test.ts (flags, signed video URL refresh, api errors, stage note), plus
+//              Dart-side cases for the Epoint purchase (checkout start, promo refusals, order status polling, QR promo
+//              links), the API mapping, the request / booking / question rules and the lesson session refresh scheduling.
 import 'dart:async';
 
 import 'package:anacan/features/supermama/data/api.dart';
@@ -13,7 +13,6 @@ import 'package:anacan/features/supermama/supermama_providers.dart' show smText,
 import 'package:anacan/features/supermama/ui/ask_expert.dart' show smCanAsk;
 import 'package:anacan/features/supermama/ui/hub.dart' show smCanBook, smProfilePhone;
 import 'package:anacan/features/supermama/ui/request_form.dart' show smRequestFrom;
-import 'package:anacan/native/purchases/purchase_errors.dart' show PurchasesSdkException;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException;
 
@@ -32,6 +31,10 @@ class FakeBackend implements SupermamaBackend {
 
   @override
   Future<Object?> invoke(String name, Map<String, dynamic> body) => rpc(name, body);
+
+  /// Answered by `'GET <name>'`.
+  @override
+  Future<Object?> invokeGet(String name) => rpc('GET $name');
 }
 
 void main() {
@@ -199,26 +202,8 @@ void main() {
     });
   });
 
-  group('store purchase configuration', () {
-    test('ships with placeholders, so native purchase stays hidden', () {
-      expect(isConfiguredId(kSupermamaStoreEntitlement), isFalse);
-      expect(kSupermamaStoreProducts, isEmpty);
-      expect(storeProductFor('c1', 'ios'), isNull);
-      expect(purchaseChannel('c1', 'ios', true), 'none');
-      expect(purchaseChannel('c1', 'android', true), 'none');
-    });
-    test('uses configured products on native only', () {
-      const products = {'c1': (ios: 'az.anacan.supermama.c1', android: 'supermama_c1')};
-      expect(storeProductFor('c1', 'ios', products: products, entitlement: 'supermama'), 'az.anacan.supermama.c1');
-      expect(storeProductFor('c1', 'android', products: products, entitlement: 'supermama'), 'supermama_c1');
-      expect(storeProductFor('c1', 'web', products: products, entitlement: 'supermama'), isNull);
-      expect(storeProductFor('c1', 'ios', products: products, entitlement: '{{NEEDED}}'), isNull);
-      expect(purchaseChannel('c1', 'ios', true, products: products, entitlement: 'supermama'), 'store');
-      expect(purchaseChannel('c1', 'ios', false, products: products, entitlement: 'supermama'), 'none');
-      expect(purchaseChannel('c1', 'web', true, products: products, entitlement: 'supermama'), 'none');
-    });
-
-    SupermamaApi confirming(List<Object> answers) {
+  group('Epoint purchase', () {
+    SupermamaApi paying(List<Object?> answers) {
       final backend = FakeBackend();
       var i = 0;
       backend.answers['supermama-pay'] = (_) {
@@ -230,40 +215,95 @@ void main() {
       return SupermamaApi(backend);
     }
 
-    test('retries the server confirmation until the receipt arrives', () async {
-      final api = confirming([const SmError('purchase_not_found'), {'ok': true}]);
+    test('the channel is Epoint only when the server says it can start, never a store', () {
+      expect(purchaseChannel(epointReady: true), 'epoint');
+      expect(purchaseChannel(epointReady: false), 'none');
+    });
+
+    test('epointReady reads the GET answer and is false on any failure', () async {
+      final b = FakeBackend()..answers['GET supermama-pay'] = (_) => {'epoint': true};
+      expect(await SupermamaApi(b).epointReady(), isTrue);
+      expect(b.calls.single.$1, 'GET supermama-pay');
+      b.answers['GET supermama-pay'] = (_) => {'epoint': 'true'};
+      expect(await SupermamaApi(b).epointReady(), isFalse);
+      b.answers.remove('GET supermama-pay');
+      expect(await SupermamaApi(b).epointReady(), isFalse);
+    });
+
+    test('a 100 % promo is granted at once', () async {
+      final r = await startEpointCheckout(paying([{'free': true, 'order_id': 'o1'}]), 'c1', 'MAMA100', 'az');
+      expect(r.kind, 'free');
+      expect(r.orderId, 'o1');
+    });
+
+    test('opens only an https checkout URL and keeps the order id', () async {
+      final b = FakeBackend()..answers['supermama-pay'] = (_) => {'checkout_url': 'https://epoint.az/pay/x', 'order_id': 'o2', 'amount': 9.99};
+      final r = await startEpointCheckout(SupermamaApi(b), 'c1', null, 'ru');
+      expect(r.kind, 'redirect');
+      expect(r.url, 'https://epoint.az/pay/x');
+      expect(r.orderId, 'o2');
+      expect(b.calls.single.$2, {'action': 'epoint_start', 'course_id': 'c1', 'promo': null, 'language': 'ru'});
+      final plain = await startEpointCheckout(paying([{'checkout_url': 'http://epoint.az/pay/x', 'order_id': 'o3'}]), 'c1', null, 'az');
+      expect((plain.kind, plain.code), ('error', 'checkout_unavailable'));
+      final none = await startEpointCheckout(paying([{'order_id': 'o4'}]), 'c1', null, 'az');
+      expect((none.kind, none.code), ('error', 'checkout_unavailable'));
+    });
+
+    test('server refusals keep their codes and map to promo, owned or generic copy', () async {
+      for (final code in ['SM_PROMO_EXPIRED', 'SM_ALREADY_OWNED', 'payments_unavailable', 'SM_RATE_LIMIT']) {
+        final r = await startEpointCheckout(paying([SmError(code)]), 'c1', 'OLD', 'en');
+        expect((r.kind, r.code), ('error', code));
+      }
+      const t = SmText('en');
+      bool has(String key) => t.maybe(key) != null;
+      expect(smCheckoutErrorKey('SM_PROMO_EXPIRED', has), 'promo_err_PROMO_EXPIRED');
+      expect(t(smCheckoutErrorKey('SM_PROMO_USED_UP', has)), 'This promo code has reached its limit.');
+      expect(smCheckoutErrorKey('SM_PROMOS_OFF', has), 'promo_err_PROMOS_OFF');
+      expect(smCheckoutErrorKey('SM_ALREADY_OWNED', has), 'already_owned');
+      expect(smCheckoutErrorKey('payments_unavailable', has), 'purchase_failed');
+      expect(smCheckoutErrorKey('checkout_unavailable', has), 'purchase_failed');
+    });
+
+    test('order status polling: paid after a wait, failed states stop, otherwise pending', () async {
       final waits = <Duration>[];
-      expect(await confirmStorePurchase(api, 'c1', 'ios', waits: [0, 10, 20], sleep: (d) async => waits.add(d)), 'granted');
-      expect(waits, [const Duration(milliseconds: 10)]);
+      final paid = paying([{'status': 'pending'}, const SmError('SM_UNAVAILABLE'), {'status': 'paid', 'course_id': 'c1', 'amount': 9.99}]);
+      expect(await pollOrderStatus(paid, 'o1', waits: const [0, 10, 20, 30], sleep: (d) async => waits.add(d)), 'paid');
+      expect(waits, [const Duration(milliseconds: 10), const Duration(milliseconds: 20)]);
+      for (final status in ['failed', 'refunded', 'cancelled']) {
+        expect(await pollOrderStatus(paying([{'status': status}]), 'o1', waits: const [0, 1], sleep: (_) async {}), 'failed');
+      }
+      expect(await pollOrderStatus(paying([{'status': 'pending'}]), 'o1', waits: const [0, 1, 2], sleep: (_) async {}), 'pending');
+      expect(await pollOrderStatus(paying([const SmError('not_found')]), 'o1', waits: const [0, 1], sleep: (_) async {}), 'pending');
+      expect(kSmPayPollWaits, [0, 1500, 4000, 8000]);
     });
-    test('stops on a real refusal and reports pending when the receipt never shows', () async {
-      expect(await confirmStorePurchase(confirming([const SmError('sandbox_purchase')]), 'c1', 'ios', waits: [0, 1], sleep: (_) async {}), 'failed');
-      expect(await confirmStorePurchase(confirming([const SmError('purchase_not_found')]), 'c1', 'ios', waits: [0, 1], sleep: (_) async {}), 'pending');
+
+    test('quote and order status send the React shapes', () async {
+      final b = FakeBackend();
+      b.answers['supermama_quote_v1'] = (_) => {
+            'course_id': 'c1', 'list': 20, 'compare_at': null, 'discount': 5, 'amount': 15, 'currency': 'AZN', 'promo_code': 'MAMA5', 'promo_error': null,
+          };
+      b.answers['supermama-pay'] = (_) => {'status': 'paid', 'course_id': 'c1', 'amount': 15};
+      final api = SupermamaApi(b);
+      final q = await api.quote('c1', 'MAMA5');
+      expect((q.amount, q.discount, q.promoCode, q.promoError), (15.0, 5.0, 'MAMA5', null));
+      await api.quote('c1', '');
+      expect((await api.orderStatus('o1')).status, 'paid');
+      expect([for (final c in b.calls) c.$2], [
+        {'p_course': 'c1', 'p_promo': 'MAMA5'},
+        {'p_course': 'c1', 'p_promo': null},
+        {'action': 'order_status', 'order_id': 'o1'},
+      ]);
     });
-    test('buyWithStore: cancelled, pending and failed store answers; the server grants access', () async {
-      const products = {'c1': (ios: 'az.anacan.supermama.c1', android: 'supermama_c1')};
-      Future<String> buy(Object? error, {String platform = 'ios', bool nativeStore = true}) => buyWithStore(
-            api: confirming([{'ok': true}]),
-            courseId: 'c1',
-            platform: platform,
-            nativeStore: nativeStore,
-            products: products,
-            entitlement: 'supermama',
-            buy: (id) async {
-              expect(id, platform == 'ios' ? 'az.anacan.supermama.c1' : 'supermama_c1');
-              if (error != null) throw error;
-            },
-            waits: const [0],
-          );
-      expect(await buy(null), 'granted');
-      expect(await buy(null, platform: 'android'), 'granted');
-      expect(await buy(const PurchasesSdkException(code: '1', userCancelled: true)), 'cancelled');
-      expect(await buy(const PurchasesSdkException(code: '20')), 'pending');
-      expect(await buy(const PurchasesSdkException(code: '2')), 'failed');
-      expect(await buy(const PurchasesSdkException(code: '6')), 'granted'); // already owned: confirm on the server
-      expect(await buy(null, platform: 'web'), 'failed');
-      expect(await buy(null, nativeStore: false), 'failed');
+
+    test('QR promo links: /tool/supermama?promo=CODE only, normalised and checked', () {
+      expect(supermamaPromoFromUrl('https://app.anacan.az/tool/supermama?promo=mama10'), 'MAMA10');
+      expect(supermamaPromoFromUrl('anacan://tool/supermama?promo=%20Spring-26%20'), 'SPRING-26');
+      expect(supermamaPromoFromUrl('https://app.anacan.az/tool/supermama'), isNull);
+      expect(supermamaPromoFromUrl('https://app.anacan.az/tool/supermama?promo=ab'), isNull);
+      expect(supermamaPromoFromUrl('https://app.anacan.az/tool/supermama?promo=-ABC'), isNull);
+      expect(supermamaPromoFromUrl('https://app.anacan.az/tool/names?promo=MAMA10'), isNull);
     });
+
     test('prices are formatted from the server value', () {
       expect(formatAzn(14.99, 'en'), '14.99 ₼');
       expect(formatAzn(14.99, 'az'), '14,99 ₼');
@@ -289,7 +329,6 @@ void main() {
         b.answers['supermama_ask_v1'] = (_) => {'id': 'q1'};
         b.answers['supermama_progress_save_v1'] = (_) => null;
         b.answers['supermama-video'] = (_) => {'url': 'https://v/1', 'expires_at': '2026-12-12T10:10:00Z'};
-        b.answers['supermama-pay'] = (_) => {'ok': true, 'result': 'granted'};
         b.answers['supermama_course_v1'] = (_) => <String, Object?>{};
       final api = SupermamaApi(b);
       expect((await api.flags()).booking, isTrue);
@@ -300,7 +339,6 @@ void main() {
       await api.saveProgress('l1', 12.9, completed: true);
       final video = await api.videoUrl('l1');
       expect(video.expiresAt, DateTime.utc(2026, 12, 12, 10, 10).millisecondsSinceEpoch);
-      expect(await api.storeConfirm('c1', 'android'), isTrue);
       await api.course('c1', 'kk');
       expect([for (final c in b.calls) [c.$1, c.$2]], [
         ['supermama_flags_v1', null],
@@ -319,7 +357,6 @@ void main() {
         ['supermama_ask_v1', {'p_expert': null, 'p_question': 'Question text here', 'p_consent': 'supermama-question-v1'}],
         ['supermama_progress_save_v1', {'p_lesson': 'l1', 'p_position': 12, 'p_completed': true}],
         ['supermama-video', {'lesson_id': 'l1'}],
-        ['supermama-pay', {'action': 'store_confirm', 'course_id': 'c1', 'platform': 'android'}],
         ['supermama_course_v1', {'p_course': 'c1', 'p_language': 'en'}],
       ]);
     });

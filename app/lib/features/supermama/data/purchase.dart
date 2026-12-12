@@ -1,111 +1,106 @@
-// Ported from: src/lib/supermama/store.ts, src/lib/supermama/purchase.ts (native branch), src/lib/supermama/pricing.ts
-//              (formatAzn)
+// Ported from: src/lib/supermama/purchase.ts (purchaseChannel, startWebCheckout), src/lib/supermama/pricing.ts
+//              (formatAzn, promoFromUrl), src/components/supermama/SupermamaPaymentReturn.tsx (order status polling)
 //
-// Buying a course in the native app: App Store / Google Play non-consumable products through RevenueCat, then the
-// server confirms the transaction with RevenueCat and grants access (supermama-pay `store_confirm`). The client never
-// decides access: it only reloads the course after the server said so.
-//
-// Epoint card checkout (the web build's channel) is not offered here: digital content in the native app is sold
-// through the stores only, exactly like the React native build (`purchaseChannel` never returns 'epoint' on native).
-// Promo codes therefore do not apply in the app (server: promo codes are for web payments only).
+// Buying a course: Supermama video courses are paid only by Epoint card checkout, in the native app too (there is no
+// App Store / Google Play product for them). supermama-pay `epoint_start` prices the order on the server from the
+// course and the promo code and answers with the Epoint checkout URL (or `free` for a 100 % promo); the app opens it in
+// the system browser. Access is granted only by the signed Epoint callback on the server; the app asks
+// `order_status` when it comes back to the foreground or when the person taps "check payment", and reloads the course
+// once the server says `paid`. The client never decides access.
+import 'dart:async';
+
 import '../../../core/i18n/count_format.dart' show formatIntlNumber;
-import '../../../native/purchases/purchase_errors.dart' show classifyPurchaseError;
+import '../../../shell/links/js_url.dart' show JsUrl;
 import 'api.dart';
 
-/// `SUPERMAMA_STORE_ENTITLEMENT`. Until the products exist in both stores and in RevenueCat this stays a placeholder
-/// and the app hides purchase.
-const String kSupermamaStoreEntitlement = '{{NEEDED: RevenueCat entitlement id for Supermama courses}}';
-
-/// `SUPERMAMA_STORE_PRODUCTS`: course id → store product ids. Fill in after the store setup in docs/SUPERMAMA.md
-/// (the same ids as the React build and the `SUPERMAMA_STORE_PRODUCTS` function env).
-const Map<String, ({String ios, String android})> kSupermamaStoreProducts = {
-  // '<course uuid>': (ios: '{{NEEDED: App Store product id}}', android: '{{NEEDED: Google Play product id}}'),
-};
-
-final RegExp _configuredId = RegExp(r'^[A-Za-z0-9._:-]{3,160}$');
-
-/// `isConfiguredId`.
-bool isConfiguredId(String? value) => value != null && _configuredId.hasMatch(value);
-
-/// `storeProductFor(courseId, platform, products, entitlement)`.
-String? storeProductFor(
-  String courseId,
-  String platform, {
-  Map<String, ({String ios, String android})> products = kSupermamaStoreProducts,
-  String entitlement = kSupermamaStoreEntitlement,
-}) {
-  if (platform != 'ios' && platform != 'android') return null;
-  if (!isConfiguredId(entitlement)) return null;
-  final entry = products[courseId];
-  final id = entry == null ? null : (platform == 'ios' ? entry.ios : entry.android);
-  return isConfiguredId(id) ? id : null;
-}
-
-/// 'store' | 'none'.
+/// 'epoint' | 'none'.
 typedef SmPurchaseChannel = String;
 
-/// `purchaseChannel(courseId, platform, nativeStore, epointReady)` for the native app: store products configured on
-/// iOS / Android, otherwise none (the web Epoint channel does not exist here).
-SmPurchaseChannel purchaseChannel(
-  String courseId,
-  String platform,
-  bool nativeStore, {
-  Map<String, ({String ios, String android})> products = kSupermamaStoreProducts,
-  String entitlement = kSupermamaStoreEntitlement,
-}) =>
-    nativeStore && storeProductFor(courseId, platform, products: products, entitlement: entitlement) != null ? 'store' : 'none';
+/// `purchaseChannel`: Epoint card checkout when the server says the merchant is live (GET supermama-pay
+/// `{epoint: true}`), otherwise none ("not available on this device yet").
+SmPurchaseChannel purchaseChannel({required bool epointReady}) => epointReady ? 'epoint' : 'none';
 
-/// 'granted' | 'cancelled' | 'pending' | 'failed'.
-typedef SmStoreOutcome = String;
+/// The answer of [startEpointCheckout] (`WebOutcome`): `redirect` (open [url]), `free` (granted at once) or `error`.
+class SmCheckout {
+  const SmCheckout.redirect(String this.url, this.orderId)
+      : kind = 'redirect',
+        code = null;
+  const SmCheckout.free([this.orderId])
+      : kind = 'free',
+        url = null,
+        code = null;
+  const SmCheckout.error(String this.code)
+      : kind = 'error',
+        url = null,
+        orderId = null;
 
-/// The store purchase of one non-subscription product (RevenueCat). Throws what the SDK throws.
-typedef SmStoreBuy = Future<void> Function(String productId);
-
-/// `buyWithStore(api, courseId)`.
-Future<SmStoreOutcome> buyWithStore({
-  required SupermamaApi api,
-  required String courseId,
-  required String platform,
-  required bool nativeStore,
-  required SmStoreBuy buy,
-  Map<String, ({String ios, String android})> products = kSupermamaStoreProducts,
-  String entitlement = kSupermamaStoreEntitlement,
-  List<int> waits = const [0, 1500, 4000, 8000],
-  Future<void> Function(Duration)? sleep,
-}) async {
-  if ((platform != 'ios' && platform != 'android') || !nativeStore) return 'failed';
-  final productId = storeProductFor(courseId, platform, products: products, entitlement: entitlement);
-  if (productId == null) return 'failed';
-  try {
-    await buy(productId);
-  } catch (error) {
-    final code = classifyPurchaseError(error);
-    if (code == 'USER_CANCELLED') return 'cancelled';
-    if (code == 'PURCHASE_PENDING') return 'pending';
-    if (code != 'ALREADY_OWNED') return 'failed';
-  }
-  return confirmStorePurchase(api, courseId, platform, waits: waits, sleep: sleep);
+  final String kind;
+  final String? url, orderId, code;
 }
 
-/// `confirmStorePurchase`: the store receipt can reach RevenueCat a moment after the purchase sheet closes, so the
-/// server is asked a few times.
-Future<SmStoreOutcome> confirmStorePurchase(
+/// `startWebCheckout(api, courseId, promo, language)`: only an https checkout URL is ever opened.
+Future<SmCheckout> startEpointCheckout(SupermamaApi api, String courseId, String? promo, String language) async {
+  try {
+    final result = await api.epointStart(courseId, promo, language);
+    if (result.free) return SmCheckout.free(result.orderId);
+    final url = result.checkoutUrl;
+    if (url != null && url.startsWith('https://') && result.orderId.isNotEmpty) return SmCheckout.redirect(url, result.orderId);
+    return const SmCheckout.error('checkout_unavailable');
+  } catch (error) {
+    return SmCheckout.error(error is SmError ? error.code : 'SM_UNAVAILABLE');
+  }
+}
+
+/// Copy key for a refused checkout (CoursePage `buy`): already owned, a promo refusal (`SM_PROMO_*` →
+/// `promo_err_PROMO_*`) when that text exists, otherwise "the purchase did not go through".
+String smCheckoutErrorKey(String code, bool Function(String key) hasText) {
+  if (code == 'SM_ALREADY_OWNED') return 'already_owned';
+  final promoKey = 'promo_err_${code.replaceFirst(RegExp('^SM_'), '')}';
+  return hasText(promoKey) ? promoKey : 'purchase_failed';
+}
+
+/// 'paid' | 'pending' | 'failed'.
+typedef SmPayOutcome = String;
+
+/// Order states that will never turn into `paid` (supermama_orders.status).
+const Set<String> kSmOrderFinalUnpaid = {'failed', 'refunded', 'cancelled'};
+
+/// Default spacing of the [pollOrderStatus] attempts (ms before each one).
+const List<int> kSmPayPollWaits = [0, 1500, 4000, 8000];
+
+/// The return page's polling: the Epoint callback can reach the server a moment after the browser page closes, so the
+/// server is asked a few times. A failed lookup (network, not found yet) keeps waiting, like the React return page.
+Future<SmPayOutcome> pollOrderStatus(
   SupermamaApi api,
-  String courseId,
-  String platform, {
-  List<int> waits = const [0, 1500, 4000, 8000],
+  String orderId, {
+  List<int> waits = kSmPayPollWaits,
   Future<void> Function(Duration)? sleep,
 }) async {
   final wait = sleep ?? (d) => Future<void>.delayed(d);
   for (final ms in waits) {
     if (ms > 0) await wait(Duration(milliseconds: ms));
     try {
-      if (await api.storeConfirm(courseId, platform)) return 'granted';
-    } catch (error) {
-      if (error is! SmError || error.code != 'purchase_not_found') return 'failed';
+      final status = (await api.orderStatus(orderId)).status;
+      if (status == 'paid') return 'paid';
+      if (kSmOrderFinalUnpaid.contains(status)) return 'failed';
+    } catch (_) {
+      // keep waiting
     }
   }
   return 'pending';
+}
+
+final RegExp _promoCode = RegExp(r'^[A-Z0-9][A-Z0-9-]{2,31}$');
+
+/// `promoFromUrl(search)`: the promo code of a QR link `/tool/supermama?promo=CODE` (https app link or
+/// `anacan://tool/supermama?promo=CODE`); null when absent, malformed or another page.
+String? supermamaPromoFromUrl(String url) {
+  final parsed = JsUrl.parse(url, base: 'https://app.anacan.az');
+  if (parsed == null) return null;
+  final path = parsed.protocol == 'anacan:' ? '/${parsed.hostname}${parsed.pathname}' : parsed.pathname;
+  if (!RegExp(r'^/tool/supermama/?$').hasMatch(path)) return null;
+  final code = parsed.searchParams.get('promo')?.trim().toUpperCase() ?? '';
+  return _promoCode.hasMatch(code) ? code : null;
 }
 
 /// `formatAzn(value, language)`: two decimals in the app language's number format, then ` ₼`.

@@ -110,10 +110,6 @@ abstract interface class PurchasesSdk {
   Future<Map<String, Object?>?> purchaseSubscriptionOption(Map<String, Object?> option, {GoogleProductChange? change});
   Future<Map<String, Object?>?> restorePurchases();
 
-  /// One-time (non-subscription) store product by id: `Purchases.getProducts({type: NON_SUBSCRIPTION})` then
-  /// `purchaseStoreProduct` (Supermama courses). Returns the customer info after the purchase.
-  Future<Map<String, Object?>?> purchaseNonSubscriptionProduct(String productIdentifier);
-
   /// A [PaywallResultCode].
   Future<String> presentPaywall({bool displayCloseButton = true});
   Future<void> presentCustomerCenter();
@@ -363,15 +359,6 @@ class RevenueCatService {
     } catch (_) {
       return null;
     }
-  }
-
-  /// Buys a one-time (non-subscription) store product (Supermama courses). Throws what the SDK throws, or
-  /// BILLING_UNAVAILABLE while the SDK is not bound to the signed-in account; the caller classifies the error.
-  Future<void> purchaseOneTimeProduct(String productId) async {
-    if (!enabled || !hasRevenueCatPlugin() || !await _currentAzureIdentity()) {
-      throw const LabeledTimeoutException(PurchaseErrorCode.billingUnavailable);
-    }
-    await sdk.purchaseNonSubscriptionProduct(productId);
   }
 
   /// Store price string ("₼6.99") of [productId]; null under the same conditions as [readCustomerInfo].
