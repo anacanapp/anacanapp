@@ -7,6 +7,7 @@
     "capacitor:copy:after": "node scripts/native/tiktok-native-config.mjs",
     "dev": "vite --mode google",
     "build": "vite build --mode google && npm run verify:bundle",
+    "build:supermama-crm": "vite build -c vite.supermama.config.ts --mode google",
     "build:website": "node --max-old-space-size=2048 scripts/website/build.mjs",
     "build:dev": "vite build --mode development && npm run verify:bundle",
     "lint": "eslint .",

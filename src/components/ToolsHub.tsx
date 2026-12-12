@@ -51,6 +51,7 @@ const MomFriendlyMap = lazy(() => import('./tools/MomFriendlyMap'));
 const SmartPlayBox = lazy(() => import('./tools/SmartPlayBox'));
 const PlayTogetherTool = lazy(() => import('./tools/play/PlayTogetherTool'));
 const KidExercisesTool = lazy(() => import('./tools/exercises/KidExercisesTool'));
+const SupermamaTool = lazy(() => import('./supermama/SupermamaTool'));
 const MentalHealthTracker = lazy(() => import('./tools/MentalHealthTracker'));
 const FirstAidGuide = lazy(() => import('./tools/FirstAidGuide'));
 const FairyTaleGenerator = lazy(() => import('./tools/FairyTaleGenerator'));
@@ -162,6 +163,9 @@ import { wt as weaningText } from '@/lib/weaning-copy';
 import { isParentingTileVisible } from '@/lib/parenting';
 import { pt as parentingText } from '@/lib/parenting-copy';
 import { usePrefetchFirstAid } from '@/hooks/useFirstAid';
+import { useSupermamaFlags } from '@/lib/supermama/app';
+import { hubVisible } from '@/lib/supermama/flags';
+import { supermamaTileText } from '@/data/supermama/tile';
 
 interface ToolsHubProps {
   initialTool?: string | null;
@@ -293,6 +297,8 @@ const ToolsHub = ({ initialTool = null, onBack }: ToolsHubProps = {}) => {
   const parentingSetting = useAppSetting('parenting_tool');
   const showParenting = !disabledTools.includes('parenting') && isParentingTileVisible({ lifeStage, language, birthDate: childBirthDate, birthDates: (childrenInfo.children ?? []).map((c) => c.birth_date), setting: parentingSetting });
   // Uşaq məşqləri: Ana module (admins everywhere), content registered for the app language.
+  const supermamaFlags = useSupermamaFlags();
+  const showSupermama = !disabledTools.includes('supermama') && hubVisible(supermamaFlags);
   const showKidEx = !disabledTools.includes('kid-exercises') && isKidExTileVisible({ lifeStage, hasContent: hasKidExContent(language), isAdmin });
   const tools: Tool[] = useMemo(() => {
     if (toolConfigs.length === 0) {
@@ -376,8 +382,13 @@ const ToolsHub = ({ initialTool = null, onBack }: ToolsHubProps = {}) => {
       const t = kidExTileText(language);
       extra.push(virtual('kid-exercises', t.name, t.description, PersonStanding));
     }
+    // Supermama partner page: app-defined, shown only while its feature flags are on (server-checked again inside).
+    if (showSupermama && !fromDb.some((t) => t.id === 'supermama')) {
+      const t = supermamaTileText(language);
+      extra.push({ ...virtual('supermama', t.name, t.description, HeartHandshake), stages: ['bump', 'mommy'] });
+    }
     return [...fromDb, ...extra];
-  }, [toolConfigs, hasPartner, lifeStage, language, isNonAz, disabledTools, profile?.country_code, storeCountry, childBirthDate, showWeaning, showParenting, showKidEx, isAdmin]);
+  }, [toolConfigs, hasPartner, lifeStage, language, isNonAz, disabledTools, profile?.country_code, storeCountry, childBirthDate, showWeaning, showParenting, showKidEx, showSupermama, isAdmin]);
 
   // Set initial tool from props on mount (Dashboard qısayolları / banner deeplink-ləri)
   // Freemium: free olmayan alət premium-suz açılmır — paywall göstərilir.
@@ -522,6 +533,7 @@ const ToolsHub = ({ initialTool = null, onBack }: ToolsHubProps = {}) => {
       case 'smart-play-box':return <SmartPlayBox onBack={handleBack} />;
       case 'play-together':return <PlayTogetherTool onBack={handleBack} />;
       case 'kid-exercises':return <KidExercisesTool onBack={handleBack} />;
+      case 'supermama':return <SupermamaTool onBack={handleBack} />;
       case 'mental-health':return <MentalHealthTracker onBack={handleBack} />;
       case 'first-aid':return <FirstAidGuide onBack={handleBack} />;
       case 'fairy-tale':return <FairyTaleGenerator onBack={handleBack} />;

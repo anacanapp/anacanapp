@@ -6,6 +6,7 @@ const mocks = vi.hoisted(() => ({
   premium: false,
   toast: vi.fn(),
   query: { data: undefined as Cfg[] | undefined, isPending: false, isError: false, fetchStatus: 'idle', refetch: vi.fn() },
+  supermama: { enabled: false } as Record<string, boolean>,
 }));
 
 vi.mock('@/lib/tr', () => ({ tr: (_k: string, fallback: string) => fallback, formatTr: (_k: string, fallback: string) => fallback }));
@@ -38,6 +39,10 @@ vi.mock('@/hooks/useFirstAid', () => ({ usePrefetchFirstAid: vi.fn() }));
 vi.mock('./PremiumModal', () => ({ PremiumModal: ({ isOpen, analyticsSource }: { isOpen: boolean; analyticsSource?: string }) => (isOpen ? <div data-testid="paywall" data-source={analyticsSource} /> : null) }));
 vi.mock('./premium/PremiumToolBoundary', () => ({ default: ({ children }: { children: React.ReactNode }) => <>{children}</> }));
 vi.mock('./aptek/AptekEntry', () => ({ AptekSearchResults: () => null }));
+vi.mock('@/lib/supermama/app', async () => {
+  const { parseSupermamaFlags } = await import('@/lib/supermama/flags');
+  return { useSupermamaFlags: () => parseSupermamaFlags(mocks.supermama) };
+});
 
 import ToolsHub from './ToolsHub';
 
@@ -49,6 +54,7 @@ const cfg = (tool_id: string, name: string, extra: Cfg = {}): Cfg => ({
 afterEach(() => {
   cleanup();
   mocks.premium = false;
+  mocks.supermama = { enabled: false };
   Object.assign(mocks.query, { data: undefined, isPending: false, isError: false, fetchStatus: 'idle' });
 });
 
@@ -136,5 +142,21 @@ describe('ToolsHub tools for another stage', () => {
     const arg = mocks.toast.mock.calls[0][0] as { variant?: string; description: string };
     expect(arg.variant).toBeUndefined();
     expect(arg.description).toBe('Bu alət hazırkı mərhələ üçün nəzərdə tutulmayıb');
+  });
+});
+
+describe('ToolsHub Supermama tile (feature flags)', () => {
+  it('stays hidden while the flags are off', () => {
+    mocks.supermama = { enabled: false, services: true, requests: true };
+    Object.assign(mocks.query, { data: [cfg('recipes', 'Reseptlər')] });
+    render(<ToolsHub />);
+    expect(screen.queryByText('Supermama')).toBeNull();
+  });
+
+  it('appears for the mommy stage once the switch and a section are on', () => {
+    mocks.supermama = { enabled: true, requests: true };
+    Object.assign(mocks.query, { data: [cfg('recipes', 'Reseptlər')] });
+    render(<ToolsHub />);
+    expect(screen.getByText('Supermama')).toBeTruthy();
   });
 });

@@ -48,6 +48,9 @@ const FREE_TOOL_IDS = new Set<string>([
 'play-together',
 // 2026-11-21: Uşaq məşqləri pulsuzdur; admin tool_configs.is_premium ilə Premium edə bilər.
 'kid-exercises',
+// 2026-12-12: Supermama partner page (studio services, booking, requests). Course videos are paid separately; the
+// page itself is never behind Premium. Visible only while its flags are on (Admin › Supermama).
+'supermama',
 ]
 // Qeyd: Körpə izləyicisi (baby-tracker) 2026-11-08 istifadəçi qərarı ilə TAM Premium qalır.
 );

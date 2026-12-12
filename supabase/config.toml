@@ -95,3 +95,15 @@ verify_jwt = false
 
 [functions.export-my-data]
 verify_jwt = false
+
+[functions.supermama-pay]
+verify_jwt = false
+
+[functions.supermama-video]
+verify_jwt = false
+
+[functions.supermama-widget]
+verify_jwt = false
+
+[functions.supermama-crm]
+verify_jwt = false

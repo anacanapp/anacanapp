@@ -64,6 +64,7 @@ import { AdInlineAnchor } from '@/components/ads/AdExperienceProvider';
 import { AptekHomeCard } from '@/components/aptek/AptekEntry';
 import { PartnerHomeCard } from '@/components/partner-shop/PartnerShop';
 import { RecapHomeCard } from '@/components/recap/RecapEntry';
+import SupermamaHomeCard from '@/components/supermama/SupermamaHomeCard';
 import { solidFoodGuideRelevant } from '@/lib/solid-food-guide-entry';
 import { feature37Text } from '@/lib/feature37-i18n';
 import { offersBreastfeeding } from '@/lib/breastfeeding';
@@ -2042,6 +2043,8 @@ const Dashboard = ({ onOpenChat, onNavigateToTool, onNavigate, onOpenAssistant }
               <AdFreePremiumOffer position="top" />
               {/* Anacan Recap 2026: only while anacan_recap_v1 says available (admins now, everyone from 10 Dec) */}
               <RecapHomeCard onOpen={onNavigate ? () => onNavigate('recap') : undefined} />
+              {/* Supermama partner card: only while the supermama flags enabled + home_card are on (Admin › Supermama) */}
+              {(lifeStage === 'bump' || lifeStage === 'mommy') && <SupermamaHomeCard onOpen={onNavigateToTool ? () => onNavigateToTool('supermama') : undefined} />}
               {/* QayğıCash lives on the Profile screen only (owner 2026-11-10: not on the dashboard). */}
 
               {lifeStage === 'mommy' && <MommyDashboard onNavigateToTool={onNavigateToTool} onNavigate={onNavigate} />}

@@ -1,4 +1,5 @@
 import { useState, useRef, useCallback, useEffect, memo } from 'react';
+import SupermamaLabel from '@/components/supermama/SupermamaLabel';
 import { createPortal } from 'react-dom';
 import { motion, AnimatePresence, useDragControls } from 'framer-motion';
 import { Heart, MessageCircle, Share2, MoreHorizontal, Send, Trash2, Flag, Pencil, EyeOff, Languages, Pin, PinOff, ImagePlus, X, Loader2, Ban, Bookmark, Sticker } from 'lucide-react';
@@ -412,6 +413,7 @@ const PostCard = memo(({ post, groupId, onUserClick, forceShowComments, highligh
               </motion.button>
               {!isAnonymous && authorVerified && <VerifiedTick />}
               {!isAnonymous && <UserBadge type={authorBadge} premium={post.author?.is_premium} />}
+              {!isAnonymous && <SupermamaLabel userId={post.user_id} />}
               {isAnonymous && <span className="a-post-anon">({tr("untranslated_anonim_89j5l6", "Anonim")})</span>}
             </div>
             <span className="a-post-time">

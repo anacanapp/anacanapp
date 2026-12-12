@@ -68,6 +68,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   s('epoint-evidence', 'Epoint sübutu', 'commerce', 'AdminEpointEvidence', FileText, 'epoint sübut compliance chargeback transaction əməliyyat'),
   s('coupons', 'Kuponlar', 'commerce', 'AdminCoupons', Ticket, 'coupon kupon endirim promo kod'),
   s('promo-qr', 'QR kampaniyalar', 'commerce', 'AdminPromoQr', QrCode, 'qr kod promo hədiyyə premium kampaniya gift code qeydiyyat'),
+  s('supermama', 'Supermama', 'commerce', 'AdminSupermama', HeartHandshake, 'supermama tərəfdaş studiya kurs video crm yoqa pilates partner flag funksiya'),
   s('corporate', 'Korporativ', 'commerce', 'AdminCorporate', Building2, 'korporativ şirkət biznes işəgötürən hr insan resursları kod müraciət lead b2b corporate'),
   s('products', 'Məhsullar', 'commerce', 'AdminProducts', Store, 'products məhsul aptek mağaza'),
   s('shop-partners', 'Partnyor mağazaları', 'commerce', 'AdminShopPartners', ShoppingBag, 'olivia partnyor tərəfdaş mağaza brend məhsul kampaniya shop partner'),
