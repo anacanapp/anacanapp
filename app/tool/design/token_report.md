@@ -19,9 +19,9 @@
 | `@keyframes shimmer background-position` | tailwind.config.ts | `-200% 0` | non-transform/opacity property kept as raw string |
 | `@keyframes shimmer background-position` | src/index.css:416 | `200% 0` | non-transform/opacity property kept as raw string |
 | `@keyframes shimmer background-position` | src/index.css:416 | `-200% 0` | non-transform/opacity property kept as raw string |
-| `@keyframes a3-draw stroke-dashoffset` | src/styles/anacan-design.css:2702 | `var(--c)` | non-transform/opacity property kept as raw string |
-| `@keyframes a-par-shimmer background-position` | src/styles/anacan-design.css:3586 | `200% 0` | non-transform/opacity property kept as raw string |
-| `@keyframes a-par-shimmer background-position` | src/styles/anacan-design.css:3586 | `-200% 0` | non-transform/opacity property kept as raw string |
+| `@keyframes a3-draw stroke-dashoffset` | src/styles/anacan-design.css:2708 | `var(--c)` | non-transform/opacity property kept as raw string |
+| `@keyframes a-par-shimmer background-position` | src/styles/anacan-design.css:3592 | `200% 0` | non-transform/opacity property kept as raw string |
+| `@keyframes a-par-shimmer background-position` | src/styles/anacan-design.css:3592 | `-200% 0` | non-transform/opacity property kept as raw string |
 
 ## Conversion notes (converted with a caveat)
 

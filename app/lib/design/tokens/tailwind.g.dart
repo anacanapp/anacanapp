@@ -457,50 +457,50 @@ abstract final class CssKeyframes {
     CssKeyframe(offset: 0.5, translateX: 16.0, translateY: -7.0),
     CssKeyframe(offset: 1.0, translateX: 0.0, translateY: 0.0),
   ];
-  /// `@keyframes a-fade-in` — src/styles/anacan-design.css:2484
+  /// `@keyframes a-fade-in` — src/styles/anacan-design.css:2490
   static const List<CssKeyframe> aFadeIn = <CssKeyframe>[
     CssKeyframe(offset: 0.0, opacity: 0.0, translateY: 10.0),
     CssKeyframe(offset: 1.0, opacity: 1.0, translateY: 0.0),
   ];
-  /// `@keyframes a-float` — src/styles/anacan-design.css:2528
+  /// `@keyframes a-float` — src/styles/anacan-design.css:2534
   static const List<CssKeyframe> aFloat = <CssKeyframe>[
     CssKeyframe(offset: 0.0, translateY: 0.0),
     CssKeyframe(offset: 0.5, translateY: -4.0),
     CssKeyframe(offset: 1.0, translateY: 0.0),
   ];
-  /// `@keyframes a3-drift` — src/styles/anacan-design.css:2668
+  /// `@keyframes a3-drift` — src/styles/anacan-design.css:2674
   static const List<CssKeyframe> a3Drift = <CssKeyframe>[
     CssKeyframe(offset: 0.0, implicit: true),
     CssKeyframe(offset: 1.0, translateX: 6.0, translateY: 4.0, translateIsPercent: true, rotateDeg: 8.0),
   ];
-  /// `@keyframes a3-bob` — src/styles/anacan-design.css:2678
+  /// `@keyframes a3-bob` — src/styles/anacan-design.css:2684
   static const List<CssKeyframe> a3Bob = <CssKeyframe>[
     CssKeyframe(offset: 0.0, implicit: true),
     CssKeyframe(offset: 0.5, translateY: -6.0, rotateDeg: -1.5),
     CssKeyframe(offset: 1.0, implicit: true),
   ];
-  /// `@keyframes a3-draw` — src/styles/anacan-design.css:2702
+  /// `@keyframes a3-draw` — src/styles/anacan-design.css:2708
   static const List<CssKeyframe> a3Draw = <CssKeyframe>[
     CssKeyframe(offset: 0.0, raw: <String, String>{'stroke-dashoffset': 'var(--c)'}),
     CssKeyframe(offset: 1.0, implicit: true),
   ];
-  /// `@keyframes a3-pop` — src/styles/anacan-design.css:2715
+  /// `@keyframes a3-pop` — src/styles/anacan-design.css:2721
   static const List<CssKeyframe> a3Pop = <CssKeyframe>[
     CssKeyframe(offset: 0.0, implicit: true),
     CssKeyframe(offset: 0.4, scale: 1.18),
     CssKeyframe(offset: 1.0, implicit: true),
   ];
-  /// `@keyframes a3-float-up` — src/styles/anacan-design.css:2719
+  /// `@keyframes a3-float-up` — src/styles/anacan-design.css:2725
   static const List<CssKeyframe> a3FloatUp = <CssKeyframe>[
     CssKeyframe(offset: 0.0, implicit: true),
     CssKeyframe(offset: 1.0, opacity: 0.0, translateY: -34.0),
   ];
-  /// `@keyframes a3-rise` — src/styles/anacan-design.css:2786
+  /// `@keyframes a3-rise` — src/styles/anacan-design.css:2792
   static const List<CssKeyframe> a3Rise = <CssKeyframe>[
     CssKeyframe(offset: 0.0, translateY: 16.0),
     CssKeyframe(offset: 1.0, implicit: true),
   ];
-  /// `@keyframes a-par-shimmer` — src/styles/anacan-design.css:3586
+  /// `@keyframes a-par-shimmer` — src/styles/anacan-design.css:3592
   static const List<CssKeyframe> aParShimmer = <CssKeyframe>[
     CssKeyframe(offset: 0.0, raw: <String, String>{'background-position': '200% 0'}),
     CssKeyframe(offset: 1.0, raw: <String, String>{'background-position': '-200% 0'}),

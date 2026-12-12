@@ -15,6 +15,7 @@ import '../core/i18n/app_languages.dart' show normalizeAppLanguage;
 import '../core/i18n/language_controller.dart' show i18nRuntimeProvider;
 import '../core/i18n/tr.dart' show I18nRuntime;
 import 'calendar_utils.dart';
+import '../domain/js_compat.dart' show DomainClock;
 import 'local_store.dart';
 import 'persisted_store.dart';
 
@@ -312,7 +313,7 @@ class UserState {
     final lmp = lastPeriodDate;
     if (lmp == null) return null;
     final lastPeriod = storedCalendarDate(lmp) ?? lmp;
-    final daysSincePeriod = differenceInCalendarDays(today ?? DateTime.now(), lastPeriod);
+    final daysSincePeriod = differenceInCalendarDays(today ?? DomainClock.now(), lastPeriod);
     final currentDay = daysSincePeriod.remainder(cycleLength) + 1;
     final phase = currentDay <= periodLength
         ? 'menstrual'

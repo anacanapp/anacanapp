@@ -3,6 +3,7 @@
 // calculateDueDate, getRealCalendarAge) and the JS Date ⇄ JSON conventions of zustand persist.
 
 import '../core/i18n/tr.dart';
+import '../domain/js_compat.dart' show DomainClock;
 
 const int pregnancyDurationDays = 280;
 
@@ -10,7 +11,7 @@ String _pad(int n) => n.toString().padLeft(2, '0');
 
 /// `localDateKey(d)`: YYYY-MM-DD in local time.
 String localDateKey([DateTime? d]) {
-  final v = (d ?? DateTime.now()).toLocal();
+  final v = (d ?? DomainClock.now()).toLocal();
   return '${v.year}-${_pad(v.month)}-${_pad(v.day)}';
 }
 
@@ -82,7 +83,7 @@ DateTime addMonths(DateTime d, int months) {
 /// Calendar days from the stored date [from] to today; null for an invalid date (JS: NaN).
 int? _calendarDaysSince(Object from, [DateTime? to]) {
   final date = storedCalendarDate(from);
-  return date == null ? null : differenceInCalendarDays(to ?? startOfDay(DateTime.now()), date);
+  return date == null ? null : differenceInCalendarDays(to ?? startOfDay(DomainClock.now()), date);
 }
 
 /// `getPregnancyWeek(lmp)` (0–40).
@@ -134,7 +135,7 @@ CalendarAge getRealCalendarAge(Object? birthDate, {DateTime? today}) {
   if (birthDate == null) return const CalendarAge();
   final birth = storedCalendarDate(birthDate);
   if (birth == null) return const CalendarAge();
-  final now = startOfDay(today ?? DateTime.now());
+  final now = startOfDay(today ?? DomainClock.now());
   final totalDays = differenceInCalendarDays(now, birth);
   final dayNumber = getBabyDayNumber(totalDays);
   var months = (now.year - birth.year) * 12 + now.month - birth.month;

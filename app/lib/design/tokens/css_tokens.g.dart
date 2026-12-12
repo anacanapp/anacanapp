@@ -775,68 +775,68 @@ class ATokens {
   /// `--a-radius-sm` — src/styles/anacan-design.css:80
   /// * light: `14px`
   final double radiusSm;
-  /// `--a-coral` — src/styles/anacan-design.css:2556
+  /// `--a-coral` — src/styles/anacan-design.css:2562
   /// * light: `#ff5a5f`
   final Color coral;
-  /// `--a-coral-strong` — src/styles/anacan-design.css:2557
+  /// `--a-coral-strong` — src/styles/anacan-design.css:2563
   /// * light: `#d93a40`
   final Color coralStrong;
-  /// `--a-coral-text` — src/styles/anacan-design.css:2558
+  /// `--a-coral-text` — src/styles/anacan-design.css:2564
   /// * light: `#c4262e`
   /// * dark: `#ff9a9e`
   final Color coralText;
-  /// `--a-coral-soft` — src/styles/anacan-design.css:2559
+  /// `--a-coral-soft` — src/styles/anacan-design.css:2565
   /// * light: `#ffe7e1`
   /// * dark: `#3a2427`
   final Color coralSoft;
-  /// `--a-on-coral` — src/styles/anacan-design.css:2560
+  /// `--a-on-coral` — src/styles/anacan-design.css:2566
   /// * light: `#ffffff`
   final Color onCoral;
-  /// `--a-peach-ink` — src/styles/anacan-design.css:2561
+  /// `--a-peach-ink` — src/styles/anacan-design.css:2567
   /// * light: `#9e2b2e`
   /// * dark: `#ffc2c4`
   final Color peachInk;
-  /// `--a-deep` — src/styles/anacan-design.css:2562
+  /// `--a-deep` — src/styles/anacan-design.css:2568
   /// * light: `#2a2120`
   /// * dark: `#2c2d35`
   final Color deep;
-  /// `--a-on-deep` — src/styles/anacan-design.css:2563
+  /// `--a-on-deep` — src/styles/anacan-design.css:2569
   /// * light: `#ffffff`
   final Color onDeep;
-  /// `--a-ok` — src/styles/anacan-design.css:2564
+  /// `--a-ok` — src/styles/anacan-design.css:2570
   /// * light: `#1c7a4d`
   /// * dark: `#8fe0b0`
   final Color ok;
-  /// `--a-warn` — src/styles/anacan-design.css:2565
+  /// `--a-warn` — src/styles/anacan-design.css:2571
   /// * light: `#946200`
   /// * dark: `#ffd57a`
   final Color warn;
-  /// `--a-bad` — src/styles/anacan-design.css:2566
+  /// `--a-bad` — src/styles/anacan-design.css:2572
   /// * light: `#c4262e`
   /// * dark: `#ff9a9e`
   final Color bad;
-  /// `--a-nav-solid` — src/styles/anacan-design.css:2567
+  /// `--a-nav-solid` — src/styles/anacan-design.css:2573
   /// * light: `#ffffff`
   /// * dark: `#1f2027`
   final Color navSolid;
-  /// `--a-lift-shadow` — src/styles/anacan-design.css:2568
+  /// `--a-lift-shadow` — src/styles/anacan-design.css:2574
   /// * light: `0 12px 32px -12px rgba(122, 60, 48, 0.28)`
   /// * dark: `0 12px 32px -12px rgba(0, 0, 0, 0.7)`
   final List<BoxShadow> liftShadow;
-  /// `--a-coral-shadow` — src/styles/anacan-design.css:2569
+  /// `--a-coral-shadow` — src/styles/anacan-design.css:2575
   /// * light: `0 8px 20px -8px rgba(217, 58, 64, 0.55)`
   /// * dark: `0 8px 20px -8px rgba(0, 0, 0, 0.6)`
   final List<BoxShadow> coralShadow;
-  /// `--a-radius-xl` — src/styles/anacan-design.css:2570
+  /// `--a-radius-xl` — src/styles/anacan-design.css:2576
   /// * light: `26px`
   final double radiusXl;
-  /// `--a-ease` — src/styles/anacan-design.css:2571
+  /// `--a-ease` — src/styles/anacan-design.css:2577
   /// * light: `cubic-bezier(0.22, 1, 0.36, 1)`
   final Cubic ease;
-  /// `--a-spring` — src/styles/anacan-design.css:2572
+  /// `--a-spring` — src/styles/anacan-design.css:2578
   /// * light: `cubic-bezier(0.32, 0.72, 0, 1)`
   final Cubic spring;
-  /// `--a-bounce` — src/styles/anacan-design.css:2573
+  /// `--a-bounce` — src/styles/anacan-design.css:2579
   /// * light: `cubic-bezier(0.34, 1.56, 0.64, 1)`
   final Cubic bounce;
 
@@ -1123,7 +1123,7 @@ class NavCapsuleTokens {
     required this.bubbleShadowInset,
   });
 
-  /// `--nav-glass` — src/styles/anacan-design.css:3300
+  /// `--nav-glass` — src/styles/anacan-design.css:3306
   /// * light: `rgba(255, 255, 255, 0.58)`
   /// * dark: `rgba(28, 26, 30, 0.55)`
   /// * lightNoBlur: `rgba(255, 255, 255, 0.96)`
@@ -1131,45 +1131,45 @@ class NavCapsuleTokens {
   /// * lightNoBackdrop: `rgba(255, 255, 255, 0.94)`
   /// * darkNoBackdrop: `rgba(28, 26, 30, 0.94)`
   final Color glass;
-  /// `--nav-glass-edge` — src/styles/anacan-design.css:3301
+  /// `--nav-glass-edge` — src/styles/anacan-design.css:3307
   /// * light: `rgba(255, 255, 255, 0.75)`
   /// * dark: `rgba(255, 255, 255, 0.12)`
   /// * darkNoBlur: `rgba(255, 255, 255, 0.12)`
   /// * darkNoBackdrop: `rgba(255, 255, 255, 0.12)`
   final Color glassEdge;
-  /// `--nav-glass-shadow` — src/styles/anacan-design.css:3302
+  /// `--nav-glass-shadow` — src/styles/anacan-design.css:3308
   /// * light: `0 18px 40px -16px rgba(122, 60, 48, 0.38), inset 0 1px 0 rgba(255, 255, 255, 0.9)`
   /// * dark: `0 18px 40px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08)`
   /// * darkNoBlur: `0 18px 40px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08)`
   /// * darkNoBackdrop: `0 18px 40px -16px rgba(0, 0, 0, 0.7), inset 0 1px 0 rgba(255, 255, 255, 0.08)`
   final List<BoxShadow> glassShadow;
-  /// `--nav-glass-shadow (inset layers)` — src/styles/anacan-design.css:3302
+  /// `--nav-glass-shadow (inset layers)` — src/styles/anacan-design.css:3308
   final List<BoxShadow> glassShadowInset;
-  /// `--nav-icon` — src/styles/anacan-design.css:3303
+  /// `--nav-icon` — src/styles/anacan-design.css:3309
   /// * light: `#5f5450`
   /// * dark: `#c9c3c6`
   /// * darkNoBlur: `#c9c3c6`
   /// * darkNoBackdrop: `#c9c3c6`
   final Color icon;
-  /// `--nav-icon-on` — src/styles/anacan-design.css:3304
+  /// `--nav-icon-on` — src/styles/anacan-design.css:3310
   /// * light: `var(--a-ink, #2e2a28)`
   /// * dark: `#ffffff`
   /// * darkNoBlur: `#ffffff`
   /// * darkNoBackdrop: `#ffffff`
   final Color iconOn;
-  /// `--nav-bubble` — src/styles/anacan-design.css:3305
+  /// `--nav-bubble` — src/styles/anacan-design.css:3311
   /// * light: `rgba(255, 255, 255, 0.85)`
   /// * dark: `rgba(255, 255, 255, 0.14)`
   /// * darkNoBlur: `rgba(255, 255, 255, 0.14)`
   /// * darkNoBackdrop: `rgba(255, 255, 255, 0.14)`
   final Color bubble;
-  /// `--nav-bubble-shadow` — src/styles/anacan-design.css:3306
+  /// `--nav-bubble-shadow` — src/styles/anacan-design.css:3312
   /// * light: `0 4px 14px -6px rgba(80, 40, 30, 0.35), inset 0 1px 0 #fff`
   /// * dark: `inset 0 1px 0 rgba(255, 255, 255, 0.12)`
   /// * darkNoBlur: `inset 0 1px 0 rgba(255, 255, 255, 0.12)`
   /// * darkNoBackdrop: `inset 0 1px 0 rgba(255, 255, 255, 0.12)`
   final List<BoxShadow> bubbleShadow;
-  /// `--nav-bubble-shadow (inset layers)` — src/styles/anacan-design.css:3306
+  /// `--nav-bubble-shadow (inset layers)` — src/styles/anacan-design.css:3312
   final List<BoxShadow> bubbleShadowInset;
 
   static const NavCapsuleTokens light = NavCapsuleTokens(
