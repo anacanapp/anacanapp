@@ -97,7 +97,7 @@ function BlockDrawer({ groupId, person, onClose, onDone, selfId }: { groupId: st
     const names = chosen.map(scope => SCOPE_LABEL[scope].toLowerCase()).join(', ');
     const ok = await confirm({
       title: `${personName(person)} bloklansın?`, danger: true, confirmLabel: 'Blokla',
-      description: `Blok: ${names}.${appScopes ? ` Müddət: ${duration === 'none' ? 'müddətsiz' : `${duration} gün`}.` : ''}${person.is_founder && chosen.includes('group') ? ' Qurucu qrupdan çıxarılanda qrup ən köhnə idarəçiyə və ya üzvə keçir; heç kim qalmasa qrup bağlanır.' : ''}`,
+      description: `Blok: ${names}.${appScopes ? ` Müddət: ${duration === 'none' ? 'müddətsiz' : `${duration} gün`}.` : ''}${person.is_founder && chosen.includes('group') ? ' Qurucu qrupdan bloklananda qrup bağlanır.' : ''}`,
     });
     if (!ok) return;
     setSaving(true);
@@ -315,7 +315,7 @@ export default function AdminCommunityGroups() {
         </div>
       </Section>
       {open && <MembersDrawer group={open} onClose={() => setOpen(null)} onChanged={refresh} />}
-      <p className="ak-hint px-1 flex items-center gap-1"><Crown size={12} aria-hidden />Qurucu qrupdan bloklananda və ya çıxarılanda qrup ən köhnə idarəçiyə, o da yoxdursa ən köhnə üzvə keçir; heç kim qalmasa qrup bağlanır.</p>
+      <p className="ak-hint px-1 flex items-center gap-1"><Crown size={12} aria-hidden />Qurucu qrupdan bloklananda qrup bağlanır. Qurucu yalnız çıxarılanda qrup ən köhnə idarəçiyə, o da yoxdursa ən köhnə üzvə keçir; heç kim qalmasa qrup bağlanır.</p>
     </Page>
   );
 }

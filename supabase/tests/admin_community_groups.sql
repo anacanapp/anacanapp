@@ -1,6 +1,6 @@
 -- Checks for 20261212200000_admin_community_groups.sql: admin-only access, group list with founder and live
 -- counts, member list with access state and community/app restrictions, group block/unblock/remove/demote
--- (founder hand-over and close), activation, audit rows and request replay.
+-- (founder block closes the group, founder remove hands over or closes), activation, audit rows and request replay.
 -- Runs in one transaction and rolls back:
 --   psql -v ON_ERROR_STOP=1 -f supabase/tests/admin_community_groups.sql   (ends with ADMIN_COMMUNITY_GROUPS_OK; any broken rule raises)
 BEGIN;
@@ -13,9 +13,12 @@ INSERT INTO auth.users (id, email) VALUES
   ('a7000000-0000-4000-8000-0000000000b3', 'qa-acg-member3@example.test'),
   ('a7000000-0000-4000-8000-0000000000c1', 'qa-acg-requester@example.test'),
   ('a7000000-0000-4000-8000-0000000000d1', 'qa-acg-outsider@example.test');
+-- As postgres: the production profile guard lets only service roles write protected fields.
+SET LOCAL ROLE postgres;
 INSERT INTO public.profiles (user_id, name, email)
   SELECT id, 'QA ' || split_part(email, '@', 1), email FROM auth.users WHERE email LIKE 'qa-acg-%@example.test'
   ON CONFLICT (user_id) DO UPDATE SET name = EXCLUDED.name, email = EXCLUDED.email;
+RESET ROLE;
 INSERT INTO public.user_roles (user_id, role) VALUES ('a7000000-0000-4000-8000-00000000000a', 'admin');
 
 CREATE OR REPLACE FUNCTION pg_temp.act(u text) RETURNS void LANGUAGE plpgsql AS $$
@@ -147,25 +150,25 @@ SELECT pg_temp.expect_fail($$SELECT public.admin_community_group_member_action_v
 SELECT pg_temp.ok((public.admin_community_group_member_action_v1('a7000000-0000-4000-8000-0000000000e1', 'a7000000-0000-4000-8000-0000000000b3', 'remove', 'other',
   gen_random_uuid())->>'state') = 'removed', 'removed');
 
--- 8. Block the founder: the earliest remaining member (B1) becomes founder and group admin, like the owner's own leave.
-SELECT pg_temp.ok((public.admin_community_group_member_action_v1('a7000000-0000-4000-8000-0000000000e1', 'a7000000-0000-4000-8000-0000000000f1', 'block', 'harassment',
-  gen_random_uuid())->>'new_founder') = 'a7000000-0000-4000-8000-0000000000b1', 'founder handed over');
--- 9. Block the only member and founder of G3: the group closes.
-SELECT pg_temp.ok((public.admin_community_group_member_action_v1('a7000000-0000-4000-8000-0000000000e3', 'a7000000-0000-4000-8000-0000000000f2', 'block', 'spam',
+-- 8. Block the founder while members remain: the group closes, nobody takes it over.
+SELECT pg_temp.ok((SELECT (r->>'group_closed')::boolean AND r->>'new_founder' IS NULL FROM (SELECT public.admin_community_group_member_action_v1(
+  'a7000000-0000-4000-8000-0000000000e1', 'a7000000-0000-4000-8000-0000000000f1', 'block', 'harassment', gen_random_uuid()) AS r) x), 'founder block closes group');
+-- 9. Remove (not block) the only member and founder of G3: nobody to hand over to, the group closes.
+SELECT pg_temp.ok((public.admin_community_group_member_action_v1('a7000000-0000-4000-8000-0000000000e3', 'a7000000-0000-4000-8000-0000000000f2', 'remove', 'spam',
   gen_random_uuid())->>'group_closed')::boolean, 'group closed');
 -- 10. Activate the legacy group.
 SELECT pg_temp.ok((public.admin_community_group_set_active_v1('a7000000-0000-4000-8000-0000000000e2', true, 'other', 'a7000000-0000-4000-8000-000000000301')->>'changed')::boolean, 'activated');
 RESET ROLE;
-SELECT pg_temp.ok((SELECT created_by = 'a7000000-0000-4000-8000-0000000000b1' AND is_active FROM public.community_groups WHERE id = 'a7000000-0000-4000-8000-0000000000e1'), 'new founder');
-SELECT pg_temp.ok((SELECT role = 'admin' FROM public.group_memberships WHERE group_id = 'a7000000-0000-4000-8000-0000000000e1' AND user_id = 'a7000000-0000-4000-8000-0000000000b1'), 'new founder is admin');
-SELECT pg_temp.ok((SELECT count(*) = 1 FROM public.group_memberships WHERE group_id = 'a7000000-0000-4000-8000-0000000000e1'), 'only the new founder remains');
-SELECT pg_temp.ok((SELECT state = 'blocked' AND owner_id = 'a7000000-0000-4000-8000-0000000000b1' FROM public.group_chat_access
+SELECT pg_temp.ok((SELECT created_by = 'a7000000-0000-4000-8000-0000000000f1' AND NOT is_active FROM public.community_groups WHERE id = 'a7000000-0000-4000-8000-0000000000e1'), 'G1 closed, founder kept');
+SELECT pg_temp.ok((SELECT count(*) = 0 FROM public.community_groups WHERE created_by = 'a7000000-0000-4000-8000-0000000000b1'), 'no member promoted to founder');
+SELECT pg_temp.ok((SELECT count(*) = 1 FROM public.group_memberships WHERE group_id = 'a7000000-0000-4000-8000-0000000000e1'), 'only B1 remains');
+SELECT pg_temp.ok((SELECT state = 'blocked' AND owner_id = 'a7000000-0000-4000-8000-0000000000f1' FROM public.group_chat_access
   WHERE group_id = 'a7000000-0000-4000-8000-0000000000e1' AND user_id = 'a7000000-0000-4000-8000-0000000000f1'), 'old founder blocked');
 SELECT pg_temp.ok((SELECT state = 'removed' FROM public.group_chat_access
   WHERE group_id = 'a7000000-0000-4000-8000-0000000000e1' AND user_id = 'a7000000-0000-4000-8000-0000000000b3'), 'B3 removed');
 SELECT pg_temp.ok((SELECT NOT is_active AND created_by IS NULL FROM public.community_groups WHERE id = 'a7000000-0000-4000-8000-0000000000e3'), 'G3 inactive');
-SELECT pg_temp.ok((SELECT state = 'blocked' FROM public.group_chat_access
-  WHERE group_id = 'a7000000-0000-4000-8000-0000000000e3' AND user_id = 'a7000000-0000-4000-8000-0000000000f2'), 'G3 founder blocked');
+SELECT pg_temp.ok((SELECT state = 'removed' FROM public.group_chat_access
+  WHERE group_id = 'a7000000-0000-4000-8000-0000000000e3' AND user_id = 'a7000000-0000-4000-8000-0000000000f2'), 'G3 founder removed');
 SELECT pg_temp.ok((SELECT is_active FROM public.community_groups WHERE id = 'a7000000-0000-4000-8000-0000000000e2'), 'G2 active');
 SELECT pg_temp.ok((SELECT action = 'group_activate' AND user_id IS NULL AND subject_kind = 'group' FROM public.moderator_actions
   WHERE id = 'a7000000-0000-4000-8000-000000000301'), 'activation audited');

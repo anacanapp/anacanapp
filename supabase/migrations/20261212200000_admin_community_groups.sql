@@ -161,8 +161,10 @@ END $function$;
 --   unblock 'blocked' -> 'removed' (may join or be invited again)
 --   remove  remove the membership, state 'removed' (stays 'blocked' if already blocked)
 --   demote  group admin -> member
--- Blocking or removing the founder of a chat group hands the group over like the owner's own 'leave':
--- the earliest group admin, else the earliest member, becomes founder; with nobody left the group closes.
+-- Blocking the founder of a chat group closes the group (is_active=false; the owner chose this so a blocked
+-- founder's group does not live on under someone else). Removing the founder hands the group over like the
+-- owner's own 'leave': the earliest group admin, else the earliest member, becomes founder; with nobody left
+-- the group closes.
 -- Legacy (non-chat) groups have no chat ownership, so their created_by is left as it is.
 CREATE OR REPLACE FUNCTION public.admin_community_group_member_action_v1(p_group uuid, p_user uuid, p_action text, p_reason text DEFAULT 'other',
   p_request uuid DEFAULT NULL)
@@ -194,7 +196,9 @@ BEGIN
   before_value:=jsonb_build_object('is_member',was_member,'role',mrow.role,'access_state',access_state,'is_founder',was_founder,'group_active',g.is_active);
 
   IF p_action IN ('block','remove') THEN
-    IF was_founder AND g.chat_visibility IS NOT NULL THEN
+    IF was_founder AND g.chat_visibility IS NOT NULL AND p_action='block' THEN
+      UPDATE public.community_groups SET is_active=false,updated_at=now() WHERE id=p_group;
+    ELSIF was_founder AND g.chat_visibility IS NOT NULL THEN
       SELECT m.user_id INTO next_owner FROM public.group_memberships m
         WHERE m.group_id=p_group AND m.user_id<>p_user
           AND NOT EXISTS(SELECT 1 FROM public.group_chat_access a WHERE a.group_id=p_group AND a.user_id=m.user_id AND a.state='blocked')
@@ -212,7 +216,7 @@ BEGIN
     INSERT INTO public.group_chat_access(group_id,user_id,state,actor_id,owner_id) VALUES(p_group,p_user,desired,actor,owner_now)
       ON CONFLICT(group_id,user_id) DO UPDATE SET state=EXCLUDED.state,actor_id=EXCLUDED.actor_id,owner_id=EXCLUDED.owner_id,updated_at=now();
     response_value:=jsonb_build_object('state',desired,'was_member',was_member,'new_founder',next_owner,
-      'group_closed',was_founder AND g.chat_visibility IS NOT NULL AND next_owner IS NULL);
+      'group_closed',was_founder AND g.chat_visibility IS NOT NULL AND (p_action='block' OR next_owner IS NULL));
   ELSIF p_action='unblock' THEN
     UPDATE public.group_chat_access SET state='removed',actor_id=actor,updated_at=now() WHERE group_id=p_group AND user_id=p_user AND state='blocked';
     GET DIAGNOSTICS changed=ROW_COUNT;
