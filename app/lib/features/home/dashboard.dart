@@ -70,6 +70,9 @@ List<Widget> _dashboardSlivers(BuildContext context, WidgetRef ref, DateTime Fun
       if (slots.adFreeOffer != null) box(slots.adFreeOffer!(context, 'top')),
       // Anacan Recap 2026: only while anacan_recap_v1 says available.
       box(RecapHomeCard(onOpen: () => nav.navigate('recap'))),
+      // Supermama partner card: only while the supermama flags enabled + home_card are on (Admin › Supermama).
+      if ((lifeStage == 'bump' || lifeStage == 'mommy') && slots.supermamaHomeCard != null)
+        box(slots.supermamaHomeCard!(context, () => nav.openTool('supermama'))),
       ...buildHomeStageSlivers(context, lifeStage!),
       // v4 flow has its own "Kəşf et" (daily insights) in the body, so the story row is only for bump / mommy.
       if (lifeStage == 'bump' || lifeStage == 'mommy') box(Padding(padding: const EdgeInsets.only(top: 26), child: DashboardStories(stage: lifeStage, v4: true))),

@@ -29,8 +29,8 @@ void main() {
     });
   });
 
-  test('tool ids: 48 canonical ids, every alias resolves, unknown ids stay null', () {
-    expect(ToolId.values, hasLength(48));
+  test('tool ids: 49 canonical ids, every alias resolves, unknown ids stay null', () {
+    expect(ToolId.values, hasLength(49));
     final aliases = {for (final t in ToolId.values) for (final a in t.aliases) a: t};
     expect(aliases, hasLength(11));
     for (final e in aliases.entries) {

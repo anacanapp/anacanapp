@@ -30,7 +30,7 @@ export const GENERATED_COPY_SECTIONS = [
   'settings.lockoffer', 'settings.promo',
   'moderator', 'recovery', 'babychat',
   'chat.feature37', 'chat.followup', 'chat.sticker', 'chat.distance',
-  'books', 'ttc', 'flow.feature37',
+  'books', 'ttc', 'flow.feature37', 'supermama',
 ];
 
 for (const a of GENERATED_COPY_SECTIONS) {

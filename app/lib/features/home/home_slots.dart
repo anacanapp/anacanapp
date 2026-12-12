@@ -38,6 +38,7 @@ class HomeSlots {
     this.childSelectorCompact,
     this.dailySummaryAutoSync,
     this.showBirthOnboarding,
+    this.supermamaHomeCard,
   });
 
   final HomeBannerSlotBuilder? bannerSlot;
@@ -62,6 +63,9 @@ class HomeSlots {
   /// `<DailySummaryAutoSync />` (headless; partner feature's useDailySummary).
   final WidgetBuilder? dailySummaryAutoSync;
   final HomeBirthOnboarding? showBirthOnboarding;
+
+  /// `<SupermamaHomeCard onOpen={() => onNavigateToTool('supermama')} />` (bump and mommy; the card checks its flags).
+  final Widget Function(BuildContext context, VoidCallback onOpen)? supermamaHomeCard;
 }
 
 final homeSlotsProvider = Provider<HomeSlots>((ref) => const HomeSlots());

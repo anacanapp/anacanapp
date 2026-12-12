@@ -16,6 +16,8 @@ const Set<String> _freeToolIds = {
   'weaning',
   'play-together',
   'kid-exercises',
+  // 2026-12-12: Supermama partner page; course videos are paid separately, the page is never behind Premium.
+  'supermama',
 };
 
 bool isToolFree(String toolId) => _freeToolIds.contains(toolId);

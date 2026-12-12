@@ -166,6 +166,8 @@ flutter:
     - assets/exercises/3-4/
     - assets/exercises/4-5/
     - assets/affiliate/
+    # Supermama partner photos and logo (from the partner, compressed; no bottle or formula imagery).
+    - assets/supermama/
 
   # Bundled fonts (app/tool/design/fetch_fonts.sh). Weights = the ones the web app loads
   # (src/index.css Google Fonts @import, src/lib/rtl.ts @fontsource imports).

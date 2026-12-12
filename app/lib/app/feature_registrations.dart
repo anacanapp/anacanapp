@@ -32,6 +32,7 @@ import '../features/recap/register.dart';
 import '../features/security/register.dart';
 import '../features/settings/register.dart';
 import '../features/startup/startup.dart';
+import '../features/supermama/register.dart';
 import '../features/support/register.dart';
 import '../features/tools/baby_tools.dart';
 import '../features/tools/health_tools.dart';
@@ -74,6 +75,7 @@ void registerAllFeatures(FeatureRegistry r) {
   registerSecurityFeature(r);
   registerSettingsFeature(r);
   registerStartupFeature(r);
+  registerSupermamaFeature(r);
   registerSupportFeature(r);
   registerToolsFeature(r);
   registerBabyTools(r);

@@ -298,6 +298,7 @@ enum ToolId {
   solidFoodGuide('solid-food-guide'),
   weaning('weaning'),
   parenting('parenting'),
+  supermama('supermama'),
   miniGames('mini-games');
 
   const ToolId(this.id, {this.aliases = const []});

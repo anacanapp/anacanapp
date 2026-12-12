@@ -15,6 +15,7 @@ import '../../../native/purchases/purchases.dart' show subscriptionProvider;
 import '../../../state/user_store.dart';
 import '../../baby/hooks/use_children.dart' show childrenProvider;
 import '../../premium/premium_modal.dart' show showPremiumModal;
+import '../../supermama/register.dart' show supermamaFlagsProvider, supermamaTileVisible;
 import '../data/dynamic_tools.dart' show toolConfigsQuery;
 import '../data/tool_config.dart';
 import 'hub_model.dart';
@@ -40,6 +41,7 @@ final toolsHubContextProvider = Provider.autoDispose<HubContext>((ref) {
     childBirthDates: [for (final c in children.children) date(c.birthDate)],
     weaningSetting: ref.watch(appSettingProvider('weaning_tool')),
     parentingSetting: ref.watch(appSettingProvider('parenting_tool')),
+    supermamaVisible: supermamaTileVisible(ref.watch(supermamaFlagsProvider), ref.watch(disabledToolsProvider)),
   );
 }, name: 'toolsHubContextProvider');
 

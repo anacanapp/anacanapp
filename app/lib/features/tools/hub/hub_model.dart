@@ -19,6 +19,7 @@ import '../../entry/language/initial_language_screen.dart' show localizedCountry
 import '../data/tool_config.dart';
 import 'fold_text.dart';
 import 'hub_copy.dart';
+import '../../supermama/supermama_providers.dart' show supermamaTileText;
 
 /// Everything the hub reads from stores / auth / subscription / settings (one seam for tests).
 @immutable
@@ -37,6 +38,7 @@ class HubContext {
     this.childBirthDates = const [],
     this.weaningSetting,
     this.parentingSetting,
+    this.supermamaVisible = false,
     this.now,
   });
 
@@ -75,6 +77,9 @@ class HubContext {
   final Object? weaningSetting;
   final Object? parentingSetting;
 
+  /// `showSupermama`: `!disabledTools.includes('supermama') && hubVisible(useSupermamaFlags())`.
+  final bool supermamaVisible;
+
   /// Clock for the age predicates (null = now).
   final DateTime? now;
 
@@ -94,11 +99,12 @@ class HubContext {
       listEquals(other.childBirthDates, childBirthDates) &&
       other.weaningSetting == weaningSetting &&
       other.parentingSetting == parentingSetting &&
+      other.supermamaVisible == supermamaVisible &&
       other.now == now;
 
   @override
   int get hashCode => Object.hash(lifeStage, language, countryCode, profileCountryCode, hasPartner, isAdmin, isPremium, currentWeek,
-      Object.hashAll(disabledTools), childBirthDate, Object.hashAll(childBirthDates), weaningSetting, parentingSetting, now);
+      Object.hashAll(disabledTools), childBirthDate, Object.hashAll(childBirthDates), weaningSetting, parentingSetting, supermamaVisible, now);
 }
 
 /// One tile (`Tool` interface of ToolsHub.tsx).
@@ -310,6 +316,23 @@ List<HubTool> buildHubTools(List<ToolConfig> configs, HubContext c) {
       () {
         final t = kidExTileText(c.language);
         return virtual('kid-exercises', t.name, t.description, AIcons.personStanding);
+      }(),
+    // Supermama partner page: app-defined, shown only while its feature flags are on (server-checked again inside).
+    if (c.supermamaVisible && !fromDb.any((t) => t.id == 'supermama'))
+      () {
+        final t = supermamaTileText(c.language);
+        final tile = virtual('supermama', t.name, t.description, AIcons.heartHandshake);
+        return HubTool(
+          id: tile.id,
+          name: tile.name,
+          description: tile.description,
+          icon: tile.icon,
+          color: tile.color,
+          bgColor: tile.bgColor,
+          stages: const ['bump', 'mommy'],
+          isPremium: tile.isPremium,
+          limited: tile.limited,
+        );
       }(),
   ];
   return [...fromDb, ...extra];

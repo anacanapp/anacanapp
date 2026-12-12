@@ -38,6 +38,7 @@ class FakePurchasesSdk implements PurchasesSdk {
       (_, _) => customerInfoWith(entitlement: const {});
   FutureOr<Map<String, Object?>?> Function() onRestore = () => customerInfoWith();
   FutureOr<List<Map<String, Object?>>> Function(List<String> ids) onGetProducts = (_) => const [];
+  FutureOr<Map<String, Object?>?> Function(String id) onPurchaseNonSubscription = (_) => customerInfoWith();
   FutureOr<String> Function() onPresentPaywall = () => PaywallResultCode.notPresented;
   FutureOr<void> Function()? onPresentCustomerCenter;
 
@@ -105,6 +106,12 @@ class FakePurchasesSdk implements PurchasesSdk {
   Future<Map<String, Object?>?> purchaseSubscriptionOption(Map<String, Object?> option, {GoogleProductChange? change}) async {
     calls.add(FakeSdkCall('purchaseSubscriptionOption', [option, change]));
     return onPurchaseOption(option, change);
+  }
+
+  @override
+  Future<Map<String, Object?>?> purchaseNonSubscriptionProduct(String productIdentifier) async {
+    calls.add(FakeSdkCall('purchaseNonSubscriptionProduct', [productIdentifier]));
+    return onPurchaseNonSubscription(productIdentifier);
   }
 
   @override

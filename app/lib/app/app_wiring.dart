@@ -33,6 +33,7 @@ import '../features/baby_chat/register.dart' show babyChatCardSlot;
 import '../features/album_order/register.dart' show albumOrderWiringOverrides, pregnancyAlbumOrderSlot;
 import '../features/blog/register.dart' show blogHospitalBagArticles, blogWiringOverrides;
 import '../features/books/register.dart' show booksCarouselSlot, booksHomeCardSlot;
+import '../features/supermama/register.dart' show supermamaHomeCardSlot;
 import '../features/chat/data/unread.dart' show chatHomeTotalUnreadProvider;
 import '../core/auth/auth_controller.dart' show authControllerProvider;
 import '../core/i18n/tr.dart' show tr;
@@ -226,6 +227,7 @@ List<Override> featureWiringOverrides() => [
         partnerHomeCard: commercePartnerHomeCard,
         partnerCareCard: partnerCareCardSlot,
         dailySummaryAutoSync: dailySummaryAutoSyncSlot,
+        supermamaHomeCard: supermamaHomeCardSlot,
         showBirthOnboarding: (context) async {
           var done = false;
           await showBirthOnboardingModal(context, onComplete: () => done = true);
