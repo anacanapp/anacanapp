@@ -24,6 +24,8 @@ plugins {
     // Firebase config from app/google-services.json (Capacitor: classpath com.google.gms:google-services:4.4.4;
     // 4.5.0 is the first release paired with AGP 9 in Capacitor's own upgrade guide).
     id("com.google.gms.google-services") version "4.5.0" apply false
+    // Crashlytics: build id + R8 mapping upload for release builds (Capacitor used 3.0.6 on AGP 8).
+    id("com.google.firebase.crashlytics") version "3.0.8" apply false
 }
 
 include(":app")

@@ -6,6 +6,8 @@
 //    platform, extra_data}.
 //   Same message within 30 s → dropped; noisy transient messages (IGNORED_PATTERNS) → dropped; a failing insert
 //   is swallowed (the reporter never crashes the app).
+// Every report accepted by [CrashReporting] is also mirrored to [CrashReporting.crashlytics] (Firebase Crashlytics,
+// consent-gated, services/crashlytics/), like React's `recordJsException` call in `sendCrashReport`.
 // Sources: uncaught errors (zone / PlatformDispatcher → `type: uncaught_error`), framework build/layout errors
 // (FlutterError.onError → `type: react_error_boundary`, the ErrorBoundary equivalent), `reportAuthError`,
 // `reportPushFailure`.
@@ -110,6 +112,11 @@ class SupabaseCrashReportSink implements CrashReportSink {
   }
 }
 
+/// A second destination for the same reports (Firebase Crashlytics). Implementations never throw.
+abstract interface class CrashMirror {
+  void record(CrashReport report, {StackTrace? stack});
+}
+
 /// The crash reporter interface used by the app.
 abstract interface class CrashReporter {
   void send(CrashReport report);
@@ -197,27 +204,39 @@ final crashReporterProvider = Provider<CrashReporter?>(
 abstract final class CrashReporting {
   static CrashReporter? reporter;
 
+  /// Firebase Crashlytics (set by the Crashlytics host once startup opened the app; null without the SDK).
+  static CrashMirror? crashlytics;
+
+  static void _send(CrashReport report, [StackTrace? stack]) {
+    reporter?.send(report);
+    try {
+      crashlytics?.record(report, stack: stack);
+    } catch (_) {}
+  }
+
   /// `reportComponentCrash(error, componentStack)` (ErrorBoundary).
   static void reportComponentCrash(
     Object error, {
     StackTrace? stack,
     String? componentStack,
-  }) => reporter?.send(
+  }) => _send(
     CrashReport(
       errorMessage: _message(error),
       errorStack: stack?.toString(),
       componentStack: componentStack,
       extraData: const {'type': 'react_error_boundary'},
     ),
+    stack,
   );
 
   /// Global `error` handler.
-  static void reportUncaught(Object error, StackTrace? stack) => reporter?.send(
+  static void reportUncaught(Object error, StackTrace? stack) => _send(
     CrashReport(
       errorMessage: _message(error).isEmpty ? 'Unknown error' : _message(error),
       errorStack: stack?.toString(),
       extraData: const {'type': 'uncaught_error'},
     ),
+    stack,
   );
 
   /// `reportPushFailure(kind, reason, extra)`.
@@ -227,7 +246,7 @@ abstract final class CrashReporting {
     Map<String, Object?>? extra,
   ]) {
     final msg = '[push:$kind] $reason';
-    reporter?.send(
+    _send(
       CrashReport(
         errorMessage: msg.length > 500 ? msg.substring(0, 500) : msg,
         extraData: {'type': 'push_delivery', 'kind': kind, ...?extra},
@@ -248,7 +267,7 @@ abstract final class CrashReporting {
         ? 'Unknown auth error'
         : _message(error);
     if (isAuthCancellation(message)) return;
-    reporter?.send(
+    _send(
       CrashReport(
         errorMessage: '[auth:$provider] $message',
         errorStack: stack?.toString(),
@@ -260,6 +279,7 @@ abstract final class CrashReporting {
           'error_status': status,
         },
       ),
+      stack,
     );
   }
 

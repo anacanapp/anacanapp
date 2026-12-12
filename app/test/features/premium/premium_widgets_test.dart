@@ -6,7 +6,9 @@ import 'package:anacan/features/premium/paywall_core.dart';
 import 'package:anacan/features/premium/premium_gates.dart';
 import 'package:anacan/features/premium/premium_modal.dart';
 import 'package:anacan/native/purchases/purchases.dart';
+import 'package:anacan/services/remote_config/remote_config.dart';
 import 'package:anacan/state/state.dart';
+import 'package:flutter_riverpod/misc.dart' show Override;
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -30,13 +32,15 @@ Semantics? toggled(WidgetTester tester, String plan) => tester.widget<Semantics>
 
 void main() {
   group('PaywallCore', () {
-    Future<(OnboardingTestEnv, List<String>)> mount(WidgetTester tester, {double intro = 19.99, int eligibility = 2, bool serverPro = true, void Function(OnboardingTestEnv)? setup}) async {
-      final env = OnboardingTestEnv(language: 'en', native: true)
+    Future<(OnboardingTestEnv, List<String>)> mount(WidgetTester tester,
+        {double intro = 19.99, int eligibility = 2, bool serverPro = true, void Function(OnboardingTestEnv)? setup, List<Override> extra = const [], Future<void> Function(OnboardingTestEnv)? before}) async {
+      final env = OnboardingTestEnv(language: 'en', native: true, extra: extra)
         ..intro = intro
         ..eligibility = eligibility
         ..serverPro = serverPro;
       setup?.call(env);
       addTearDown(env.dispose);
+      await before?.call(env);
       final done = <String>[];
       await tester.pumpWidget(env.wrap(SingleChildScrollView(child: PaywallCore(onPurchased: done.add))));
       await pumpFor(tester);
@@ -66,6 +70,28 @@ void main() {
       expect(done, ['monthly']);
       final bought = env.sdk.callsOf('purchasePackage').single.args.single as Map;
       expect((bought['product'] as Map)['identifier'], 'com.atlasoon.anacan.premium.monthly');
+    });
+
+    testWidgets('Remote Config paywall_default_plan pre-selects monthly and logs both paywall exposures once', (tester) async {
+      final (env, done) = await mount(tester,
+          extra: [remoteConfigPortProvider.overrideWithValue(_FixedRemoteConfig({'paywall_default_plan': 'monthly', 'paywall_variant': 'price_b'}))],
+          // Start-up activates the flags before the first screen.
+          before: (env) => env.container.read(remoteFlagsServiceProvider).init());
+      expect(toggled(tester, 'monthly')!.properties.toggled, isTrue);
+      expect(toggled(tester, 'yearly')!.properties.toggled, isFalse);
+      // The exposure goes through the app's analytics sink (consent-gated at the app root).
+      final exposures = [for (final (name, params) in env.analytics.events) if (name == 'experiment_exposure') params.single];
+      expect(exposures, [
+        {'flag': 'paywall_default_plan', 'variant': 'monthly', 'surface': 'paywall'},
+        {'flag': 'paywall_variant', 'variant': 'price_b', 'surface': 'paywall'},
+      ]);
+      await tapText(tester, 'Get Premium');
+      await pumpFor(tester);
+      expect(done, ['monthly']);
+      final started = [for (final (name, params) in env.analytics.events) if (name == 'purchase_started') params.single];
+      expect(started, [
+        {'source': 'general', 'plan': 'monthly'},
+      ]);
     });
 
     testWidgets('offers a visible retry when offerings could not be loaded', (tester) async {
@@ -242,4 +268,17 @@ void main() {
       expect(find.text('secret quiz'), findsOneWidget);
     });
   });
+}
+
+class _FixedRemoteConfig implements RemoteConfigPort {
+  _FixedRemoteConfig(this.values);
+  final Map<String, String> values;
+  @override
+  Future<void> configure({required Duration fetchTimeout, required Duration minimumFetchInterval, required Map<String, String> defaults}) async {}
+  @override
+  Future<void> activate() async {}
+  @override
+  String getString(String key) => values[key] ?? '';
+  @override
+  Future<void> fetch() async {}
 }

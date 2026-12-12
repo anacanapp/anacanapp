@@ -87,6 +87,8 @@ dependencies:
   google_mobile_ads: ^9.2.0
   firebase_analytics: ^13.1.0
   app_tracking_transparency: ^2.0.7
+  firebase_crashlytics: ^6.1.0
+  firebase_remote_config: ^7.1.0
 
 dev_dependencies:
   flutter_test:

@@ -8,6 +8,7 @@ import 'package:anacan/features/onboarding/onboarding_journey.dart';
 import 'package:anacan/features/onboarding/onboarding_model.dart';
 import 'package:anacan/features/onboarding/onboarding_persistence.dart';
 import 'package:anacan/native/purchases/purchases.dart' show PurchasesSdkException;
+import 'package:anacan/services/remote_config/remote_config.dart';
 import 'package:flutter_test/flutter_test.dart';
 import 'package:material_ui/material_ui.dart';
 
@@ -159,6 +160,29 @@ void main() {
       expect(env.sdk.count('purchasePackage'), 0);
     });
   }
+
+  testWidgets('Remote Config short variant skips the features step and logs one exposure', (tester) async {
+    final logged = <(String, Map<String, Object?>)>[];
+    final service = RemoteFlagsService(port: _FixedRemoteConfig({'onboarding_variant': 'short'}), logExposure: (e, p) => logged.add((e, p)));
+    await service.init();
+    final env = OnboardingTestEnv(native: true, extra: [remoteFlagsServiceProvider.overrideWithValue(service)]);
+    env.permission.requestResult = 'denied';
+    addTearDown(env.dispose);
+    await tester.pumpWidget(env.wrap(const OnboardingJourney()));
+    await flush(tester);
+    await travel(tester, 'az', 'bump', 'notifications');
+    await tapText(tester, onboardingText('az', 'not_now'));
+    await flush(tester);
+    expect(step(tester), 'results');
+    await tapText(tester, onboardingText('az', 'view_plan'));
+    await flush(tester);
+    expect(step(tester), 'paywall');
+    expect(logged.map((e) => e.$1), ['experiment_exposure']);
+    expect(logged.single.$2, {'flag': 'onboarding_variant', 'variant': 'short', 'surface': 'onboarding'});
+    final viewed = [for (final (name, params) in env.analytics.events) if (name == 'onboarding_step_viewed') (params.single as Map)['step']];
+    expect(viewed, isNot(contains('features')));
+    expect(viewed.last, 'paywall');
+  });
 
   Future<OnboardingTestEnv> atPaywall(WidgetTester tester, {String stage = 'bump', bool pending = false}) async {
     final env = OnboardingTestEnv(native: true);
@@ -350,3 +374,16 @@ Future<void> tapSem(WidgetTester tester, String label) async {
 Finder bySemLabel(String label) => find.byWidgetPredicate((w) => w is Semantics && w.properties.label == label);
 
 Future<void> saveOnboardingSetupForTest(OnboardingTestEnv env, OnboardingDraft draft) => saveOnboardingSetup(draft, 'az', env.db);
+
+class _FixedRemoteConfig implements RemoteConfigPort {
+  _FixedRemoteConfig(this.values);
+  final Map<String, String> values;
+  @override
+  Future<void> configure({required Duration fetchTimeout, required Duration minimumFetchInterval, required Map<String, String> defaults}) async {}
+  @override
+  Future<void> activate() async {}
+  @override
+  String getString(String key) => values[key] ?? '';
+  @override
+  Future<void> fetch() async {}
+}

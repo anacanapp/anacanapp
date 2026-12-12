@@ -1,4 +1,4 @@
-// Ported from: src/components/paywall/PaywallCore.tsx
+// Ported from: src/components/paywall/PaywallCore.tsx (incl. the Remote Config default plan and exposures)
 //
 // Anacan's own paywall (the RevenueCat native paywall UI is not used): offerings from the SDK, stage-specific
 // value list, store prices exactly as the store reports them, purchase bound to the selected package, restore,
@@ -16,6 +16,7 @@ import '../../core/i18n/i18n.dart';
 import '../../design/design.dart';
 import '../../domain/js_compat.dart' show jsRoundInt;
 import '../../native/purchases/purchases.dart';
+import '../../services/remote_config/remote_config.dart' show RemoteFlag, remoteFlagsServiceProvider;
 import '../../state/user_store.dart';
 import '../onboarding/onboarding_i18n.dart';
 import 'discount.dart';
@@ -58,6 +59,13 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
   String? _codeSource;
 
   String get _src => _codeSource ?? widget.analyticsSource ?? widget.feature ?? 'general';
+
+  @override
+  void initState() {
+    super.initState();
+    // Remote Config experiment lever (defaults to yearly); read once so the plan never jumps while open.
+    _selected = ref.read(remoteFlagsServiceProvider).flags.paywallDefaultPlan;
+  }
 
   @override
   void dispose() {
@@ -146,7 +154,12 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
             ? (jsRoundInt((1 - yearlyPrice / 12 / monthlyPrice) * 100)).clamp(0, 1 << 30)
             : 0;
 
-    _fx.effect('shown', const [], () => ref.read(premiumFunnelProvider).funnelHit('paywall_shown', _src));
+    _fx.effect('shown', const [], () {
+      ref.read(premiumFunnelProvider).funnelHit('paywall_shown', _src);
+      final flags = ref.read(remoteFlagsServiceProvider);
+      flags.trackExposure(RemoteFlag.paywallDefaultPlan, 'paywall');
+      flags.trackExposure(RemoteFlag.paywallVariant, 'paywall');
+    });
     _fx.effect('status', [iap.purchaseStatus], () {
       const map = {'cancelled': 'purchase_cancelled', 'failed': 'purchase_failed', 'pending': 'purchase_pending'};
       final ev = map[iap.purchaseStatus];
@@ -184,7 +197,9 @@ class _PaywallCoreState extends ConsumerState<PaywallCore> with InAppPurchaseHos
         return;
       }
       try {
-        ref.read(analyticsSinkProvider).logPaywallClicked(_src, _selected);
+        final sink = ref.read(analyticsSinkProvider);
+        sink.logPaywallClicked(_src, _selected);
+        sink.logEvent('purchase_started', {'source': _src, 'plan': _selected});
       } catch (_) {}
       final funnel = ref.read(premiumFunnelProvider);
       funnel.funnelHit('paywall_clicked', _src);

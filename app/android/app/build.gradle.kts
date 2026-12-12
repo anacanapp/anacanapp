@@ -6,6 +6,8 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
     // google-services.json (copied from the Capacitor project android/app/) → Firebase string resources.
     id("com.google.gms.google-services")
+    // firebase_crashlytics: build id and R8 mapping upload (services/crashlytics/).
+    id("com.google.firebase.crashlytics")
 }
 
 // Release signing: app/android/keystore.properties (gitignored), same property names as the

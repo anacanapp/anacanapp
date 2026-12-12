@@ -84,6 +84,15 @@ void main() {
     expect(onboardingSteps(null, true), ['welcome', 'stage', 'name', 'data']);
   });
 
+  test('Remote Config short variant: results lead straight to the paywall', () {
+    for (final stage in onboardingStages) {
+      final full = onboardingSteps(stage, true), short = onboardingSteps(stage, true, short: true);
+      expect(short, [...full]..remove('features'));
+      expect(short.sublist(short.length - 2), ['results', 'paywall']);
+    }
+    expect(onboardingSteps(null, true, short: true), ['welcome', 'stage', 'name', 'data']);
+  });
+
   test('keeps none exclusive, stores stable IDs and does not invent skipped answers', () {
     expect(toggleOnboardingAnswer(['none'], 'nausea'), ['nausea']);
     expect(toggleOnboardingAnswer(['nausea'], 'none'), ['none']);

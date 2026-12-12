@@ -115,6 +115,12 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
         funnel.funnelHit('paywall_clicked', _source);
         funnel.purchaseIntent(_source, widget.mode == 'offer' ? 'offer' : choice.kind);
         funnel.funnelHit('purchase_started', _source);
+        try {
+          final sink = ref.read(analyticsSinkProvider);
+          final plan = widget.mode == 'offer' ? 'offer' : choice.kind;
+          sink.logPaywallClicked(_source, plan);
+          sink.logEvent('purchase_started', {'source': _source, 'plan': plan});
+        } catch (_) {}
         final sub = ref.read(subscriptionProvider);
         if (await purchases.purchaseExact(choice.pkg!, choice.request,
             PremiumPurchaseContext(ownPremium: sub.ownPremium, householdPremium: sub.householdPremium))) {
@@ -199,7 +205,12 @@ class _OnboardingPaywallState extends ConsumerState<OnboardingPaywall> with InAp
         widget.onSuccess('existing');
       }
     });
-    _fx.effect('shown', [widget.mode], () => ref.read(premiumFunnelProvider).funnelHit('paywall_shown', _source));
+    _fx.effect('shown', [widget.mode], () {
+      ref.read(premiumFunnelProvider).funnelHit('paywall_shown', _source);
+      try {
+        ref.read(analyticsSinkProvider).logPaywallShown(_source);
+      } catch (_) {}
+    });
     _fx.effect('cancelled', [iap.purchaseStatus, busy, widget.mode, _plan], () {
       if (iap.purchaseStatus == 'cancelled' && !_busy && !_handledCancellation && widget.mode == 'paywall' && _plan == 'yearly') {
         _handledCancellation = true;

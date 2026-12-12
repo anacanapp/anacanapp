@@ -2,7 +2,8 @@
 // src/components/funnel/ReverseTrialFunnel.tsx, src/components/OnboardingScreen.tsx
 //
 // The first-run journey: welcome → stage → name → data → branch questions → privacy → value → (native)
-// notifications → analysis (confirmed save) → results → features → paywall / one-time offer → free / success.
+// notifications → analysis (confirmed save) → results → features (not in the Remote Config `short` variant) →
+// paywall / one-time offer → free / success.
 // Drafts persist per account+backend (`anacan-onboarding-v3:*`) so a restart resumes at the same step; the
 // server journey record decides what can be shown again. `nameOnly` repairs a missing name of an established
 // profile without enrolling a funnel.
@@ -17,6 +18,7 @@ import '../../core/auth/auth.dart';
 import '../../core/i18n/i18n.dart';
 import '../../design/design.dart';
 import '../../native/purchases/purchases.dart';
+import '../../services/remote_config/remote_config.dart' show RemoteFlag, remoteFlagsServiceProvider;
 import '../../shell/feature_registry.dart';
 import '../../shell/nav/back_button.dart';
 import '../../shell/nav/ids.dart';
@@ -116,6 +118,13 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
   Timer? _advancing;
   VoidCallback? _releaseBack;
 
+  /// Remote Config `onboarding_variant=short`, fixed for this mount. A draft already parked on 'features' keeps the
+  /// full list.
+  late final bool _shortVariant;
+
+  /// Last step reported as `onboarding_step_viewed`.
+  String? _viewedStep;
+
   String get _actor => _session.actor;
   String get _backend => _session.backend;
   String get _language => ref.read(appLanguageProvider);
@@ -138,6 +147,7 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
   void initState() {
     super.initState();
     _draft = initialOnboardingDraft(_actor, _backend, _session.profile, _storage, _effects.hasSeenIntro());
+    _shortVariant = ref.read(remoteFlagsServiceProvider).flags.shortOnboarding && _draft.step != 'features';
     _releaseBack = ref.read(backDispatcherProvider).push(() {
       _back();
       return true;
@@ -235,6 +245,7 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
   void _initialize() {
     if (_initialized || _actor.isEmpty || !_alive) return;
     _initialized = true;
+    if (!_nameOnly) ref.read(remoteFlagsServiceProvider).trackExposure(RemoteFlag.onboardingVariant, 'onboarding');
     if (widget.legacyPending && journeyRecord(_session.profile?['onboarding_answers']) == null) {
       _lock = true;
       _setBusy(true);
@@ -281,7 +292,7 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
     }
   }
 
-  List<String> get _steps => onboardingSteps(_draft.stage, ref.read(onboardingNativeProvider));
+  List<String> get _steps => onboardingSteps(_draft.stage, ref.read(onboardingNativeProvider), short: _shortVariant);
 
   void _next() {
     if (_lock) return;
@@ -465,10 +476,26 @@ class _OnboardingJourneyState extends ConsumerState<OnboardingJourney> {
     final nameOnly = _nameOnly;
     final draft = _draft;
     final current = nameOnly ? 'name' : draft.step;
-    final steps = onboardingSteps(draft.stage, native);
+    final steps = onboardingSteps(draft.stage, native, short: _shortVariant);
     final progressStep = draft.setupComplete && const ['offer', 'free', 'success'].contains(current)
         ? steps.length
         : math.min(steps.length, math.max(1, steps.indexOf(current) + 1));
+    if (current != _viewedStep) {
+      // Funnel: one onboarding_step_viewed per step shown (step ids and the module only, never answers or names).
+      _viewedStep = current;
+      final stage = draft.stage;
+      final params = <String, Object?>{
+        'step': current,
+        'step_index': nameOnly ? 1 : progressStep,
+        'step_count': nameOnly ? 1 : steps.length,
+        'stage': ?stage,
+      };
+      scheduleMicrotask(() {
+        try {
+          ref.read(analyticsSinkProvider).logEvent('onboarding_step_viewed', params);
+        } catch (_) {}
+      });
+    }
     final featureKeys = draft.stage == 'bump'
         ? const ['development', 'birth_prep', 'nutrition']
         : draft.stage == 'mommy'

@@ -1,7 +1,7 @@
 // Ported from: the native plugin lookups of src/lib/ads/native.ts (`Capacitor.isPluginAvailable('AdMob')`),
 //              src/lib/analytics.ts (`@capacitor-firebase/analytics` when native), src/lib/tiktok-events.ts,
 //              src/lib/customerio.ts (`CustomerIoDataIn`), src/lib/facebook-events.ts (`capacitor-plugin-app-tracking-
-//              transparency` on iOS)
+//              transparency` on iOS), src/lib/crashlytics.ts, src/lib/remoteConfig.ts (native only)
 //
 // The ad and analytics SDK seams on their real implementations inside the iOS / Android app; elsewhere (web, tests on
 // a desktop host) every seam keeps its default, React's "plugin not available" branch. The Meta App Events seam
@@ -13,7 +13,11 @@ import 'package:flutter_riverpod/misc.dart' show Override;
 import '../ads/admob_adapter.dart' show admobSdkProvider;
 import '../ads/ads_providers.dart' show compiledAdmobAppId, compiledAdmobAppIdProvider;
 import '../ads/google_mobile_ads_sdk.dart';
+import '../crashlytics/crashlytics_providers.dart' show crashlyticsPortProvider;
+import '../crashlytics/firebase_crashlytics_port.dart';
 import '../native/mobile_host.dart';
+import '../remote_config/firebase_remote_config_port.dart';
+import '../remote_config/remote_config.dart' show remoteConfigPortProvider;
 import 'analytics_providers.dart' show firebaseAnalyticsPlatformProvider;
 import 'att_tracking_transparency.dart';
 import 'customerio.dart' show customerIoPluginLoaderProvider;
@@ -43,6 +47,9 @@ List<Override> adsAnalyticsSdkWiringOverrides({bool? mobile, bool? ios}) {
         .overrideWith((ref) => NativeAdmobAppId(ref.watch(admobNativeChannelProvider), fallback: compiledAdmobAppId).resolve),
     // @capacitor-firebase/analytics.
     firebaseAnalyticsPlatformProvider.overrideWith((ref) => FlutterFireAnalytics()),
+    // @capacitor-firebase/crashlytics, @capacitor-firebase/remote-config.
+    crashlyticsPortProvider.overrideWith((ref) => FlutterFireCrashlytics()),
+    remoteConfigPortProvider.overrideWith((ref) => FlutterFireRemoteConfig()),
     // capacitor-plugin-app-tracking-transparency (iOS only, as the plugin).
     if (ios ?? isIOSHost) trackingTransparencyProvider.overrideWith((ref) => const AppTrackingTransparencyPlugin()),
     // packages/tiktok-events, packages/customerio-data-in.

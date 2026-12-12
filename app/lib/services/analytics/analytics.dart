@@ -15,7 +15,7 @@ import 'customerio.dart';
 import 'facebook_events.dart';
 import 'tiktok_events.dart';
 
-/// `EVENT_CATEGORIES`.
+/// `LEGACY_EVENT_CATEGORIES` + the catalog categories (src/lib/analytics/sinks.ts `eventCategory`).
 const Map<String, String> kAnalyticsEventCategories = {
   'login': 'auth', 'sign_up': 'auth',
   'tool_opened': 'tools', 'tool_used': 'tools',
@@ -42,6 +42,11 @@ const Map<String, String> kAnalyticsEventCategories = {
   'partner_linked': 'social',
   'screen_view': 'navigation', 'page_view': 'navigation',
   'notification_received': 'notification', 'notification_clicked': 'notification',
+  // Typed catalog events (src/lib/analytics/events.ts EVENT_CATALOG `category`).
+  'app_opened': 'session',
+  'onboarding_step_viewed': 'onboarding', 'onboarding_completed': 'onboarding',
+  'purchase_started': 'premium', 'purchase_failed': 'premium',
+  'cycle_logged': 'health', 'pregnancy_tracker_viewed': 'health', 'baby_log_added': 'health',
 };
 
 /// `AnalyticsParams` values are string | number | boolean | undefined; undefined (null here) never leaves the

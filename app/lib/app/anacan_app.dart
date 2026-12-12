@@ -1,6 +1,6 @@
 // Ported from: src/main.tsx (bootstrap → admission error screen with retry = reload), src/bootstrap-app.tsx
-//              (startApp: crash reporter after admission, watchBackendAdmission → reload), src/App.tsx (splash
-//              hide after the first frame, language overlay, content-pack refresh)
+//              (startApp: crash reporter after admission, bounded initRemoteConfig, watchBackendAdmission → reload),
+//              src/App.tsx (splash hide after the first frame, language overlay, content-pack refresh)
 //
 // Root widget. It owns the ProviderContainer (one per "page load"): a retry or an admission change disposes it
 // and starts over, which is what `window.location.reload()` did. Timeline: docs/flutter/APP_ROOT.md §1.
@@ -21,6 +21,7 @@ import '../core/offline/offline_providers.dart' show appResumeEventsProvider;
 import '../features/startup/admission_screens.dart';
 import '../features/startup/startup_screen.dart';
 import '../native/purchases/purchases_providers.dart' show bootstrapRevenueCat;
+import '../services/remote_config/remote_config.dart' show remoteFlagsServiceProvider;
 import '../shell/gates/gate_host.dart';
 import '../state/persisted_store.dart' show localStoreProvider;
 import 'app_overrides.dart';
@@ -116,6 +117,8 @@ class AnacanAppState extends State<AnacanApp> {
           .read(deviceTierProvider.notifier)
           .probe(container.read(deviceHardwareProbeProvider));
       result = await widget.runStartup(container);
+      // Feature flags / A/B variants (remoteConfig.ts): last fetched values, bounded so start-up never waits long.
+      if (result is StartupOpened) await container.read(remoteFlagsServiceProvider).initBounded();
       await tier;
     } catch (error, stack) {
       debugPrint('[bootstrap] startup failed: $error\n$stack');

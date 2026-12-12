@@ -253,14 +253,15 @@ List<String> onboardingQuestionOptions(OnboardingDraft draft, String question) {
   return concerns[stage]!.where((option) => !(stage == 'flow' && draft.answers['regularity'] == 'regular' && option == 'irregular')).toList();
 }
 
-/// The step order. 'duration'/'budget' (purchase intent) were dropped to shorten setup.
-List<OnboardingStep> onboardingSteps(String? stage, bool native) {
+/// The step order. 'duration'/'budget' (purchase intent) were dropped to shorten setup. [short] is the Remote Config
+/// `onboarding_variant=short` experiment: results lead straight to the paywall (no 'features' step).
+List<OnboardingStep> onboardingSteps(String? stage, bool native, {bool short = false}) {
   const base = ['welcome', 'stage', 'name', 'data'];
   if (stage == null) return base;
   final branch = branchQuestions[stage]!;
   return [
     ...base, branch[0], 'support', branch[1], branch[2], 'privacy', 'concern', 'sleep', 'supportLevel', //
-    'value', if (native) 'notifications', 'analysis', 'results', 'features', 'paywall',
+    'value', if (native) 'notifications', 'analysis', 'results', if (!short) 'features', 'paywall',
   ];
 }
 
