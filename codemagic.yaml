@@ -39,14 +39,10 @@ definitions:
         # Design tokens / i18n export --check, each only once its generator exists (npm ci first if it needs node_modules)
         node app/tool/codemagic/check_generated.mjs
     - &flutter_quality
-      name: Flutter analyze and test (only with RUN_FLUTTER_TESTS=true)
+      # A store package is never built from code that fails analysis or unit tests
+      # (the same checks as .github/workflows/flutter-ci.yml).
+      name: Flutter analyze and test (blocking)
       script: |
-        # Skipped by default (~5-6 build minutes): analyze + test run before every push of the port branch.
-        # To run them here, add RUN_FLUTTER_TESTS=true under "Environment variables" in Start new build.
-        if [ "${RUN_FLUTTER_TESTS:-false}" != "true" ]; then
-          echo "Skipped (RUN_FLUTTER_TESTS is not true)."
-          exit 0
-        fi
         cd app
         flutter analyze
         flutter test
@@ -303,6 +299,16 @@ workflows:
           (cd build/symbols && zip -qr "../flutter-symbols-ios-$APP_VERSION-$IOS_BUILD_VERSION.zip" ios)
       - name: Verify IPA (Customer.io write key not in Dart output)
         script: node app/tool/codemagic/apply_native_config.mjs verify ios
+      - name: Upload dSYMs to Firebase Crashlytics
+        script: |
+          # Symbolicated native crash reports. Never fails the build: the IPA is already made.
+          UPLOAD=$(find "$HOME/Library/Developer/Xcode/DerivedData" app/build/ios -path "*SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols" -type f 2>/dev/null | head -n 1)
+          PLIST=app/ios/Runner/GoogleService-Info.plist
+          if [ -z "$UPLOAD" ] || [ ! -f "$PLIST" ]; then echo "upload-symbols or GoogleService-Info.plist not found, skipping"; exit 0; fi
+          find app/build/ios/archive "$HOME/Library/Developer/Xcode/Archives" -name "*.dSYM" -type d 2>/dev/null | while read -r DSYM; do
+            "$UPLOAD" -gsp "$PLIST" -p ios "$DSYM" || echo "warning: dSYM upload failed for $DSYM"
+          done
+          exit 0
     artifacts:
       - app/build/ios/ipa/*.ipa
       - app/build/flutter-symbols-ios-*.zip
