@@ -71,7 +71,7 @@ aşağıdakı qrup adına əlavə edilir.
    | Dəyişən | Dəyər / mənbə |
    |---|---|
    | `VITE_SUPABASE_URL` | `https://api.anacan.az` |
-   | `VITE_SUPABASE_PUBLISHABLE_KEY` | Google public anon key: PC-də `node setup-env-google.mjs` `.env.google` yazır |
+   | `VITE_SUPABASE_PUBLISHABLE_KEY` | Google public anon key: PC-də `node scripts/setup/setup-env-google.mjs` `.env.google` yazır |
    | `VITE_SOURCE_SUPABASE_PUBLISHABLE_KEY` | Köhnə Source anon key: repodakı `.env`-də `VITE_SUPABASE_PUBLISHABLE_KEY` (one-way adoption üçün) |
    | `VITE_INITIAL_MANAGED_ADMISSION` | `https://api.anacan.az/.well-known/anacan-backend.json` cavabının JSON-u, tək sətir |
    | `VITE_BACKEND_BOOTSTRAP` | `source-first-v1` |

@@ -80,3 +80,6 @@ packages/*/android/build/
 scripts/store-screenshots/v2/out*/
 scripts/store-screenshots/v2/out-android/
 scripts/store-screenshots/v2/.render-*.html
+
+# Claude Code agent worktrees (local only)
+.claude/worktrees/

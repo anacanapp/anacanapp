@@ -43,7 +43,7 @@ function parseCSV(text) {
     return rows;
 }
 
-const csv = fs.readFileSync('c:/Users/camil.sultanli/Desktop/Ana-can/anacanapp/Doktors - Sayfa1.csv', 'utf8');
+const csv = fs.readFileSync('data/doctors.csv', 'utf8');
 const data = parseCSV(csv);
 
 let sql = `DELETE FROM healthcare_providers WHERE provider_type = 'doctor';\n\n`;

@@ -34,7 +34,7 @@ Finder → Go → Go to Folder (`⌘⇧G`):
 Mətn faylları plain UTF-8 olsun; TextEdit istifadə edilirsə Format → Make Plain
 Text seçin. Açar dəyərlərini söhbətə, screenshot-a və Git-ə qoymayın. Bu qovluq
 Git-dən kənardadır; açarların serverdə istifadəsi Key Vault/ref wiring mərhələsində
-ediləcək. Mövcud `setup-notes.txt` faylının uyğun bölməsində boş sahələri doldurun.
+ediləcək. Mövcud `docs/setup/setup-notes.txt` faylının uyğun bölməsində boş sahələri doldurun.
 
 ### Canonical callback-lər və planlanan production səhifələri
 
@@ -104,12 +104,12 @@ Panel: https://app.revenuecat.com/
 3. Ad olaraq `anacan-azure-server` yazın.
 4. Hazırkı handler `GET /v1/subscribers/{app_user_id}` çağırır. Versiya seçimi
    göstərilirsə **API v1** üçün uyğun server açarı seçin. Yalnız v2 seçimi varsa
-   bunu `setup-notes.txt`-də qeyd edin; adapter uyğunluğu yoxlanmadan v2 açarını
+   bunu `docs/setup/setup-notes.txt`-də qeyd edin; adapter uyğunluğu yoxlanmadan v2 açarını
    v1 endpoint-inə uyğun hesab etməyin.
 5. Açarı `revenuecat-secret-api-key.txt` faylında tək sətir kimi saxlayın.
    SDK/public `appl_...` və `goog_...` açarları bu server açarının yerinə istifadə olunmur.
 6. Project ID, iOS/Android App ID-ləri, entitlement identifier, product/package
-   identifier-ləri və hazırkı restore/transfer siyasətini `setup-notes.txt`-ə yazın.
+   identifier-ləri və hazırkı restore/transfer siyasətini `docs/setup/setup-notes.txt`-ə yazın.
    Kodun gözlədiyi entitlement **`Anacan LLC Pro`**-dur; fərqlidirsə konsoldakı
    identifier-i dəyişmək əvəzinə faktiki dəyəri qeyd edin.
 7. Mövcud store bağlantılarının/credentials yoxlamasının statusunu qeyd edin.
@@ -236,7 +236,7 @@ Köhnə secret-lərə toxunmadan paralel yol:
    və operator preview üçün `https://api.anacan.az` əlavə edin.
 5. Create etdikdən sonra yeni Client ID/secret JSON-unu dərhal
    `google-oauth-client.json` adı ilə qorunan provider-inputs qovluğunda saxlayın.
-6. `setup-notes.txt`-də **yeni Azure Web client ID** ilə **mövcud Anacan Web/native
+6. `docs/setup/setup-notes.txt`-də **yeni Azure Web client ID** ilə **mövcud Anacan Web/native
    client ID-lərini** ayrı qeyd edin. Mövcud client/secret-lər enabled qalır.
 
 Bu JSON server OAuth konfiqurasiyasıdır; Android `google-services.json` və iOS
@@ -418,7 +418,7 @@ Sənədlər: https://developer.epoint.az/
 3. `epoint-merchant.txt`-də public key, private key, faktiki mode və merchant
    identifikatorunu saxlayın. Hazır snapshot-da mode `live`-dır.
 4. Provider-dən callback imzası/payload, status, full refund və test proseduru üzrə
-   cari sənədi/linki götürüb `setup-notes.txt`-ə əlavə edin.
+   cari sənədi/linki götürüb `docs/setup/setup-notes.txt`-ə əlavə edin.
 5. Bu üç sahəni son qoşulma üçün hazırlayın:
 
    ```text
@@ -524,7 +524,7 @@ Bu ünvanları SMTP provayderinin webhook sahəsinə yazmayın.
 - [ ] `apple-signin-details.txt` — əlavə server OAuth metadata-sı lazım olduqda
 - [ ] `epoint-merchant.txt`
 - [x] `smtp.txt` — Key Vault/ref və operator recovery-mail receipt/reset-page qəbulu
-- [x] `setup-notes.txt` — mövcuddur; qalan APNs/store/ownership statusları ayrıca dəqiqləşdirilir
+- [x] `docs/setup/setup-notes.txt` — mövcuddur; qalan APNs/store/ownership statusları ayrıca dəqiqləşdirilir
 
 Qalan fayllar üçün yalnız hansıların hazır olduğunu bildirmək kifayətdir. Google/RC
 Key Vault import-u, dar managed identity icazələri və env wiring artıq tamamlanıb;
