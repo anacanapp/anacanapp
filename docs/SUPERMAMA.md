@@ -162,7 +162,12 @@ app, so it is not in the native bundles.
    ```
    The form page also refuses to render inside a site that is not in the partner's saved website list (CRM ›
    Parametrlər), but the CSP header is the real lock.
-7. **DNS / TLS**: `super.anacan.az` A/AAAA (or CNAME) to the gateway, certificate for the name. `{{NEEDED}}`.
+   Live (2026-12-12): the block sits after the `server_name _` server in the gateway `nginx.conf`. The first port-80
+   server is nginx's default, and the deploy check reads `/index.html` from it, so the app server must stay first.
+   The bundle lives in `/usr/share/nginx/supermama`. `frame-ancestors` is `'self'` until Supermama's website origin is known.
+7. **DNS / TLS**: `super.anacan.az` A record to `34.49.16.103`. TLS is Google Certificate Manager: certificate
+   `anacan-super` (DNS authorization `anacan-super-authorization`) in map `anacan-public-map`, entry `anacan-super`.
+   The certificate is issued after the `_acme-challenge` CNAME from the authorization is added in DNS.
 8. **Auth**: add `https://super.anacan.az` to the auth redirect/site URL allowlist if e-mail codes need it `[VERIFY]`.
    The CRM signs in with e-mail and password or an e-mail code for an existing account (`shouldCreateUser: false`).
 9. **Turn on**: Admin › Supermama: add staff by Anacan account e-mail, record the medical reviewer for each course, check
