@@ -3,10 +3,10 @@
 import { useState } from 'react';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { CheckCircle2, Info, Lock, Play, ShieldCheck } from 'lucide-react';
-import { getPlatform, hasRevenueCatPlugin } from '@/lib/revenuecat';
+import { getPlatform } from '@/lib/revenuecat';
 import { smApi } from '@/lib/supermama/app';
 import { formatAzn, promoFromUrl } from '@/lib/supermama/pricing';
-import { buyWithStore, purchaseChannel, startWebCheckout } from '@/lib/supermama/purchase';
+import { purchaseChannel, startWebCheckout } from '@/lib/supermama/purchase';
 import type { SmCourseDetail, SmLesson, SmQuote } from '@/lib/supermama/api';
 import { fmt, smErrorText, useSm } from './SupermamaTool';
 import LessonPlayer from './LessonPlayer';
@@ -64,8 +64,8 @@ function Purchase({ course }: { course: SmCourseDetail }) {
   const { t, language } = useSm();
   const queryClient = useQueryClient();
   const platform = getPlatform();
-  const epoint = useQuery({ queryKey: ['supermama', 'epoint-ready'], queryFn: () => smApi.epointReady(), enabled: platform === 'web', staleTime: 5 * 60_000, meta: { persist: false } });
-  const channel = purchaseChannel(course.id, platform, hasRevenueCatPlugin(), epoint.data === true);
+  const epoint = useQuery({ queryKey: ['supermama', 'epoint-ready'], queryFn: () => smApi.epointReady(), staleTime: 5 * 60_000, meta: { persist: false } });
+  const channel = purchaseChannel(epoint.data === true);
   // A QR code from the partner's promo screen opens /tool/supermama?promo=CODE: the field starts filled in.
   const [promo, setPromo] = useState(promoFromUrl);
   const [showPromo, setShowPromo] = useState(() => promo !== '');
@@ -89,14 +89,9 @@ function Purchase({ course }: { course: SmCourseDetail }) {
 
   const buy = async () => {
     setBusy(true); setMessage(null);
-    if (channel === 'store') {
-      const outcome = await buyWithStore(smApi, course.id);
-      if (outcome === 'granted') { setMessage({ ok: true, text: t.purchase_done }); refresh(); }
-      else if (outcome === 'pending') setMessage({ ok: true, text: t.purchase_pending });
-      else if (outcome === 'failed') setMessage({ ok: false, text: t.purchase_failed });
-    } else if (channel === 'epoint') {
+    if (channel === 'epoint') {
       const code = quote && !quote.promo_error ? quote.promo_code : null;
-      const result = await startWebCheckout(smApi, course.id, code, language);
+      const result = await startWebCheckout(smApi, course.id, code, language, platform);
       if (result.kind === 'redirect') { setMessage({ ok: true, text: t.paying }); window.location.assign(result.url); return; }
       if (result.kind === 'free') { setMessage({ ok: true, text: t.purchase_done }); refresh(); }
       else setMessage({ ok: false, text: result.code === 'SM_ALREADY_OWNED' ? t.already_owned
@@ -115,7 +110,7 @@ function Purchase({ course }: { course: SmCourseDetail }) {
       <button type="button" className="sm-btn block" disabled={busy} onClick={() => void buy()}>
         {price === 0 ? t.buy_free : fmt(t.buy, { price: formatAzn(price, language) })}
       </button>
-      {channel === 'epoint' && course.promo_codes && (
+      {course.promo_codes && (
         showPromo ? (
           <div className="sm-row">
             <input className="sm-input" value={promo} maxLength={32} placeholder={t.promo_placeholder} autoCapitalize="characters"

@@ -103,11 +103,9 @@ export function createSupermamaApi(client: SmClient) {
     myQuestions: () => smRpc<SmQuestion[]>(client, 'supermama_my_questions_v1'),
     staffLabels: (userIds: string[]) => smRpc<string[]>(client, 'supermama_staff_labels_v1', { p_users: userIds }),
     videoUrl: (lessonId: string) => smInvoke<{ url: string; expires_at: string; mime: string | null }>(client, 'supermama-video', { lesson_id: lessonId }),
-    epointStart: (courseId: string, promo: string | null, language: string) =>
+    epointStart: (courseId: string, promo: string | null, language: string, platform: 'web' | 'ios' | 'android' = 'web') =>
       smInvoke<{ checkout_url?: string; free?: boolean; order_id: string; amount?: number }>(client, 'supermama-pay',
-        { action: 'epoint_start', course_id: courseId, promo, language }),
-    storeConfirm: (courseId: string, platform: 'ios' | 'android') =>
-      smInvoke<{ ok: boolean; result: string }>(client, 'supermama-pay', { action: 'store_confirm', course_id: courseId, platform }),
+        { action: 'epoint_start', course_id: courseId, promo, language, platform }),
     epointReady: async (): Promise<boolean> => {
       try {
         const { data, error } = await client.functions.invoke('supermama-pay', { method: 'GET' });

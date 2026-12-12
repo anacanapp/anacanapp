@@ -2,8 +2,7 @@ import { describe, expect, it, vi } from 'vitest';
 import { hubVisible, parseSupermamaFlags, SUPERMAMA_FLAG_KEYS, SUPERMAMA_FLAGS_OFF } from './flags';
 import { promoDiscount, promoFromUrl, promoPrice } from './pricing';
 import { needsRefresh, refreshDelay, resumePosition, VideoUrlKeeper } from './video-url';
-import { isConfiguredId, storeProductFor, SUPERMAMA_STORE_ENTITLEMENT, SUPERMAMA_STORE_PRODUCTS } from './store';
-import { confirmStorePurchase, purchaseChannel, startWebCheckout } from './purchase';
+import { purchaseChannel, startWebCheckout } from './purchase';
 import { babyMonths, pregnancyWeekFromDue, stageNote } from './stage';
 import { createLabelBatcher } from './labels';
 import { createSupermamaApi, SmError, smInvoke, type SmClient, type SupermamaApi } from './api';
@@ -93,36 +92,15 @@ describe('signed video URL refresh', () => {
   });
 });
 
-describe('store purchase configuration', () => {
-  it('ships with placeholders, so native purchase stays hidden', () => {
-    expect(isConfiguredId(SUPERMAMA_STORE_ENTITLEMENT)).toBe(false);
-    expect(Object.keys(SUPERMAMA_STORE_PRODUCTS)).toHaveLength(0);
-    expect(storeProductFor('c1', 'ios')).toBeNull();
-    expect(purchaseChannel('c1', 'ios', true, true)).toBe('none');
-    expect(purchaseChannel('c1', 'android', true, false)).toBe('none');
+describe('course payment', () => {
+  it('pays only by Epoint card, on every platform', () => {
+    expect(purchaseChannel(true)).toBe('epoint');
+    expect(purchaseChannel(false)).toBe('none');
   });
-  it('uses configured products on native and Epoint on the web', () => {
-    const products = { c1: { ios: 'az.anacan.supermama.c1', android: 'supermama_c1' } };
-    expect(storeProductFor('c1', 'ios', products, 'supermama')).toBe('az.anacan.supermama.c1');
-    expect(storeProductFor('c1', 'web', products, 'supermama')).toBeNull();
-    expect(storeProductFor('c1', 'ios', products, '{{NEEDED}}')).toBeNull();
-    expect(purchaseChannel('c1', 'web', false, true)).toBe('epoint');
-    expect(purchaseChannel('c1', 'web', false, false)).toBe('none');
-  });
-  it('retries the server confirmation until the receipt arrives', async () => {
-    const storeConfirm = vi.fn()
-      .mockRejectedValueOnce(new SmError('purchase_not_found'))
-      .mockResolvedValueOnce({ ok: true });
-    const api = { storeConfirm } as unknown as SupermamaApi;
-    const sleep = vi.fn(async () => undefined);
-    await expect(confirmStorePurchase(api, 'c1', 'ios', [0, 10, 20], sleep)).resolves.toBe('granted');
-    expect(storeConfirm).toHaveBeenCalledTimes(2);
-  });
-  it('stops on a real refusal and reports pending when the receipt never shows', async () => {
-    const refused = { storeConfirm: vi.fn().mockRejectedValue(new SmError('sandbox_purchase')) } as unknown as SupermamaApi;
-    await expect(confirmStorePurchase(refused, 'c1', 'ios', [0, 1], async () => undefined)).resolves.toBe('failed');
-    const missing = { storeConfirm: vi.fn().mockRejectedValue(new SmError('purchase_not_found')) } as unknown as SupermamaApi;
-    await expect(confirmStorePurchase(missing, 'c1', 'ios', [0, 1], async () => undefined)).resolves.toBe('pending');
+  it('sends the platform with the checkout for reporting', async () => {
+    const epointStart = vi.fn().mockResolvedValue({ checkout_url: 'https://epoint.az/x' });
+    await startWebCheckout({ epointStart } as unknown as SupermamaApi, 'c1', null, 'az', 'ios');
+    expect(epointStart).toHaveBeenCalledWith('c1', null, 'az', 'ios');
   });
   it('only follows https checkout links', async () => {
     const api = (result: unknown) => ({ epointStart: vi.fn().mockResolvedValue(result) }) as unknown as SupermamaApi;

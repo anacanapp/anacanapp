@@ -57,18 +57,3 @@ export function allowedWidgetOrigins(saved: unknown): string[] {
   return [...new Set(list.filter((o): o is string => typeof o === 'string' && /^https:\/\/[a-z0-9.-]+(:\d{2,5})?$/.test(o)))];
 }
 
-/** Store products per course, from SUPERMAMA_STORE_PRODUCTS = {"<course uuid>": {"ios": "...", "android": "..."}}. */
-export function storeProducts(): Record<string, { ios?: string; android?: string }> {
-  try {
-    const value = JSON.parse(Deno.env.get('SUPERMAMA_STORE_PRODUCTS') || '{}');
-    if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
-    const out: Record<string, { ios?: string; android?: string }> = {};
-    for (const [course, ids] of Object.entries(value as Record<string, unknown>)) {
-      if (!UUID.test(course) || !ids || typeof ids !== 'object') continue;
-      const entry = ids as Record<string, unknown>;
-      const pick = (v: unknown) => typeof v === 'string' && /^[A-Za-z0-9._:-]{3,160}$/.test(v) ? v : undefined;
-      out[course] = { ios: pick(entry.ios), android: pick(entry.android) };
-    }
-    return out;
-  } catch { return {}; }
-}

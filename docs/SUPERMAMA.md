@@ -31,7 +31,7 @@ through `SECURITY DEFINER` RPCs that check the caller, the flag and (for the CRM
 | `supermama_leads` | requests from the app, the website form and manual entries (call, Instagram, WhatsApp, walk-in); kanban stage | name, phone, e-mail, optional stage note (consented) |
 | `supermama_courses` / `supermama_lessons` | video courses; lesson files live in the private bucket `supermama-videos` | no |
 | `supermama_promo_codes` | `pct`, `fixed` or `price` codes with limits and dates | no |
-| `supermama_orders` | course orders (Epoint, App Store, Google Play, free promo); priced on the server | user id |
+| `supermama_orders` | course orders (Epoint card or free promo); priced on the server | user id |
 | `supermama_course_access` | who may watch a course | user id |
 | `supermama_lesson_progress` | resume position and completion | user id |
 | `supermama_questions` | ask-an-expert; the asker is anonymous to the partner (shown as a 6-character reference) | user id, question |
@@ -51,16 +51,14 @@ exported but kept on deletion for accounting) and in `docs/privacy/GDPR.md`.
   an Anacan admin) can change a price in the CRM.
 - `_sm_price()` computes the price from the course and the promo code. `src/lib/supermama/pricing.ts` mirrors it for
   the CRM preview only (same test vectors in `supabase/tests/supermama.sql` and `src/lib/supermama/supermama.test.ts`).
-- **Web**: Epoint. `supermama-pay` creates the order on the server, so the amount never comes from the browser. Epoint's
-  single Result URL (`epoint-payment?action=callback`) checks the signature, recognises a Supermama order, asks Epoint for
-  the status again and calls `supermama_svc_order_paid_v1`, which refuses a different amount (`amount_mismatch`) or an
-  order without an owner.
-- **iOS / Android**: App Store / Google Play non-consumable products through RevenueCat. After the purchase the app calls
-  `supermama-pay` `store_confirm`; the server reads the RevenueCat subscriber (app user id = Anacan user id), finds the
-  configured product, refuses sandbox purchases unless `SUPERMAMA_ALLOW_SANDBOX=true`, and binds the store transaction to
-  one user. Promo codes apply to web payments only.
-- Until the store product ids and the entitlement are filled in (`src/lib/supermama/store.ts` and the
-  `SUPERMAMA_STORE_PRODUCTS` env), the native app hides the buy button. The web build shows it only when Epoint is live.
+- **Payment is Epoint card checkout only**, on the web and in the native apps. There is no App Store or Google Play
+  purchase for Supermama. `supermama-pay` creates the order on the server, so the amount never comes from the client.
+  Epoint's single Result URL (`epoint-payment?action=callback`) checks the signature, recognises a Supermama order, asks
+  Epoint for the status again and calls `supermama_svc_order_paid_v1`, which refuses a different amount
+  (`amount_mismatch`) or an order without an owner. The native app opens the checkout in the browser and asks
+  `order_status` when the user returns. Promo codes apply everywhere.
+- The buy button shows only when the Epoint merchant is live (`supermama-pay` GET).
+- The database keeps `supermama_svc_store_grant_v1` from the first design; nothing calls it.
 
 ### Video
 
@@ -86,7 +84,7 @@ every key is AND-ed with `enabled` on the server.
 | `booking` | the schedule and booking |
 | `requests` | the one-tap request |
 | `courses` | the course list, course page and My courses |
-| `purchase` | buying a course (still hidden on native until store products are set) |
+| `purchase` | buying a course (Epoint card; the button shows only while the merchant is live) |
 | `free_preview` | free preview lessons |
 | `ask_expert` | ask-an-expert |
 | `promo_codes` | the promo field on web checkout |
@@ -122,19 +120,17 @@ app, so it is not in the native bundles.
    `supermama-crm/`, `_shared/supermama.ts`, `_shared/supermama-result.ts`, the updated `_shared/personal-data.ts` and the
    updated `epoint-payment/index.ts`, and a `main/catalog.mjs` with four new routes (keep every existing route):
    ```js
-   'supermama-pay': route('user', [...REVENUECAT, 'EPOINT_PUBLIC_KEY', 'EPOINT_PRIVATE_KEY', 'SUPERMAMA_STORE_PRODUCTS', 'SUPERMAMA_ALLOW_SANDBOX'], { methods: ['GET', 'POST'] }),
+   'supermama-pay': route('user', ['EPOINT_PUBLIC_KEY', 'EPOINT_PRIVATE_KEY'], { methods: ['GET', 'POST'] }),
    'supermama-video': route('user', []),
    'supermama-widget': route('public', ['SUPERMAMA_WIDGET_ORIGINS', 'SUPERMAMA_WIDGET_SALT'], { methods: ['GET', 'POST', 'OPTIONS'], publicPerMinute: 10 }),
    'supermama-crm': route('user', ['SUPABASE_ANON_KEY']),
    ```
    `[VERIFY]` the Epoint keys: `cake-checkout` has `[]` secrets, so they may already reach every route; match whatever
-   `epoint-payment` uses. `supermama-pay` has no `ENABLE_EPOINT_PAYMENTS` gate on purpose (store confirmation must work
-   without Epoint); it starts Epoint checkout only when the merchant is live.
+   `epoint-payment` uses. `supermama-pay` starts Epoint checkout only when the merchant is live.
    Add `supermama-pay,supermama-video,supermama-widget,supermama-crm` to `ENABLED_FUNCTIONS` in
    `/srv/anacan/runtime/secrets/functions.env` (keep every existing name).
    Env: `SUPERMAMA_WIDGET_SALT` (random, required for a stable rate limit), optional `SUPERMAMA_WIDGET_ORIGINS`
-   (default `https://super.anacan.az`), `SUPERMAMA_STORE_PRODUCTS` (JSON `{"<course uuid>": {"ios": "...", "android": "..."}}`),
-   `SUPERMAMA_ALLOW_SANDBOX` (only `true` for store testing).
+   (default `https://super.anacan.az`).
 3. **Storage**: check the buckets exist: `supermama-videos` (private, video/mp4, webm, quicktime, x-m4v) and
    `supermama-media` (public, jpeg/png/webp, 5 MB). If the managed storage has no `storage.buckets` table, create them by
    hand with the same settings. Make sure the gateway allows large uploads to `/storage/v1/object/upload/sign/` for
@@ -172,17 +168,6 @@ app, so it is not in the native bundles.
 9. **Turn on**: Admin › Supermama: add staff by Anacan account e-mail, record the medical reviewer for each course, check
    expert credentials, then switch flags one by one (`enabled` last on a test account first).
 
-## Store product setup (native purchase)
-
-1. App Store Connect: one **Non-Consumable** in-app purchase per course (e.g. `az.anacan.supermama.<course>`), price tier
-   for 14.99 AZN `[VERIFY: nearest tier]`, review screenshot of the course page.
-2. Google Play Console: one **one-time product** (managed product) per course with the same id style, price 14.99 AZN.
-3. RevenueCat: add both products, attach them to an entitlement (e.g. `supermama_courses`); no offering is needed.
-4. Fill `SUPERMAMA_STORE_ENTITLEMENT` and `SUPERMAMA_STORE_PRODUCTS` in `src/lib/supermama/store.ts` and the same
-   product ids in the `SUPERMAMA_STORE_PRODUCTS` function env, then ship a native build. Until then native purchase stays
-   hidden.
-5. Store fees: App Store and Google Play keep their commission; the CRM shows gross amounts.
-
 ## Health and content rules
 
 - No medical claims anywhere. Expert answers are general guidance; the app shows "this is general information, not
@@ -196,7 +181,6 @@ app, so it is not in the native bundles.
 - [NEEDED] class and service prices, the schedule, and the course name and lessons (only the 14.99 AZN course price is confirmed).
 - [NEEDED] revenue share between Anacan and Supermama (the CRM shows gross revenue only).
 - [NEEDED] medical reviewer (name, credentials) for every course.
-- [NEEDED] App Store / Google Play product ids and the RevenueCat entitlement.
 - [NEEDED] DNS and TLS for `super.anacan.az`; Supermama's website origin for the form CSP.
 - [NEEDED] Supermama contacts, address, working hours and expert profiles (entered by the team in the CRM).
 - [NEEDED] staff list (Anacan account e-mails and roles).

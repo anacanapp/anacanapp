@@ -1,20 +1,17 @@
 // supermama-pay — buying a Supermama video course.
 //
-//   GET                                   → { epoint: boolean } whether web card payment can start (merchant live)
-//   POST { action: 'epoint_start', course_id, promo?, language? }
+// Courses are paid only by Epoint card checkout, on the web and in the native apps (no App Store / Google Play).
+//   GET                                   → { epoint: boolean } whether card payment can start (merchant live)
+//   POST { action: 'epoint_start', course_id, promo?, language?, platform?: 'web' | 'ios' | 'android' }
 //        The order is priced by supermama_svc_order_create_v1 from the course and the promo code (never from the client).
 //        A 100 % promo is granted at once ({ free: true }); otherwise an Epoint checkout URL is returned. Access is granted
 //        only by the signed Epoint Result callback (epoint-payment → _shared/supermama-result.ts), which re-checks the
 //        amount with get-status and the order owner.
-//   POST { action: 'store_confirm', course_id, platform: 'ios' | 'android' }
-//        After a native store purchase: the purchase is looked up server to server in RevenueCat (non-subscription
-//        transactions of the configured product for this course) and granted once per store transaction.
 //   POST { action: 'order_status', order_id } → status of the caller's own order (payment return page).
 // Every path also respects the feature flags (courses + purchase) inside the database.
 import { requireUser } from '../_shared/auth.ts';
 import { epointAmount, epointConfig, epointLanguage, epointRequest, isCheckoutUrl } from '../_shared/epoint.ts';
-import { fetchRevenueCatSubscriber } from '../_shared/revenuecat-sync.ts';
-import { readJson, reply, serviceClient, smErrorCode, storeProducts, userCors, UUID } from '../_shared/supermama.ts';
+import { readJson, reply, serviceClient, smErrorCode, userCors, UUID } from '../_shared/supermama.ts';
 
 const APP = 'https://app.anacan.az';
 const STATUS: Record<string, number> = {
@@ -52,7 +49,9 @@ Deno.serve(async (req) => {
     if (!config.merchantLive) return reply(503, { error: 'payments_unavailable' });
     const promo = typeof body.promo === 'string' && body.promo.trim() ? body.promo.trim().slice(0, 32) : null;
     const language = typeof body.language === 'string' ? body.language : 'az';
-    const { data, error } = await admin.rpc('supermama_svc_order_create_v1', { p_user: userId, p_course: courseId, p_promo: promo, p_platform: 'web' });
+    // Reporting only: the server prices the order the same way on every platform.
+    const platform = body.platform === 'ios' || body.platform === 'android' ? body.platform : 'web';
+    const { data, error } = await admin.rpc('supermama_svc_order_create_v1', { p_user: userId, p_course: courseId, p_promo: promo, p_platform: platform });
     if (error) {
       const code = smErrorCode(error.message);
       return reply(STATUS[code] ?? 400, { error: code });
@@ -75,28 +74,5 @@ Deno.serve(async (req) => {
     }
   }
 
-  if (action === 'store_confirm') {
-    const platform = body.platform === 'ios' || body.platform === 'android' ? body.platform : null;
-    if (!platform) return reply(400, { error: 'invalid_platform' });
-    const productId = storeProducts()[courseId]?.[platform];
-    if (!productId) return reply(503, { error: 'store_product_not_configured' });
-    const rc = await fetchRevenueCatSubscriber(userId);
-    if (!rc.data) return reply(503, { error: 'store_unavailable' });
-    const allowSandbox = Deno.env.get('SUPERMAMA_ALLOW_SANDBOX') === 'true';
-    const purchases = (rc.data.subscriber.non_subscriptions?.[productId] ?? [])
-      .filter((p) => !p.refunded_at && typeof p.store_transaction_id === 'string' && (allowSandbox || !p.is_sandbox));
-    if (!purchases.length) return reply(404, { error: 'purchase_not_found' });
-    for (const purchase of purchases) {
-      const { data, error } = await admin.rpc('supermama_svc_store_grant_v1', {
-        p_user: userId, p_course: courseId, p_provider: platform === 'ios' ? 'app_store' : 'play_store', p_product: productId,
-        p_transaction: purchase.store_transaction_id, p_amount: purchase.price?.amount ?? null, p_currency: purchase.price?.currency ?? null,
-      });
-      if (error) return reply(503, { error: 'grant_failed' });
-      if (data === 'granted' || data === 'duplicate') return reply(200, { ok: true, result: data });
-      if (data === 'feature_off') return reply(403, { error: 'SM_FEATURE_OFF' });
-      if (data === 'course_not_found') return reply(404, { error: 'SM_COURSE_NOT_FOUND' });
-    }
-    return reply(409, { error: 'purchase_not_grantable' });
-  }
   return reply(400, { error: 'unsupported_action' });
 });
