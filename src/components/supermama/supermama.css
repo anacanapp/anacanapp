@@ -1,0 +1,68 @@
+/* Supermama partner screens: Anacan design tokens only, so light and dark themes follow automatically. */
+.sm-wrap { display: flex; flex-direction: column; gap: 12px; padding-bottom: 28px; }
+.sm-card { background: var(--a-surface); border: 1px solid var(--a-line); border-radius: var(--a-radius-lg); padding: 14px; }
+.sm-h2 { font-size: 16px; font-weight: 800; color: var(--a-ink); margin: 10px 0 0; }
+.sm-p { font-size: 14px; line-height: 1.5; color: var(--a-body-text, var(--a-ink)); margin: 0; }
+.sm-small { font-size: 12.5px; line-height: 1.45; color: var(--a-ink-soft); margin: 0; }
+.sm-row { display: flex; align-items: center; gap: 10px; }
+.sm-between { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.sm-col { display: flex; flex-direction: column; gap: 8px; }
+
+.sm-hero { display: flex; align-items: center; gap: 12px; }
+.sm-logo { width: 64px; height: 54px; object-fit: contain; background: #fff; border-radius: 16px; padding: 4px; flex: none; }
+.sm-badge { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; font-weight: 800; letter-spacing: .04em; text-transform: uppercase;
+  color: var(--a-accent-ink); background: var(--a-peach-1); border-radius: 999px; padding: 3px 8px; }
+.sm-label { display: inline-flex; align-items: center; gap: 3px; font-size: 10.5px; font-weight: 800; color: #1c5a80; background: #fff3c4; border-radius: 999px; padding: 1px 7px; }
+.sm-label img { width: 9px; height: 13px; }
+
+.sm-services { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }
+.sm-service { display: flex; flex-direction: column; text-align: start; border-radius: var(--a-radius-lg); overflow: hidden; background: var(--a-surface); border: 1px solid var(--a-line); color: var(--a-ink); }
+.sm-service img { width: 100%; aspect-ratio: 4 / 3; object-fit: cover; display: block; background: var(--a-surface-soft); }
+.sm-service span { font-size: 13px; font-weight: 800; padding: 8px 10px 10px; line-height: 1.25; }
+
+.sm-btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 44px; padding: 0 18px; border-radius: 999px; font-size: 14.5px; font-weight: 800;
+  background: var(--a-coral, var(--a-peach-2)); color: var(--a-on-coral, #fff); border: 0; }
+.sm-btn:disabled { opacity: .55; }
+.sm-btn.soft { background: var(--a-surface-soft); color: var(--a-ink); border: 1px solid var(--a-line); }
+.sm-btn.small { min-height: 34px; padding: 0 12px; font-size: 13px; }
+.sm-btn.block { width: 100%; }
+
+.sm-field { display: flex; flex-direction: column; gap: 5px; font-size: 12.5px; font-weight: 700; color: var(--a-ink-soft); }
+.sm-input, .sm-select, .sm-textarea { width: 100%; border-radius: var(--a-radius-sm); border: 1px solid var(--a-line-strong); background: var(--a-surface); color: var(--a-ink);
+  font-size: 15px; padding: 10px 12px; font-weight: 500; }
+.sm-textarea { min-height: 96px; resize: vertical; }
+.sm-seg { display: flex; gap: 6px; flex-wrap: wrap; }
+.sm-chip { padding: 7px 12px; border-radius: 999px; font-size: 13px; font-weight: 700; background: var(--a-surface); color: var(--a-ink); border: 1px solid var(--a-line); }
+.sm-chip.on { background: var(--a-coral, var(--a-peach-2)); color: var(--a-on-coral, #fff); border-color: transparent; }
+.sm-check { display: flex; gap: 10px; align-items: flex-start; font-size: 13px; line-height: 1.45; color: var(--a-ink); }
+.sm-check input { width: 20px; height: 20px; flex: none; margin-top: 1px; accent-color: var(--a-coral, var(--a-peach-2)); }
+
+.sm-note { display: flex; gap: 8px; align-items: flex-start; font-size: 12.5px; line-height: 1.45; color: var(--a-disclaimer-ink, var(--a-ink-soft));
+  background: var(--a-disclaimer-bg, var(--a-surface-soft)); border: 1px solid var(--a-disclaimer-border, var(--a-line)); border-radius: var(--a-radius-md); padding: 10px 12px; }
+.sm-note svg { flex: none; margin-top: 2px; }
+.sm-error { color: var(--a-alert-ink); font-size: 13px; font-weight: 700; }
+.sm-ok { color: var(--a-green-ink); font-size: 13px; font-weight: 700; }
+
+.sm-class { display: flex; flex-direction: column; gap: 8px; }
+.sm-date { flex: none; width: 52px; text-align: center; border-radius: 14px; background: var(--a-surface-soft); padding: 6px 0; }
+.sm-date b { display: block; font-size: 18px; font-weight: 900; color: var(--a-ink); line-height: 1.1; }
+.sm-date small { font-size: 11px; font-weight: 700; color: var(--a-ink-soft); text-transform: uppercase; }
+
+.sm-expert { display: flex; gap: 10px; align-items: flex-start; }
+.sm-avatar { width: 52px; height: 52px; border-radius: 999px; object-fit: cover; background: var(--a-surface-soft); flex: none; }
+
+.sm-course-cover { width: 100%; aspect-ratio: 16 / 9; object-fit: cover; border-radius: var(--a-radius-lg); display: block; background: var(--a-surface-soft); }
+.sm-price { display: flex; align-items: baseline; gap: 8px; }
+.sm-price b { font-size: 22px; font-weight: 900; color: var(--a-ink); }
+.sm-price s { font-size: 14px; color: var(--a-ink-soft); }
+.sm-lesson { display: flex; align-items: center; gap: 10px; width: 100%; text-align: start; padding: 10px 0; border-bottom: 1px solid var(--a-line); color: var(--a-ink); background: none; }
+.sm-lesson:last-child { border-bottom: 0; }
+.sm-lesson-ico { width: 34px; height: 34px; border-radius: 999px; display: flex; align-items: center; justify-content: center; flex: none; background: var(--a-surface-soft); color: var(--a-ink); }
+.sm-lesson-ico.on { background: var(--a-coral, var(--a-peach-2)); color: var(--a-on-coral, #fff); }
+.sm-lesson-title { flex: 1; min-width: 0; font-size: 14px; font-weight: 700; }
+
+.sm-player { width: 100%; aspect-ratio: 16 / 9; background: #000; border-radius: var(--a-radius-lg); display: block; }
+.sm-answer { border-inline-start: 3px solid var(--a-coral, var(--a-peach-2)); padding-inline-start: 10px; }
+
+.sm-home { display: flex; align-items: center; gap: 12px; width: 100%; text-align: start; color: var(--a-ink); }
+.sm-home img.sm-home-photo { width: 72px; height: 72px; border-radius: 18px; object-fit: cover; flex: none; }

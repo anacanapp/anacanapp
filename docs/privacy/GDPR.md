@@ -36,6 +36,7 @@ export read it, so a new personal-data table must be added there.
 | Partner sharing | `partner_sharing_settings`, `daily_summaries`, `partner_messages`, `partner_missions`, `partner_surprises`, `shopping_items`, `sos_alerts` (may include location) | Yes when health summaries are shared |
 | Community and messaging | `community_posts`, `post_comments`, `community_stories`, `direct_messages`, `group_messages`, likes/follows/bookmarks, `community-media/`, `chat-media/`, `conversation-media/` | Users may post health data |
 | Purchases and payments | `subscriptions`, `subscription_cancellations`, `payment_transactions`, `orders`, `album_orders`, `cake_orders`, `coupon_usage`, `cart_items` | No |
+| Supermama partner (docs/SUPERMAMA.md) | `supermama_leads`, `supermama_bookings` (name, phone, contact consent; shared with the partner Supermama, who acts on them), `supermama_questions`, `supermama_course_access`, `supermama_lesson_progress`, `supermama_staff`, `supermama_orders` (kept on erasure) | A request may carry an opt-in pregnancy/baby stage note |
 | Device and usage | `device_tokens`, `notifications`, `notification_send_log`, `analytics_events`, `banner_impressions`, `crash_reports`, `usage_tracking` | No |
 | Moderation and security | `moderator_*`, `user_blocks`, `post_reports` | No |
 | Marketing profile | `customerio_audience_facts`, `customerio_sync_queue` (Customer.io) | No (health fields must not be sent; see `docs/CUSTOMERIO_AUTOMATIC_SYNC.md`) |

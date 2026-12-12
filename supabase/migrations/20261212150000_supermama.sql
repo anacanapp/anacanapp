@@ -473,7 +473,7 @@ RETURNS text LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$
               ELSE 'INVALID' END
 $$;
 
--- ── Pricing (server-side only; mirrored by supabase/functions/_shared/supermama-pricing.ts) ─────────────
+-- ── Pricing (server-side only; mirrored by src/lib/supermama/pricing.ts) ─────────────
 -- pct: price minus percent (rounded to cents) · fixed: minus an amount · price: a fixed final price. Never below 0.
 CREATE OR REPLACE FUNCTION public._sm_discount(p_kind text, p_value numeric, p_list numeric)
 RETURNS numeric LANGUAGE sql IMMUTABLE SET search_path = pg_catalog AS $$

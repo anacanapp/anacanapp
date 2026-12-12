@@ -83,3 +83,6 @@ scripts/store-screenshots/v2/.render-*.html
 
 # Claude Code agent worktrees (local only)
 .claude/worktrees/
+
+# Standalone web builds
+dist-supermama

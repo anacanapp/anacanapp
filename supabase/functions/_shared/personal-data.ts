@@ -71,6 +71,10 @@ export const PERSONAL_DATA_TABLES: PersonalTable[] = [
   t('moderator_appeals', ['user_id'], true, false),
   // Daily activity marker (retention cohorts): user id + date only.
   t('user_activity_days'),
+  // Supermama partner (docs/SUPERMAMA.md): bookings before the requests they point to; orders kept for accounting.
+  t('supermama_bookings'), t('supermama_leads'), t('supermama_questions'),
+  t('supermama_lesson_progress'), t('supermama_course_access'), t('supermama_staff'),
+  t('supermama_orders', ['user_id'], true, false),
   // Last
   t('user_roles', ['user_id'], false), t('profiles'),
 ];
