@@ -18,6 +18,7 @@ import { QaygiCashPremiumOption, QcPremiumEarnLine } from '@/components/qaygicas
 import EpointPayOption from '@/components/paywall/EpointPayOption';
 import { funnelHit, purchaseIntent } from '@/lib/premium-funnel';
 import { getFlag, trackExposure } from '@/lib/remoteConfig';
+import { track } from '@/lib/analytics/track';
 
 /**
  * Anacan Paywall Core — sıfırdan qurulmuş custom paywall (RevenueCat native UI YOX).
@@ -157,7 +158,8 @@ const PaywallCore = ({ feature, analyticsSource, onPurchased, onNonNativeCta, co
     }
 
     const src = analyticsSource || feature || 'general';
-    import('@/lib/analytics').then((m) => m.analytics.logPaywallClicked(src, selected)).catch(() => {});
+    track('premium_paywall_clicked', { source: src, plan: selected });
+    track('purchase_started', { source: src, plan: selected });
     funnelHit('paywall_clicked', src); purchaseIntent(src, selected); funnelHit('purchase_started', src);
     const premium = { ownPremium, householdPremium };
     const ok = plan ? await purchaseExact(plan.pkg, plan.request, premium) : await purchaseByIdentifier(pkg.identifier, premium);

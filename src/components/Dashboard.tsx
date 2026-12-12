@@ -14,6 +14,7 @@ import {
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import { useUserStore } from '@/store/userStore';
 import { useShallow } from 'zustand/react/shallow';
+import { track } from '@/lib/analytics/track';
 import { useTimerStore } from '@/store/timerStore';
 import { FRUIT_SIZES } from '@/types/anacan';
 import { hapticFeedback } from '@/lib/native';
@@ -212,6 +213,12 @@ const BumpDashboard = ({ onNavigateToTool, onNavigate }: {onNavigateToTool?: (to
     lastPeriodDate: pregData?.lastPeriodDate || null,
     dueDate: pregData?.dueDate
   });
+
+  // Pregnancy tracker viewed (once per mount; trimester only, never the day, week or due date).
+  useEffect(() => {
+    const trimester = Math.min(3, Math.max(1, Math.round(Number(selectedTrimester) || 1))) as 1 | 2 | 3;
+    track('pregnancy_tracker_viewed', { trimester });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fetch weekly tip from database based on selected week
   const { data: weeklyTips = [] } = useWeeklyTips(selectedWeek, 'bump');

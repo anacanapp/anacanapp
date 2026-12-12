@@ -1,56 +1,17 @@
 /**
- * Firebase Analytics + Internal Analytics integration for Anacan app
- * Dual-tracks to Firebase Analytics AND internal database
+ * Legacy analytics helpers. Every helper here delegates to the unified event layer in src/lib/analytics/
+ * (typed catalog in events.ts, consent-aware fan-out in track.ts). New code should call `track()` from
+ * '@/lib/analytics/track' with a catalog event; see docs/analytics/EVENTS.md.
  */
 
 import { Capacitor } from '@capacitor/core';
-import { supabase } from '@/integrations/supabase/client';
-import { isAnalyticsAllowed, isAttributionAllowed } from './privacyConsent';
+import { isAnalyticsAllowed } from './privacyConsent';
+import { initWebAnalytics } from './analytics/firebase-web';
+import { dispatchAnalyticsEvent } from './analytics/track';
+import type { CatalogEvent } from './analytics/events';
+import type { AnalyticsParams } from './analytics/sinks';
 
-// Firebase Analytics for web
-let firebaseAnalytics: any = null;
-let webAnalyticsHandle: { analytics: any; logEvent: any; setUserId: any; setUserProperties: any } | null = null;
-// Bir dəfə "konfiqurasiya yoxdur/init alınmadı" nəticəsi çıxsa, bunu keşləyirik —
-// əvvəllər hər tək analytics çağırışında (hər ekran keçidi, hər hadisə) firebase/app
-// və firebase/analytics YENİDƏN dinamik import olunur və konsola xəbərdarlıq yazılırdı.
-let webAnalyticsAttempted = false;
-
-// Initialize Firebase for web (lazy loaded, attempted only once per session)
-const initWebAnalytics = async () => {
-  if (webAnalyticsHandle) return webAnalyticsHandle;
-  if (webAnalyticsAttempted) return null;
-  webAnalyticsAttempted = true;
-
-  try {
-    const { initializeApp, getApps } = await import('firebase/app');
-    const { getAnalytics, logEvent: firebaseLogEvent, setUserId: firebaseSetUserId, setUserProperties: firebaseSetUserProps } = await import('firebase/analytics');
-    
-    const firebaseConfig = {
-      apiKey: import.meta.env.VITE_FIREBASE_API_KEY || '',
-      authDomain: import.meta.env.VITE_FIREBASE_AUTH_DOMAIN || '',
-      projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || '',
-      storageBucket: import.meta.env.VITE_FIREBASE_STORAGE_BUCKET || '',
-      messagingSenderId: import.meta.env.VITE_FIREBASE_MESSAGING_SENDER_ID || '',
-      appId: import.meta.env.VITE_FIREBASE_APP_ID || '',
-      measurementId: import.meta.env.VITE_FIREBASE_MEASUREMENT_ID || '',
-    };
-    
-    if (!firebaseConfig.apiKey || !firebaseConfig.projectId) {
-      console.warn('[Firebase Analytics] Web app not configured — set VITE_FIREBASE_* in .env (see .env.example). Native Android/iOS tracking is unaffected.');
-      return null;
-    }
-    
-    const app = getApps().length === 0 ? initializeApp(firebaseConfig) : getApps()[0];
-    firebaseAnalytics = getAnalytics(app);
-    
-    console.log('Firebase Analytics initialized for web');
-    webAnalyticsHandle = { analytics: firebaseAnalytics, logEvent: firebaseLogEvent, setUserId: firebaseSetUserId, setUserProperties: firebaseSetUserProps };
-    return webAnalyticsHandle;
-  } catch (error) {
-    console.warn('Firebase Analytics initialization failed:', error);
-    return null;
-  }
-};
+export type { AnalyticsParams } from './analytics/sinks';
 
 // Analytics events types
 export type AnalyticsEvent = 
@@ -124,110 +85,15 @@ export type AnalyticsEvent =
   | 'recap_exported'
   | 'recap_shared'
   | 'experiment_exposure'
-  | 'custom_event';
-
-export interface AnalyticsParams {
-  [key: string]: string | number | boolean | undefined;
-}
-
-// Event category mapping
-const EVENT_CATEGORIES: Record<string, string> = {
-  login: 'auth', sign_up: 'auth',
-  tool_opened: 'tools', tool_used: 'tools',
-  blog_read: 'content', blog_liked: 'content', blog_saved: 'content',
-  community_post_created: 'community', community_post_liked: 'community',
-  ai_chat_started: 'ai', ai_chat_message: 'ai',
-  premium_subscribed: 'premium', premium_cancelled: 'premium',
-  premium_trial_started: 'premium', purchase: 'premium',
-  premium_paywall_shown: 'premium', premium_paywall_clicked: 'premium',
-  water_logged: 'health', symptom_logged: 'health', weight_logged: 'health',
-  kick_counted: 'health', contraction_timed: 'health', meal_logged: 'health',
-  exercise_completed: 'health', mood_logged: 'health', baby_growth_logged: 'health',
-  baby_photo_generated: 'tools', cry_analyzed: 'tools', poop_analyzed: 'tools',
-  fairy_tale_generated: 'tools', breathing_exercise_done: 'tools',
-  white_noise_played: 'tools', horoscope_viewed: 'tools',
-  recipe_viewed: 'content', name_searched: 'tools',
-  place_viewed: 'content', product_viewed: 'content',
-  books_store_viewed: 'commerce', book_viewed: 'commerce', book_added_to_cart: 'commerce', book_removed_from_cart: 'commerce', books_collection_added: 'commerce', books_checkout_started: 'commerce', books_checkout_unavailable: 'commerce', books_purchase_confirmed: 'commerce', book_downloaded: 'commerce', books_reco_clicked: 'commerce',
-  qc_wallet_view: 'commerce', qc_redeem_toggle: 'commerce', qc_redeem_commit: 'commerce', qc_premium_redeem: 'commerce',
-  recap_opened: 'recap', recap_completed: 'recap', recap_exported: 'recap', recap_shared: 'recap',
-  shopping_item_added: 'tools', appointment_created: 'tools',
-  partner_linked: 'social',
-  screen_view: 'navigation', page_view: 'navigation',
-  notification_received: 'notification', notification_clicked: 'notification',
-};
-
-// Internal DB tracking - fire and forget, non-blocking
-const trackInternal = async (eventName: string, params?: AnalyticsParams) => {
-  try {
-    const { data: { user } } = await supabase.auth.getUser();
-    if (!user) return;
-
-    // Get user profile info for enrichment
-    const { data: profile } = await supabase
-      .from('profiles')
-      .select('life_stage, is_premium')
-      .eq('user_id', user.id)
-      .single();
-
-    await supabase.from('analytics_events').insert({
-      user_id: user.id,
-      event_name: eventName,
-      event_category: EVENT_CATEGORIES[eventName] || 'general',
-      event_data: params || {},
-      platform: Capacitor.isNativePlatform() ? Capacitor.getPlatform() : 'web',
-      life_stage: profile?.life_stage || null,
-      is_premium: profile?.is_premium || false,
-    });
-  } catch {
-    // Silent fail - analytics should never break the app
-  }
-};
+  | 'custom_event'
+  | CatalogEvent;
 
 /**
- * Log an analytics event - triple tracks to Firebase + internal DB + Mixpanel
+ * Log an analytics event through the unified layer (same sinks and consent gates as track()).
+ * Catalog events get their catalog sinks; any other event keeps the previous fan-out.
  */
-export const logEvent = async (eventName: AnalyticsEvent, params?: AnalyticsParams): Promise<void> => {
-  // Both channels are opt-in (Məxfilik → Razılıq): analytics feeds Firebase/internal stats,
-  // attribution feeds Meta App Events. Without consent nothing is recorded.
-  const analytics = isAnalyticsAllowed(), attribution = isAttributionAllowed();
-  if (attribution) {
-    import('@/lib/facebook-events').then(({ logFacebookEvent }) => {
-      logFacebookEvent(eventName, params as Record<string, any>);
-    }).catch(() => {});
-    import('@/lib/tiktok-events').then(({ logTikTokEvent }) => {
-      void logTikTokEvent(eventName, params as Record<string, unknown>);
-    }).catch(() => {});
-  }
-  if (!analytics) return;
-  // Internal usage reporting is independent of optional third-party SDK errors.
-  void trackInternal(eventName, params);
-  try {
-    if (Capacitor.isNativePlatform()) {
-      const { FirebaseAnalytics } = await import('@capacitor-firebase/analytics');
-      await FirebaseAnalytics.logEvent({
-        name: eventName,
-        params: params as Record<string, any> || {},
-      });
-    } else {
-      const webAnalytics = await initWebAnalytics();
-      if (webAnalytics) {
-        webAnalytics.logEvent(webAnalytics.analytics, eventName, params);
-      }
-    }
-
-    // Mixpanel tracking (non-blocking; currently a no-op)
-    import('@/lib/mixpanel').then(({ trackMixpanelEvent }) => {
-      trackMixpanelEvent(eventName, params as Record<string, any>);
-    }).catch(() => {});
-
-    if (import.meta.env.DEV) {
-      console.log(`📊 Analytics: ${eventName}`, params);
-    }
-  } catch (error) {
-    console.warn('Failed to log analytics event:', error);
-  }
-};
+export const logEvent = (eventName: AnalyticsEvent, params?: AnalyticsParams): Promise<void> =>
+  dispatchAnalyticsEvent(eventName, params);
 
 /**
  * Set user ID for analytics

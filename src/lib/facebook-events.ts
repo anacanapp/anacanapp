@@ -70,7 +70,7 @@ export const setFacebookAdvertiserTracking = async (enabled: boolean) => {
  * Yalnız bu siyahıdakı marketinq/konversiya eventləri Meta-ya gedir; sağlamlıq qeydləri
  * (çəki, əhval, simptom, təpik və s.) heç vaxt göndərilmir.
  */
-const EVENT_MAP: Record<string, string> = {
+export const FACEBOOK_EVENT_MAP: Record<string, string> = {
   sign_up: 'fb_mobile_complete_registration',
   login: 'fb_mobile_login',
   premium_subscribed: 'Subscribe',
@@ -120,11 +120,11 @@ const cleanParams = (params?: Record<string, any>) => {
 export const logFacebookEvent = async (eventName: string, params?: Record<string, any>) => {
   // Attribution is opt-in (Məxfilik → Razılıq): nothing reaches Meta without it.
   if (!isAttributionAllowed()) return;
-  if (eventName !== 'fb_mobile_activate_app' && !Object.prototype.hasOwnProperty.call(EVENT_MAP, eventName)) return;
+  if (eventName !== 'fb_mobile_activate_app' && !Object.prototype.hasOwnProperty.call(FACEBOOK_EVENT_MAP, eventName)) return;
   const p = getPlugin();
   if (!p) return;
   try {
-    const fbEvent = EVENT_MAP[eventName] || eventName;
+    const fbEvent = FACEBOOK_EVENT_MAP[eventName] || eventName;
     const cleaned = cleanParams(params);
 
     // Purchase/Subscribe/StartTrial üçün _valueToSum və fb_currency vacibdir

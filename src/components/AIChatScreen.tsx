@@ -40,6 +40,7 @@ import { storedDateKey } from '@/lib/stored-date-key';
 import { useOnlineStatus } from '@/hooks/useOnlineStatus';
 import { AI_STREAM_IDLE_TIMEOUT_MS, fetchStreaming, isRequestTimeoutError } from '@/lib/network-timeout';
 import { useChatMediaSrc } from '@/lib/chat-media';
+import { track } from '@/lib/analytics/track';
 
 interface Message {
   id: string;
@@ -477,6 +478,8 @@ const AIChatScreen = forwardRef<HTMLDivElement, { partner?: AIChatPartnerContext
 
     // DB yazısı arxa planda — sorğunu GECİKDİRMİR (əvvəllər await edilirdi)
     void addMessage('user', text, imageUrl).catch((e) => console.error('addMessage error:', e));
+    // Usage only: no message text, no life stage (this event may also reach Meta with attribution consent).
+    track('ai_chat_message', { chat_type: partner ? 'partner' : 'assistant', has_image: !!image });
 
     setInput('');
     setIsLoading(true);

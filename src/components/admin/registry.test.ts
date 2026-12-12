@@ -25,6 +25,7 @@ const LEGACY_IDS: Record<string, string> = {
   'partner-venues': 'AdminPartnerVenues', 'partner-redemptions': 'AdminPartnerRedemptions', vaccines: 'AdminVaccines', admob: 'AdminAdmob', ads: 'AdminAdmob',
   'revenuecat-debug': 'RevenueCatDebug', 'parenting-content': 'AdminParentingContent', 'story-stats': 'AdminStoryStats', stories: 'AdminStories',
   'shop-partners': 'AdminShopPartners', 'promo-qr': 'AdminPromoQr', 'corporate': 'AdminCorporate', 'premium-funnel': 'AdminPremiumFunnel',
+  retention: 'AdminRetention',
 };
 
 describe('admin section registry', () => {

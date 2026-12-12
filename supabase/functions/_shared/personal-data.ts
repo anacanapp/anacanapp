@@ -69,6 +69,8 @@ export const PERSONAL_DATA_TABLES: PersonalTable[] = [
   t('album_orders', ['user_id'], true, false),
   t('coupon_usage', ['user_id'], true, false),
   t('moderator_appeals', ['user_id'], true, false),
+  // Daily activity marker (retention cohorts): user id + date only.
+  t('user_activity_days'),
   // Last
   t('user_roles', ['user_id'], false), t('profiles'),
 ];

@@ -1,0 +1,13 @@
+{
+  "protocol": "anacan-cdc-enrollment-request-v1",
+  "migration": "20261212120000_user_activity_days.sql",
+  "runtime": "google-retention",
+  "install": "/home/anacan-runner/run-sql.py on anacan-gcp-candidate; refuses without the guard catalog or when public.app_client_seen is not guarded; enrolls user_activity_days with the three standard triggers and verifies 1 relation / 3 triggers; adds the AFTER INSERT/UPDATE OF last_seen trigger on app_client_seen; app_client_seen_touch_v1 and get_public_app_setting are unchanged",
+  "preserve": ["cron0", "8 enabled business timers", "Source sealed; new Google-only relation", "app_client_seen_touch_v1 unchanged"],
+  "relations": [
+    { "relation": "public.user_activity_days", "change": "created", "cdc": true, "writer_guard": true, "pii": true, "primary_key": ["user_id", "day"],
+      "note": "one row per user per active day (Asia/Baku calendar day); written by the app on open/resume (RLS: own id, today only) and by the app_client_seen trigger; admins read; removed by delete-user-account" },
+    { "relation": "public.app_client_seen", "change": "trigger user_activity_from_client_seen added (writes user_activity_days)", "cdc": true, "writer_guard": true, "pii": false,
+      "note": "already guarded; no column, grant or function change" }
+  ]
+}

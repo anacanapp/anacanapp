@@ -15,6 +15,7 @@ import { storedCalendarDate } from '@/lib/stored-date-key';
 import { useShallow } from 'zustand/react/shallow';
 import type { User, Session } from '@supabase/supabase-js';
 import type { Json } from '@/integrations/supabase/types';
+import { track } from '@/lib/analytics/track';
 
 // Clear, localized retry text for SDK request timeouts (the client cannot import i18n itself).
 setRequestTimeoutMessage(() => tr('netsync_timeout_retry', 'Bağlantı zəifdir, cavab gecikdi. Yenidən cəhd edin.'));
@@ -351,7 +352,7 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({ children 
         }
       });
       if (error) throw error;
-      import('@/lib/analytics').then((m) => m.analytics.logSignUp('email')).catch(() => {});
+      track('sign_up', { method: 'email' });
       return { data, error: null };
     } catch (error) {
       console.error('Sign up error:', error);
@@ -364,7 +365,7 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({ children 
       const { data, error } = await supabase.auth.signInWithPassword({ email, password });
       if (error) throw error;
       // Analytics tracking
-      import('@/lib/analytics').then((m) => m.analytics.logLogin('email')).catch(() => {});
+      track('login', { method: 'email' });
       return { data, error: null };
     } catch (error) {
       console.error('Sign in error:', error);
@@ -378,7 +379,7 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({ children 
         const nativeAuth = await import('@/lib/native-auth');
         try {
           const data = await nativeAuth.signInWithGoogleNative();
-          import('@/lib/analytics').then((m) => m.analytics.logLogin('google')).catch(() => {});
+          track('login', { method: 'google' });
           return { data, error: null };
         } catch (error) {
           if (!(error instanceof nativeAuth.GoogleNativePickerError)) throw error;
@@ -414,7 +415,7 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({ children 
     if (usesAzureAppleWebFlow()) {
       try {
         const data = await signInWithAppleWeb();
-        import('@/lib/analytics').then((m) => m.analytics.logLogin('apple')).catch(() => {});
+        track('login', { method: 'apple' });
         return { data, error: null };
       } catch (error) {
         // No raw Apple result/token reaches console or crash reporting.
@@ -436,7 +437,7 @@ export const AuthProvider: React.FC<{children: React.ReactNode;}> = ({ children 
           if (outcome.report) import('@/lib/crashReporter').then((m) => m.reportAuthError('apple', error)).catch(() => {});
           return { data: null, error: outcome.action === 'error' ? outcome.error : null };
         }
-        import('@/lib/analytics').then((m) => m.analytics.logLogin('apple')).catch(() => {});
+        track('login', { method: 'apple' });
         return { data, error: null };
       }
       const { data, error } = await supabase.auth.signInWithOAuth({

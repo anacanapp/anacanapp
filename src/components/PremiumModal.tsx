@@ -9,6 +9,7 @@ import { tr } from "@/lib/tr";
 import { useAdSafetyBlock } from '@/components/ads/AdExperienceProvider';
 import { useUserStore } from '@/store/userStore';
 import { onboardingText } from '@/lib/onboarding-i18n';
+import { track } from '@/lib/analytics/track';
 
 /**
  * Anacan Premium Paywall — tam custom, sıfırdan.
@@ -46,7 +47,7 @@ export function PremiumModal({ isOpen, onClose, feature, analyticsSource, onPurc
   // Analytics + focus + esc
   useEffect(() => {
     if (!isOpen) return;
-    import('@/lib/analytics').then((m) => m.analytics.logPaywallShown(analyticsSource || feature || 'general')).catch(() => {});
+    track('premium_paywall_shown', { source: analyticsSource || feature || 'general' });
     setTimeout(() => closeButtonRef.current?.focus(), 100);
 
     const handleKeyDown = (e: KeyboardEvent) => {

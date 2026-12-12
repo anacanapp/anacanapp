@@ -4,6 +4,7 @@ import { useAuth } from '@/hooks/useAuth';
 import { useUserStore } from '@/store/userStore';
 import { format, parseISO } from 'date-fns';
 import { type PeriodFlowAction, validatePeriodDates } from '@/lib/period-flow';
+import { track } from '@/lib/analytics/track';
 
 export interface PeriodDayLog {
   id: string;
@@ -71,6 +72,8 @@ export async function recordPeriodDays(userId: string, input: PeriodWrite): Prom
 }
 
 export async function completePeriodWrite(result: PeriodWriteResult, userId: string, queryClient: QueryClient) {
+  // Usage only: whether period days or a daily log were saved and how many days. No dates, flow or symptoms.
+  track('cycle_logged', { kind: result.flow ? 'period' : 'daily_log', days: result.dates.length });
   const store = useUserStore.getState();
   if (store.userId === userId && store.lifeStage === 'flow') {
     useUserStore.setState({ lastPeriodDate: result.profile.last_period_date ? parseISO(result.profile.last_period_date) : null,

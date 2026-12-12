@@ -46,6 +46,7 @@ const ModeratorEnforcement = lazy(() => import('@/components/moderation/Moderato
 import PrivacyConsentSheet from '@/components/privacy/PrivacyConsentSheet';
 import CustomerIoSession from '@/components/CustomerIoSession';
 import TikTokSession from '@/components/TikTokSession';
+import ActivitySession from '@/components/ActivitySession';
 import ThemeStatusBarSync from '@/components/ThemeStatusBarSync';
 import StartupScreen from '@/components/StartupScreen';
 import OfflineSyncIndicator from '@/components/OfflineSyncIndicator';
@@ -196,6 +197,7 @@ const App = () => {
           <AuthProvider>
             <CustomerIoSession />
             <TikTokSession />
+            <ActivitySession />
             <PrivacyConsentSheet />
             <PremiumEntitlementMonitor />
             <PromoRedeemer />

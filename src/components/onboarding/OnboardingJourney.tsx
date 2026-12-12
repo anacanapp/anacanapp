@@ -19,6 +19,7 @@ import { OnboardingFrame, OnboardingButton } from './OnboardingFrame';
 import { OnboardingFields } from './OnboardingFields';
 import { OnboardingBenefits } from './OnboardingBenefits';
 import OnboardingPaywall from './OnboardingPaywall';
+import { track } from '@/lib/analytics/track';
 import type { Profile } from '@/contexts/AuthContext';
 
 const LegalScreen = lazy(() => import('@/components/LegalScreen'));
@@ -66,6 +67,11 @@ export default function OnboardingJourney({ onComplete, legacyPending = false, o
   const t = useCallback((key: OnboardingCopyKey, values?: Record<string, string | number>) => onboardingText(language, key, values), [language]);
   const cancelAdvance = () => { if (advancing.current) clearTimeout(advancing.current); advancing.current = null; };
   useEffect(() => { alive.current = true; return () => { alive.current = false; cancelAdvance(); }; }, []);
+  // Funnel: one onboarding_step_viewed per step shown (step ids and the module only, never answers or names).
+  const stepIndex = nameOnly ? 1 : progressStep, stepCount = nameOnly ? 1 : steps.length;
+  useEffect(() => {
+    track('onboarding_step_viewed', { step: current, step_index: stepIndex, step_count: stepCount, ...(draft.stage ? { stage: draft.stage } : {}) });
+  }, [current]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const commit = (next: OnboardingDraft): boolean => {
     if (!alive.current || next.actor !== actor || next.backend !== backend) return false;
@@ -176,6 +182,7 @@ export default function OnboardingJourney({ onComplete, legacyPending = false, o
       if (!alive.current) return;
       await syncUi(result.profile);
       try { localStorage.removeItem(onboardingDraftKey(actor, backend)); localStorage.removeItem('anacan_pending_funnel'); } catch { /* Server completion remains authoritative. */ }
+      track('onboarding_completed', { outcome, ...(draftRef.current.stage ? { stage: draftRef.current.stage } : {}) });
       if (alive.current) { useUserStore.getState().setFunnelCompleted(true); onComplete?.(); }
     } catch (failure) { reportError(failure); }
     finally { lock.current = false; if (alive.current) setBusy(false); }
