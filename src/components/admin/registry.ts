@@ -3,7 +3,7 @@ import {
   Activity, AlertTriangle, Baby, Eye, BadgeCheck, Ban, BarChart3, Bell, BookOpen, Cake, Camera, CreditCard, Crown, Database, FileText, Flag,
   Gift, Globe, Globe2, HeartHandshake, HeartPulse, Image, Images, KeyRound, Languages, LayoutDashboard, LifeBuoy, Link2, Map, Megaphone, MessageCircle,
   MessagesSquare, Package, Palette, PiggyBank, Pill, Rocket, Scale, Settings, ShieldCheck, ShoppingBag, ShoppingCart, Smartphone, Sparkles,
-  Stethoscope, Store, Syringe, Tag, Ticket, TrendingUp, QrCode, Users, Building2, Utensils, Wallet, Wrench, Zap, LayoutGrid, Repeat,
+  Stethoscope, Store, Syringe, Tag, Ticket, TrendingUp, QrCode, Users, UsersRound, Building2, Utensils, Wallet, Wrench, Zap, LayoutGrid, Repeat,
 } from 'lucide-react';
 
 /**
@@ -56,6 +56,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   s('moderation', 'Moderasiya', 'people', 'AdminModeration', Flag, 'moderation şikayət report blok post şərh'),
   s('ad-moderation', 'Reklam moderasiyası', 'people', 'AdminAdModeration', Ban, 'ad moderation reklam yoxlama'),
   s('community', 'Cəmiyyət', 'people', 'AdminCommunity', MessagesSquare, 'community qrup post icma'),
+  s('community-groups', 'Cəmiyyət qrupları', 'people', 'AdminCommunityGroups', UsersRound, 'community groups qruplar üzv qurucu blok bloklama icma söhbət çat chat'),
   s('verified-badges', 'Mavi tik', 'people', 'AdminVerifiedBadges', BadgeCheck, 'verified badge mavi tik təsdiq'),
   s('messages', 'Mesajlar', 'people', 'AdminMessages', MessageCircle, 'messages mesaj'),
   s('mommy-daily-messages', 'Anaya mesaj', 'people', 'AdminMommyDailyMessages', MessageCircle, 'mommy daily ana mesaj gündəlik'),
