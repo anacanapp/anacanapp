@@ -3,6 +3,8 @@ import { createRoot } from 'react-dom/client';
 import { initializeNativeFeatures } from './lib/native';
 import { installTouchGuards } from './lib/touch-guards';
 import { initCrashReporter } from './lib/crashReporter';
+import { initCrashlytics, setCrashlyticsUser } from './lib/crashlytics';
+import { initRemoteConfig } from './lib/remoteConfig';
 import { initFacebookEvents } from './lib/facebook-events';
 import { loadPrivacyConsent } from './lib/privacyConsent';
 import { NativeSessionRecoveryPendingError, restoreAdmittedNativeSession, startNativeSessionSync } from './lib/session-persistence';
@@ -74,6 +76,13 @@ export async function startApp() {
   } finally { clearTimeout(recoveryTimer); }
 
   initCrashReporter();
+  // Feature flags / A/B variants: last fetched values, bounded so start-up never waits long.
+  await Promise.race([initRemoteConfig(), new Promise(resolve => setTimeout(resolve, 1500))]);
+  void initCrashlytics({ appVersion: import.meta.env.VITE_APP_VERSION, locale: useUserStore.getState().language });
+  // Internal UUID only (never email/phone) so a crash can be matched to a support ticket.
+  try {
+    supabase.auth.onAuthStateChange((_event, session) => { void setCrashlyticsUser(session?.user?.id ?? null); });
+  } catch { /* optional */ }
   initFacebookEvents();
   void loadPrivacyConsent();
   initializeNativeFeatures().catch(console.error);

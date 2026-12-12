@@ -5,6 +5,7 @@ import { useUserStore } from '@/store/userStore';
 import { useLifeStageEnabled } from '@/hooks/useAppSettings';
 import { getBackendConfig } from '@/integrations/supabase/backend-config';
 import { isNativePlatform } from '@/lib/revenuecat';
+import { getFlag, trackExposure } from '@/lib/remoteConfig';
 import { pushBackHandler } from '@/lib/backButton';
 import { useChildStore } from '@/store/childStore';
 import { saveOnboardingSetup, claimOnboardingOffer, completeOnboarding, adoptLegacyOnboarding } from '@/lib/onboarding-persistence';
@@ -56,7 +57,10 @@ export default function OnboardingJourney({ onComplete, legacyPending = false, o
   const nameOnly = !!profile?.life_stage && !legacyPending && (!journeyRecord(profile.onboarding_answers) || !!journeyRecord(profile.onboarding_answers)?.completedAt)
     && (!profile.name?.trim() || profile.name === 'İstifadəçi');
   const current: OnboardingStep = nameOnly ? 'name' : draft.step;
-  const steps = onboardingSteps(draft.stage, native);
+  // Remote Config experiment, fixed for this session. A draft already parked on 'features' keeps the full list.
+  const [shortVariant] = useState(() => getFlag('onboarding_variant') === 'short' && draft.step !== 'features');
+  useEffect(() => { if (!nameOnly) trackExposure('onboarding_variant', 'onboarding'); }, [nameOnly]);
+  const steps = onboardingSteps(draft.stage, native, { short: shortVariant });
   const progressStep = draft.setupComplete && ['offer','free','success'].includes(current) ? steps.length
     : Math.min(steps.length, Math.max(1, steps.indexOf(current) + 1));
   const t = useCallback((key: OnboardingCopyKey, values?: Record<string, string | number>) => onboardingText(language, key, values), [language]);

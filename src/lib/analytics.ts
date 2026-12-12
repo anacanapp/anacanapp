@@ -123,6 +123,7 @@ export type AnalyticsEvent =
   | 'recap_completed'
   | 'recap_exported'
   | 'recap_shared'
+  | 'experiment_exposure'
   | 'custom_event';
 
 export interface AnalyticsParams {

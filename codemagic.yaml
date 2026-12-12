@@ -7,6 +7,13 @@ definitions:
     - &install
       name: Install dependencies
       script: npm ci
+    - &test_gate
+      # A store package is never built from code that fails typecheck or unit tests
+      # (the same checks as .github/workflows/ci.yml).
+      name: Typecheck and unit tests (blocking)
+      script: |
+        npx tsc --noEmit -p tsconfig.app.json
+        npx vitest run --reporter=dot
     - &web_build
       name: Build native web bundle
       script: |
@@ -36,6 +43,7 @@ workflows:
         APP_VERSION: "52.0"
     scripts:
       - *install
+      - *test_gate
       - *web_build
       - name: Resolve iOS build number (50.0.0, 50.0.1, …)
         script: |
@@ -103,6 +111,15 @@ workflows:
             --project ios/App/App.xcodeproj \
             --scheme App \
             --archive-xcargs "MARKETING_VERSION=$APP_VERSION CURRENT_PROJECT_VERSION=$IOS_BUILD_VERSION"
+      - name: Upload dSYMs to Firebase Crashlytics
+        script: |
+          # Symbolicated native crash reports. Never fails the build: the IPA is already made.
+          UPLOAD=$(find "$HOME/Library/Developer/Xcode/DerivedData" -path "*SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols" -type f 2>/dev/null | head -n 1)
+          PLIST=ios/App/App/GoogleService-Info.plist
+          if [ -z "$UPLOAD" ] || [ ! -f "$PLIST" ]; then echo "upload-symbols or GoogleService-Info.plist not found, skipping"; exit 0; fi
+          find build/ios/xcarchive "$HOME/Library/Developer/Xcode/Archives" -name "*.dSYM" -type d 2>/dev/null | while read -r DSYM; do
+            "$UPLOAD" -gsp "$PLIST" -p ios "$DSYM" || echo "warning: dSYM upload failed for $DSYM"
+          done
     artifacts:
       - build/ios/ipa/*.ipa
       - /tmp/xcodebuild_logs/*.log
@@ -133,6 +150,7 @@ workflows:
         ANDROID_BUILD_SEQ: "0"
     scripts:
       - *install
+      - *test_gate
       - *web_build
       - name: Sync Capacitor Android and apply live native config
         script: |
