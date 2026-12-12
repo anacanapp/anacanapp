@@ -89,3 +89,9 @@ verify_jwt = false
 
 [functions.sponsor-link-info]
 verify_jwt = false
+
+[functions.admin-partner-venue-save]
+verify_jwt = false
+
+[functions.export-my-data]
+verify_jwt = false

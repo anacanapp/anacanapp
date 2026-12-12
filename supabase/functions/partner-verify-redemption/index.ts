@@ -1,5 +1,5 @@
 import { createClient } from 'npm:@supabase/supabase-js@2.45.0';
-import bcrypt from 'npm:bcryptjs';
+import bcrypt from 'npm:bcryptjs@3.0.3';
 
 const corsHeaders = {
   'Access-Control-Allow-Origin': '*',
@@ -13,6 +13,12 @@ function jsonResponse(payload: Record<string, unknown>, status = 200) {
     headers: { ...corsHeaders, 'Content-Type': 'application/json' },
   });
 }
+
+// Wrong PIN attempts per user and venue inside a rolling window. Counted across
+// all of that user's redemption tokens for the venue, so new tokens do not
+// reset the budget. Stored in partner_redemptions.client_meta.pin_failures.
+const MAX_PIN_FAILURES = 5;
+const PIN_FAILURE_WINDOW_MS = 60 * 60 * 1000;
 
 function maskName(name?: string | null): string {
   if (!name) return 'İstifadəçi';
@@ -37,7 +43,7 @@ Deno.serve(async (req) => {
 
     const { data: red } = await admin
       .from('partner_redemptions')
-      .select('id, venue_id, user_id, status, expires_at, verified_at')
+      .select('id, venue_id, user_id, status, expires_at, verified_at, client_meta')
       .eq('token', token)
       .maybeSingle();
 
@@ -64,8 +70,32 @@ Deno.serve(async (req) => {
       return jsonResponse({ status: 'error', error: 'pin_not_configured' });
     }
 
+    const since = new Date(Date.now() - PIN_FAILURE_WINDOW_MS).toISOString();
+    const { data: recent, error: recentErr } = await admin
+      .from('partner_redemptions')
+      .select('client_meta')
+      .eq('user_id', red.user_id)
+      .eq('venue_id', red.venue_id)
+      .gte('created_at', since)
+      .limit(500);
+    if (recentErr) return jsonResponse({ status: 'error', error: 'internal' }, 500);
+    const failures = (recent ?? []).reduce((sum: number, row: { client_meta?: { pin_failures?: unknown } | null }) => {
+      const n = Number(row?.client_meta?.pin_failures);
+      return sum + (Number.isFinite(n) && n > 0 ? n : 0);
+    }, 0);
+    if (failures >= MAX_PIN_FAILURES) {
+      return jsonResponse({ status: 'error', error: 'too_many_attempts' });
+    }
+
+    if (pin.length > 64) return jsonResponse({ status: 'error', error: 'invalid_pin' });
     const okPin = await bcrypt.compare(pin, venue.pin_hash);
     if (!okPin) {
+      const meta = red.client_meta && typeof red.client_meta === 'object' && !Array.isArray(red.client_meta) ? red.client_meta : {};
+      const own = Number((meta as { pin_failures?: unknown }).pin_failures);
+      await admin
+        .from('partner_redemptions')
+        .update({ client_meta: { ...meta, pin_failures: (Number.isFinite(own) && own > 0 ? own : 0) + 1 } })
+        .eq('id', red.id);
       return jsonResponse({ status: 'error', error: 'invalid_pin' });
     }
 
@@ -81,7 +111,11 @@ Deno.serve(async (req) => {
       .eq('status', 'pending');
 
     if (updErr) {
-      return jsonResponse({ error: 'update_failed', details: updErr.message }, 500);
+      return jsonResponse({ error: 'update_failed' }, 500);
+    }
+    if (!updatedRows?.length) {
+      // Another request verified (or expired) this token first.
+      return jsonResponse({ status: 'error', error: 'already_verified' });
     }
 
     const { data: profile } = await admin
@@ -101,6 +135,6 @@ Deno.serve(async (req) => {
       });
   } catch (e) {
     console.error('partner-verify-redemption failed', e);
-    return jsonResponse({ error: 'internal', details: String(e) }, 500);
+    return jsonResponse({ error: 'internal' }, 500);
   }
 });

@@ -67,7 +67,8 @@ export default function PartnerVerifyPage() {
         invalid_token: tr("partnerverifypage_qr_yanlisdir_ed65eb", "QR yanl\u0131\u015Fd\u0131r"),
         expired: tr("partnerverifypage_qr_in_muddeti_bitib_fc3d41", "QR-\u0131n m\xFCdd\u0259ti bitib"),
         already_verified: tr("partnerverifypage_bu_qr_artiq_istifade_olunub_3bcb61", "Bu QR art\u0131q istifad\u0259 olunub"),
-        pin_not_configured: tr("partnerverifypage_mekan_ucun_pin_hele_qurulmayib_f9d65d", "M\u0259kan \xFC\xE7\xFCn PIN h\u0259l\u0259 qurulmay\u0131b")
+        pin_not_configured: tr("partnerverifypage_mekan_ucun_pin_hele_qurulmayib_f9d65d", "M\u0259kan \xFC\xE7\xFCn PIN h\u0259l\u0259 qurulmay\u0131b"),
+        too_many_attempts: tr("partnerverifypage_too_many_attempts", "Çox sayda səhv PIN cəhdi. Bir saatdan sonra yenidən cəhd edin.")
       };
       setError(map[msg] || msg);
     } finally {
