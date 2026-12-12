@@ -30,6 +30,9 @@ BEGIN
   EXCEPTION WHEN insufficient_privilege THEN NULL; END;
 
   PERFORM set_config('request.jwt.claim.sub', u_admin::text, true);
+  -- A live database creates profiles from an auth trigger (dated now). Date them outside the report window so the
+  -- first report does not count the fixture and every delta below means the same on a bare and on a live database.
+  UPDATE public.profiles SET created_at = now() - interval '2 years' WHERE user_id IN (u_admin, u_kept, u_lost, u_bot, u_today);
   before := public.admin_retention_cohorts_v1(12);
   IF before->>'schema' <> 'anacan-admin-retention-v1' OR (before->>'weeks')::int <> 12 OR before->>'timezone' <> 'Asia/Baku' THEN
     RAISE EXCEPTION 'T3 report shape: %', before - 'cohorts';
