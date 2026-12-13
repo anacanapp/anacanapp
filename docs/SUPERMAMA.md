@@ -100,7 +100,7 @@ The CRM works while the flags are off so the team can prepare content before lau
 
 | Piece | Where |
 |---|---|
-| Migration, SQL test | `supabase/migrations/20261212150000_supermama.sql`, `supabase/tests/supermama.sql` |
+| Migration, SQL test | `supabase/migrations/20261212150000_supermama.sql`, `supabase/tests/supermama.sql`; notifications `20261213170000_supermama_notify.sql`, `supabase/tests/supermama_notify.sql` |
 | Functions | `supabase/functions/supermama-pay`, `supermama-video`, `supermama-widget`, `supermama-crm`; `_shared/supermama.ts`, `_shared/supermama-result.ts`; Supermama branch in `epoint-payment` |
 | App | `src/components/supermama/*`, `src/lib/supermama/*`, copy in `src/data/supermama/{az,ru,en}.json` (other languages fall back to English), images `src/supermama/assets/` (real Supermama photos, compressed; no bottle or formula imagery) |
 | Entry points | `ToolsHub.tsx` (virtual tool `supermama`), `Dashboard.tsx` (home card), `PostCard.tsx` (label), `PaymentSuccess.tsx` (`?kind=supermama`) |
@@ -172,6 +172,32 @@ app, so it is not in the native bundles.
    The CRM signs in with e-mail and password or an e-mail code for an existing account (`shouldCreateUser: false`).
 9. **Turn on**: Admin › Supermama: add staff by Anacan account e-mail, record the medical reviewer for each course, check
    expert credentials, then switch flags one by one (`enabled` last on a test account first).
+
+## Notifications (2026-12-13)
+
+`supabase/migrations/20261213170000_supermama_notify.sql` (test `supabase/tests/supermama_notify.sql`) adds four
+triggers. Each writes an in-app row (`notifications.notification_type = 'supermama'`) and a row in
+`supermama_notify_outbox`, once per (kind, reference, person):
+
+| Kind | Who | When |
+|---|---|---|
+| `sm_answer` | the mother | a staff member answers her question or closes it ("see your doctor") |
+| `sm_waitlist_booked` | the mother | her waitlist booking becomes booked (automatic or set in the CRM) |
+| `sm_class_cancelled` | each booked / waiting mother with an account | a future class is cancelled |
+| `sm_new_lead` | owner and manager accounts (not trainers) | a new request from the app or the website form |
+
+Texts are az / ru / en / tr for mothers (from `user_preferences.language`, az otherwise) and Azerbaijani for staff.
+They never contain names, phone numbers, question or answer text. `push_enabled = false` keeps only the in-app row.
+Taps open `anacan://tool/supermama` (mothers); staff texts point to super.anacan.az.
+
+Pushes are sent by `_shared/supermama-notify.ts` from three places: `supermama-crm {action:'notify_flush'}` (the CRM and
+the web app call it after the actions above, see `SM_NOTIFY_RPCS` in `src/lib/supermama/api.ts`), `supermama-widget`
+after a website request, and the 15-minute `web-premium-renew {"mode":"nudge"}` timer as the safety net (the native
+app does not flush, so its requests and cancels reach staff within 15 minutes). A row is tried at most 3 times within
+2 days. Deploy: the migration, then a functions image with `_shared/supermama-notify.ts`, the changed `supermama-crm`,
+`supermama-widget`, `web-premium-renew` and `_shared/personal-data.ts`, and `FIREBASE_SERVICE_ACCOUNT_JSON` added to the
+`supermama-crm` and `supermama-widget` routes in `main/catalog.mjs` (plus `supermama-notify.ts` and
+`premium-lifecycle-push.ts` in its shared-file list if they are not there).
 
 ## Health and content rules
 

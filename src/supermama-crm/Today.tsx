@@ -10,7 +10,7 @@ interface TodayData {
   open_questions: number;
 }
 
-const PROVIDER_LABEL: Record<string, string> = { epoint: 'Kart (sayt)', app_store: 'App Store', play_store: 'Google Play', promo: 'Promo', manual: 'Əl ilə' };
+const PROVIDER_LABEL: Record<string, string> = { epoint: 'Kart (Epoint)', app_store: 'App Store', play_store: 'Google Play', promo: 'Promo', manual: 'Əl ilə' };
 
 export default function Today({ onOpen }: { onOpen: (section: CrmSection) => void }) {
   const { me } = useCrm();

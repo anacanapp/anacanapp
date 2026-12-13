@@ -5,7 +5,7 @@ import { needsRefresh, refreshDelay, resumePosition, VideoUrlKeeper } from './vi
 import { purchaseChannel, startWebCheckout } from './purchase';
 import { babyMonths, pregnancyWeekFromDue, stageNote } from './stage';
 import { createLabelBatcher } from './labels';
-import { createSupermamaApi, SmError, smInvoke, type SmClient, type SupermamaApi } from './api';
+import { createSupermamaApi, SmError, smInvoke, smRpc, type SmClient, type SupermamaApi } from './api';
 
 const allOn = Object.fromEntries(SUPERMAMA_FLAG_KEYS.map((k) => [k, true]));
 
@@ -124,6 +124,32 @@ describe('supermama api errors', () => {
       functions: { invoke: vi.fn() },
     } as unknown as SmClient;
     await expect(createSupermamaApi(client).course('c1', 'az')).rejects.toMatchObject({ code: 'SM_FEATURE_OFF' });
+  });
+});
+
+describe('supermama notifications flush', () => {
+  const make = (error: unknown = null) => ({
+    rpc: vi.fn().mockResolvedValue({ data: null, error }),
+    functions: { invoke: vi.fn().mockResolvedValue({ data: { ok: true }, error: null }) },
+  });
+  it('sends queued pushes after an answer, a booking change, a class change, a request or a cancel', async () => {
+    for (const name of ['supermama_crm_question_answer_v1', 'supermama_crm_booking_save_v1', 'supermama_crm_class_save_v1',
+      'supermama_crm_class_delete_v1', 'supermama_request_v1', 'supermama_booking_cancel_v1']) {
+      const client = make();
+      await smRpc(client as unknown as SmClient, name, {});
+      expect(client.functions.invoke, name).toHaveBeenCalledWith('supermama-crm', { body: { action: 'notify_flush' } });
+    }
+  });
+  it('does not flush after reads or failed calls, and a failed flush never breaks the action', async () => {
+    const read = make();
+    await smRpc(read as unknown as SmClient, 'supermama_crm_leads_v1', {});
+    expect(read.functions.invoke).not.toHaveBeenCalled();
+    const failed = make({ message: 'SM_STAFF_ONLY' });
+    await expect(smRpc(failed as unknown as SmClient, 'supermama_crm_question_answer_v1', {})).rejects.toMatchObject({ code: 'SM_STAFF_ONLY' });
+    expect(failed.functions.invoke).not.toHaveBeenCalled();
+    const broken = make();
+    broken.functions.invoke = vi.fn().mockRejectedValue(new Error('offline'));
+    await expect(smRpc(broken as unknown as SmClient, 'supermama_request_v1', {})).resolves.toBeNull();
   });
 });
 

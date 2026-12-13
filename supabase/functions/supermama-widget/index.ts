@@ -8,6 +8,7 @@
 // partner saved in the CRM). `company` is a honeypot people never see. The IP is only kept as a salted sha256 for the
 // rate limit (5 per hour per IP, 500 per day in total, in supermama_svc_widget_lead_v1); the route also has a
 // per-minute public limit in the catalog. Never log form contents.
+import { drainSupermamaNotifications } from '../_shared/supermama-notify.ts';
 import { allowedWidgetOrigins, readJson, serviceClient, sha256Hex, smErrorCode } from '../_shared/supermama.ts';
 
 const str = (v: unknown, max: number) => typeof v === 'string' ? v.trim().slice(0, max) : '';
@@ -52,5 +53,7 @@ Deno.serve(async (req) => {
     };
     return send({ ok: false, error: known[code] ?? 'unavailable' });
   }
+  // Tell the studio staff now (the 15-minute timer retries anything left). Never fails the visitor's request.
+  try { await drainSupermamaNotifications(admin, 10); } catch { /* retried by the timer */ }
   return send({ ok: true });
 });

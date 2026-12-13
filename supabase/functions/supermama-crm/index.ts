@@ -4,9 +4,12 @@
 //   POST { action: 'video_attach', lesson_id, path, mime, size, duration? } → saves the file on the lesson, removes the old one
 //   POST { action: 'lesson_delete', lesson_id }                → deletes the lesson and its video file
 //   POST { action: 'media_upload_url', kind, ext }             → { path, signed_url, public_url } image into supermama-media
+//   POST { action: 'notify_flush' }                            → sends the Supermama pushes the database queued (any signed-in
+//        caller: the CRM after an answer / booking / class change, the app after a request or a cancel; nothing else is sent)
 // Who may do what is decided in the database: staff/manager checks run in supermama_svc_lesson_upload_path_v1 and in the
 // CRM RPCs, which are called here with the caller's own token. The service role only signs uploads and removes files.
 import { requireUser } from '../_shared/auth.ts';
+import { drainSupermamaNotifications } from '../_shared/supermama-notify.ts';
 import { callerClient, readJson, reply, serviceClient, smErrorCode, userCors, UUID } from '../_shared/supermama.ts';
 
 const VIDEO_EXT: Record<string, string> = { mp4: 'video/mp4', m4v: 'video/x-m4v', webm: 'video/webm', mov: 'video/quicktime' };
@@ -67,6 +70,10 @@ Deno.serve(async (req) => {
       if (signed.error || !signed.data) return reply(503, { error: 'unavailable' });
       const publicUrl = admin.storage.from('supermama-media').getPublicUrl(path).data.publicUrl;
       return reply(200, { path, signed_url: signed.data.signedUrl, token: signed.data.token, public_url: publicUrl });
+    }
+    case 'notify_flush': {
+      const result = await drainSupermamaNotifications(admin, 20);
+      return reply(200, { ok: true, due: result.due, push: result.push });
     }
     default:
       return reply(400, { error: 'unsupported_action' });

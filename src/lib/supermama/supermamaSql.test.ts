@@ -84,3 +84,29 @@ describe('supermama server wiring', () => {
     expect(result).toMatch(/get-status|getStatus|status/);
   });
 });
+
+describe('supermama notify migration (file only)', () => {
+  const notify = readFileSync('supabase/migrations/20261213170000_supermama_notify.sql', 'utf8');
+  const notifyCode = notify.replace(/--.*$/gm, '');
+  const notifyManifest = JSON.parse(readFileSync('supabase/migrations/20261213170000_supermama_notify.cdc.json', 'utf8')) as { relations: Array<{ relation: string; cdc: boolean; writer_guard: boolean }> };
+  it('is one transaction, guards the outbox and declares it', () => {
+    expect(notify).toMatch(/^BEGIN;/m);
+    expect(notify.trimEnd()).toMatch(/COMMIT;$/);
+    expect(notifyCode).toContain('ENABLE ROW LEVEL SECURITY');
+    expect(notifyCode).toContain("RAISE EXCEPTION 'SM_NOTIFY_GRANTS_TOO_WIDE'");
+    expect(notifyManifest.relations.find((r) => r.relation === 'public.supermama_notify_outbox')).toMatchObject({ cdc: true, writer_guard: true });
+  });
+  it('adds the four triggers, and none of them can fail the action', () => {
+    for (const t of ['supermama_question_notify', 'supermama_booking_notify', 'supermama_class_notify', 'supermama_lead_notify']) {
+      expect(notifyCode).toContain(`CREATE TRIGGER ${t}`);
+    }
+    expect(notifyCode.match(/EXCEPTION WHEN others THEN/g)).toHaveLength(4);
+  });
+  it('keeps names, phones and question text out of the push text and has no long dashes', () => {
+    expect(notifyCode).not.toMatch(/NEW\.(name|phone|question|answer|message)/);
+    expect(notify).not.toContain('\u2014');
+  });
+  it('is erased with the account', () => {
+    expect(readFileSync('supabase/functions/_shared/personal-data.ts', 'utf8')).toContain("t('supermama_notify_outbox')");
+  });
+});

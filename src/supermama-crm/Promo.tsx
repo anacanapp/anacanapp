@@ -52,7 +52,7 @@ function Codes({ promos, courses }: { promos: PromoCode[]; courses: CourseLite[]
   return (
     <>
       <div className="crm-between" style={{ marginBottom: 12 }}>
-        <p className="crm-muted" style={{ margin: 0 }}>Promo kod yalnız saytda kartla ödənişdə işləyir (App Store və Google Play qiymətini mağaza təyin edir). Qiyməti həmişə server hesablayır.</p>
+        <p className="crm-muted" style={{ margin: 0 }}>Promo kod tətbiqdə (iPhone, Android) və saytda, Epoint kart ödənişində işləyir. Qiyməti həmişə server hesablayır.</p>
         <button className="crm-btn primary" onClick={() => setEditing('new')}><Plus size={15} />Yeni kod</button>
       </div>
       {notice.view}

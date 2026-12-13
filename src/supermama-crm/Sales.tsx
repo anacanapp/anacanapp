@@ -10,7 +10,7 @@ interface Order {
 }
 interface OrdersData { orders: Order[]; totals: { paid: number; gross: number; pending: number; failed: number }; daily: Array<{ day: string; gross: number }> }
 
-const PROVIDER: Record<string, string> = { epoint: 'Kart (sayt)', app_store: 'App Store', play_store: 'Google Play', promo: 'Promo (pulsuz)', manual: 'Əl ilə' };
+const PROVIDER: Record<string, string> = { epoint: 'Kart (Epoint)', app_store: 'App Store', play_store: 'Google Play', promo: 'Promo (pulsuz)', manual: 'Əl ilə' };
 const STATUS: Record<Order['status'], [string, string]> = {
   pending: ['Ödəniş açıq', 'amber'], paid: ['Ödənib', 'green'], failed: ['Alınmadı', 'red'], refunded: ['Geri qaytarılıb', 'red'], cancelled: ['Ləğv', ''],
 };

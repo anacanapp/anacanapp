@@ -1,4 +1,10 @@
 /* super.anacan.az: Supermama CRM (desktop first, works on a phone). Supermama blue + yellow on Anacan neutrals. */
+/* The shared app stylesheet (src/index.css) pins html, body and #root for the mobile app shell.
+   The CRM is a normal scrolling web page, so undo that here (unlayered rules beat @layer base). */
+html, body, #root { position: static; inset: auto; overflow: visible; height: auto; }
+html { overflow-y: auto; overscroll-behavior: auto; }
+body { overscroll-behavior: auto; }
+#root { display: block; }
 .crm { --c-ink: #1f2933; --c-soft: #5f6b76; --c-line: #e3e8ee; --c-bg: #f5f7fa; --c-card: #fff; --c-blue: #1e88c8; --c-blue-ink: #155e8a;
   --c-yellow: #ffd21f; --c-green: #1c7a4d; --c-red: #b42335; --c-amber: #946200;
   font-family: Inter, system-ui, -apple-system, 'Segoe UI', sans-serif; color: var(--c-ink); background: var(--c-bg); min-height: 100vh; font-size: 14px; }

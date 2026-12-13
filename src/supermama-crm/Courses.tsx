@@ -97,7 +97,7 @@ function CourseForm({ course, team, onClose }: { course?: CrmCourse; team?: Team
           </label>
         )}
       </div>
-      {canPrice && course && <p className="crm-muted">Qiyməti dəyişsəniz, App Store və Google Play məhsul qiymətini də eyni dəyişin.</p>}
+      {canPrice && course && <p className="crm-muted">Yeni qiymət tətbiqdə və saytda dərhal görünür. Ödəniş hər yerdə Epoint kartı ilədir.</p>}
       <ImagePicker kind="course" value={cover} onChange={setCover} label="Üz qabığı" />
       <button className="crm-btn primary" style={{ marginTop: 10 }} type="submit">Yadda saxla</button>
     </form>

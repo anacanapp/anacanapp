@@ -20,10 +20,25 @@ export function smCode(message: unknown): string {
 
 type RpcFn = (name: string, args?: Record<string, unknown>) => PromiseLike<{ data: unknown; error: { message?: string } | null }>;
 
+/** Calls that can queue a Supermama notification in the database (20261213170000_supermama_notify.sql): an answer,
+ *  a waitlist place, a cancelled class, a new request. After one succeeds, the queued pushes are sent right away. */
+export const SM_NOTIFY_RPCS: ReadonlySet<string> = new Set([
+  'supermama_request_v1', 'supermama_booking_cancel_v1', 'supermama_crm_question_answer_v1', 'supermama_crm_booking_save_v1',
+  'supermama_crm_class_save_v1', 'supermama_crm_class_delete_v1',
+]);
+
+/** Fire and forget: the 15-minute server timer sends anything this misses. Never throws. */
+export function smFlushNotifications(client: SmClient): void {
+  try {
+    void client.functions.invoke('supermama-crm', { body: { action: 'notify_flush' } }).then(undefined, () => undefined);
+  } catch { /* offline or no session */ }
+}
+
 export async function smRpc<T>(client: SmClient, name: string, args?: Record<string, unknown>): Promise<T> {
   const rpc = (client.rpc as RpcFn).bind(client);
   const { data, error } = await rpc(name, args);
   if (error) throw new SmError(smCode(error.message));
+  if (SM_NOTIFY_RPCS.has(name)) smFlushNotifications(client);
   return data as T;
 }
 
