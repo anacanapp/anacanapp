@@ -54,6 +54,17 @@ Köhnə native build-lər səbətdə köhnə qiyməti göstərir, ödəniş isə
 - Smoke: e-poçt linki → 200 HTML → signed PDF 200; səhv token/başqa kitab 404; imzasız PDF 400.
 - Ödəniş bağlıdır: Epoint private key boşdur, `ENABLE_EPOINT_PAYMENTS=false`, `books_payments_enabled=false`.
 
+## Nümunə səhifələr (2026-12-15)
+
+- Kitab kartında (tətbiq `BookStoreScreen` → `BookPreviews`, sayt `Shop.tsx` → `BookPreviews`) kitabın içindən 3 səhifə
+  göstərilir; toxunanda tam ekranda açılır (tətbiqdə sürüşdürmə/oxlar). Şəkil yüklənməsə bölmə gizlənir.
+- 1-ci səhifə qapaqdır (artıq göstərilir), ona görə nümunə PDF-in 2–4-cü səhifələridir: "Bu kitab haqqında" və ilk 2 tapşırıq.
+- Şəkillər: `python3 scripts/books/render-previews.py <pdf_dir> <out_dir>` → `<id>-1..3.webp` (900 px, "NÜMUNƏ · Anacan" işarəsi,
+  210 fayl ≈ 12 MB). Public `book-covers` bucket-ə `previews/` qovluğuna yüklənir:
+  `https://gcp.anacan.az/storage/v1/object/public/book-covers/previews/<id>-<n>.webp`. PDF-lər private qalır.
+- Analitika: `book_preview_opened` (`book_id`, `page`).
+- Native: kod növbəti store build-ə düşür; şəkillər serverdən gəldiyi üçün bundle böyümür.
+
 ## Admin (PDF kitablar)
 
 Göstəricilər (gəlir, ödənilmiş sifariş, orta çek, alıcılar/təkrar, konversiya, gözləyən/uğursuz, günlük gəlir,

@@ -69,6 +69,7 @@ export type AnalyticsEvent =
   | 'books_purchase_confirmed'
   | 'book_downloaded'
   | 'books_reco_clicked'
+  | 'book_preview_opened'
   | 'play_together_opened'
   | 'play_game_viewed'
   | 'play_game_done'

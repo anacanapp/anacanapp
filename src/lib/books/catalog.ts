@@ -11,6 +11,13 @@ const byId = new Map(BOOKS.map(book => [book.id, book]));
 export const findBook = (id: string) => byId.get(id);
 export const bookCover = (id: string) => `/books/covers/${id}.webp`;
 
+/** Sample pages shown before purchase: the first pages of the PDF, rendered with a "Nümunə" mark
+ *  (scripts/books/render-previews.sh) into the public book-covers bucket. The PDFs themselves stay private. */
+export const BOOK_PREVIEW_PAGES = 3;
+const PREVIEW_BASE = 'https://gcp.anacan.az/storage/v1/object/public/book-covers/previews/';
+export const bookPreviews = (id: string): string[] =>
+  Array.from({ length: BOOK_PREVIEW_PAGES }, (_, index) => `${PREVIEW_BASE}${encodeURIComponent(id)}-${index + 1}.webp`);
+
 /** Age group that fits a child of `months` (real age): 6–11 m → 6+ ay, 12–23 m → 1+ yaş … 72 m+ → 6+ yaş. */
 export function bookAgeForMonths(months: number | null | undefined): BookAge | null {
   if (months == null || !Number.isFinite(months) || months < 5) return null;

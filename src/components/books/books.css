@@ -166,3 +166,15 @@
 /* Digital-delivery consent above the pay button (Terms 6.6, Epoint compliance). */
 .bk-consent { display: flex; gap: 10px; align-items: flex-start; margin: 12px 0 2px; font-size: 12.5px; line-height: 1.45; color: var(--a-ink-soft, #5a4a4d); }
 .bk-consent input { flex: none; width: 18px; height: 18px; margin-top: 1px; accent-color: #ff5a5f; }
+
+/* Sample pages (first pages of the PDF) in the book detail sheet + full-size viewer */
+.bk-previews { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.bk-preview { position: relative; border-radius: 10px; overflow: hidden; background: var(--a-surface-soft); aspect-ratio: 210 / 297; border: 1px solid var(--a-line, rgba(0,0,0,.08)); }
+.bk-preview img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.bk-preview span { position: absolute; left: 6px; bottom: 6px; min-width: 20px; height: 20px; padding: 0 6px; border-radius: 999px; background: rgba(29, 21, 18, .72); color: #fff; font-size: 11px; font-weight: 800; display: flex; align-items: center; justify-content: center; }
+.bk-preview-hint { font-size: 11px; color: var(--a-ink-soft); margin: 6px 0 0; }
+.bk-lightbox { position: fixed; inset: 0; z-index: 140; background: rgba(15, 10, 8, .9); display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; padding: calc(env(safe-area-inset-top) + 56px) 14px calc(env(safe-area-inset-bottom) + 18px); }
+.bk-lightbox img { max-width: 100%; max-height: calc(100% - 56px); object-fit: contain; border-radius: 8px; background: #fff; touch-action: pan-y; user-select: none; -webkit-user-drag: none; }
+.bk-lightbox .bk-close { top: calc(env(safe-area-inset-top) + 12px); background: rgba(255, 255, 255, .16); color: #fff; }
+.bk-lightbox-nav { display: flex; align-items: center; gap: 16px; color: #fff; font-size: 13px; font-weight: 800; }
+.bk-lightbox-nav button { width: 38px; height: 38px; border-radius: 999px; background: rgba(255, 255, 255, .16); color: #fff; display: flex; align-items: center; justify-content: center; }
