@@ -64,6 +64,10 @@ Köhnə native build-lər səbətdə köhnə qiyməti göstərir, ödəniş isə
   `https://gcp.anacan.az/storage/v1/object/public/book-covers/previews/<id>-<n>.webp`. PDF-lər private qalır.
 - Analitika: `book_preview_opened` (`book_id`, `page`).
 - Native: kod növbəti store build-ə düşür; şəkillər serverdən gəldiyi üçün bundle böyümür.
+- Canlı (2026-12-15): 210 şəkil `book-covers/previews/`-də. Gateway `bf3429795ad1…` (52.0.6-book-previews, baza acg
+  `8b5d4fea…`), website `e88ea1e24153…` (baza `88bf0ae2…`). Hər ikisi `b169fd2d` + bu dəyişiklikdən yığılıb (Supermama
+  `6dc1394b` daxil deyil). Rollback: `deploy-current-web.py rollback-bkp-web-plan.json`, website üçün
+  `website-runtime-plan.before-bkp.json` → `website-runtime-plan.json` + `deploy-website-runtime.py`.
 
 ## Admin (PDF kitablar)
 
