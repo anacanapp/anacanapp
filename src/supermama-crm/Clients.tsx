@@ -1,8 +1,9 @@
 import { useMemo, useState, type FormEvent } from 'react';
-import { Plus } from 'lucide-react';
+import { ArrowRight, Inbox, Plus, Search, Users } from 'lucide-react';
 import type { CrmSection } from './access';
 import {
-  ContactButtons, dt, fromLocalInput, SOURCE_LABEL, STAGES, TIME_LABEL, toLocalInput, useCrmQuery, useCrmRefresh, useCrmRpc, useNotice,
+  ContactButtons, dt, EmptyState, fromLocalInput, Initials, PageHeader, Sheet, SOURCE_LABEL, STAGES, TIME_LABEL, toLocalInput, useCrmQuery, useCrmRefresh,
+  useCrmRpc, useNotice,
   type Lead, type Stage,
 } from './shared';
 
@@ -26,16 +27,14 @@ export default function Clients(_props: { onOpen: (section: CrmSection) => void 
 
   return (
     <>
-      <div className="crm-head">
-        <h1>Müştərilər</h1>
-        <div className="crm-row">
-          <input className="crm-input" style={{ width: 220 }} placeholder="Ad və ya telefon" value={query} onChange={(e) => setQuery(e.target.value)} />
-          <button className="crm-btn primary" onClick={() => setAdding(true)}><Plus size={15} />Yeni müraciət</button>
-        </div>
-      </div>
-      <div className="crm-tabs">
+      <PageHeader title="Müştərilər" sub={leads.data ? `${leads.data.length} müraciət` : undefined}>
+        <label className="crm-search"><Search size={16} /><span className="crm-sr">Axtar</span>
+          <input className="crm-input" type="search" placeholder="Ad və ya telefon" value={query} onChange={(e) => setQuery(e.target.value)} /></label>
+        <button className="crm-btn primary" onClick={() => setAdding(true)}><Plus size={16} />Yeni müraciət</button>
+      </PageHeader>
+      <div className="crm-tabs" role="tablist">
         {(['kanban', 'table', 'clients'] as View[]).map((v) => (
-          <button key={v} className={`crm-tab ${view === v ? 'on' : ''}`} onClick={() => setView(v)}>
+          <button key={v} role="tab" aria-selected={view === v} className={`crm-tab ${view === v ? 'on' : ''}`} onClick={() => setView(v)}>
             {v === 'kanban' ? 'Lövhə' : v === 'table' ? 'Cədvəl' : 'Müştəri bazası'}
           </button>
         ))}
@@ -50,7 +49,7 @@ export default function Clients(_props: { onOpen: (section: CrmSection) => void 
   );
 }
 
-function NextButton({ lead }: { lead: Lead }) {
+function NextButton({ lead, small = false }: { lead: Lead; small?: boolean }) {
   const rpc = useCrmRpc();
   const refresh = useCrmRefresh();
   const notice = useNotice();
@@ -59,10 +58,10 @@ function NextButton({ lead }: { lead: Lead }) {
   if (!stage?.next) return null;
   return (
     <>
-      <button className="crm-btn primary" disabled={busy} onClick={async () => {
+      <button className={`crm-btn soft ${small ? 'sm' : ''}`} disabled={busy} onClick={async () => {
         setBusy(true);
         try { await rpc('supermama_crm_lead_next_v1', { p_lead: lead.id }); refresh(); } catch (e) { notice.fail(e); } finally { setBusy(false); }
-      }}>{stage.next} →</button>
+      }}>{stage.next}<ArrowRight size={14} /></button>
       {notice.view}
     </>
   );
@@ -74,24 +73,24 @@ function Kanban({ leads, onOpen }: { leads: Lead[]; onOpen: (lead: Lead) => void
       {STAGES.map((stage) => {
         const items = leads.filter((l) => l.stage === stage.id);
         return (
-          <div key={stage.id} className="crm-col">
-            <h3>{stage.label}<span className="crm-tag">{items.length}</span></h3>
+          <section key={stage.id} className="crm-col" data-stage={stage.id} aria-label={stage.label}>
+            <h3><span className="crm-stage-dot" aria-hidden />{stage.label}<span className="crm-tag">{items.length}</span></h3>
+            {!items.length && <div className="crm-col-empty">Boşdur</div>}
             {items.map((l) => (
-              <div key={l.id} className="crm-lead">
-                <div className="crm-between">
-                  <button className="crm-btn" style={{ border: 0, padding: 0, height: 'auto', background: 'none' }} onClick={() => onOpen(l)}><b>{l.name}</b></button>
-                  <span className="crm-tag">{SOURCE_LABEL[l.source] ?? l.source}</span>
+              <article key={l.id} className="crm-lead">
+                <div className="crm-between" style={{ alignItems: 'flex-start' }}>
+                  <button className="crm-btn link" style={{ textAlign: 'start', whiteSpace: 'normal' }} onClick={() => onOpen(l)}><b>{l.name}</b></button>
+                  <span className="crm-tag outline">{SOURCE_LABEL[l.source] ?? l.source}</span>
                 </div>
-                {l.service && <span className="crm-muted">{l.service}</span>}
+                {l.service && <span className="crm-tag blue" style={{ alignSelf: 'flex-start' }}>{l.service}</span>}
                 {l.stage_note && <span className="crm-muted">{l.stage_note}</span>}
-                {l.message && <span className="crm-muted" style={{ whiteSpace: 'pre-wrap' }}>{l.message.slice(0, 140)}</span>}
-                <span className="crm-muted">{dt(l.created_at)}{l.preferred_time ? ` · ${TIME_LABEL[l.preferred_time] ?? ''}` : ''}{l.contact_pref === 'whatsapp' ? ' · WhatsApp' : ''}</span>
-                {l.lost_reason && <span className="crm-tag red">{l.lost_reason}</span>}
-                <ContactButtons phone={l.phone} name={l.name} />
-                <NextButton lead={l} />
-              </div>
+                {l.message && <span className="crm-lead-msg">{l.message.slice(0, 140)}</span>}
+                <span className="crm-meta crm-num">{dt(l.created_at)}{l.preferred_time ? ` · ${TIME_LABEL[l.preferred_time] ?? ''}` : ''}{l.contact_pref === 'whatsapp' ? ' · WhatsApp' : ''}</span>
+                {l.lost_reason && <span className="crm-tag red" style={{ alignSelf: 'flex-start', whiteSpace: 'normal', height: 'auto', minHeight: 22, padding: '3px 8px' }}>{l.lost_reason}</span>}
+                {(l.phone || stage.next) && <div className="crm-lead-foot"><ContactButtons phone={l.phone} name={l.name} size="sm" /><NextButton lead={l} small /></div>}
+              </article>
             ))}
-          </div>
+          </section>
         );
       })}
     </div>
@@ -102,22 +101,25 @@ function LeadTable({ leads, onOpen }: { leads: Lead[]; onOpen: (lead: Lead) => v
   return (
     <div className="crm-card crm-scroll">
       <table className="crm-table">
-        <thead><tr><th>Ad</th><th>Telefon</th><th>Mənbə</th><th>Xidmət</th><th>Mərhələ</th><th>Məsul</th><th>Növbəti addım</th><th>Tarix</th><th /></tr></thead>
+        <thead><tr><th>Ad / Telefon</th><th>Mənbə</th><th>Xidmət</th><th>Mərhələ</th><th>Məsul</th><th>Növbəti addım</th><th>Tarix</th><th><span className="crm-sr">Əməliyyatlar</span></th></tr></thead>
         <tbody>
           {leads.map((l) => (
             <tr key={l.id}>
-              <td><button className="crm-btn" style={{ border: 0, padding: 0, height: 'auto', background: 'none' }} onClick={() => onOpen(l)}>{l.name}</button></td>
-              <td>{l.phone ?? '—'}</td>
-              <td>{SOURCE_LABEL[l.source] ?? l.source}</td>
-              <td>{l.service ?? '—'}</td>
-              <td><span className={`crm-tag ${STAGE_TAG[l.stage]}`}>{STAGES.find((s) => s.id === l.stage)?.label}</span></td>
+              <td><span className="crm-row" style={{ flexWrap: 'nowrap', gap: 10 }}><Initials name={l.name} small />
+                <span style={{ display: 'flex', flexDirection: 'column', alignItems: 'flex-start', gap: 2 }}>
+                  <button className="crm-btn link" style={{ fontWeight: 600 }} onClick={() => onOpen(l)}>{l.name}</button>
+                  <span className="crm-muted crm-num nowrap">{l.phone ?? '—'}</span>
+                </span></span></td>
+              <td className="nowrap">{SOURCE_LABEL[l.source] ?? l.source}</td>
+              <td style={{ minWidth: 130 }}>{l.service ?? '—'}</td>
+              <td><span className={`crm-tag dot ${STAGE_TAG[l.stage]}`}>{STAGES.find((s) => s.id === l.stage)?.label}</span></td>
               <td>{l.owner || '—'}</td>
-              <td>{dt(l.next_step_at)}</td>
-              <td>{dt(l.created_at)}</td>
-              <td><div className="crm-row"><ContactButtons phone={l.phone} name={l.name} /><NextButton lead={l} /></div></td>
+              <td className="nowrap">{dt(l.next_step_at)}</td>
+              <td className="nowrap">{dt(l.created_at)}</td>
+              <td className="crm-actions-cell"><div className="crm-row"><ContactButtons phone={l.phone} name={l.name} size="sm" /><NextButton lead={l} small /></div></td>
             </tr>
           ))}
-          {!leads.length && <tr><td colSpan={9} className="crm-muted">Müraciət yoxdur.</td></tr>}
+          {!leads.length && <tr><td colSpan={8}><EmptyState icon={<Inbox size={18} />}>Müraciət yoxdur.</EmptyState></td></tr>}
         </tbody>
       </table>
     </div>
@@ -132,19 +134,20 @@ function ClientBase({ query }: { query: string }) {
     <div className="crm-card crm-scroll">
       <p className="crm-muted">Yalnız müraciət edən və ya dərsə yazılan, əlaqəyə razılıq vermiş insanlar. Video alanlar və sual verənlər anonim qalır.</p>
       <table className="crm-table">
-        <thead><tr><th>Ad</th><th>Telefon</th><th>Mənbə</th><th>Müraciət</th><th>Yazılış</th><th>Gəlib</th><th>Ödəyib</th><th>Son əlaqə</th><th /></tr></thead>
+        <thead><tr><th>Ad</th><th>Telefon</th><th>Mənbə</th><th className="num">Müraciət</th><th className="num">Yazılış</th><th className="num">Gəlib</th><th>Ödəyib</th><th>Son əlaqə</th><th><span className="crm-sr">Əlaqə</span></th></tr></thead>
         <tbody>
           {rows.map((c) => (
             <tr key={c.key}>
-              <td>{c.name}</td><td>{c.phone ?? '—'}</td>
+              <td><span className="crm-row" style={{ flexWrap: 'nowrap', gap: 10, fontWeight: 600 }}><Initials name={c.name} small />{c.name}</span></td>
+              <td className="nowrap crm-num">{c.phone ?? '—'}</td>
               <td>{c.sources.map((s) => SOURCE_LABEL[s] ?? (s === 'crm' ? 'CRM' : s)).join(', ')}</td>
-              <td>{c.requests}</td><td>{c.bookings}</td><td>{c.attended}</td>
-              <td>{c.paid ? <span className="crm-tag green">bəli</span> : '—'}</td>
-              <td>{dt(c.last_at)}</td>
-              <td><ContactButtons phone={c.phone} name={c.name} /></td>
+              <td className="num">{c.requests}</td><td className="num">{c.bookings}</td><td className="num">{c.attended}</td>
+              <td>{c.paid ? <span className="crm-tag green dot">bəli</span> : <span className="crm-muted">—</span>}</td>
+              <td className="nowrap">{dt(c.last_at)}</td>
+              <td className="crm-actions-cell"><div className="crm-row"><ContactButtons phone={c.phone} name={c.name} size="sm" /></div></td>
             </tr>
           ))}
-          {!rows.length && <tr><td colSpan={9} className="crm-muted">Hələ müştəri yoxdur.</td></tr>}
+          {!rows.length && <tr><td colSpan={9}><EmptyState icon={<Users size={18} />}>Hələ müştəri yoxdur.</EmptyState></td></tr>}
         </tbody>
       </table>
     </div>
@@ -176,16 +179,17 @@ function LeadForm({ lead, team, onClose }: { lead?: Lead; team?: TeamLite; onClo
     try { await rpc('supermama_crm_lead_save_v1', { p: payload }); refresh(); onClose(); } catch (e) { notice.fail(e); }
   };
   return (
-    <form className="crm-card" style={{ marginBottom: 14 }} onSubmit={(e) => void submit(e)}>
-      <div className="crm-between"><h2>{lead ? lead.name : 'Yeni müraciət'}</h2><button type="button" className="crm-btn" onClick={onClose}>Bağla</button></div>
+    <Sheet title={lead ? lead.name : 'Yeni müraciət'} onClose={onClose} onSubmit={(e) => void submit(e)}
+      sub={lead ? `${SOURCE_LABEL[lead.source]} · ${dt(lead.created_at)}${lead.stage_note ? ` · ${lead.stage_note}` : ''}` : undefined}
+      footer={<>
+        <button className="crm-btn primary" type="submit">Yadda saxla</button>
+        <button type="button" className="crm-btn ghost" onClick={onClose}>Bağla</button>
+        <span className="spacer" />
+        {lead && <ContactButtons phone={lead.phone} name={lead.name} labels />}
+      </>}>
       {notice.view}
-      {lead && (
-        <p className="crm-muted">
-          {SOURCE_LABEL[lead.source]} · {dt(lead.created_at)}{lead.stage_note ? ` · ${lead.stage_note}` : ''}
-          {lead.message ? <><br />“{lead.message}”</> : null}
-          {!editableContact && <><br />Tətbiqdən və saytdan gələn əlaqə məlumatı dəyişdirilmir.</>}
-        </p>
-      )}
+      {lead?.message && <p className="crm-quote">“{lead.message}”</p>}
+      {lead && !editableContact && <p className="crm-hint">Tətbiqdən və saytdan gələn əlaqə məlumatı dəyişdirilmir.</p>}
       <div className="crm-form">
         <label className="crm-field">Ad<input className="crm-input" required maxLength={80} disabled={!editableContact} value={form.name} onChange={(e) => set({ name: e.target.value })} /></label>
         <label className="crm-field">Telefon<input className="crm-input" inputMode="tel" disabled={!editableContact} placeholder="+994 50 000 00 00" value={form.phone} onChange={(e) => set({ phone: e.target.value })} /></label>
@@ -223,12 +227,8 @@ function LeadForm({ lead, team, onClose }: { lead?: Lead; team?: TeamLite; onClo
         <label className="crm-field">Növbəti addım<input className="crm-input" type="datetime-local" value={form.next_step_at} onChange={(e) => set({ next_step_at: e.target.value })} /></label>
         {form.stage === 'lost' && <label className="crm-field">Səbəb<input className="crm-input" maxLength={200} value={form.lost_reason} onChange={(e) => set({ lost_reason: e.target.value })} /></label>}
       </div>
-      {!lead && <label className="crm-field" style={{ marginTop: 10 }}>Müraciət<textarea className="crm-textarea" maxLength={1000} value={form.message} onChange={(e) => set({ message: e.target.value })} /></label>}
-      <label className="crm-field" style={{ marginTop: 10 }}>Daxili qeyd<textarea className="crm-textarea" maxLength={4000} value={form.notes} onChange={(e) => set({ notes: e.target.value })} /></label>
-      <div className="crm-row" style={{ marginTop: 10 }}>
-        <button className="crm-btn primary" type="submit">Yadda saxla</button>
-        {lead && <ContactButtons phone={lead.phone} name={lead.name} />}
-      </div>
-    </form>
+      {!lead && <label className="crm-field">Müraciət<textarea className="crm-textarea" maxLength={1000} value={form.message} onChange={(e) => set({ message: e.target.value })} /></label>}
+      <label className="crm-field">Daxili qeyd<textarea className="crm-textarea" maxLength={4000} value={form.notes} onChange={(e) => set({ notes: e.target.value })} /></label>
+    </Sheet>
   );
 }

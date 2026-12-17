@@ -1,7 +1,7 @@
 import { useRef, useState, type FormEvent } from 'react';
-import { ArrowDown, ArrowUp, Plus, Trash2, Upload } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Film, Info, Pencil, Plus, ShieldCheck, Trash2, Upload, Video } from 'lucide-react';
 import { fileExt, uploadToSignedUrl, VIDEO_TYPES, videoDuration } from './upload';
-import { azn, dt, I18nField, ImagePicker, useCrm, useCrmFunction, useCrmQuery, useCrmRefresh, useCrmRpc, useNotice, type I18n } from './shared';
+import { azn, dt, EmptyState, I18nField, ImagePicker, Sheet, Txt, useCrm, useCrmFunction, useCrmQuery, useCrmRefresh, useCrmRpc, useNotice, type I18n } from './shared';
 
 interface CrmLesson { id: string; title: I18n; body: I18n; position: number; duration_sec: number | null; is_free_preview: boolean; has_video: boolean; video_size: number | null; video_mime: string | null }
 interface CrmCourse {
@@ -24,27 +24,32 @@ export default function Courses() {
   const open = courses.data?.find((c) => c.id === openId);
   return (
     <>
-      <div className="crm-between" style={{ marginBottom: 12 }}>
-        <p className="crm-muted" style={{ margin: 0 }}>Kursu dərc etmək üçün: bütün dərslərə video yüklənməli və Anacan tərəfindən tibbi rəy qeyd olunmalıdır. Qiymət: 14.99 ₼ [CONFIRMED].</p>
-        <button className="crm-btn primary" onClick={() => { setCreating(true); setOpenId(null); }}><Plus size={15} />Yeni kurs</button>
+      <div className="crm-toolbar">
+        <p className="crm-note"><Info size={15} /><span><Txt>{`Kursu dərc etmək üçün: bütün dərslərə video yüklənməli və Anacan tərəfindən tibbi rəy qeyd olunmalıdır. Qiymət: ${azn(14.99)} [CONFIRMED].`}</Txt></span></p>
+        <button className="crm-btn primary" onClick={() => { setCreating(true); setOpenId(null); }}><Plus size={16} />Yeni kurs</button>
       </div>
       {creating && <CourseForm team={team.data} onClose={(id) => { setCreating(false); if (id) setOpenId(id); }} />}
       {open ? <CourseEditor course={open} team={team.data} onBack={() => setOpenId(null)} /> : (
-        <div className="crm-grid">
+        <div className="crm-cards">
           {(courses.data ?? []).map((c) => (
-            <button key={c.id} className="crm-card" style={{ textAlign: 'start', cursor: 'pointer' }} onClick={() => setOpenId(c.id)}>
-              {c.cover_url && <img src={c.cover_url} alt="" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', borderRadius: 10, marginBottom: 8 }} />}
-              <h2>{c.title.az}</h2>
-              <div className="crm-row">
-                <span className={`crm-tag ${STATUS_LABEL[c.status][1]}`}>{STATUS_LABEL[c.status][0]}</span>
-                <span className={`crm-tag ${c.reviewed ? 'green' : 'amber'}`}>{c.reviewed ? 'Tibbi rəy var' : 'Tibbi rəy gözlənilir'}</span>
-                <span className="crm-tag">{c.lesson_list.length} dərs</span>
-                <span className="crm-tag blue">{azn(c.price_azn)}</span>
-                <span className="crm-tag">{c.buyers} alıcı</span>
+            <button key={c.id} className="crm-card" style={{ textAlign: 'start', cursor: 'pointer', display: 'flex', flexDirection: 'column', gap: 10, padding: 12 }} onClick={() => setOpenId(c.id)}>
+              {c.cover_url
+                ? <img src={c.cover_url} alt="" style={{ width: '100%', aspectRatio: '16/9', objectFit: 'cover', borderRadius: 10 }} />
+                : <span style={{ width: '100%', aspectRatio: '16/9', borderRadius: 10, background: 'var(--c-sunken)', display: 'grid', placeItems: 'center', color: 'var(--c-faint)' }}><Film size={28} /></span>}
+              <div style={{ padding: '0 6px 6px', display: 'flex', flexDirection: 'column', gap: 10, width: '100%' }}>
+                <div className="crm-between" style={{ alignItems: 'flex-start' }}>
+                  <h2 style={{ margin: 0 }}><Txt>{c.title.az}</Txt></h2>
+                  <span className="crm-num" style={{ fontWeight: 700, whiteSpace: 'nowrap' }}>{azn(c.price_azn)}</span>
+                </div>
+                <div className="crm-row" style={{ gap: 6 }}>
+                  <span className={`crm-tag dot ${STATUS_LABEL[c.status][1]}`}>{STATUS_LABEL[c.status][0]}</span>
+                  <span className={`crm-tag ${c.reviewed ? 'green' : 'amber'}`}><ShieldCheck size={12} />{c.reviewed ? 'Tibbi rəy var' : 'Tibbi rəy gözlənilir'}</span>
+                </div>
+                <div className="crm-meta crm-num"><span>{c.lesson_list.length} dərs</span><span className="dot" /><span>{c.buyers} alıcı</span></div>
               </div>
             </button>
           ))}
-          {courses.data && !courses.data.length && <p className="crm-muted">Hələ kurs yoxdur.</p>}
+          {courses.data && !courses.data.length && <div className="crm-card"><EmptyState icon={<Film size={18} />}>Hələ kurs yoxdur.</EmptyState></div>}
         </div>
       )}
     </>
@@ -74,12 +79,12 @@ function CourseForm({ course, team, onClose }: { course?: CrmCourse; team?: Team
     } catch (e) { notice.fail(e); }
   };
   return (
-    <form className="crm-card" style={{ marginBottom: 14 }} onSubmit={(e) => void submit(e)}>
-      <div className="crm-between"><h2>{course ? 'Kurs məlumatı' : 'Yeni kurs'}</h2>{!course && <button type="button" className="crm-btn" onClick={() => onClose()}>Bağla</button>}</div>
+    <Sheet inline={!!course} title={course ? 'Kurs məlumatı' : 'Yeni kurs'} onClose={course ? undefined : () => onClose()} onSubmit={(e) => void submit(e)}
+      footer={<><button className="crm-btn primary" type="submit">Yadda saxla</button>{!course && <button type="button" className="crm-btn ghost" onClick={() => onClose()}>Bağla</button>}</>}>
       {notice.view}
       <I18nField label="Ad" value={title} onChange={setTitle} max={120} />
       <I18nField label="Təsvir" value={body} onChange={setBody} max={4000} multiline />
-      <p className="crm-muted">Tibbi iddia yazmayın (məs. “müalicə edir”, “zəmanət verir”). Süni qida reklamı olmasın.</p>
+      <div className="crm-msg warn" style={{ margin: 0 }}><Info size={16} /><span>Tibbi iddia yazmayın (məs. “müalicə edir”, “zəmanət verir”). Süni qida reklamı olmasın.</span></div>
       <div className="crm-form">
         <label className="crm-field">Mütəxəssis
           <select className="crm-select" value={expert} onChange={(e) => setExpert(e.target.value)}>
@@ -97,10 +102,9 @@ function CourseForm({ course, team, onClose }: { course?: CrmCourse; team?: Team
           </label>
         )}
       </div>
-      {canPrice && course && <p className="crm-muted">Yeni qiymət tətbiqdə və saytda dərhal görünür. Ödəniş hər yerdə Epoint kartı ilədir.</p>}
+      {canPrice && course && <p className="crm-hint">Yeni qiymət tətbiqdə və saytda dərhal görünür. Ödəniş hər yerdə Epoint kartı ilədir.</p>}
       <ImagePicker kind="course" value={cover} onChange={setCover} label="Üz qabığı" />
-      <button className="crm-btn primary" style={{ marginTop: 10 }} type="submit">Yadda saxla</button>
-    </form>
+    </Sheet>
   );
 }
 
@@ -120,36 +124,39 @@ function CourseEditor({ course, team, onBack }: { course: CrmCourse; team?: Team
   };
   return (
     <>
-      <div className="crm-row" style={{ marginBottom: 12 }}>
-        <button className="crm-btn" onClick={onBack}>← Kurslar</button>
-        <b style={{ fontSize: 17 }}>{course.title.az}</b>
-        <span className={`crm-tag ${STATUS_LABEL[course.status][1]}`}>{STATUS_LABEL[course.status][0]}</span>
+      <div className="crm-row" style={{ marginBottom: 16, gap: 12 }}>
+        <button className="crm-btn ghost" onClick={onBack}><ArrowLeft size={16} />Kurslar</button>
+        <b style={{ fontSize: 18, fontWeight: 700 }}><Txt>{course.title.az}</Txt></b>
+        <span className={`crm-tag dot ${STATUS_LABEL[course.status][1]}`}>{STATUS_LABEL[course.status][0]}</span>
         <span style={{ marginInlineStart: 'auto' }} />
         {course.status === 'published'
           ? <button className="crm-btn" onClick={() => void run(() => rpc('supermama_crm_course_publish_v1', { p_course: course.id, p_publish: false }), 'Dərcdən çıxarıldı.')}>Dərcdən çıxar</button>
           : <button className="crm-btn primary" onClick={() => void run(() => rpc('supermama_crm_course_publish_v1', { p_course: course.id, p_publish: true }), 'Dərc olundu.')}>Dərc et</button>}
       </div>
       {notice.view}
-      <div className="crm-card" style={{ marginBottom: 14 }}>
-        <h2>Tibbi rəy</h2>
-        {course.reviewed
-          ? <p>Rəy verən: <b>{course.medical_reviewer}</b> · {dt(course.medical_reviewed_at, false)}</p>
-          : <p className="crm-muted">Hələ qeyd olunmayıb. Rəyi Anacan administratoru qeyd edir ({'{{NEEDED: medical reviewer}}'}). Mətn və ya video dəyişsə, yenidən rəy tələb oluna bilər.</p>}
+      <div className="crm-card" style={{ marginBottom: 16, display: 'flex', gap: 14, alignItems: 'flex-start' }}>
+        <span className={`crm-kpi-icon ${course.reviewed ? 'green' : 'amber'}`}><ShieldCheck size={16} /></span>
+        <div style={{ minWidth: 0 }}>
+          <h2 style={{ marginBottom: 4 }}>Tibbi rəy</h2>
+          {course.reviewed
+            ? <p style={{ margin: 0 }}>Rəy verən: <b><Txt>{course.medical_reviewer}</Txt></b> · <span className="crm-muted">{dt(course.medical_reviewed_at, false)}</span></p>
+            : <p className="crm-muted" style={{ margin: 0 }}>Hələ qeyd olunmayıb. Rəyi Anacan administratoru qeyd edir (<Txt>{'{{NEEDED: medical reviewer}}'}</Txt>). Mətn və ya video dəyişsə, yenidən rəy tələb oluna bilər.</p>}
+        </div>
       </div>
-      <CourseForm course={course} team={team} onClose={() => undefined} />
-      <div className="crm-card">
-        <h2>Dərslər <span className="crm-tag">{lessons.length}</span></h2>
+      <div style={{ marginBottom: 16 }}><CourseForm course={course} team={team} onClose={() => undefined} /></div>
+      <div className="crm-card flush">
+        <div className="crm-card-head"><h2><Video size={16} />Dərslər <span className="crm-tag">{lessons.length}</span></h2></div>
         <div className="crm-list">
           {lessons.map((lesson, index) => (
             <LessonRow key={lesson.id} lesson={lesson} published={course.status === 'published'}
               onUp={index > 0 ? () => move(index, -1) : undefined} onDown={index < lessons.length - 1 ? () => move(index, 1) : undefined} />
           ))}
         </div>
-        <form className="crm-row" style={{ marginTop: 10 }} onSubmit={(e) => {
+        <form className="crm-row" style={{ padding: '14px 20px', borderTop: '1px solid var(--c-line)', background: '#fbfcfd' }} onSubmit={(e) => {
           e.preventDefault();
           void run(async () => { await rpc('supermama_crm_lesson_save_v1', { p: { course_id: course.id, title: { az: newLesson } } }); setNewLesson(''); });
         }}>
-          <input className="crm-input" style={{ maxWidth: 360 }} required maxLength={120} placeholder="Yeni dərsin adı" value={newLesson} onChange={(e) => setNewLesson(e.target.value)} />
+          <input className="crm-input" style={{ maxWidth: 360, flex: '1 1 200px' }} required maxLength={120} placeholder="Yeni dərsin adı" aria-label="Yeni dərsin adı" value={newLesson} onChange={(e) => setNewLesson(e.target.value)} />
           <button className="crm-btn primary" type="submit"><Plus size={15} />Dərs əlavə et</button>
         </form>
       </div>
@@ -198,37 +205,39 @@ function LessonRow({ lesson, published, onUp, onDown }: { lesson: CrmLesson; pub
     try { await call({ action: 'lesson_delete', lesson_id: lesson.id }); refresh(); } catch (e) { notice.fail(e); }
   };
   return (
-    <div className="crm-item" style={{ flexDirection: 'column', alignItems: 'stretch' }}>
-      <div className="crm-row">
-        <span className="crm-tag">{lesson.position}</span>
-        <b style={{ flex: 1, minWidth: 160 }}>{lesson.title.az}</b>
-        {lesson.has_video ? <span className="crm-tag green">video {mmss(lesson.duration_sec)} {mb(lesson.video_size)}</span> : <span className="crm-tag amber">video yoxdur</span>}
-        <label className="crm-row crm-muted" style={{ gap: 4 }}>
+    <div className="crm-item" style={{ flexDirection: 'column', alignItems: 'stretch', gap: 10 }}>
+      <div className="crm-row" style={{ gap: 10 }}>
+        <span className="crm-initials sm crm-num" style={{ background: 'var(--c-sunken)', color: 'var(--c-ink-2)' }}>{lesson.position}</span>
+        <b style={{ flex: 1, minWidth: 160, fontWeight: 600 }}><Txt>{lesson.title.az}</Txt></b>
+        {lesson.has_video ? <span className="crm-tag green dot crm-num">video {mmss(lesson.duration_sec)} {mb(lesson.video_size)}</span> : <span className="crm-tag amber dot">video yoxdur</span>}
+        <label className="crm-check">
           <input type="checkbox" checked={lesson.is_free_preview} onChange={(e) => void save({ is_free_preview: e.target.checked })} />Pulsuz baxış
         </label>
-        <button className="crm-btn" aria-label="Yuxarı" disabled={!onUp} onClick={onUp}><ArrowUp size={14} /></button>
-        <button className="crm-btn" aria-label="Aşağı" disabled={!onDown} onClick={onDown}><ArrowDown size={14} /></button>
-        <label className="crm-btn" style={{ opacity: progress !== null ? 0.5 : 1 }}>
+        <span className="crm-row" style={{ gap: 2, flexWrap: 'nowrap' }}>
+          <button className="crm-btn ghost sm icon" aria-label="Yuxarı" title="Yuxarı" disabled={!onUp} onClick={onUp}><ArrowUp size={15} /></button>
+          <button className="crm-btn ghost sm icon" aria-label="Aşağı" title="Aşağı" disabled={!onDown} onClick={onDown}><ArrowDown size={15} /></button>
+        </span>
+        <label className={`crm-btn sm ${lesson.has_video ? '' : 'soft'}`} style={{ opacity: progress !== null ? 0.5 : 1 }}>
           <Upload size={14} />{lesson.has_video ? 'Videonu dəyiş' : 'Video yüklə'}
           <input type="file" hidden accept="video/mp4,video/webm,video/quicktime,video/x-m4v,.mp4,.m4v,.webm,.mov" disabled={progress !== null}
             onChange={(e) => { void upload(e.target.files?.[0]); e.target.value = ''; }} />
         </label>
-        <button className="crm-btn" onClick={() => setEditing((v) => !v)}>Mətn</button>
-        {!published && <button className="crm-btn danger" aria-label="Sil" onClick={() => void remove()}><Trash2 size={14} /></button>}
+        <button className="crm-btn ghost sm" aria-expanded={editing} onClick={() => setEditing((v) => !v)}><Pencil size={14} />Mətn</button>
+        {!published && <button className="crm-btn ghost sm icon danger" aria-label="Sil" title="Sil" onClick={() => void remove()}><Trash2 size={15} /></button>}
       </div>
       {progress !== null && (
         <div className="crm-row">
           <div className="crm-progress" style={{ flex: 1 }}><span style={{ width: `${Math.round(progress * 100)}%` }} /></div>
           <span className="crm-muted">{Math.round(progress * 100)}%</span>
-          <button className="crm-btn" onClick={() => abort.current?.abort()}>Dayandır</button>
+          <button className="crm-btn sm" onClick={() => abort.current?.abort()}>Dayandır</button>
         </div>
       )}
       {notice.view}
       {editing && (
-        <form onSubmit={(e) => { e.preventDefault(); void save({}); }}>
+        <form className="crm-panel" style={{ padding: 16, borderRadius: 12, background: '#fbfcfd', border: '1px solid var(--c-line)' }} onSubmit={(e) => { e.preventDefault(); void save({}); }}>
           <I18nField label="Ad" value={title} onChange={setTitle} max={120} />
           <I18nField label="Qısa təsvir" value={body} onChange={setBody} max={2000} multiline />
-          <button className="crm-btn primary" type="submit">Yadda saxla</button>
+          <div><button className="crm-btn primary" type="submit">Yadda saxla</button></div>
         </form>
       )}
     </div>
