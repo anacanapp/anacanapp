@@ -5,26 +5,26 @@
  "inlineKeysAdminOnly": 1944,
  "languages": {
   "az": {
-   "keys": 15413,
+   "keys": 15441,
    "missingVsAz": 0,
    "extraVsAz": 0,
    "inlineTranslated": 2614,
-   "bytes": 1018818,
-   "sha256": "8ca3e67e04c33ceb64bd567751a935d810bfcd5b4b5b7b4e9537c49be036a047",
+   "bytes": 1020247,
+   "sha256": "e02c4e8872270f63e88eb9975d2f555c64aba636977d663604e4f7e2b87de856",
    "source": "src/locales/az.json"
   },
   "en": {
-   "keys": 14561,
+   "keys": 14589,
    "missingVsAz": 2347,
    "extraVsAz": 1495,
    "inlineTranslated": 271,
-   "bytes": 897727,
-   "sha256": "a02192c9a933ee7d691921372b95d4470723c6b4ba26021ca63475cdbb9a36e7",
+   "bytes": 899114,
+   "sha256": "03ca7601bb4a337c8935b5ace86849e2a0d9aabafeb0a9d3ed1566d984177e22",
    "source": "src/locales/en.json"
   },
   "tr": {
    "keys": 14482,
-   "missingVsAz": 2461,
+   "missingVsAz": 2489,
    "extraVsAz": 1530,
    "inlineTranslated": 271,
    "bytes": 923935,
@@ -32,17 +32,17 @@
    "source": "scripts/i18n/tr.seed.json"
   },
   "ru": {
-   "keys": 14590,
+   "keys": 14618,
    "missingVsAz": 2347,
    "extraVsAz": 1524,
    "inlineTranslated": 271,
-   "bytes": 1216528,
-   "sha256": "6b4c5f40f18e7cec4a3677c555b50459924ef3a083a6ec97fe274a120ad8feac",
+   "bytes": 1218342,
+   "sha256": "13afb9f6b46dd32f28c28bab64d0b5cbafba05f2a076e390830d3865c4ca10e9",
    "source": "scripts/i18n/ru.seed.json"
   },
   "de": {
    "keys": 14476,
-   "missingVsAz": 2461,
+   "missingVsAz": 2489,
    "extraVsAz": 1524,
    "inlineTranslated": 271,
    "bytes": 953016,
@@ -51,7 +51,7 @@
   },
   "ar": {
    "keys": 14497,
-   "missingVsAz": 2461,
+   "missingVsAz": 2489,
    "extraVsAz": 1545,
    "inlineTranslated": 271,
    "bytes": 1096528,
@@ -60,7 +60,7 @@
   },
   "ka": {
    "keys": 14468,
-   "missingVsAz": 2462,
+   "missingVsAz": 2490,
    "extraVsAz": 1517,
    "inlineTranslated": 271,
    "bytes": 1500621,
@@ -69,7 +69,7 @@
   },
   "kk": {
    "keys": 14468,
-   "missingVsAz": 2462,
+   "missingVsAz": 2490,
    "extraVsAz": 1517,
    "inlineTranslated": 271,
    "bytes": 1190867,
@@ -78,7 +78,7 @@
   },
   "uz": {
    "keys": 14477,
-   "missingVsAz": 2461,
+   "missingVsAz": 2489,
    "extraVsAz": 1525,
    "inlineTranslated": 271,
    "bytes": 939245,
@@ -87,7 +87,7 @@
   },
   "zh": {
    "keys": 16626,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2395,
    "inlineTranslated": 1547,
    "bytes": 1003172,
@@ -96,7 +96,7 @@
   },
   "id": {
    "keys": 16626,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2395,
    "inlineTranslated": 1547,
    "bytes": 1062708,
@@ -105,7 +105,7 @@
   },
   "fr": {
    "keys": 16630,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2399,
    "inlineTranslated": 1547,
    "bytes": 1125309,
@@ -114,7 +114,7 @@
   },
   "es": {
    "keys": 16633,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2402,
    "inlineTranslated": 1547,
    "bytes": 1093399,
@@ -123,7 +123,7 @@
   },
   "pt": {
    "keys": 16624,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2393,
    "inlineTranslated": 1547,
    "bytes": 1094583,
@@ -132,7 +132,7 @@
   },
   "vi": {
    "keys": 16643,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2412,
    "inlineTranslated": 1547,
    "bytes": 1174061,
@@ -141,7 +141,7 @@
   },
   "hi": {
    "keys": 16640,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2409,
    "inlineTranslated": 1547,
    "bytes": 1607798,
@@ -150,7 +150,7 @@
   },
   "ja": {
    "keys": 16630,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2399,
    "inlineTranslated": 1547,
    "bytes": 1158310,
@@ -159,7 +159,7 @@
   },
   "ko": {
    "keys": 16622,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2391,
    "inlineTranslated": 1547,
    "bytes": 1097245,
@@ -168,7 +168,7 @@
   },
   "pl": {
    "keys": 16630,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2399,
    "inlineTranslated": 1547,
    "bytes": 1087234,
@@ -177,7 +177,7 @@
   },
   "nl": {
    "keys": 16620,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2389,
    "inlineTranslated": 1547,
    "bytes": 1073807,
@@ -186,7 +186,7 @@
   },
   "sv": {
    "keys": 16623,
-   "missingVsAz": 1182,
+   "missingVsAz": 1210,
    "extraVsAz": 2392,
    "inlineTranslated": 1547,
    "bytes": 1058209,
@@ -195,7 +195,7 @@
   },
   "ky": {
    "keys": 16682,
-   "missingVsAz": 1154,
+   "missingVsAz": 1182,
    "extraVsAz": 2423,
    "inlineTranslated": 1579,
    "bytes": 1403602,
@@ -204,7 +204,7 @@
   },
   "et": {
    "keys": 16682,
-   "missingVsAz": 1154,
+   "missingVsAz": 1182,
    "extraVsAz": 2423,
    "inlineTranslated": 1579,
    "bytes": 1049165,
@@ -213,7 +213,7 @@
   },
   "tk": {
    "keys": 16682,
-   "missingVsAz": 1154,
+   "missingVsAz": 1182,
    "extraVsAz": 2423,
    "inlineTranslated": 1579,
    "bytes": 1088609,
@@ -222,7 +222,7 @@
   },
   "uk": {
    "keys": 16682,
-   "missingVsAz": 1154,
+   "missingVsAz": 1182,
    "extraVsAz": 2423,
    "inlineTranslated": 1579,
    "bytes": 1379190,

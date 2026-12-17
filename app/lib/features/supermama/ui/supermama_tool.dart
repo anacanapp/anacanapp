@@ -14,6 +14,7 @@ import '../data/api.dart';
 import '../data/flags.dart';
 import '../supermama_providers.dart';
 import 'ask_expert.dart';
+import 'calendar.dart';
 import 'course_page.dart';
 import 'hub.dart';
 import 'my_courses.dart';
@@ -45,6 +46,11 @@ class SmMyCoursesView extends SmView {
 
 class SmAskView extends SmView {
   const SmAskView();
+}
+
+/// The week calendar of studio classes (concept "Dərs təqvimi").
+class SmCalendarView extends SmView {
+  const SmCalendarView();
 }
 
 /// `SmContext` (`useSm()`): copy, language, catalogue and navigation for the sections.
@@ -143,11 +149,15 @@ class _SupermamaToolState extends ConsumerState<SupermamaTool> {
     }
 
     final view = _stack.last;
-    final title = switch (view) {
-      SmRequestView() => t('request_title'),
-      SmMyCoursesView() => t('my_courses'),
-      SmAskView() => t('ask'),
-      _ => t('tool_name'),
+    String? serviceTitle(String? id) => data.services.where((s) => s.id == id).firstOrNull?.title;
+    String? courseTitle(String id) => data.courses.where((c) => c.id == id).firstOrNull?.title;
+    final (eyebrow, title) = switch (view) {
+      SmHubView() => (t('partner'), t('tool_name')),
+      SmRequestView(:final serviceId) => serviceTitle(serviceId) != null ? (t('eb_service'), serviceTitle(serviceId)!) : (t('tool_name'), t('request_title')),
+      SmCourseView(:final courseId) => (t('eb_course'), courseTitle(courseId) ?? t('courses')),
+      SmMyCoursesView() => (t('tool_name'), t('my_courses')),
+      SmAskView() => (t('tool_name'), t('ask')),
+      SmCalendarView() => (t('tool_name'), t('calendar_title')),
     };
     final body = switch (view) {
       SmHubView() => const SupermamaHub(),
@@ -155,6 +165,7 @@ class _SupermamaToolState extends ConsumerState<SupermamaTool> {
       SmCourseView(:final courseId) => SupermamaCoursePage(key: ValueKey('sm-course-$courseId'), courseId: courseId),
       SmMyCoursesView() => const SupermamaMyCourses(),
       SmAskView() => const SupermamaAskExpert(),
+      SmCalendarView() => const SupermamaCalendar(),
     };
     return SmScope(
       t: t,
@@ -164,7 +175,7 @@ class _SupermamaToolState extends ConsumerState<SupermamaTool> {
       child: ToolPage(
         key: ValueKey('sm-page-${_stack.length}-${view.runtimeType}'),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-          ToolHeader(title: title, eyebrow: view is SmHubView ? t('partner') : null, onBack: _back),
+          ToolHeader(title: title, eyebrow: eyebrow, onBack: _back, actions: [SmLogoTile(label: t('tool_name'))]),
           body,
         ]),
       ),

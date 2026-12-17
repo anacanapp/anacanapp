@@ -283,7 +283,7 @@ void main() {
       expect(find.text('14.99 ₼'), findsOneWidget);
       expect(find.text('20.00 ₼'), findsOneWidget);
       await tapKey(tester, 'sm-course-row-c1');
-      expect(find.text('Paid lesson'), findsOneWidget);
+      expect(find.textContaining('Paid lesson'), findsOneWidget);
       expect(find.textContaining('Opens after you buy the course'), findsOneWidget);
       expect(find.textContaining('Free preview'), findsOneWidget);
       expect(find.byKey(const ValueKey('sm-buy')), findsNothing);

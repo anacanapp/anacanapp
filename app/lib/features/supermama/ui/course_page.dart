@@ -14,7 +14,6 @@ import 'package:material_ui/material_ui.dart';
 import '../../../design/design.dart';
 import '../../settings/ui/settings_ui.dart' show px;
 import '../data/api.dart';
-import '../data/lesson_session.dart' show smMmss;
 import '../data/purchase.dart';
 import '../supermama_providers.dart';
 import 'lesson_player.dart';
@@ -51,7 +50,13 @@ class _SupermamaCoursePageState extends ConsumerState<SupermamaCoursePage> {
     }
 
     final playing = _playing;
-    final meta = t('lessons', {'n': c.lessons}) + (c.durationSec > 0 ? ' · ${smMmss(c.durationSec)}' : '');
+    final firstPlayable = lessons.where((l) => l.playable).firstOrNull;
+    final hasFree = lessons.any((l) => l.freePreview) || c.freeLessons > 0;
+    final cover = smImage(c.coverKey, c.coverUrl);
+    final done = lessons.where((l) => l.progress?.completed ?? false).length;
+    final lessonCount = c.lessons > 0 ? c.lessons : lessons.length;
+    final totalSec = c.durationSec > 0 ? c.durationSec : lessons.fold<int>(0, (sum, l) => sum + (l.durationSec ?? 0));
+    final minutes = (totalSec / 60).round();
     return SmWrap(children: [
       if (playing != null)
         SupermamaLessonPlayer(
@@ -62,35 +67,53 @@ class _SupermamaCoursePageState extends ConsumerState<SupermamaCoursePage> {
           onProgress: () => ref.read(supermamaCourseQuery(args).notifier).refetch(),
         )
       else
-        SmPhoto(smImage(c.coverKey, c.coverUrl), aspectRatio: 16 / 9, radius: a.radiusLg),
-      SmCard(
-        child: SmCol(children: [
-          Text(c.title, style: px(18, weight: FontWeight.w700, color: a.ink, height: 1.3)),
-          if (c.body.isNotEmpty) SmP(c.body),
-          if (detail.expertName != null) SmSmall('${detail.expertName}${detail.expertRole != null ? ' · ${detail.expertRole}' : ''}'),
-          if (c.medicalReviewer != null)
-            Row(children: [
-              AIcon(AIcons.shieldCheck, size: 13, color: a.inkSoft),
-              const SizedBox(width: 4),
-              Expanded(child: SmSmall(t('reviewed_by', {'name': c.medicalReviewer}))),
-            ]),
-          SmSmall(meta),
-          if (c.owned)
-            Row(children: [
-              AIcon(AIcons.circleCheck, size: 14, color: a.greenInk),
-              const SizedBox(width: 4),
-              Expanded(child: SmMessage(t('owned'), ok: true)),
-            ])
-          else if (detail.purchase)
-            SupermamaPurchase(key: const ValueKey('sm-purchase'), course: c, promoCodes: detail.promoCodes),
-        ]),
-      ),
-      SmCard(
-        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 4),
+        _Player(
+          cover: cover,
+          caption: !c.owned && hasFree ? t('preview_free') : null,
+          onTap: firstPlayable == null ? null : () => setState(() => _playing = firstPlayable),
+        ),
+      SmCol(gap: 6, children: [
+        Text(c.title, style: px(20, weight: FontWeight.w800, color: a.ink, ls: -0.01, height: 1.25)),
+        if (detail.expertName != null)
+          Text('${detail.expertName}${detail.expertRole != null ? ' · ${detail.expertRole}' : ''}', style: px(13, color: a.inkSoft, height: 1.4)),
+        if (c.medicalReviewer != null)
+          Row(children: [
+            AIcon(AIcons.shieldCheck, size: 13, color: a.inkSoft),
+            const SizedBox(width: 4),
+            Expanded(child: Text(t('reviewed_by', {'name': c.medicalReviewer}), style: px(13, color: a.inkSoft, height: 1.4))),
+          ]),
+      ]),
+      Row(children: [
+        Expanded(child: _Stat(value: '$lessonCount', label: t('stat_lessons'), bg: a.blue1, fg: a.blueInk)),
+        const SizedBox(width: 10),
+        Expanded(child: _Stat(value: '$minutes', label: t('stat_minutes'), bg: a.pink1, fg: a.coralText)),
+        const SizedBox(width: 10),
+        Expanded(
+          child: c.owned
+              ? _Stat(value: '$done/${lessons.length}', label: t('stat_watched'), bg: a.yellow1, fg: a.yellowInk)
+              : _Stat(value: '∞', label: t('stat_access'), bg: a.yellow1, fg: a.yellowInk),
+        ),
+      ]),
+      if (c.body.isNotEmpty) SmBox(small: true, child: SmP(c.body)),
+      if (c.owned)
+        SmBox(
+          small: true,
+          child: Row(children: [
+            AIcon(AIcons.circleCheck, size: 18, color: a.greenInk),
+            const SizedBox(width: 8),
+            Expanded(child: Text(t('owned'), style: px(14, weight: FontWeight.w700, color: a.greenInk, height: 1.35))),
+          ]),
+        )
+      else if (detail.purchase)
+        SupermamaPurchase(key: const ValueKey('sm-purchase'), course: c, promoCodes: detail.promoCodes),
+      SmBox(
+        padding: const EdgeInsets.symmetric(horizontal: 16, vertical: 8),
         child: Column(mainAxisSize: MainAxisSize.min, children: [
           for (var i = 0; i < lessons.length; i++)
             _LessonRow(
               key: ValueKey('sm-lesson-${lessons[i].id}'),
+              index: i + 1,
+              cover: cover,
               lesson: lessons[i],
               owned: c.owned,
               last: i == lessons.length - 1,
@@ -98,13 +121,84 @@ class _SupermamaCoursePageState extends ConsumerState<SupermamaCoursePage> {
             ),
         ]),
       ),
-      SmNote(t('course_health_note')),
+      SmWarn(t('course_health_note')),
     ]);
   }
 }
 
+/// `.player`: dark cover with a white play circle and the free-preview caption.
+class _Player extends StatelessWidget {
+  const _Player({required this.cover, this.caption, this.onTap});
+  final ImageProvider? cover;
+  final String? caption;
+  final VoidCallback? onTap;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    return Semantics(
+      button: onTap != null,
+      child: GestureDetector(
+        key: const ValueKey('sm-course-player'),
+        onTap: onTap,
+        child: ClipRRect(
+          borderRadius: BorderRadius.circular(24),
+          child: Container(
+            height: 220,
+            color: const Color(0xFF000000),
+            child: Stack(fit: StackFit.expand, children: [
+              if (cover != null) Opacity(opacity: 0.9, child: Image(image: cover!, fit: BoxFit.cover, errorBuilder: (_, _, _) => const SizedBox.shrink())),
+              if (onTap != null)
+                Center(
+                  child: Container(
+                    width: 68,
+                    height: 68,
+                    decoration: const BoxDecoration(color: Color(0xFFFFFFFF), shape: BoxShape.circle),
+                    child: Center(child: Padding(padding: const EdgeInsets.only(left: 3), child: AIcon(AIcons.play, size: 28, color: a.coral))),
+                  ),
+                ),
+              if (caption != null)
+                Positioned(
+                  left: 16,
+                  bottom: 14,
+                  right: 16,
+                  child: Text(caption!, style: px(13, weight: FontWeight.w700, color: const Color(0xFFFFFFFF), height: 1.3)),
+                ),
+            ]),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// `.stats` tile: a big number over a short label, on a soft colour.
+class _Stat extends StatelessWidget {
+  const _Stat({required this.value, required this.label, required this.bg, required this.fg});
+  final String value;
+  final String label;
+  final Color bg;
+  final Color fg;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 14),
+      decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(22)),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+        Text(value, maxLines: 1, style: px(24, weight: FontWeight.w700, color: a.ink, height: 1.15)),
+        const SizedBox(height: 2),
+        Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, style: px(12.5, weight: FontWeight.w600, color: fg, height: 1.3)),
+      ]),
+    );
+  }
+}
+
 class _LessonRow extends StatelessWidget {
-  const _LessonRow({super.key, required this.lesson, required this.owned, required this.last, this.onTap});
+  const _LessonRow({super.key, required this.index, required this.cover, required this.lesson, required this.owned, required this.last, this.onTap});
+  final int index;
+  final ImageProvider? cover;
   final SmLesson lesson;
   final bool owned;
   final bool last;
@@ -115,15 +209,23 @@ class _LessonRow extends StatelessWidget {
     final t = SmScope.of(context).t;
     final a = context.a;
     final playable = lesson.playable;
+    final completed = lesson.progress?.completed ?? false;
+    final secs = lesson.durationSec ?? 0;
     final parts = [
-      if (lesson.durationSec != null && lesson.durationSec! > 0) smMmss(lesson.durationSec!),
+      if (secs > 0) t('minutes', {'n': (secs / 60).ceil()}),
       if (lesson.freePreview && !owned) t('free_preview'),
-      if (lesson.progress?.completed ?? false) t('completed'),
+      if (completed) t('completed'),
       if (!playable) t('locked'),
     ];
+    final (Color circle, Color ink, AIconData icon) = completed
+        ? (a.green1, a.greenInk, AIcons.check)
+        : playable
+            ? (a.coral, a.onCoral, AIcons.play)
+            : (a.surfaceSoft, a.onBgFaint, AIcons.lock);
     return Semantics(
       button: true,
       enabled: playable,
+      label: playable ? null : t('locked'),
       child: GestureDetector(
         behavior: HitTestBehavior.opaque,
         onTap: onTap,
@@ -131,18 +233,32 @@ class _LessonRow extends StatelessWidget {
           padding: const EdgeInsets.symmetric(vertical: 10),
           decoration: BoxDecoration(border: last ? null : Border(bottom: BorderSide(color: a.line))),
           child: Row(children: [
-            Container(
-              width: 34,
-              height: 34,
-              decoration: BoxDecoration(color: playable ? a.coral : a.surfaceSoft, shape: BoxShape.circle),
-              child: Center(child: AIcon(playable ? AIcons.play : AIcons.lock, size: playable ? 15 : 14, color: playable ? a.onCoral : a.ink)),
+            ClipRRect(
+              borderRadius: BorderRadius.circular(14),
+              child: SizedBox(
+                width: 76,
+                height: 56,
+                child: cover == null
+                    ? ColoredBox(color: a.pink1)
+                    : Image(image: cover!, fit: BoxFit.cover, errorBuilder: (_, _, _) => ColoredBox(color: a.pink1)),
+              ),
             ),
-            const SizedBox(width: 10),
+            const SizedBox(width: 12),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
-                Text(lesson.title, style: px(14, weight: FontWeight.w700, color: a.ink, height: 1.35)),
-                if (parts.isNotEmpty) SmSmall(parts.join(' · ')),
+                Text('$index. ${lesson.title}', maxLines: 2, overflow: TextOverflow.ellipsis, style: px(14, weight: FontWeight.w600, color: a.ink, height: 1.35)),
+                if (parts.isNotEmpty) ...[
+                  const SizedBox(height: 2),
+                  Text(parts.join(' · '), style: px(12, color: a.onBgFaint, height: 1.35)),
+                ],
               ]),
+            ),
+            const SizedBox(width: 10),
+            Container(
+              width: 32,
+              height: 32,
+              decoration: BoxDecoration(color: circle, shape: BoxShape.circle),
+              child: Center(child: AIcon(icon, size: 14, color: ink)),
             ),
           ]),
         ),
@@ -296,49 +412,61 @@ class _SupermamaPurchaseState extends ConsumerState<SupermamaPurchase> {
     final price = quote != null && quote.promoError == null ? quote.amount : course.price;
     final compare = course.compareAt;
     final busy = _busy || _checking;
-    return SmCol(children: [
-      SmPrice(price: formatAzn(price, t.language), compareAt: compare != null && compare > price ? formatAzn(compare, t.language) : null),
-      SmButton(
-        key: const ValueKey('sm-buy'),
-        label: price == 0 ? t('buy_free') : t('buy', {'price': formatAzn(price, t.language)}),
-        block: true,
-        onTap: busy ? null : () => unawaited(_buy(t)),
-      ),
-      if (widget.promoCodes)
-        if (_showPromo)
-          Row(children: [
-            Expanded(
-              child: SmInput(
-                fieldKey: const ValueKey('sm-promo-input'),
-                controller: _promo,
-                maxLength: 32,
-                placeholder: t('promo_placeholder'),
-                onChanged: _onPromoChanged,
-              ),
-            ),
-            const SizedBox(width: 8),
-            SmButton(
-              key: const ValueKey('sm-promo-apply'),
-              label: t('promo_apply'),
-              soft: true,
-              small: true,
-              onTap: busy || _promo.text.trim().length < 3 ? null : () => unawaited(_applyPromo(t)),
-            ),
-          ])
-        else
-          Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: SmButton(key: const ValueKey('sm-promo-toggle'), label: t('promo_toggle'), soft: true, small: true, onTap: () => setState(() => _showPromo = true)),
-          ),
-      if (pending != null)
-        SmButton(
-          key: const ValueKey('sm-pay-check'),
-          label: t('pay_check'),
-          soft: true,
-          block: true,
-          onTap: busy ? null : () => unawaited(_checkPayment()),
+    final off = compare != null && compare > price ? compare : null;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+      decoration: BoxDecoration(color: context.a.surface, borderRadius: BorderRadius.circular(28), boxShadow: context.a.cardShadow),
+      child: SmCol(gap: 10, children: [
+        SmBigPrice(
+          price: formatAzn(price, t.language),
+          compareAt: off == null ? null : formatAzn(off, t.language),
+          tag: off == null ? null : t('sale'),
+          size: 22,
+          tagRight: true,
         ),
-      if (_message != null) SmMessage(_message!.text, ok: _message!.ok),
-    ]);
+        SmBtn(
+          key: const ValueKey('sm-buy'),
+          label: price == 0 ? t('buy_free') : t('buy', {'price': formatAzn(price, t.language)}),
+          size: 60,
+          block: true,
+          onTap: busy ? null : () => unawaited(_buy(t)),
+        ),
+        if (widget.promoCodes)
+          if (_showPromo)
+            Row(children: [
+              Expanded(
+                child: SmInput(
+                  fieldKey: const ValueKey('sm-promo-input'),
+                  controller: _promo,
+                  maxLength: 32,
+                  placeholder: t('promo_placeholder'),
+                  onChanged: _onPromoChanged,
+                ),
+              ),
+              const SizedBox(width: 8),
+              SmBtn(
+                key: const ValueKey('sm-promo-apply'),
+                label: t('promo_apply'),
+                kind: SmBtnKind.soft,
+                size: 40,
+                onTap: busy || _promo.text.trim().length < 3 ? null : () => unawaited(_applyPromo(t)),
+              ),
+            ])
+          else
+            Align(
+              alignment: AlignmentDirectional.centerStart,
+              child: SmBtn(key: const ValueKey('sm-promo-toggle'), label: t('promo_toggle'), kind: SmBtnKind.soft, size: 40, onTap: () => setState(() => _showPromo = true)),
+            ),
+        if (pending != null)
+          SmBtn(
+            key: const ValueKey('sm-pay-check'),
+            label: t('pay_check'),
+            kind: SmBtnKind.ghost,
+            block: true,
+            onTap: busy ? null : () => unawaited(_checkPayment()),
+          ),
+        if (_message != null) SmMessage(_message!.text, ok: _message!.ok),
+      ]),
+    );
   }
 }

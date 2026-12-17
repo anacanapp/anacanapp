@@ -11,10 +11,12 @@ import 'package:url_launcher/url_launcher.dart' as launcher;
 import '../../../core/auth/auth_providers.dart' show authUserProvider;
 import '../../../core/i18n/date_utils.dart' show formatDatePattern;
 import '../../../design/design.dart';
+import '../../../domain/js_compat.dart' show DomainClock;
 import '../../../state/user_store.dart';
-import '../../settings/ui/settings_ui.dart' show cssUpper, px;
+import '../../settings/ui/settings_ui.dart' show px;
 import '../data/api.dart';
 import '../data/purchase.dart' show formatAzn;
+import '../data/stage.dart' show stageNote;
 import '../supermama_providers.dart';
 import 'sm_ui.dart';
 import 'supermama_tool.dart';
@@ -50,31 +52,15 @@ class SupermamaHub extends StatelessWidget {
     final t = sm.t;
     final flags = sm.flags;
     final banner = sm.catalog.banner;
+    final courses = flags.courses ? sm.catalog.courses : const <SmCourse>[];
     return SmWrap(children: [
-      SmCard(
-        child: SmCol(children: [
-          Row(children: [
-            Container(
-              width: 64,
-              height: 54,
-              padding: const EdgeInsets.all(4),
-              // `.sm-logo { background: #fff }`: the logo artwork needs a white plate in both themes.
-              decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(16)),
-              child: Image.asset(kSmLogo, fit: BoxFit.contain, semanticLabel: t('tool_name')),
-            ),
-            const SizedBox(width: 12),
-            Expanded(child: SmCol(gap: 4, children: [SmBadge(t('partner'), language: sm.language), SmSmall(t('intro'))])),
-          ]),
-          if (flags.requests)
-            SmButton(key: const ValueKey('sm-request-cta'), label: t('request_cta'), icon: AIcons.send, block: true, onTap: () => sm.go(const SmRequestView())),
-          const _Contacts(),
-        ]),
-      ),
+      if (courses.isNotEmpty) _CourseHero(course: courses.first),
       if (banner != null)
-        SmCard(
+        SmBox(
+          small: true,
           onTap: banner.target == 'course' && banner.courseId != null ? () => sm.go(SmCourseView(banner.courseId!)) : null,
           child: Row(children: [
-            if (banner.imageUrl != null) ...[SmPhoto(smImage(null, banner.imageUrl), width: 72, height: 72, radius: 18), const SizedBox(width: 12)],
+            if (banner.imageUrl != null) ...[SmPhoto(smImage(null, banner.imageUrl), width: 64, height: 64, radius: 14), const SizedBox(width: 12)],
             Expanded(
               child: SmCol(gap: 2, children: [
                 Text(banner.title, style: px(15, weight: FontWeight.w700, color: context.a.ink, height: 1.3)),
@@ -83,36 +69,157 @@ class SupermamaHub extends StatelessWidget {
             ),
           ]),
         ),
-      if (flags.courses) const _Courses(),
+      if (courses.length > 1) ...[
+        SmSec(t('courses')),
+        for (final c in courses.skip(1)) SmCourseRow(course: c, onOpen: () => sm.go(SmCourseView(c.id))),
+      ],
       if ((flags.services || flags.requests) && sm.catalog.services.isNotEmpty) const _Services(),
       if (flags.booking) const _Schedule(),
       if (flags.booking) const _MyActivity(),
       if (sm.catalog.experts.isNotEmpty) const _Experts(),
       if (flags.askExpert)
-        SmButton(key: const ValueKey('sm-ask-cta'), label: t('ask'), icon: AIcons.circleHelp, soft: true, block: true, onTap: () => sm.go(const SmAskView())),
+        SmBtn(key: const ValueKey('sm-ask-cta'), label: t('ask'), icon: AIcons.circleHelp, kind: SmBtnKind.ghost, block: true, onTap: () => sm.go(const SmAskView())),
+      const _Studio(),
     ]);
   }
 }
 
-class _Contacts extends ConsumerWidget {
-  const _Contacts();
+/// Concept `.hero`: course cover, "for your stage" line, title, price with the discount tag and "View course".
+class _CourseHero extends ConsumerWidget {
+  const _CourseHero({required this.course});
+  final SmCourse course;
+
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sm = SmScope.of(context);
-    final p = sm.catalog.partner;
-    if (p == null || (p.phone == null && p.whatsapp == null)) return const SizedBox.shrink();
-    String digits(String v) => v.replaceAll(RegExp(r'[^\d+]'), '');
-    final open = ref.read(supermamaUrlLauncherProvider);
-    return Wrap(spacing: 10, runSpacing: 8, children: [
-      if (p.phone != null) SmButton(label: p.phone!, icon: AIcons.phone, soft: true, small: true, onTap: () => unawaited(open(Uri.parse('tel:${digits(p.phone!)}')))),
-      if (p.whatsapp != null)
-        SmButton(
-          label: sm.t('pref_whatsapp'),
-          soft: true,
-          small: true,
-          onTap: () => unawaited(open(Uri.parse('https://wa.me/${digits(p.whatsapp!).replaceFirst('+', '')}'))),
+    final t = sm.t;
+    final a = context.a;
+    final store = ref.watch(userStoreProvider);
+    final note = stageNote(
+      lifeStage: store.lifeStage,
+      dueDate: store.dueDate,
+      babyBirthDate: store.babyBirthDate,
+      now: DomainClock.now(),
+      stageWeek: t('stage_week'),
+      stageBaby: t('stage_baby'),
+    );
+    final compare = course.compareAt;
+    final hasCompare = compare != null && compare > course.price;
+    final percent = hasCompare ? ((1 - course.price / compare) * 100).round() : 0;
+    final dark = Theme.of(context).brightness == Brightness.dark;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(
+        borderRadius: BorderRadius.circular(28),
+        boxShadow: a.cardShadow,
+        gradient: dark
+            ? LinearGradient(colors: [a.surface, a.surfaceSoft])
+            : const LinearGradient(
+                begin: Alignment(-0.5, -1),
+                end: Alignment(0.5, 1),
+                colors: [Color(0xFFFFFFFF), Color(0xFFFFE6E6), Color(0xFFF9C4C7)],
+                stops: [0, 0.55, 1],
+              ),
+      ),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(height: 170, child: SmPhoto(smImage(course.coverKey, course.coverUrl))),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 16, 18, 18),
+          child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+            Row(children: [
+              Expanded(
+                child: Text(
+                  note != null ? smCapitalize(t('hero_for', {'note': note})) : t('courses'),
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: px(12.5, weight: FontWeight.w700, color: a.coralText, height: 1.3),
+                ),
+              ),
+              GestureDetector(
+                key: const ValueKey('sm-my-courses'),
+                behavior: HitTestBehavior.opaque,
+                onTap: () => sm.go(const SmMyCoursesView()),
+                child: Text(t('my_courses'), style: px(12.5, weight: FontWeight.w700, color: a.inkSoft, height: 1.3)),
+              ),
+            ]),
+            const SizedBox(height: 4),
+            Text(course.title, style: px(21, weight: FontWeight.w800, color: a.ink, height: 1.2)),
+            const SizedBox(height: 10),
+            if (course.owned)
+              SmMessage(t('owned'), ok: true)
+            else
+              SmBigPrice(
+                price: formatAzn(course.price, sm.language),
+                compareAt: hasCompare ? formatAzn(compare, sm.language) : null,
+                tag: percent > 0 ? '−$percent%' : null,
+              ),
+            const SizedBox(height: 14),
+            SmBtn(
+              key: ValueKey('sm-course-row-${course.id}'),
+              label: course.owned ? t('continue_course') : t('see_course'),
+              size: 60,
+              block: true,
+              onTap: () => sm.go(SmCourseView(course.id)),
+            ),
+          ]),
         ),
-    ]);
+      ]),
+    );
+  }
+}
+
+/// Upper-cases the first letter (`hamiləliyin 24-cü həftəsi üçün` → `Hamiləliyin …`), dotted İ for az/tr.
+String smCapitalize(String s) {
+  if (s.isEmpty) return s;
+  final first = s.characters.first;
+  final upper = first == 'i' ? 'İ' : first.toUpperCase();
+  return upper + s.substring(first.length);
+}
+
+/// Concept studio card: group photo, address, the phone button and "Request".
+class _Studio extends ConsumerWidget {
+  const _Studio();
+  @override
+  Widget build(BuildContext context, WidgetRef ref) {
+    final sm = SmScope.of(context);
+    final t = sm.t;
+    final a = context.a;
+    final p = sm.catalog.partner;
+    final open = ref.read(supermamaUrlLauncherProvider);
+    String digits(String v) => v.replaceAll(RegExp(r'[^\d+]'), '');
+    final phone = p?.phone;
+    final whatsapp = p?.whatsapp;
+    return Container(
+      clipBehavior: Clip.antiAlias,
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(28), boxShadow: a.cardShadow),
+      child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+        SizedBox(height: 150, child: SmPhoto(smImage(null))),
+        Padding(
+          padding: const EdgeInsets.fromLTRB(18, 14, 18, 18),
+          child: SmCol(gap: 4, children: [
+            Text(t('studio_title'), style: px(15, weight: FontWeight.w700, color: a.ink, height: 1.3)),
+            if (p?.address != null && p!.address!.isNotEmpty)
+              Text(p.address!, style: px(13, color: a.inkSoft, height: 1.4)),
+            SmSmall(t('intro')),
+            const SizedBox(height: 8),
+            Wrap(spacing: 10, runSpacing: 8, children: [
+              if (phone != null)
+                SmBtn(label: phone, icon: AIcons.phone, size: 40, onTap: () => unawaited(open(Uri.parse('tel:${digits(phone)}')))),
+              if (whatsapp != null)
+                SmBtn(
+                  label: t('pref_whatsapp'),
+                  icon: AIcons.messageCircle,
+                  size: 40,
+                  kind: SmBtnKind.ghost,
+                  onTap: () => unawaited(open(Uri.parse('https://wa.me/${digits(whatsapp).replaceFirst('+', '')}'))),
+                ),
+              if (sm.flags.requests)
+                SmBtn(key: const ValueKey('sm-request-cta'), label: t('request_cta'), size: 40, kind: SmBtnKind.ghost, onTap: () => sm.go(const SmRequestView())),
+            ]),
+          ]),
+        ),
+      ]),
+    );
   }
 }
 
@@ -127,52 +234,32 @@ class _Services extends StatelessWidget {
     final rows = <Widget>[];
     for (var i = 0; i < services.length; i += 2) {
       Widget cell(SmService s) => Expanded(
-            child: Opacity(
-              opacity: canRequest ? 1 : 0.9,
-              child: SmCard(
-                key: ValueKey('sm-service-${s.id}'),
-                padding: EdgeInsets.zero,
-                onTap: canRequest ? () => sm.go(SmRequestView(s.id)) : null,
-                child: ClipRRect(
-                  borderRadius: BorderRadius.circular(a.radiusLg),
-                  child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
-                    SmPhoto(smImage(s.imageKey, s.imageUrl), aspectRatio: 4 / 3),
-                    Padding(
-                      padding: const EdgeInsets.fromLTRB(10, 8, 10, 10),
-                      child: Text(s.title, style: px(13, weight: FontWeight.w700, color: a.ink, height: 1.25)),
-                    ),
-                  ]),
-                ),
+            child: GestureDetector(
+              key: ValueKey('sm-service-${s.id}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: canRequest ? () => sm.go(SmRequestView(s.id)) : null,
+              child: Container(
+                clipBehavior: Clip.antiAlias,
+                decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(24), boxShadow: a.cardShadow),
+                child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: [
+                  SizedBox(height: 96, child: SmPhoto(smImage(s.imageKey, s.imageUrl))),
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(12, 10, 12, 12),
+                    child: Text(s.title, maxLines: 2, overflow: TextOverflow.ellipsis, style: px(13, weight: FontWeight.w700, color: a.ink, height: 1.25)),
+                  ),
+                ]),
               ),
             ),
           );
-      rows.add(Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-        cell(services[i]),
-        const SizedBox(width: 10),
-        if (i + 1 < services.length) cell(services[i + 1]) else const Expanded(child: SizedBox.shrink()),
-      ]));
+      rows.add(IntrinsicHeight(
+        child: Row(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+          cell(services[i]),
+          const SizedBox(width: 12),
+          if (i + 1 < services.length) cell(services[i + 1]) else const Expanded(child: SizedBox.shrink()),
+        ]),
+      ));
     }
-    return SmCol(children: [SmH2(sm.t('services')), SmCol(gap: 10, children: rows)]);
-  }
-}
-
-class _Courses extends StatelessWidget {
-  const _Courses();
-  @override
-  Widget build(BuildContext context) {
-    final sm = SmScope.of(context);
-    final courses = sm.catalog.courses;
-    if (courses.isEmpty) return const SizedBox.shrink();
-    return SmCol(children: [
-      Row(children: [
-        Expanded(child: SmH2(sm.t('courses'))),
-        Padding(
-          padding: const EdgeInsets.only(top: 10),
-          child: SmButton(label: sm.t('my_courses'), icon: AIcons.bookOpen, soft: true, small: true, onTap: () => sm.go(const SmMyCoursesView())),
-        ),
-      ]),
-      for (final c in courses) SmCourseRow(course: c, onOpen: () => sm.go(SmCourseView(c.id))),
-    ]);
+    return SmCol(gap: 12, children: [SmSec(sm.t('services')), ...rows]);
   }
 }
 
@@ -188,20 +275,21 @@ class SmCourseRow extends StatelessWidget {
     final a = context.a;
     final lessons = t('lessons', {'n': course.lessons}) + (course.freeLessons > 0 ? ' · ${t('free_lessons', {'n': course.freeLessons})}' : '');
     final compare = course.compareAt;
-    return SmCard(
+    return SmBox(
       key: ValueKey('sm-course-row-${course.id}'),
+      small: true,
       onTap: onOpen,
       child: Row(children: [
-        SmPhoto(smImage(course.coverKey, course.coverUrl), width: 72, height: 72, radius: 18),
+        SmPhoto(smImage(course.coverKey, course.coverUrl), width: 76, height: 56, radius: 14),
         const SizedBox(width: 12),
         Expanded(
           child: SmCol(gap: 3, children: [
-            Text(course.title, style: px(14.5, weight: FontWeight.w700, color: a.ink, height: 1.3)),
+            Text(course.title, style: px(14, weight: FontWeight.w700, color: a.ink, height: 1.25)),
             SmSmall(lessons),
             if (course.owned)
               SmMessage(t('owned'), ok: true)
             else
-              SmPrice(
+              SmBigPrice(
                 size: 16,
                 price: formatAzn(course.price, sm.language),
                 compareAt: compare != null && compare > course.price ? formatAzn(compare, sm.language) : null,
@@ -209,11 +297,15 @@ class SmCourseRow extends StatelessWidget {
           ]),
         ),
         const SizedBox(width: 8),
-        AIcon(AIcons.circlePlay, size: 22, color: a.ink),
+        AIcon(AIcons.circlePlay, size: 22, color: a.coral),
       ]),
     );
   }
 }
+
+/// The server sends the coming classes (supermama_schedule_v1, 14 days); the hub shows the nearest three.
+List<SmClass> smNearest(List<SmClass> classes, [int n = 3]) =>
+    ([...classes]..sort((x, y) => x.startsAt.compareTo(y.startsAt))).take(n).toList();
 
 class _Schedule extends ConsumerWidget {
   const _Schedule();
@@ -221,9 +313,9 @@ class _Schedule extends ConsumerWidget {
   Widget build(BuildContext context, WidgetRef ref) {
     final sm = SmScope.of(context);
     final schedule = ref.watch(supermamaScheduleQuery);
-    final classes = schedule.data ?? const <SmClass>[];
-    return SmCol(children: [
-      SmH2(sm.t('schedule'), icon: AIcons.calendarDays),
+    final classes = smNearest(schedule.data ?? const <SmClass>[]);
+    return SmCol(gap: 12, children: [
+      SmSec(sm.t('week_studio'), link: sm.t('calendar_link'), linkKey: const ValueKey('sm-calendar-link'), onLink: () => sm.go(const SmCalendarView())),
       if (schedule.isError) SmMessage(sm.t('loading_error'), ok: false),
       if (!schedule.isLoading && !schedule.isPending && !schedule.isError && classes.isEmpty) SmSmall(sm.t('no_classes')),
       for (final c in classes) SmClassCard(key: ValueKey('sm-class-${c.id}'), item: c),
@@ -237,8 +329,11 @@ bool smCanBook({required bool consent, required String name, required String pho
 
 /// `ClassCard`: a class with its places, the person's booking (cancel) or the booking / waitlist form.
 class SmClassCard extends ConsumerStatefulWidget {
-  const SmClassCard({super.key, required this.item});
+  const SmClassCard({super.key, required this.item, this.showDate = true});
   final SmClass item;
+
+  /// The hub lists several days, so the date goes in the detail line; the calendar shows one day.
+  final bool showDate;
   @override
   ConsumerState<SmClassCard> createState() => _SmClassCardState();
 }
@@ -301,48 +396,73 @@ class _SmClassCardState extends ConsumerState<SmClassCard> {
     final t = sm.t;
     final a = context.a;
     final item = widget.item;
-    final start = item.startsAt;
-    final info = '${smDate(start, 'HH:mm', sm.language)} · ${t('minutes', {'n': item.durationMin})} · '
-        '${item.location == 'online' ? t('online') : t('studio')}${item.expert != null ? ' · ${item.expert}' : ''}';
+    final start = item.startsAt.toLocal();
+    final where = item.location == 'online' ? t('online') : t('studio');
+    final detail = [
+      if (widget.showDate) smDate(start, 'd MMM', sm.language),
+      if (item.expert != null && item.expert!.isNotEmpty) item.expert!,
+      where,
+    ].join(' · ');
     final mine = item.myBooking;
-    return SmCard(
-      child: SmCol(children: [
-        Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Container(
-            width: 52,
-            padding: const EdgeInsets.symmetric(vertical: 6),
-            decoration: BoxDecoration(color: a.surfaceSoft, borderRadius: BorderRadius.circular(14)),
-            child: Column(children: [
-              Text(smDate(start, 'd', sm.language), style: px(18, weight: FontWeight.w800, color: a.ink, height: 1.1)),
-              Text(cssUpper(smDate(start, 'MMM', sm.language), sm.language), style: px(11, weight: FontWeight.w700, color: a.inkSoft, height: 1.3)),
-            ]),
-          ),
-          const SizedBox(width: 10),
+    final full = item.free <= 0;
+    final group = item.capacity > 1;
+    final taken = item.capacity > 0 ? ((item.capacity - item.free) / item.capacity).clamp(0.0, 1.0) : 1.0;
+    final status = group ? (full ? t('full') : t('seats_left', {'n': item.free})) : (full ? t('busy') : t('private_session'));
+    final Widget action;
+    if (mine != null) {
+      action = SmBtn(
+        key: const ValueKey('sm-booked'),
+        label: mine.status == 'booked' ? t('booked') : t('waitlisted'),
+        kind: SmBtnKind.soft,
+        size: 40,
+        onTap: () => setState(() => _open = !_open),
+      );
+    } else {
+      action = SmBtn(
+        key: const ValueKey('sm-book-open'),
+        label: full ? t('waitlist_btn') : t('book'),
+        kind: full ? SmBtnKind.ghost : SmBtnKind.solid,
+        size: 40,
+        onTap: () => setState(() => _open = !_open),
+      );
+    }
+    return SmBox(
+      small: true,
+      child: SmCol(gap: 12, children: [
+        Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+          SizedBox(width: 54, child: Text(smDate(start, 'HH:mm', sm.language), style: px(16, weight: FontWeight.w800, color: a.ink, height: 1.2))),
+          const SizedBox(width: 12),
           Expanded(
-            child: SmCol(gap: 2, children: [
-              Text(item.title, style: px(14.5, weight: FontWeight.w700, color: a.ink, height: 1.3)),
-              SmSmall(info),
-              SmSmall(item.free > 0 ? t('free_places', {'n': item.free}) : t('full')),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, mainAxisSize: MainAxisSize.min, children: [
+              Text(item.title, style: px(14, weight: FontWeight.w700, color: a.ink, height: 1.25)),
+              Text(detail, style: px(12, color: a.onBgFaint, height: 1.4)),
+              if (group) ...[
+                const SizedBox(height: 7),
+                ClipRRect(
+                  borderRadius: BorderRadius.circular(3),
+                  child: SizedBox(
+                    height: 5,
+                    child: Stack(children: [
+                      Positioned.fill(child: ColoredBox(color: a.surfaceSoft)),
+                      FractionallySizedBox(widthFactor: taken, child: ColoredBox(color: a.coral)),
+                    ]),
+                  ),
+                ),
+                const SizedBox(height: 3),
+              ],
+              Text(status, style: px(12, color: a.onBgFaint, height: 1.4)),
             ]),
           ),
+          const SizedBox(width: 12),
+          action,
         ]),
-        if (mine != null)
-          Row(children: [
-            Expanded(child: SmMessage(mine.status == 'booked' ? t('booked') : t('waitlisted'), ok: true)),
-            SmButton(key: const ValueKey('sm-cancel'), label: t('cancel'), soft: true, small: true, onTap: _busy ? null : () => unawaited(_cancel(t))),
-          ])
-        else if (!_open)
+        if (_open && mine != null)
           Align(
-            alignment: AlignmentDirectional.centerStart,
-            child: SmButton(
-              key: const ValueKey('sm-book-open'),
-              label: item.free > 0 ? t('book') : t('waitlist_join'),
-              small: true,
-              onTap: () => setState(() => _open = true),
-            ),
+            alignment: AlignmentDirectional.centerEnd,
+            child: SmBtn(key: const ValueKey('sm-cancel'), label: t('cancel'), kind: SmBtnKind.ghost, size: 40, onTap: _busy ? null : () => unawaited(_cancel(t))),
           )
-        else
-          SmCol(children: [
+        else if (_open)
+          SmCol(gap: 10, children: [
             SmField(label: t('name'), child: SmInput(fieldKey: const ValueKey('sm-book-name'), controller: _name, maxLength: 80, onChanged: (_) => setState(() {}))),
             SmField(
               label: t('phone'),
@@ -356,9 +476,10 @@ class _SmClassCardState extends ConsumerState<SmClassCard> {
               ),
             ),
             SmCheck(boxKey: const ValueKey('sm-book-consent'), value: _consent, onChanged: (v) => setState(() => _consent = v), label: t('consent_contact')),
-            SmButton(
+            SmBtn(
               key: const ValueKey('sm-book-confirm'),
               label: t('book_confirm'),
+              block: true,
               onTap: smCanBook(consent: _consent, name: _name.text, phone: _phone.text, busy: _busy) ? () => unawaited(_book(t)) : null,
             ),
           ]),
@@ -373,17 +494,19 @@ class _MyActivity extends ConsumerWidget {
   @override
   Widget build(BuildContext context, WidgetRef ref) {
     final sm = SmScope.of(context);
+    final a = context.a;
     final bookings = ref.watch(supermamaActivityQuery).data ?? const <SmBookingRow>[];
     if (bookings.isEmpty) return const SizedBox.shrink();
-    return SmCol(children: [
-      SmH2(sm.t('my_activity')),
-      SmCard(
-        child: SmCol(children: [
+    return SmCol(gap: 12, children: [
+      SmSec(sm.t('my_activity')),
+      SmBox(
+        small: true,
+        child: SmCol(gap: 10, children: [
           for (final b in bookings)
             Row(children: [
-              Expanded(child: SmP('${b.title} · ${smDate(b.startsAt, 'd MMM, HH:mm', sm.language)}')),
+              Expanded(child: Text('${b.title} · ${smDate(b.startsAt.toLocal(), 'd MMM, HH:mm', sm.language)}', style: px(14, color: a.ink, height: 1.4))),
               const SizedBox(width: 10),
-              SmSmall(b.status == 'booked' ? sm.t('booked') : sm.t('waitlisted')),
+              SmPill(b.status == 'booked' ? sm.t('booked') : sm.t('waitlisted'), bg: a.green1, fg: a.greenInk),
             ]),
         ]),
       ),
@@ -391,31 +514,41 @@ class _MyActivity extends ConsumerWidget {
   }
 }
 
+/// Concept `.rail` of `.ex`: round photos with names; a tap opens "ask an expert" when that section is on.
 class _Experts extends StatelessWidget {
   const _Experts();
   @override
   Widget build(BuildContext context) {
     final sm = SmScope.of(context);
     final a = context.a;
-    return SmCol(children: [
-      SmH2(sm.t('experts')),
-      for (final e in sm.catalog.experts)
-        SmCard(
-          child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            if (e.photoUrl != null && e.photoUrl!.startsWith('https://'))
-              SmPhoto(NetworkImage(e.photoUrl!), width: 52, height: 52, radius: 26)
-            else
-              Container(width: 52, height: 52, decoration: BoxDecoration(color: a.surfaceSoft, shape: BoxShape.circle)),
-            const SizedBox(width: 10),
-            Expanded(
-              child: SmCol(gap: 2, children: [
-                Text(e.name, style: px(14.5, weight: FontWeight.w700, color: a.ink, height: 1.3)),
-                if (e.role.isNotEmpty) SmSmall(e.role),
-                if (e.bio.isNotEmpty) SmSmall(e.bio),
-              ]),
+    final canAsk = sm.flags.askExpert;
+    return SmCol(gap: 12, children: [
+      SmSec(sm.t('experts')),
+      SingleChildScrollView(
+        scrollDirection: Axis.horizontal,
+        clipBehavior: Clip.none,
+        child: Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
+          for (final e in sm.catalog.experts)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(end: 12),
+              child: GestureDetector(
+                key: ValueKey('sm-expert-${e.id}'),
+                behavior: HitTestBehavior.opaque,
+                onTap: canAsk && e.answersQuestions ? () => sm.go(const SmAskView()) : null,
+                child: SizedBox(
+                  width: 86,
+                  child: Column(mainAxisSize: MainAxisSize.min, children: [
+                    SmAvatar(name: e.name, photoUrl: e.photoUrl),
+                    const SizedBox(height: 6),
+                    Text(e.name, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: px(12, weight: FontWeight.w600, color: a.ink, height: 1.25)),
+                    if (e.role.isNotEmpty)
+                      Text(e.role, textAlign: TextAlign.center, maxLines: 2, overflow: TextOverflow.ellipsis, style: px(11, color: a.onBgFaint, height: 1.3)),
+                  ]),
+                ),
+              ),
             ),
-          ]),
-        ),
+        ]),
+      ),
     ]);
   }
 }

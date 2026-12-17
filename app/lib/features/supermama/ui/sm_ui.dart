@@ -349,3 +349,238 @@ class SmPrice extends StatelessWidget {
     ]);
   }
 }
+
+// ---------------------------------------------------------------------------------------------------------------
+// Concept look (content/supermama-integration/v2/app.html): logo tile in the header, hero, section rows, rails,
+// big buttons, pills, stat tiles and the warning card. Colours are v4 tokens, so dark mode follows the theme.
+// ---------------------------------------------------------------------------------------------------------------
+
+/// `.ph .smtile`: the Supermama logo on a white plate, right of the page title.
+class SmLogoTile extends StatelessWidget {
+  const SmLogoTile({super.key, this.label = 'Supermama'});
+  final String label;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 46,
+        padding: const EdgeInsets.symmetric(horizontal: 9, vertical: 5),
+        // The logo artwork needs a white plate in both themes.
+        decoration: BoxDecoration(color: const Color(0xFFFFFFFF), borderRadius: BorderRadius.circular(14), boxShadow: context.a.cardShadow),
+        child: Image.asset(kSmLogo, fit: BoxFit.contain, semanticLabel: label),
+      );
+}
+
+/// `.sec`: a section title (20, w500) with an optional coral link on the right.
+class SmSec extends StatelessWidget {
+  const SmSec(this.title, {super.key, this.link, this.onLink, this.linkKey});
+  final String title;
+  final String? link;
+  final VoidCallback? onLink;
+  final Key? linkKey;
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    return Padding(
+      padding: const EdgeInsets.only(top: 10),
+      child: Row(crossAxisAlignment: CrossAxisAlignment.end, children: [
+        Expanded(child: Text(title, style: px(20, weight: FontWeight.w500, color: a.onBg, ls: -0.01, height: 1.25))),
+        if (link != null)
+          Semantics(
+            button: true,
+            child: GestureDetector(
+              key: linkKey,
+              behavior: HitTestBehavior.opaque,
+              onTap: onLink,
+              child: Padding(
+                padding: const EdgeInsets.symmetric(vertical: 4),
+                child: Row(mainAxisSize: MainAxisSize.min, children: [
+                  Text(link!, style: px(14, weight: FontWeight.w600, color: a.coralText, height: 1.3)),
+                  const SizedBox(width: 2),
+                  AIcon(AIcons.chevronRight, size: 16, color: a.coralText),
+                ]),
+              ),
+            ),
+          ),
+      ]),
+    );
+  }
+}
+
+/// `.btn` family: solid coral, `.ghost` (white, coral ring), `.soft` (pink); `.sm` 40px, default 52px, `.big` 60px
+/// with the coral glow. [onTap] null = disabled (opacity .45).
+enum SmBtnKind { solid, ghost, soft }
+
+class SmBtn extends StatelessWidget {
+  const SmBtn({super.key, required this.label, this.onTap, this.icon, this.kind = SmBtnKind.solid, this.size = 52, this.block = false});
+  final String label;
+  final VoidCallback? onTap;
+  final AIconData? icon;
+  final SmBtnKind kind;
+  final double size;
+  final bool block;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    final (bg, fg) = switch (kind) {
+      SmBtnKind.solid => (a.coral, a.onCoral),
+      SmBtnKind.ghost => (a.surface, a.coralText),
+      SmBtnKind.soft => (a.pink1, a.coralText),
+    };
+    final big = size >= 60;
+    final small = size <= 40;
+    final box = Container(
+      height: size,
+      padding: EdgeInsets.symmetric(horizontal: small ? 16 : 22),
+      decoration: BoxDecoration(
+        color: bg,
+        borderRadius: BorderRadius.circular(size / 2),
+        border: kind == SmBtnKind.ghost ? Border.all(color: a.lineStrong, width: 1.5) : null,
+        boxShadow: big && kind == SmBtnKind.solid && onTap != null ? a.coralShadow : null,
+      ),
+      child: Row(mainAxisSize: block ? MainAxisSize.max : MainAxisSize.min, mainAxisAlignment: MainAxisAlignment.center, children: [
+        if (icon != null) ...[AIcon(icon!, size: 18, color: fg), const SizedBox(width: 8)],
+        Flexible(
+          child: Text(label, maxLines: 1, overflow: TextOverflow.ellipsis, textAlign: TextAlign.center, style: px(small ? 13.5 : 15, weight: FontWeight.w700, color: fg, height: 1.2)),
+        ),
+      ]),
+    );
+    return Semantics(
+      button: true,
+      enabled: onTap != null,
+      child: Opacity(opacity: onTap == null ? 0.45 : 1, child: onTap == null ? box : ATap(onTap: onTap, child: box)),
+    );
+  }
+}
+
+/// `.pill` (24px, tinted background, bold ink).
+class SmPill extends StatelessWidget {
+  const SmPill(this.text, {super.key, required this.bg, required this.fg});
+  final String text;
+  final Color bg;
+  final Color fg;
+  @override
+  Widget build(BuildContext context) => Container(
+        height: 24,
+        padding: const EdgeInsets.symmetric(horizontal: 10),
+        alignment: Alignment.center,
+        decoration: BoxDecoration(color: bg, borderRadius: BorderRadius.circular(12)),
+        child: Text(text, maxLines: 1, style: px(11.5, weight: FontWeight.w700, color: fg, height: 1.2)),
+      );
+}
+
+/// `.price` + `.off`: big amount, struck compare-at price and an optional coral tag (`−25%` / "Sale").
+class SmBigPrice extends StatelessWidget {
+  const SmBigPrice({super.key, required this.price, this.compareAt, this.tag, this.size = 26, this.tagRight = false});
+  final String price;
+  final String? compareAt;
+  final String? tag;
+  final double size;
+  final bool tagRight;
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    final off = tag == null
+        ? null
+        : Container(
+            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 3),
+            decoration: BoxDecoration(color: a.coral, borderRadius: BorderRadius.circular(10)),
+            child: Text(tag!, style: px(11, weight: FontWeight.w800, color: a.onCoral, height: 1.2)),
+          );
+    final amount = Row(mainAxisSize: MainAxisSize.min, children: [
+      Text(price, maxLines: 1, style: px(size, weight: FontWeight.w800, color: a.ink, ls: -0.02, height: 1.15)),
+      if (compareAt != null) ...[
+        const SizedBox(width: 8),
+        Text(compareAt!, maxLines: 1, style: px(15, color: a.onBgFaint, height: 1.3).copyWith(decoration: TextDecoration.lineThrough, decorationColor: a.onBgFaint)),
+      ],
+    ]);
+    return Row(crossAxisAlignment: CrossAxisAlignment.center, children: [
+      Flexible(child: FittedBox(fit: BoxFit.scaleDown, alignment: AlignmentDirectional.centerStart, child: amount)),
+      if (off != null) ...[if (tagRight) const Spacer() else const SizedBox(width: 10), off],
+    ]);
+  }
+}
+
+/// `.warn`: white card with a coral warning icon (safety line under courses and classes).
+class SmWarn extends StatelessWidget {
+  const SmWarn(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(20), border: Border.all(color: a.line)),
+      child: Row(children: [
+        AIcon(AIcons.triangleAlert, size: 17, color: a.coralText),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: px(12.5, color: a.bodyText, height: 1.45))),
+      ]),
+    );
+  }
+}
+
+/// `.note`: soft pink privacy note with a shield.
+class SmShieldNote extends StatelessWidget {
+  const SmShieldNote(this.text, {super.key});
+  final String text;
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    return Container(
+      padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 12),
+      decoration: BoxDecoration(color: a.coralSoft.withValues(alpha: 0.5), borderRadius: BorderRadius.circular(20), border: Border.all(color: a.lineStrong)),
+      child: Row(children: [
+        AIcon(AIcons.shieldCheck, size: 17, color: a.inkSoft),
+        const SizedBox(width: 10),
+        Expanded(child: Text(text, style: px(12.5, color: a.bodyText, height: 1.45))),
+      ]),
+    );
+  }
+}
+
+/// `.card` (radius 28, padding 18) / `.card.sm` (radius 24, padding 14).
+class SmBox extends StatelessWidget {
+  const SmBox({super.key, required this.child, this.small = false, this.padding, this.onTap});
+  final Widget child;
+  final bool small;
+  final EdgeInsetsGeometry? padding;
+  final VoidCallback? onTap;
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    final box = Container(
+      padding: padding ?? EdgeInsets.all(small ? 14 : 18),
+      decoration: BoxDecoration(color: a.surface, borderRadius: BorderRadius.circular(small ? 24 : 28), boxShadow: a.cardShadow),
+      child: child,
+    );
+    return onTap == null ? box : ATap(onTap: onTap, child: box);
+  }
+}
+
+/// `.ex`: a round expert photo (72, white ring) with the name under it; initials when there is no photo.
+class SmAvatar extends StatelessWidget {
+  const SmAvatar({super.key, required this.name, this.photoUrl, this.size = 72});
+  final String name;
+  final String? photoUrl;
+  final double size;
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    final url = photoUrl;
+    final initials = name.trim().split(RegExp(r'\s+')).where((p) => p.isNotEmpty).take(2).map((p) => p.characters.first.toUpperCase()).join();
+    return Container(
+      width: size,
+      height: size,
+      decoration: BoxDecoration(
+        shape: BoxShape.circle,
+        color: a.peach1,
+        border: Border.all(color: a.surface, width: 3),
+        boxShadow: a.cardShadow,
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: url != null && url.startsWith('https://')
+          ? Image.network(url, fit: BoxFit.cover, errorBuilder: (_, _, _) => Center(child: Text(initials, style: px(size / 3.2, weight: FontWeight.w800, color: a.coralText))))
+          : Center(child: Text(initials, style: px(size / 3.2, weight: FontWeight.w800, color: a.coralText))),
+    );
+  }
+}
