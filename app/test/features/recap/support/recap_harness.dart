@@ -112,5 +112,7 @@ List<Override> recapOverrides({
       recapImageRendererProvider.overrideWithValue((_, _) async => Uint8List(4)),
       analyticsSinkProvider.overrideWithValue(analytics ?? RecordingAnalyticsSink()),
       recapShareServiceProvider.overrideWithValue(share ?? FakeShare()),
-      if (encoder != null) recapVideoEncoderProvider.overrideWithValue(encoder),
+      // The default provider is the native encoder on Android / iOS (the test platform is Android): tests that do not
+      // pass an encoder get the "cannot record" branch.
+      recapVideoEncoderProvider.overrideWithValue(encoder ?? const UnsupportedRecapVideoEncoder()),
     ];

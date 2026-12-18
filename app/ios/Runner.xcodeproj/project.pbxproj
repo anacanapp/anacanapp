@@ -22,6 +22,7 @@
 		A1A0C0DE0000000000000108 /* TikTokEventsChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A0C0DE0000000000000008 /* TikTokEventsChannel.swift */; };
 		A1A0C0DE0000000000000109 /* CustomerIoChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A0C0DE0000000000000009 /* CustomerIoChannel.swift */; };
 		A1A0C0DE000000000000010A /* LegacyWebStorageChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A0C0DE000000000000000A /* LegacyWebStorageChannel.swift */; };
+		A1A0C0DE000000000000010B /* RecapVideoChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = A1A0C0DE000000000000000B /* RecapVideoChannel.swift */; };
 		F0E281560F8EB5636D48C182 /* HealthReadsChannel.swift in Sources */ = {isa = PBXBuildFile; fileRef = 093A411B05622DF3DE00CC58 /* HealthReadsChannel.swift */; };
 		78A318202AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage in Frameworks */ = {isa = PBXBuildFile; productRef = 78A3181F2AECB46A00862997 /* FlutterGeneratedPluginSwiftPackage */; };
 		97C146FC1CF9000F007C117D /* Main.storyboard in Resources */ = {isa = PBXBuildFile; fileRef = 97C146FA1CF9000F007C117D /* Main.storyboard */; };
@@ -111,6 +112,7 @@
 		A1A0C0DE0000000000000008 /* TikTokEventsChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = TikTokEventsChannel.swift; sourceTree = "<group>"; };
 		A1A0C0DE0000000000000009 /* CustomerIoChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CustomerIoChannel.swift; sourceTree = "<group>"; };
 		A1A0C0DE000000000000000A /* LegacyWebStorageChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LegacyWebStorageChannel.swift; sourceTree = "<group>"; };
+		A1A0C0DE000000000000000B /* RecapVideoChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = RecapVideoChannel.swift; sourceTree = "<group>"; };
 		093A411B05622DF3DE00CC58 /* HealthReadsChannel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = HealthReadsChannel.swift; sourceTree = "<group>"; };
 		78E0A7A72DC9AD7400C4905E /* FlutterGeneratedPluginSwiftPackage */ = {isa = PBXFileReference; lastKnownFileType = wrapper; name = FlutterGeneratedPluginSwiftPackage; path = Flutter/ephemeral/Packages/FlutterGeneratedPluginSwiftPackage; sourceTree = "<group>"; };
 		7AFA3C8E1D35360C0083082E /* Release.xcconfig */ = {isa = PBXFileReference; lastKnownFileType = text.xcconfig; name = Release.xcconfig; path = Flutter/Release.xcconfig; sourceTree = "<group>"; };
@@ -302,6 +304,7 @@
 				A1A0C0DE0000000000000008 /* TikTokEventsChannel.swift */,
 				A1A0C0DE0000000000000009 /* CustomerIoChannel.swift */,
 				A1A0C0DE000000000000000A /* LegacyWebStorageChannel.swift */,
+				A1A0C0DE000000000000000B /* RecapVideoChannel.swift */,
 				093A411B05622DF3DE00CC58 /* HealthReadsChannel.swift */,
 				74858FAD1ED2DC5600515810 /* Runner-Bridging-Header.h */,
 				6EFBF1054A334678B20D89E7 /* PrivacyInfo.xcprivacy */,
@@ -567,6 +570,7 @@
 				A1A0C0DE0000000000000108 /* TikTokEventsChannel.swift in Sources */,
 				A1A0C0DE0000000000000109 /* CustomerIoChannel.swift in Sources */,
 				A1A0C0DE000000000000010A /* LegacyWebStorageChannel.swift in Sources */,
+				A1A0C0DE000000000000010B /* RecapVideoChannel.swift in Sources */,
 				F0E281560F8EB5636D48C182 /* HealthReadsChannel.swift in Sources */,
 				418982A6382F1D80EBC1F356 /* AnacanTimerStopIntent.swift in Sources */,
 			);

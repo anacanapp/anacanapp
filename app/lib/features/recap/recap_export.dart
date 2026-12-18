@@ -4,9 +4,10 @@
 // The frames come from renderRecapFrame (recap_render.dart), the same function the player draws with.
 //
 // Video: the web records canvas.captureStream(30) + the music (WebAudio) with MediaRecorder (MP4 first, then
-// WebM) in real time (~52 s). Flutter has no equivalent without a native encoder, so recording sits behind
-// [RecapVideoEncoder]; the default reports "not supported" and the screen follows React's
-// `recordingSupported() === false` branch (share the summary card as an image only).
+// WebM) in real time (~52 s). Flutter records through [RecapVideoEncoder]: on Android and iOS the provider is
+// [NativeRecapVideoEncoder] (recap_video.dart, platform H.264 + AAC into an MP4); elsewhere it reports "not
+// supported" and the screen follows React's `recordingSupported() === false` branch (share the summary card as an
+// image only).
 import 'dart:async';
 import 'dart:typed_data';
 import 'dart:ui' as ui;
@@ -18,6 +19,7 @@ import 'package:share_plus/share_plus.dart';
 import 'recap_anim.dart';
 import 'recap_canvas.dart';
 import 'recap_render.dart';
+import 'recap_video.dart';
 
 /// `RECAP_MUSIC_2026.src` (`/recap/recap-2026.mp3`) as a bundled asset path.
 const String recapMusicAsset = 'assets/recap/recap-2026.mp3';
@@ -142,9 +144,9 @@ class RecapVideo {
   final String mimeType;
 }
 
-/// recordRecapVideo seam. A native implementation (phase 9) renders frames at 30 fps with renderRecapFrame on a
-/// PictureRecorder (`toImage` → RGBA), feeds them to a platform H.264 encoder (AVAssetWriter on iOS,
-/// MediaCodec + MediaMuxer on Android), muxes [recapMusicAsset] with a linear fade from `model.fadeStart` to
+/// recordRecapVideo seam. The native implementation ([NativeRecapVideoEncoder]) renders frames at 30 fps with
+/// renderRecapFrame on a PictureRecorder (`toImage` → RGBA), feeds them to a platform H.264 encoder (AVAssetWriter on
+/// iOS, MediaCodec + MediaMuxer on Android), muxes [recapMusicAsset] with a linear fade from `model.fadeStart` to
 /// `model.duration` into an MP4, and reports progress 0→1. It throws [RecapExportError] with `ABORTED`
 /// (abort signalled), `INTERRUPTED` (app sent to the background), `EMPTY`, or `RECORDER`.
 abstract interface class RecapVideoEncoder {
@@ -164,4 +166,8 @@ class UnsupportedRecapVideoEncoder implements RecapVideoEncoder {
       Future.error(const RecapExportError('UNSUPPORTED'));
 }
 
-final recapVideoEncoderProvider = Provider<RecapVideoEncoder>((ref) => const UnsupportedRecapVideoEncoder());
+/// [NativeRecapVideoEncoder] on Android / iOS, [UnsupportedRecapVideoEncoder] elsewhere (web, desktop).
+final recapVideoEncoderProvider = Provider<RecapVideoEncoder>((ref) {
+  final native = NativeRecapVideoEncoder();
+  return native.supported ? native : const UnsupportedRecapVideoEncoder();
+});

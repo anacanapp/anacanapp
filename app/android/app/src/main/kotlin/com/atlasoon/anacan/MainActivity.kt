@@ -19,6 +19,7 @@ class MainActivity : FlutterFragmentActivity() {
     private var healthReads: HealthReadsPlugin? = null
     private var ads: AnacanAdsPlugin? = null
     private var legacyWebStorage: LegacyWebStorageChannel? = null
+    private var recapVideo: RecapVideoPlugin? = null
     private val channels = mutableListOf<MethodChannel>()
 
     override fun configureFlutterEngine(flutterEngine: FlutterEngine) {
@@ -47,6 +48,8 @@ class MainActivity : FlutterFragmentActivity() {
         ads = AnacanAdsPlugin.register(this, messenger)
         channels += TikTokEventsPlugin.register(this, messenger)
         channels += CustomerIoPlugin.register(this, messenger)
+        // Anacan Recap MP4 export (MediaCodec H.264 + AAC, MediaMuxer).
+        recapVideo = RecapVideoPlugin.register(this, messenger)
     }
 
     override fun cleanUpFlutterEngine(flutterEngine: FlutterEngine) {
@@ -62,6 +65,8 @@ class MainActivity : FlutterFragmentActivity() {
         ads = null
         legacyWebStorage?.detach()
         legacyWebStorage = null
+        recapVideo?.detach()
+        recapVideo = null
         channels.forEach { it.setMethodCallHandler(null) }
         channels.clear()
         super.cleanUpFlutterEngine(flutterEngine)

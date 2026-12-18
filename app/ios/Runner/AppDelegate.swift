@@ -65,6 +65,8 @@ import FBSDKCoreKit
         CustomerIoChannel(messenger: messenger),
         // Capacitor WKWebView localStorage fallback (users who skipped the 53.0 bridge export).
         LegacyWebStorageChannel(messenger: messenger),
+        // Anacan Recap MP4 export (AVAssetWriter H.264 + AAC).
+        RecapVideoChannel(messenger: messenger),
       ]
     }
   }
