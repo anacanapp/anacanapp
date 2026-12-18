@@ -430,8 +430,8 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
     final list = ListView(
       key: const ValueKey('ai-chat-list'),
       controller: _scroll,
-      // v4: the list runs under the header (132px from the top of the artboard = 85px inside the tab).
-      padding: const EdgeInsets.fromLTRB(20, 85, 20, 16),
+      // The list sits below the header (not under it), so scrolled messages never show through the title.
+      padding: const EdgeInsets.fromLTRB(20, 6, 20, 16),
       children: [
         _Greeting(
           name: greetingName,
@@ -459,15 +459,10 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
     return Padding(
       padding: EdgeInsets.only(bottom: keyboard),
       child: Column(children: [
+        _Header(partner: partner != null, online: online, knows: knows, onReset: () => unawaited(_clearChat())),
         Expanded(
           child: Stack(children: [
-            Positioned.fill(child: list),
-            Positioned(
-              top: 0,
-              left: 0,
-              right: 0,
-              child: _Header(partner: partner != null, online: online, knows: knows, onReset: () => unawaited(_clearChat())),
-            ),
+            Positioned.fill(child: ClipRect(child: list)),
             if (_showJumpDown)
               PositionedDirectional(
                 end: 18,
@@ -506,8 +501,8 @@ class _AIChatScreenState extends ConsumerState<AIChatScreen> implements AiChatSe
 
 const String _sparkleSvg = '<path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9z"/>';
 
-/// v4 header: 46px coral-gradient avatar, title 18px w600, status line 12px soft, 46px white "new chat" button; it
-/// floats over the list on `linear-gradient(180deg, #F9CFD0 70%, transparent)`.
+/// v4 header: 46px coral-gradient avatar, title 18px w600, status line 12px soft, 46px white "new chat" button.
+/// It sits above the message list (the list no longer scrolls under it).
 class _Header extends StatelessWidget {
   const _Header({required this.partner, required this.online, required this.knows, required this.onReset});
   final bool partner;
@@ -521,16 +516,9 @@ class _Header extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     final disclaimer = tr('aichatscreen_hekim_mesleheti_evezi_deyil_a1808c', '⚕️ Həkim məsləhəti əvəzi deyil').replaceFirst('⚕️ ', '');
-    return Container(
+    // Sits above the list on the page background: no translucent band, so nothing scrolls behind the text.
+    return Padding(
       padding: const EdgeInsets.fromLTRB(20, 11, 20, 12),
-      decoration: const BoxDecoration(
-        gradient: LinearGradient(
-          begin: Alignment.topCenter,
-          end: Alignment.bottomCenter,
-          colors: [V4Auto(0xFFF9CFD0), V4Auto(0xFFF9CFD0), V4Auto(0x00F9CFD0)],
-          stops: [0, 0.7, 1],
-        ),
-      ),
       child: Row(children: [
         Container(
           width: 46,

@@ -167,7 +167,7 @@ export const RECAP_COPY = {
   recap_unmute: 'Səsi aç',
   recap_saved: 'Video hazırdır',
   recap_error: 'Video hazırlana bilmədi. Şəkil kimi paylaşa bilərsən.',
-  recap_share_text: 'Mənim Anacan {year} hekayəm 💛 anacan.az',
+  recap_share_text: 'Mənim Anacan {year} hekayəm · anacan.az',
 } as const;
 
 export type RecapCopyKey = keyof typeof RECAP_COPY;

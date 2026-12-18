@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Ported from: android/app/src/main/res/values/styles.xml (Capacitor). The Capacitor app has no night
-     variant of its splash or window colours: the launch screen and window stay cream in dark mode too. -->
+<!-- Ported from: android/app/src/main/res/values/styles.xml (Capacitor). The launch screen is full-bleed brand coral
+     (#D93A40) with the white mark in light and dark mode alike. -->
 <resources>
-    <!-- Launch window: cream + centred mark (Capacitor's system splash look). Removed at Flutter's first frame. -->
+    <!-- Launch window: coral + centred white mark. Removed at Flutter's first frame. -->
     <style name="LaunchTheme" parent="@android:style/Theme.Light.NoTitleBar">
         <item name="android:windowBackground">@drawable/launch_background</item>
     </style>

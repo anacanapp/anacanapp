@@ -1,7 +1,7 @@
 <?xml version="1.0" encoding="utf-8"?>
 <!-- Ported from: android/app/src/main/res/values/styles.xml (Capacitor AppTheme.NoActionBarLaunch: solid
-     splashBackground + splash_icon) and drawable*/splash.png (cream, centred coral mark).
-     Pre-Android-12 launch window: cream fill with the 288 dp splash icon centred (not scaled to fill). -->
+     splashBackground + splash_icon) and splash_icon (white mark, no disc).
+     Pre-Android-12 launch window: coral fill with the 288 dp splash icon centred (not scaled to fill). -->
 <layer-list xmlns:android="http://schemas.android.com/apk/res/android">
     <item android:drawable="@color/splashBackground" />
     <item>

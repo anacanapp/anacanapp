@@ -384,7 +384,8 @@ class _Accordion extends StatelessWidget {
         () {
           final body = open
               ? Padding(
-                  padding: const EdgeInsetsDirectional.fromSTEB(72, 0, 18, 16),
+                  // Full card width (not indented under the title), so the text fits and reads as one block.
+                  padding: const EdgeInsetsDirectional.fromSTEB(16, 0, 16, 16),
                   child: Text(item.body, style: V4.t(14, color: V4.body, height: 1.55)),
                 )
               : const SizedBox(width: double.infinity);

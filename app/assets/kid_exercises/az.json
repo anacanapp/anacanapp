@@ -25,7 +25,7 @@
     "Bu yaşda məşq oyun deməkdir: uşağı məcbur etməyin, hərəkəti özünüz göstərin və birlikdə edin.",
     "Gün ərzində ən azı 30 dəqiqə yönləndirilmiş, 1 saat və daha çox sərbəst hərəkətli oyun tövsiyə olunur.",
     "Otağı təhlükəsiz edin: iti künclər, sürüşkən xalçalar, aşa bilən mebel olmasın. Ayaqyalın və ya sürüşməyən corabla məşq daha yaxşıdır.",
-    "Pilləkən, sürüşkən, dırmaşma və hoppanma zamanı həmişə əl çatacaq məsafədə olun.",
+    "Pilləkən, sürüşkən, dırmaşma və tullanma zamanı həmişə əl çatacaq məsafədə olun.",
     "Kiçik əşyalarla (top, kub) oynayarkən ölçüsünə diqqət edin: uşağın ağzına sığan əşya vermək olmaz.",
     "Yaş aralıqları təxminidir. Uşaq 18 aya qədər müstəqil yerimirsə, pediatra müraciət edin."
    ]
@@ -40,7 +40,7 @@
     "Bu yaşda məşq oyundur: hərəkəti özünüz göstərin, birlikdə edin, mahnı və nağılla müşayiət edin.",
     "Gün ərzində ən azı 1 saat yönləndirilmiş, 2 saat və daha çox sərbəst hərəkətli oyun tövsiyə olunur.",
     "Otağı və həyəti təhlükəsiz edin: sürüşkən döşəmə, iti künclər, aşa bilən əşyalar olmasın.",
-    "Hoppanma, dırmaşma, asılma və sürüşkən zamanı əl çatacaq məsafədə olun; yumşaq səth seçin.",
+    "Tullanma, dırmaşma, asılma və sürüşkən zamanı əl çatacaq məsafədə olun; yumşaq səth seçin.",
     "Uşağı yormayın: qısa oyunlar, tez-tez fasilə və su.",
     "Yaş aralıqları təxminidir; hər uşaq öz tempi ilə inkişaf edir. Narahatlığınız varsa, pediatra müraciət edin."
    ]
@@ -653,12 +653,12 @@
    "id": "1-2/21_jump",
    "set": "1-2",
    "group": "18–24 ay",
-   "title": "Yerində hoppanma",
+   "title": "Yerində tullanma",
    "age": "20–24 ay",
-   "how": "Hoppanmağı özünüz göstərin: dizləri bükün və iki ayaqla yerdən qalxın. Əvvəlcə əllərindən tuta və ya alçaq yastığın üstündən düşürə bilərsiniz.",
-   "duration": "5–8 hoppanma.",
+   "how": "Tullanmağı özünüz göstərin: dizləri bükün və iki ayaqla yerdən qalxın. Əvvəlcə əllərindən tuta və ya alçaq yastığın üstündən düşürə bilərsiniz.",
+   "duration": "5–8 tullanma.",
    "benefit": "ayaqların partlayıcı gücünü, sümükləri və koordinasiyanı möhkəmləndirir.",
-   "caution": "yumşaq səthdə edin; iki ayaqla hoppanma çox vaxt 2 yaşa yaxın alınır."
+   "caution": "yumşaq səthdə edin; iki ayaqla tullanma çox vaxt 2 yaşa yaxın alınır."
   },
   {
    "id": "1-2/23_balance_line",
@@ -673,20 +673,20 @@
   {
    "id": "2-3/01_jump_forward",
    "set": "2-3",
-   "group": "Hoppanma və tarazlıq",
-   "title": "İki ayaqla irəli hoppanma",
+   "group": "Tullanma və tarazlıq",
+   "title": "İki ayaqla irəli tullanma",
    "age": "24–30 ay",
-   "how": "Yerə rəngli lent yapışdırın. Uşaq dizlərini büküb iki ayaqla birlikdə lentin üstündən hoppansın. Əvvəlcə özünüz göstərin.",
-   "duration": "6–8 hoppanma.",
+   "how": "Yerə rəngli lent yapışdırın. Uşaq dizlərini büküb iki ayaqla birlikdə lentin üstündən tullansın. Əvvəlcə özünüz göstərin.",
+   "duration": "6–8 tullanma.",
    "benefit": "ayaq gücünü, iki ayağın birgə işini və yerə yumşaq enməyi inkişaf etdirir."
   },
   {
    "id": "2-3/02_jump_down",
    "set": "2-3",
-   "group": "Hoppanma və tarazlıq",
-   "title": "Alçaq pillədən hoppanma",
+   "group": "Tullanma və tarazlıq",
+   "title": "Alçaq pillədən tullanma",
    "age": "24–30 ay",
-   "how": "Uşaq 10–15 sm hündürlükdə möhkəm pillədən bir əlinizdən tutaraq yumşaq mata hoppansın. Dizləri bükərək enməyi göstərin.",
+   "how": "Uşaq 10–15 sm hündürlükdə möhkəm pillədən bir əlinizdən tutaraq yumşaq mata tullansın. Dizləri bükərək enməyi göstərin.",
    "duration": "5–6 dəfə.",
    "benefit": "cəsarəti, ayaq gücünü və enmə zamanı tarazlığı inkişaf etdirir.",
    "caution": "hündürlüyü artırmayın; pillə sürüşməməlidir."
@@ -694,7 +694,7 @@
   {
    "id": "2-3/03_one_leg_stand",
    "set": "2-3",
-   "group": "Hoppanma və tarazlıq",
+   "group": "Tullanma və tarazlıq",
    "title": "Bir ayaq üstə durma",
    "age": "30–36 ay",
    "how": "\"Leylək kimi dur\" deyin. Uşaq bir əlinizdən tutaraq bir ayağını qaldırsın və 2–3 saniyə dursun. Ayaqları dəyişin, sonra dəstəksiz sınayın.",
@@ -704,7 +704,7 @@
   {
    "id": "2-3/04_tiptoe_walk",
    "set": "2-3",
-   "group": "Hoppanma və tarazlıq",
+   "group": "Tullanma və tarazlıq",
    "title": "Barmaq ucunda yerimə",
    "age": "24–36 ay",
    "how": "\"Sakit pişik kimi yeriyək\" deyin və barmaq ucunda otaq boyu gəzin.",
@@ -715,7 +715,7 @@
   {
    "id": "2-3/05_balance_beam",
    "set": "2-3",
-   "group": "Hoppanma və tarazlıq",
+   "group": "Tullanma və tarazlıq",
    "title": "Taxta üzərində yerimə",
    "age": "24–36 ay",
    "how": "Yerə enli, alçaq taxta qoyun. Uşaq bir əlinizdən tutaraq onun üstü ilə yerisin; bacardıqca dəstəyi buraxın.",
@@ -725,7 +725,7 @@
   {
    "id": "2-3/26_beanbag_on_head",
    "set": "2-3",
-   "group": "Hoppanma və tarazlıq",
+   "group": "Tullanma və tarazlıq",
    "title": "Başında kisəciklə yerimə",
    "age": "30–36 ay",
    "how": "Uşağın başına kiçik parça kisəcik (düyü və ya noxud dolu) qoyun. Düşürməmək üçün yavaş və dik yerisin.",
@@ -735,12 +735,12 @@
   {
    "id": "2-3/25_stepping_spots",
    "set": "2-3",
-   "group": "Hoppanma və tarazlıq",
-   "title": "Ləkədən-ləkəyə hoppanma",
+   "group": "Tullanma və tarazlıq",
+   "title": "Ləkədən-ləkəyə tullanma",
    "age": "30–36 ay",
-   "how": "Yerə rəngli dairələr (rezin ləkə, kağız, yastıq) düzün. Uşaq birindən o birinə hoppansın və ya iri addımlasın.",
+   "how": "Yerə rəngli dairələr (rezin ləkə, kağız, yastıq) düzün. Uşaq birindən o birinə tullansın və ya iri addımlasın.",
    "duration": "3–4 keçid.",
-   "benefit": "hoppanmanın dəqiqliyini, tarazlığı və hərəkət planlamasını inkişaf etdirir.",
+   "benefit": "tullanmanın dəqiqliyini, tarazlığı və hərəkət planlamasını inkişaf etdirir.",
    "caution": "dairələr sürüşməməlidir."
   },
   {
@@ -760,7 +760,7 @@
    "group": "Yerimə, qaçış və dırmaşma",
    "title": "Marş yerişi",
    "age": "24–36 ay",
-   "how": "Musiqi qoyun və \"parad\" keçirin: dizləri hündür qaldıraraq, qolları yelləyərək yeriyin. Arada \"fırlan\", \"hoppan\", \"dayan\" kimi əmrlər verin.",
+   "how": "Musiqi qoyun və \"parad\" keçirin: dizləri hündür qaldıraraq, qolları yelləyərək yeriyin. Arada \"fırlan\", \"tullan\", \"dayan\" kimi əmrlər verin.",
    "duration": "5 dəqiqə.",
    "benefit": "koordinasiyanı, ritm hissini və göstərişə əməl etməyi inkişaf etdirir."
   },
@@ -924,10 +924,10 @@
    "id": "2-3/17_frog_jump",
    "set": "2-3",
    "group": "Gimnastika və təqlid oyunları",
-   "title": "\"Qurbağa\" hoppanması",
+   "title": "\"Qurbağa\" tullanması",
    "age": "30–36 ay",
-   "how": "Uşaq dərin çöməlib əllərini dizlərinin arasında yerə qoysun, sonra qurbağa kimi irəli hoppansın.",
-   "duration": "5–6 hoppanma.",
+   "how": "Uşaq dərin çöməlib əllərini dizlərinin arasında yerə qoysun, sonra qurbağa kimi irəli tullansın.",
+   "duration": "5–6 tullanma.",
    "benefit": "ayaq və omba əzələlərinin gücünü, bud-çanaq hərəkətliliyini artırır."
   },
   {
@@ -965,17 +965,17 @@
   {
    "id": "3-4/01_hop_one_foot",
    "set": "3-4",
-   "group": "Hoppanma",
-   "title": "Bir ayaq üstə hoppanma",
+   "group": "Tullanma",
+   "title": "Bir ayaq üstə sıçrama",
    "age": "3,5–4 yaş",
-   "how": "Uşaq bir ayağını arxaya büküb o biri ayağı üstə yerində və ya irəli hoppansın. Əvvəlcə əlindən tutun. Ayaqları dəyişin.",
-   "duration": "hər ayaqla 3–5 hoppanma.",
+   "how": "Uşaq bir ayağını arxaya büküb o biri ayağı üstə yerində və ya irəli tullansın. Əvvəlcə əlindən tutun. Ayaqları dəyişin.",
+   "duration": "hər ayaqla 3–5 tullanma.",
    "benefit": "ayaq gücünü, tarazlığı və koordinasiyanı inkişaf etdirir."
   },
   {
    "id": "3-4/02_long_jump",
    "set": "3-4",
-   "group": "Hoppanma",
+   "group": "Tullanma",
    "title": "Yerindən uzunluğa tullanma",
    "age": "3–4 yaş",
    "how": "Yerə xətt çəkin. Uşaq dizlərini büküb, qollarını yelləyərək iki ayaqla mümkün qədər uzağa tullansın. Düşdüyü yeri işarələyib \"rekord\"u yeniləyin.",
@@ -985,7 +985,7 @@
   {
    "id": "3-4/03_jump_over_hurdle",
    "set": "3-4",
-   "group": "Hoppanma",
+   "group": "Tullanma",
    "title": "Maneənin üstündən tullanma",
    "age": "3–4 yaş",
    "how": "10–15 sm hündürlükdə yumşaq maneə (köpük çubuq, bükülmüş dəsmal) qoyun. Uşaq iki ayaqla üstündən tullansın.",
@@ -996,27 +996,27 @@
   {
    "id": "3-4/04_hopscotch",
    "set": "3-4",
-   "group": "Hoppanma",
+   "group": "Tullanma",
    "title": "\"Cızıq\" oyunu",
    "age": "3,5–4 yaş",
-   "how": "Təbaşirlə yerə damalar çəkin: bir dama, sonra yan-yana iki dama. Uşaq tək damaya bir ayaqla, qoşa damaya iki ayaqla hoppansın. Əvvəlcə hamısını iki ayaqla edə bilər.",
+   "how": "Təbaşirlə yerə damalar çəkin: bir dama, sonra yan-yana iki dama. Uşaq tək damaya bir ayaqla, qoşa damaya iki ayaqla tullansın. Əvvəlcə hamısını iki ayaqla edə bilər.",
    "duration": "4–5 keçid.",
    "benefit": "tarazlığı, ritmi və ayaq dəyişməni öyrədir."
   },
   {
    "id": "3-4/26_hoop_jumps",
    "set": "3-4",
-   "group": "Hoppanma",
-   "title": "Halqadan-halqaya hoppanma",
+   "group": "Tullanma",
+   "title": "Halqadan-halqaya tullanma",
    "age": "3–4 yaş",
-   "how": "Yerə 3–5 halqa düzün. Uşaq iki ayaqla birindən o birinə hoppansın.",
+   "how": "Yerə 3–5 halqa düzün. Uşaq iki ayaqla birindən o birinə tullansın.",
    "duration": "4–5 keçid.",
-   "benefit": "ardıcıl hoppanmanı, dəqiqliyi və dözümlülüyü inkişaf etdirir."
+   "benefit": "ardıcıl tullanmanı, dəqiqliyi və dözümlülüyü inkişaf etdirir."
   },
   {
    "id": "3-4/19_leap_river",
    "set": "3-4",
-   "group": "Hoppanma",
+   "group": "Tullanma",
    "title": "\"Çayın\" üstündən sıçrama",
    "age": "3–4 yaş",
    "how": "Yerə mavi parça və ya iki ip qoyub \"çay\" düzəldin. Uşaq qaçaraq bir ayaqla itələnib o biri ayağı üstə düşərək üstündən sıçrasın. \"Çayı\" tədricən enləndirin.",
@@ -1026,17 +1026,17 @@
   {
    "id": "3-4/25_star_jump",
    "set": "3-4",
-   "group": "Hoppanma",
-   "title": "\"Ulduz\" hoppanması",
+   "group": "Tullanma",
+   "title": "\"Ulduz\" tullanması",
    "age": "3,5–4 yaş",
-   "how": "Uşaq hoppanıb havada qollarını və ayaqlarını yanlara açsın (\"ulduz\"), sonra ayaqlarını birləşdirib ensin.",
+   "how": "Uşaq tullanıb havada qollarını və ayaqlarını yanlara açsın (\"ulduz\"), sonra ayaqlarını birləşdirib ensin.",
    "duration": "5–8 dəfə.",
    "benefit": "qol və ayaqların eyni vaxtda işini, dözümlülüyü inkişaf etdirir."
   },
   {
    "id": "3-4/05_gallop",
    "set": "3-4",
-   "group": "Hoppanma",
+   "group": "Tullanma",
    "title": "\"At çapması\"",
    "age": "3–4 yaş",
    "how": "Bir ayaq həmişə qabaqda, o biri onun arxasınca: \"at kimi çapaq\". Sonra qabaqdakı ayağı dəyişin.",
@@ -1236,7 +1236,7 @@
    "group": "Ritm və koordinasiya",
    "title": "Əl çal, ayaq vur",
    "age": "3–4 yaş",
-   "how": "Mahnı ilə hərəkət edin: \"sevinirsənsə, əl çal\", \"ayağını yerə vur\", \"fırlan\", \"hoppan\". Hərəkətləri növbə ilə dəyişin.",
+   "how": "Mahnı ilə hərəkət edin: \"sevinirsənsə, əl çal\", \"ayağını yerə vur\", \"fırlan\", \"tullan\". Hərəkətləri növbə ilə dəyişin.",
    "duration": "5 dəqiqə.",
    "benefit": "ritm hissini, göstərişə əməl etməyi və koordinasiyanı inkişaf etdirir."
   },
@@ -1253,20 +1253,20 @@
   {
    "id": "4-5/01_skipping",
    "set": "4-5",
-   "group": "Hoppanma və tullanma",
+   "group": "Tullanma və sıçrama",
    "title": "Atlana-atlana yerimə",
    "age": "4,5–5 yaş",
-   "how": "\"Addım at – hoppan\" ritmini göstərin: bir ayaqla addım atıb həmin ayaq üstə hoppanın, sonra o biri ayaqla. Əl-ələ tutub birlikdə edin.",
+   "how": "\"Addım at – tullan\" ritmini göstərin: bir ayaqla addım atıb həmin ayaq üstə tullanın, sonra o biri ayaqla. Əl-ələ tutub birlikdə edin.",
    "duration": "otaq və ya həyət boyu 3–4 keçid.",
    "benefit": "ritmi, iki tərəfin növbəli işini və koordinasiyanı inkişaf etdirir."
   },
   {
    "id": "4-5/02_jump_rope",
    "set": "4-5",
-   "group": "Hoppanma və tullanma",
-   "title": "İplə hoppanma",
+   "group": "Tullanma və sıçrama",
+   "title": "İp atlama",
    "age": "4,5–5 yaş",
-   "how": "Əvvəlcə ipi yerə qoyub üstündən hoppanmağı, sonra ipi başın üstündən qabağa atıb üstündən keçməyi öyrədin. Ardıcıl hoppanma tədricən alınır.",
+   "how": "Əvvəlcə ipi yerə qoyub üstündən tullanmağı, sonra ipi başın üstündən qabağa atıb üstündən keçməyi öyrədin. Ardıcıl tullanma tədricən alınır.",
    "duration": "5–10 cəhd.",
    "benefit": "ritmi, qol-ayaq uzlaşmasını və dözümlülüyü inkişaf etdirir.",
    "caution": "ipin uzunluğu uşağa uyğun olsun (ortasına basanda dəstəklər qoltuğa çatmalıdır)."
@@ -1274,27 +1274,27 @@
   {
    "id": "4-5/03_side_jumps",
    "set": "4-5",
-   "group": "Hoppanma və tullanma",
-   "title": "Xəttin üstündən yan hoppanma",
+   "group": "Tullanma və sıçrama",
+   "title": "Xəttin üstündən yana tullanma",
    "age": "4–5 yaş",
-   "how": "Yerə lent yapışdırın. Uşaq iki ayaqla birlikdə lentin bir tərəfindən o birinə ardıcıl hoppansın.",
-   "duration": "8–10 hoppanma.",
+   "how": "Yerə lent yapışdırın. Uşaq iki ayaqla birlikdə lentin bir tərəfindən o birinə ardıcıl tullansın.",
+   "duration": "8–10 tullanma.",
    "benefit": "yan istiqamətdə çevikliyi, ayaq biləyi gücünü və ritmi inkişaf etdirir."
   },
   {
    "id": "4-5/04_hop_through_hoops",
    "set": "4-5",
-   "group": "Hoppanma və tullanma",
-   "title": "Halqalardan bir ayaqla hoppanma",
+   "group": "Tullanma və sıçrama",
+   "title": "Halqalarda bir ayaqla sıçrama",
    "age": "4–5 yaş",
-   "how": "4–5 halqanı bir sıraya düzün. Uşaq bir ayaq üstə halqadan-halqaya hoppansın; geri qayıdanda ayağı dəyişsin.",
+   "how": "4–5 halqanı bir sıraya düzün. Uşaq bir ayaq üstə halqadan-halqaya tullansın; geri qayıdanda ayağı dəyişsin.",
    "duration": "hər ayaqla 2–3 keçid.",
    "benefit": "bir ayaq üstə gücü, tarazlığı və dəqiqliyi inkişaf etdirir."
   },
   {
    "id": "4-5/05_jump_from_box",
    "set": "4-5",
-   "group": "Hoppanma və tullanma",
+   "group": "Tullanma və sıçrama",
    "title": "Qutudan tullanıb yumşaq enmə",
    "age": "4–5 yaş",
    "how": "Uşaq diz hündürlüyündə möhkəm qutudan qalın mata tullansın və dizlərini bükərək, iki ayağı üstə \"sakit\" ensin. Qollar qabağa.",

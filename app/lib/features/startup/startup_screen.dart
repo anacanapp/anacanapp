@@ -11,27 +11,27 @@ import 'package:flutter/widgets.dart';
 import 'package:material_ui/material_ui.dart' show Theme;
 
 import '../../design/motion.dart' show animationsDisabled;
-import '../../design/widgets/v4.dart' show V4, V4PageBackground;
-import 'package:anacan/design/widgets/v4.dart' show V4Auto;
+import '../../design/widgets/v4.dart' show V4;
 
-/// `src/assets/brand-mark.png` (512×512, coral disc).
+/// `src/assets/brand-mark.png` (512×512, coral disc). Kept for the admission screens.
 const String kBrandMarkAsset = 'assets/images/brand-mark.png';
 
-/// v4 page colour under the pink gradient (light); the end stop of the v4 page gradient.
-const Color kStartupBackground = V4.bg;
-const Color kStartupInk = V4.ink;
+/// `public/brand-mark-white.png`: the white mark on a transparent ground (brand rule: white mark on coral,
+/// never inside a circle or round badge).
+const String kBrandMarkWhiteAsset = 'assets/images/brand-mark-white.png';
 
-/// Dark page (`context.a.bg` of the dark palette).
-const Color kStartupBackgroundDark = V4Auto(0xFF161922);
-const Color kStartupInkDark = Color(0xFFFFFFFF);
+/// Full-bleed brand coral (#D93A40), the same as the native launch screens, so the hand-off has no flash.
+const Color kStartupBackground = Color(0xFFD93A40);
+const Color kStartupInk = Color(0xFFFFFFFF);
 
-/// v4 progress track (#F3E9EA) and coral bar (#D93A40).
-const Color _kTrack = V4.track;
-const Color _kBar = V4.primary;
-const Color _kTrackDark = V4Auto(0x33FFFFFF);
+/// Dark mode keeps the coral splash (the launch screen is the brand moment, not a themed page).
+const Color kStartupBackgroundDark = kStartupBackground;
+const Color kStartupInkDark = kStartupInk;
 
-/// v4 hero shadow `0 10px 28px rgba(217,58,64,.12)`.
-final List<BoxShadow> _kMarkShadow = V4.heroShadow;
+/// Progress on coral: a translucent white track and a white bar.
+const Color _kTrack = Color(0x4DFFFFFF);
+const Color _kBar = Color(0xFFFFFFFF);
+const Color _kTrackDark = _kTrack;
 
 /// `<StartupScreen />`: `role="status" aria-label="Anacan" aria-busy`.
 class StartupScreen extends StatelessWidget {
@@ -75,8 +75,8 @@ class StartupScreen extends StatelessWidget {
       label: 'Anacan',
       child: ColoredBox(
         color: isDark ? kStartupBackgroundDark : kStartupBackground,
-        // Light: the v4 pink page gradient; dark: the flat dark page.
-        child: isDark ? content : V4PageBackground(child: content),
+        // Full-screen coral in both themes.
+        child: SizedBox.expand(child: content),
       ),
     );
   }
@@ -87,12 +87,8 @@ class _BrandMark extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return Container(
-      width: 96,
-      height: 96,
-      decoration: BoxDecoration(shape: BoxShape.circle, boxShadow: _kMarkShadow),
-      child: Image.asset(kBrandMarkAsset, width: 96, height: 96, fit: BoxFit.contain, excludeFromSemantics: true),
-    );
+    // The bare white mark: no disc, no circle, no shadow.
+    return Image.asset(kBrandMarkWhiteAsset, width: 112, height: 112, fit: BoxFit.contain, excludeFromSemantics: true);
   }
 }
 

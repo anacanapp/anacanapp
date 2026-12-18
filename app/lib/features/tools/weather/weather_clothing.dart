@@ -4,6 +4,7 @@
 // such), the user's context (baby age / pregnancy week / stage) and `weather-clothing` → outdoor and indoor clothing,
 // room temperature, outing advice, warnings, pollen and UV. v4 layout: design artboard HavaGeyim.dc.html.
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 import 'package:flutter_svg/flutter_svg.dart';
@@ -87,7 +88,13 @@ class WeatherAdvice {
   List<String> _l(String k) => [for (final v in (j[k] is List ? j[k] as List : const [])) '$v'];
 
   num get temperature => _n('temperature');
-  num get feelsLike => _n('feelsLike');
+
+  /// "Feels like" as weather apps show it, from the air temperature, wind and humidity (see [weatherFeelsLike]).
+  /// The server's value used to be Open-Meteo's apparent temperature, which runs several degrees too cold in wind.
+  num get feelsLike => j['temperature'] is num ? weatherFeelsLike(temperature, windSpeed, humidity) : _n('feelsLike');
+
+  /// WMO weather code (null on older servers).
+  int? get weatherCode => j['weatherCode'] is num ? (j['weatherCode'] as num).toInt() : null;
   num get humidity => _n('humidity');
   num get windSpeed => _n('windSpeed');
   num get uvIndex => _n('uvIndex');
@@ -104,6 +111,45 @@ class WeatherAdvice {
   String get outdoorAdvice => _s('outdoorAdvice') ?? '';
   bool get safeToGoOut => j['safeToGoOut'] == true;
   String get alertLevel => _s('alertLevel') ?? 'safe';
+}
+
+/// Weather-app "feels like" (°C): wind chill (Environment Canada / NWS) at 10°C or below with wind over 4.8 km/h,
+/// the NWS heat index at 27°C or above, otherwise the air temperature. Mirrors `feelsLikeOf` in the
+/// weather-clothing function.
+num weatherFeelsLike(num tempC, num windKmh, num humidity) {
+  final t = tempC.toDouble(), v = windKmh.toDouble(), rh = humidity.toDouble();
+  var f = t;
+  if (t <= 10 && v > 4.8) {
+    final p = math.pow(v, 0.16);
+    f = 13.12 + 0.6215 * t - 11.37 * p + 0.3965 * t * p;
+  } else if (t >= 27 && rh > 0) {
+    final tf = t * 9 / 5 + 32;
+    final hi = -42.379 + 2.04901523 * tf + 10.14333127 * rh - 0.22475541 * tf * rh - 0.00683783 * tf * tf -
+        0.05481717 * rh * rh + 0.00122874 * tf * tf * rh + 0.00085282 * tf * rh * rh - 0.00000199 * tf * tf * rh * rh;
+    f = math.max(t, (hi - 32) * 5 / 9);
+  }
+  return (f * 10).round() / 10;
+}
+
+/// Hero illustration kinds, from the WMO code (and the wind), never from the temperature alone.
+enum WeatherArt { sun, partly, cloud, fog, rain, snow, storm, wind }
+
+WeatherArt weatherArtFor({required int? code, required num windKmh}) {
+  final windy = windKmh >= 30;
+  final c = code;
+  if (c != null) {
+    if ((c >= 71 && c <= 77) || c == 85 || c == 86) return WeatherArt.snow;
+    if (c >= 95) return WeatherArt.storm;
+    if ((c >= 51 && c <= 67) || (c >= 80 && c <= 82)) return WeatherArt.rain;
+  }
+  if (windy) return WeatherArt.wind;
+  return switch (c) {
+    0 => WeatherArt.sun,
+    1 || 2 => WeatherArt.partly,
+    3 => WeatherArt.cloud,
+    45 || 48 => WeatherArt.fog,
+    _ => WeatherArt.partly,
+  };
 }
 
 /// JS `Math.round`.
@@ -312,17 +358,34 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
 
   static String _two(int v) => v.toString().padLeft(2, '0');
 
-  /// Hero illustration by temperature: the artboard's cloud + snowflakes below 5°, cloud + sun below 15°, sun above.
-  String _art(num temp) {
+  /// Hero illustration by the reported condition (WMO code) and wind: snow only when it actually snows.
+  String _art(WeatherAdvice advice) {
     const sun = '<circle cx="86" cy="34" r="22" fill="#FFE08A"/>';
     const cloud = '<path d="M36 74a20 20 0 0 1 4-39.6A26 26 0 0 1 89 40a17 17 0 0 1 3 34z" fill="#FFFFFF"/>'
         '<path d="M36 74a20 20 0 0 1-7-2h70a17 17 0 0 1-7 2z" fill="#E3F2FC"/>';
+    const greyCloud = '<path d="M36 74a20 20 0 0 1 4-39.6A26 26 0 0 1 89 40a17 17 0 0 1 3 34z" fill="#F4F7FA"/>'
+        '<path d="M36 74a20 20 0 0 1-7-2h70a17 17 0 0 1-7 2z" fill="#D5E3EE"/>';
     const snow = '<g stroke="#63ACDF" stroke-width="2.4" stroke-linecap="round" fill="none">'
         '<path d="M44 86v14M37.9 89.5l12.2 7M37.9 96.5l12.2-7"/><path d="M72 84v10M67.7 86.5l8.6 5M67.7 91.5l8.6-5"/>'
         '<path d="M96 90v12M90.8 93l10.4 6M90.8 99l10.4-6"/></g>';
+    const rain = '<g stroke="#63ACDF" stroke-width="3" stroke-linecap="round" fill="none">'
+        '<path d="M46 84l-4 12M70 84l-4 14M94 84l-4 12"/></g>';
+    const bolt = '<path d="M70 78l-10 16h9l-5 14 14-19h-9l5-11z" fill="#FFC94D"/>';
+    const fog = '<g stroke="#A9BFD0" stroke-width="3.5" stroke-linecap="round"><path d="M30 86h64M42 98h56"/></g>';
+    const wind = '<g stroke="#63ACDF" stroke-width="3.2" stroke-linecap="round" fill="none">'
+        '<path d="M18 46h62a11 11 0 1 0-11-11"/><path d="M14 62h86a12 12 0 1 1-12 12"/><path d="M26 78h40"/></g>';
     const bigSun = '<circle cx="70" cy="52" r="28" fill="#FFE08A"/><g stroke="#FFC94D" stroke-width="3" stroke-linecap="round">'
         '<path d="M70 10v8M70 86v8M28 52h8M104 52h8M40.3 22.3l5.7 5.7M94 76l5.7 5.7M40.3 81.7l5.7-5.7M94 28l5.7-5.7"/></g>';
-    final body = temp < 5 ? '$sun$cloud$snow' : (temp < 15 ? '$sun$cloud' : bigSun);
+    final body = switch (weatherArtFor(code: advice.weatherCode, windKmh: advice.windSpeed)) {
+      WeatherArt.sun => bigSun,
+      WeatherArt.partly => '$sun$cloud',
+      WeatherArt.cloud => greyCloud,
+      WeatherArt.fog => '$greyCloud$fog',
+      WeatherArt.rain => '$greyCloud$rain',
+      WeatherArt.snow => '$cloud$snow',
+      WeatherArt.storm => '$greyCloud$bolt',
+      WeatherArt.wind => wind,
+    };
     return '<svg xmlns="http://www.w3.org/2000/svg" width="132" height="110" viewBox="0 0 132 110">$body</svg>';
   }
 
@@ -397,7 +460,7 @@ class _WeatherClothingState extends ConsumerState<WeatherClothing> {
                     ],
                   ),
                 ),
-                ExcludeSemantics(child: SvgPicture.string(_art(advice.temperature), width: 132, height: 110)),
+                ExcludeSemantics(child: SvgPicture.string(_art(advice), width: 132, height: 110)),
               ],
             ),
             const SizedBox(height: 14),

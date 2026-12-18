@@ -130,6 +130,13 @@ Deno.serve(async (req) => {
 
     const current = weatherData.current;
 
+    // "Feels like" as weather apps show it: wind chill (Environment Canada / NWS) at 10°C or below with wind
+    // over 4.8 km/h, the NWS heat index at 27°C or above, the air temperature otherwise. Open-Meteo's
+    // apparent_temperature (Steadman) runs several degrees colder in strong wind, which read as wrong in Baku.
+    const feelsLikeC = feelsLikeOf(current.temperature_2m, current.wind_speed_10m, current.relative_humidity_2m);
+    const conditionAz = wmoConditionAz(current.weather_code);
+    const isSnowCode = isSnowWeatherCode(current.weather_code);
+
     // Build context-aware prompt based on user data
     let userContextPrompt = '';
     
@@ -155,7 +162,7 @@ Deno.serve(async (req) => {
       // şəraitindən (temperatur) tamamilə asılı deyildi — nəticədə 10 aylıq
       // körpə üçün YAY istisində belə "papaq və əlcək çox vacibdir" tövsiyəsi
       // veriliridi. İndi bu tövsiyələr temperatura görə ŞƏRTLƏNDİRİLİB.
-      const feelsLike = current.apparent_temperature;
+      const feelsLike = feelsLikeC;
       const isHot = feelsLike >= 24;
       const isCold = feelsLike < 15;
       userContextPrompt = `
@@ -200,13 +207,14 @@ CARİ HAVA VƏZİYYƏTİ:
 - Tarix: ${currentMonthName} ayı
 - Şəhər: ${cityName}
 - Temperatur: ${current.temperature_2m}°C
-- Hiss olunan: ${current.apparent_temperature}°C
+- Hiss olunan: ${feelsLikeC}°C
 - Rütubət: ${current.relative_humidity_2m}%
 - Külək: ${current.wind_speed_10m} km/h
 - Külək şırnaqdırı: ${current.wind_gusts_10m} km/h
 - Yağış: ${current.precipitation} mm
 - UV indeksi: ${current.uv_index}
-- Hava kodu: ${current.weather_code}
+- Hava vəziyyəti: ${conditionAz} (WMO kodu ${current.weather_code})
+- Qar yağırmı: ${isSnowCode ? 'BƏLİ' : 'XEYR'}
 ${airData ? `
 - Hava keyfiyyəti (AQI): ${airData.current?.european_aqi || 'N/A'}
 - Toz: ${airData.current?.dust || 'N/A'}
@@ -215,7 +223,7 @@ ${airData ? `
 ` : ''}
 
 TAPŞIRIQ: Bu hava şəraitində${userContext?.babyAgeMonths !== undefined ? ` ${userContext.babyAgeMonths} aylıq (${userContext.babyAgeDays} günlük) körpə` : userContext?.pregnancyWeek ? ` hamiləliyin ${userContext.pregnancyWeek}. həftəsindəki ana` : ' körpə'} üçün:
-0. ƏN VACİB QAYDA — TEMPERATUR HƏR ZAMAN ƏSAS MEYARDIR: hiss olunan temperatur ${current.apparent_temperature}°C-dir. Əgər bu, 24°C-dən yuxarıdırsa (İSTİ/YAY hava) — YÜNGÜL, nazik, nəfəs alan, tərləməyən geyim tövsiyə et; papaq/əlcək/isti pencək/şərf KİMİ QIŞ GEYİMLƏRİNİ HEÇ VAXT tövsiyə ETMƏ (yalnız günəş qorunması üçün nazik günəşlik papaq istisnadır). Əgər 15°C-dən aşağıdırsa (SOYUQ/QIŞ hava) — isti, qatlı geyim (papaq, əlcək daxil) tövsiyə et. Aralıqdaykən (15-24°C) mülayim, çox qatlı olmayan geyim tövsiyə et. Aşağıdakı "YAŞ ƏSASINDA XÜSUSİ QEYDLƏR" bölməsi artıq bu temperatur qaydasına uyğun yazılıb — onunla ZİDDİYYƏT təşkil edən əlavə fikir YARATMA.
+0. ƏN VACİB QAYDA — TEMPERATUR HƏR ZAMAN ƏSAS MEYARDIR: hiss olunan temperatur ${feelsLikeC}°C-dir. Əgər bu, 24°C-dən yuxarıdırsa (İSTİ/YAY hava) — YÜNGÜL, nazik, nəfəs alan, tərləməyən geyim tövsiyə et; papaq/əlcək/isti pencək/şərf KİMİ QIŞ GEYİMLƏRİNİ HEÇ VAXT tövsiyə ETMƏ (yalnız günəş qorunması üçün nazik günəşlik papaq istisnadır). Əgər 15°C-dən aşağıdırsa (SOYUQ/QIŞ hava) — isti, qatlı geyim (papaq, əlcək daxil) tövsiyə et. Aralıqdaykən (15-24°C) mülayim, çox qatlı olmayan geyim tövsiyə et. Aşağıdakı "YAŞ ƏSASINDA XÜSUSİ QEYDLƏR" bölməsi artıq bu temperatur qaydasına uyğun yazılıb — onunla ZİDDİYYƏT təşkil edən əlavə fikir YARATMA.
 1. BAYIRDA geyim tövsiyəsi ver - konkret, dəqiq, yaşa VƏ temperatura uyğun
 2. EV DAXİLİNDƏ necə geyinməli - ev geyimi tövsiyəsi ver
 3. Evin ideal temperaturu neçə dərəcə olmalıdır - yaşa uyğun
@@ -227,11 +235,11 @@ TAPŞIRIQ: Bu hava şəraitində${userContext?.babyAgeMonths !== undefined ? ` $
 CAVAB FORMATI (STRICT JSON):
 {
   "temperature": ${current.temperature_2m},
-  "feelsLike": ${current.apparent_temperature},
+  "feelsLike": ${feelsLikeC},
   "humidity": ${current.relative_humidity_2m},
   "windSpeed": ${current.wind_speed_10m},
   "uvIndex": ${current.uv_index},
-  "weatherDescription": "hava təsviri (qısa)",
+  "weatherDescription": "hava təsviri (qısa; YALNIZ yuxarıdakı 'Hava vəziyyəti'nə əsasən; 'Qar yağırmı: XEYR'dirsə qar, qarlı sözlərini İŞLƏTMƏ; külək güclüdürsə küləkli de)",
   "clothingAdvice": "BAYIRDA konkret geyim tövsiyəsi (3-4 cümlə)",
   "clothingItems": ["geyim 1", "geyim 2", "geyim 3", "geyim 4"],
   "indoorClothingAdvice": "Ev daxilində geyim tövsiyəsi (2-3 cümlə)",
@@ -278,7 +286,9 @@ CAVAB FORMATI (STRICT JSON):
       }
       // Override AI-generated numeric values with actual API data
       advice.temperature = current.temperature_2m;
-      advice.feelsLike = current.apparent_temperature;
+      advice.feelsLike = feelsLikeC;
+      advice.weatherCode = current.weather_code;
+      advice.windGusts = current.wind_gusts_10m;
       advice.humidity = current.relative_humidity_2m;
       advice.windSpeed = current.wind_speed_10m;
       advice.uvIndex = current.uv_index;
@@ -287,7 +297,7 @@ CAVAB FORMATI (STRICT JSON):
       // olunmadıqda işə düşür) əvvəllər HƏMİŞƏ "Papaq, Əlcək" (qış geyimi)
       // göstərirdi — temperaturdan asılı olmadan. İndi hiss olunan
       // temperatura görə isti/soyuq/mülayim variantlar arasında seçilir.
-      const fbFeelsLike = current.apparent_temperature;
+      const fbFeelsLike = feelsLikeC;
       const tempBand: 'hot' | 'cold' | 'mild' = fbFeelsLike >= 24 ? 'hot' : fbFeelsLike < 15 ? 'cold' : 'mild';
 
       const FALLBACK_TEXTS: Record<string, Record<'hot' | 'cold' | 'mild', {
@@ -415,7 +425,9 @@ CAVAB FORMATI (STRICT JSON):
       const fb = serverCopy('weatherFallback', language, FALLBACK_TEXTS[language] ?? FALLBACK_TEXTS.az)[tempBand];
       advice = {
         temperature: current.temperature_2m,
-        feelsLike: current.apparent_temperature,
+        feelsLike: feelsLikeC,
+        weatherCode: current.weather_code,
+        windGusts: current.wind_gusts_10m,
         humidity: current.relative_humidity_2m,
         windSpeed: current.wind_speed_10m,
         uvIndex: current.uv_index,
@@ -466,3 +478,39 @@ CAVAB FORMATI (STRICT JSON):
     });
   }
 });
+
+/** Weather-app "feels like" in °C, rounded to one decimal. */
+function feelsLikeOf(tempC: number, windKmh: number, humidity: number): number {
+  const t = Number(tempC), v = Number(windKmh), rh = Number(humidity);
+  if (!Number.isFinite(t)) return tempC;
+  let f = t;
+  if (t <= 10 && Number.isFinite(v) && v > 4.8) {
+    const p = Math.pow(v, 0.16);
+    f = 13.12 + 0.6215 * t - 11.37 * p + 0.3965 * t * p;
+  } else if (t >= 27 && Number.isFinite(rh)) {
+    const tf = t * 9 / 5 + 32;
+    const hi = -42.379 + 2.04901523 * tf + 10.14333127 * rh - 0.22475541 * tf * rh - 0.00683783 * tf * tf
+      - 0.05481717 * rh * rh + 0.00122874 * tf * tf * rh + 0.00085282 * tf * rh * rh - 0.00000199 * tf * tf * rh * rh;
+    f = Math.max(t, (hi - 32) * 5 / 9);
+  }
+  return Math.round(f * 10) / 10;
+}
+
+/** WMO weather code to a short Azerbaijani condition (for the prompt only). */
+function wmoConditionAz(code: number): string {
+  const c = Number(code);
+  if (c === 0) return 'Açıq, günəşli';
+  if (c === 1 || c === 2) return 'Az buludlu';
+  if (c === 3) return 'Buludlu';
+  if (c === 45 || c === 48) return 'Dumanlı';
+  if (c >= 51 && c <= 57) return 'Çiskin';
+  if ((c >= 61 && c <= 67) || (c >= 80 && c <= 82)) return 'Yağışlı';
+  if ((c >= 71 && c <= 77) || c === 85 || c === 86) return 'Qarlı';
+  if (c >= 95) return 'Tufanlı, ildırımlı';
+  return 'Naməlum';
+}
+
+function isSnowWeatherCode(code: number): boolean {
+  const c = Number(code);
+  return (c >= 71 && c <= 77) || c === 85 || c === 86;
+}
