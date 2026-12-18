@@ -72,10 +72,9 @@ void main() {
     expect(find.descendant(of: find.byKey(const ValueKey('care-feeding')), matching: find.text('2 dəfə')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('care-diaper')), matching: find.text('2 dəfə')), findsOneWidget);
     expect(find.textContaining('2/6'), findsOneWidget); // milestones achieved
-    // Artboard `Main` only: blocks it does not have are not rendered on the home.
-    for (final gone in ['Kriz Təqvimi', 'Diş Çıxarma', 'Bugünkü xülasə', 'Əlavə Qida Bələdçisi']) {
-      expect(find.text(gone), findsNothing, reason: gone);
-    }
+    // The tools the artboard left out stay on the home: growth (weight, height, head), teething and wonder weeks.
+    expect(find.byKey(const ValueKey('mommy-growth')), findsOneWidget);
+    expect(find.text('Kriz Təqvimi'), findsOneWidget);
     expect(find.byKey(const ValueKey('mommy-aptek')), findsNothing, reason: 'no store offer in the fixture');
     await h.finish(tester);
   });

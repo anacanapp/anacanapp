@@ -30,7 +30,9 @@ import '../baby/hooks/use_baby_records.dart';
 import '../baby/hooks/use_children.dart';
 import '../baby/hooks/use_content_queries.dart';
 import '../baby/widgets/child_selector.dart';
+import '../recovery/recovery_home_card.dart';
 import 'mommy_home_slots.dart';
+import 'period/mommy_period_banner.dart';
 import 'mommy_parenting_tip.dart';
 import 'widgets/care_trackers.dart';
 import 'widgets/development_tips_widget.dart';
@@ -38,7 +40,10 @@ import 'widgets/mommy_aptek_rail.dart';
 import 'widgets/mommy_ui.dart' show upper;
 import 'widgets/mommy_v4.dart';
 import 'widgets/prematurity_backfill_card.dart';
-import 'widgets/teething_widget.dart' show APulseBox;
+import 'widgets/baby_crisis_widget.dart';
+import 'widgets/growth_tracker_widget.dart';
+import 'widgets/quick_stats_widget.dart';
+import 'widgets/teething_widget.dart';
 
 /// Account facts the mommy home reads (`useAuth().isAdmin`, `profile.country_code`); tests override it.
 class MommyHomeEnv {
@@ -346,6 +351,9 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
     ];
 
     final achievedCount = achieved.where((a) => a).length;
+    final env = ref.watch(mommyHomeEnvProvider);
+    final disabled = ref.watch(mommyDisabledToolsProvider);
+    final weeks = (age.days / 7).floor();
     final aptekOffer = ref.watch(mommyAptekOfferProvider(months));
 
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -399,6 +407,36 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
       // Shown only while the child is ill (health safety) or when the birth term is unknown (corrected age).
       slots.slot(context, MommySlot.illnessActive, slotArgs),
       PrematurityBackfillCard(child: selected, onSaved: () => ref.read(childrenActionsProvider).refetch()),
+      slots.slot(context, MommySlot.weaningHome, slotArgs),
+
+      // Preemie guide entry for a premature child (under 3 years).
+      if (!disabled.contains('preemie-hub') && age.isPremature && months < 36)
+        section(
+          PressScale(
+            scale: 0.98,
+            onTap: () => _navigateTool('preemie-hub'),
+            child: V4Card(
+              key: const ValueKey('mommy-preemie-entry'),
+              radius: 24,
+              padding: const EdgeInsets.all(14),
+              child: Row(children: [
+                const V4IconTile(icon: AIcons.heart, size: 44, radius: 14, tint: V4.coralTint, ink: V4.primaryText, iconSize: 20),
+                const SizedBox(width: 12),
+                Expanded(
+                  child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                    Text(tr('preemie_dash_entry_title', 'Preemie Bələdçisi'), style: V4.t(15, weight: FontWeight.w600, height: 1.3)),
+                    const SizedBox(height: 2),
+                    Text(tr('preemie_dash_entry_sub', 'NICU, kenquru qayğısı, qidalanma və korreksiya olunmuş yaş'),
+                        style: V4.t(12, color: V4.soft, height: 1.4)),
+                  ]),
+                ),
+                const SizedBox(width: 12),
+                const AIcon(AIcons.chevronRight, size: 18, color: V4.soft, mirrorInRtl: true),
+              ]),
+            ),
+          ),
+          top: 18,
+        ),
 
       // Körpənin inkişafı: today's info / message for mom
       if (readings.isNotEmpty)
@@ -406,6 +444,12 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
           MommySectionHead(title: trInline(_file, 'Körpənin inkişafı'), trailing: '${tr('mommy_hero_day_label', 'Gün')} $contentDay'),
           MommyReadingTabs(key: ValueKey('reading-${selected.id}'), items: readings),
         ])),
+
+      // Mother's own cards: period after birth, doctor visits, recovery, a sick-day entry.
+      MommyPeriodBanner(onOpen: () => _navigate('mommy-period')),
+      slots.slot(context, MommySlot.upcomingAppointments, slotArgs),
+      RecoveryHomeCard(onOpen: () => _navigate('recovery')),
+      slots.slot(context, MommySlot.illnessEntry, slotArgs),
 
       // Bu günü qeyd et: sleep / feeding / diaper
       section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
@@ -429,7 +473,33 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
             onNavigateToTool: _navigateTool,
           ),
         ),
+        slots.slot(context, MommySlot.waterWidget, slotArgs),
       ])),
+
+      // Weekly sleep / feeding / diaper summary.
+      section(gate(
+        'weekly_stats',
+        tr('premiumgate_weekly_title', 'Həftəlik inkişaf icmalı'),
+        tr('premiumgate_weekly_sub', 'Yuxu, qidalanma və bez statistikası — körpənizin həftəlik analizi Premium-da'),
+        const QuickStatsWidget(),
+      )),
+
+      // Growth: add weight, height and head circumference; WHO curves.
+      section(gate(
+        'growth',
+        tr('premiumgate_growth_title', 'Boy-çəki artım əyriləri'),
+        tr('premiumgate_growth_sub', 'ÜST standartları ilə müqayisəli inkişaf qrafikləri Premium-da'),
+        const GrowthTrackerWidget(key: ValueKey('mommy-growth')),
+      )),
+
+      // Teething tracker.
+      section(gate(
+        'teething',
+        tr('premiumgate_teething_title', 'Diş çıxarma izləyicisi'),
+        tr('premiumgate_teething_sub', 'Hər dişin vaxtı, simptomlar və rahatlatma bələdçisi Premium-da'),
+        TeethingWidget(onOpen: () => _navigateTool('teething')),
+        blur: 'sm',
+      )),
 
       // Anacan Aptek: the age-based offer as the compact product rail; without an offer, the commerce slot (store banner).
       if (aptekOffer != null)
@@ -474,9 +544,16 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: V4Progress(value: all.isEmpty ? 0 : achievedCount / all.length, height: 6),
               ),
+              const DevelopmentTipsWidget(embedded: true),
             ]),
           ),
         ])),
+
+      // Wonder weeks: hidden after week 75 (the last one ends).
+      if (weeks <= 75) section(BabyCrisisWidget(babyAgeWeeks: weeks, babyName: selected.name)),
+
+      slots.slot(context, MommySlot.partnerHome, slotArgs),
+      if (env.isAdmin || language == 'az') slots.slot(context, MommySlot.booksCarousel, slotArgs),
 
     ]);
   }
