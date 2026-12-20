@@ -177,13 +177,17 @@ Future<http.StreamedResponse> sendWithTimeout(
 
 /// Copy [request] into an abortable request driven by [trigger].
 http.BaseRequest _abortable(http.BaseRequest request, Future<void> trigger) {
+  // finalize() first: a MultipartRequest only writes its `content-type` (with the boundary) during finalize, so
+  // copying the headers before it sent multipart bodies without a content type and storage saved the raw
+  // envelope (`--dart-http-boundary-...`) as the file.
+  final body = request.finalize();
   final copy = http.AbortableStreamedRequest(request.method, request.url, abortTrigger: trigger)
     ..headers.addAll(request.headers)
     ..followRedirects = request.followRedirects
     ..maxRedirects = request.maxRedirects
     ..persistentConnection = request.persistentConnection
     ..contentLength = request.contentLength;
-  request.finalize().listen(copy.sink.add, onError: copy.sink.addError, onDone: copy.sink.close, cancelOnError: true);
+  body.listen(copy.sink.add, onError: copy.sink.addError, onDone: copy.sink.close, cancelOnError: true);
   return copy;
 }
 

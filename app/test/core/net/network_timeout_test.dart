@@ -243,4 +243,38 @@ void main() {
       expect(web.calls, hasLength(1));
     });
   });
+
+  group('multipart uploads', () {
+    test('the copied request keeps the multipart content type and body (storage upload)', () async {
+      http.BaseRequest? seen;
+      List<int>? seenBody;
+      final inner = _CaptureClient((request, body) {
+        seen = request;
+        seenBody = body;
+      });
+      final request = http.MultipartRequest('POST', Uri.parse('https://api.anacan.az/storage/v1/object/community-media/u/a.jpg'))
+        ..headers['x-upsert'] = 'false'
+        ..files.add(http.MultipartFile.fromBytes('', [0xFF, 0xD8, 0xFF, 0xE0], filename: 'a.jpg'));
+      final response = await AnacanHttpClient(inner: inner).send(request);
+      expect(response.statusCode, 200);
+      final contentType = seen!.headers['content-type'];
+      expect(contentType, startsWith('multipart/form-data; boundary='));
+      final boundary = contentType!.split('boundary=').last;
+      expect(utf8.decode(seenBody!, allowMalformed: true), contains('--$boundary'));
+      expect(seen!.headers['x-upsert'], 'false');
+      expect(seen!.contentLength, seenBody!.length);
+    });
+  });
+}
+
+class _CaptureClient extends http.BaseClient {
+  _CaptureClient(this.onRequest);
+  final void Function(http.BaseRequest request, List<int> body) onRequest;
+
+  @override
+  Future<http.StreamedResponse> send(http.BaseRequest request) async {
+    final body = await request.finalize().toBytes();
+    onRequest(request, body);
+    return http.StreamedResponse(Stream.value(utf8.encode('{}')), 200);
+  }
 }
