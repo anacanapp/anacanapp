@@ -12,7 +12,7 @@
 --     Russian also serves kk, uz and ky; English serves every other language. Free users only, same window.
 --     Images ship with the website (anacan.az/website/premium/yeni-il/banners/). PDF book banners on the same
 --     placements pause until the campaign ends.
--- app_settings and banners are CDC enrolled and writer guarded; data only. NOT APPLIED: needs the owner's go-ahead.
+-- app_settings and banners are CDC enrolled and writer guarded; data only. Applied 2026-12-20 with the owner's go-ahead.
 BEGIN;
 SET LOCAL lock_timeout = '5s';
 SET LOCAL statement_timeout = '60s';
