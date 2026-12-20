@@ -42,3 +42,7 @@ Nothing has to be switched off at the end: the campaign, codes and banners all c
   kk/uz/ky → ru, others → en; shown 2026-12-21T20:00Z to 2027-01-07T19:59:59Z). Website runtime `sha256:e16f78f6…`
   (FROM `e88ea1e2…`, rollback `website-runtime-plan.before-yeniil.json`), gateway `sha256:e2cf5fc4…` (FROM `690bf2fa…`
   + website assets `index-DPVn0xLS.js`; plan `yeniil5-web-plan.json`, rollback `rollback-yeniil5-web-plan.json`).
+- Journal banner live (2026-12-20): `<CampaignYeniIlBanner slot="journal"/>` (peach) in `src/website/Journal.tsx`.
+  Website runtime `sha256:249952ea…` (FROM `e16f78f6…`, rollback `website-runtime-plan.before-yeniil2.json`), gateway
+  `sha256:f208e00e…` (FROM `e2cf5fc4…` + website assets `index-QWWGPoNl.js`; plan `yeniil6-web-plan.json`, rollback
+  `rollback-yeniil6-web-plan.json`). Checked live with the date set to 25 Dec: `peach-az` shows on /az/jurnal/.
