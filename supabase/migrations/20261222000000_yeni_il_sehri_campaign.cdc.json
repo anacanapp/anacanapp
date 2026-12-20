@@ -1,0 +1,12 @@
+{
+  "protocol": "anacan-cdc-enrollment-request-v1",
+  "migration": "20261222000000_yeni_il_sehri_campaign.sql",
+  "runtime": "google-yeni-il-sehri-campaign",
+  "install": "/home/anacan-runner/run-sql.py on anacan-gcp-candidate; data only, checks the app_settings and banners guards",
+  "relations": [
+    { "relation": "public.app_settings", "change": "web_premium_campaign set to yeniil-2027 (22 Dec 2026 to 7 Jan 2027 Baku); web_premium_campaign_before_yeniil and dodo_campaign rows", "cdc": true, "writer_guard": true, "pii": false,
+      "note": "campaign prices and window; already guarded" },
+    { "relation": "public.banners", "change": "20 Yeni il sehri image banners added; /books banners start after the campaign", "cdc": true, "writer_guard": true, "pii": false,
+      "note": "promo creatives; already guarded" }
+  ]
+}
