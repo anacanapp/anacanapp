@@ -1,0 +1,109 @@
+# Rova — Codemagic CI/CD
+#
+# Codemagic reads codemagic.yaml only from the repository root. If Rova lives in
+# its own repository (recommended), put this file at that repo's root and set
+# APP_DIR to "app". Inside the anacanapp monorepo, copy it to the root as is.
+#
+# Nothing secret is stored here. Configure in Codemagic (Team/App settings):
+#   - App Store Connect API key integration named "Rova ASC"
+#   - Environment group "rova_backend" with ROVA_API_URL, ROVA_COGNITO_REGION,
+#     ROVA_COGNITO_CLIENT_ID (values printed by `npm run deploy` in rova/backend)
+#   - Android keystore uploaded under reference name "rova_upload_key"
+#   - (optional) Google Play service account JSON in group "rova_play"
+#     as GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+
+definitions:
+  env: &env
+    flutter: 3.50.3
+    groups:
+      - rova_backend
+    vars:
+      APP_DIR: rova/app
+      BUILD_NAME: 1.0.0
+  dart_defines: &dart_defines
+    name: Write dart-defines
+    script: |
+      cat > "$CM_BUILD_DIR/$APP_DIR/rova_defines.json" <<JSON
+      {"ROVA_API_URL":"$ROVA_API_URL","ROVA_COGNITO_REGION":"$ROVA_COGNITO_REGION","ROVA_COGNITO_CLIENT_ID":"$ROVA_COGNITO_CLIENT_ID"}
+      JSON
+  checks: &checks
+    name: Analyze and test
+    script: |
+      cd "$CM_BUILD_DIR/$APP_DIR"
+      flutter pub get
+      flutter analyze
+      flutter test
+
+workflows:
+  rova-ios-testflight:
+    name: Rova iOS → TestFlight
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    integrations:
+      app_store_connect: Rova ASC
+    environment:
+      <<: *env
+      xcode: latest
+      cocoapods: default
+      vars:
+        APP_DIR: rova/app
+        BUILD_NAME: 1.0.0
+        APP_STORE_APPLE_ID: "0000000000"  # numeric Apple ID of the Rova app in App Store Connect
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.atlasoon.rova
+    triggering:
+      events: [tag]
+      tag_patterns:
+        - pattern: "rova-v*"
+    scripts:
+      - *dart_defines
+      - *checks
+      - name: Use signing profiles
+        script: xcode-project use-profiles
+      - name: Build IPA
+        script: |
+          cd "$CM_BUILD_DIR/$APP_DIR"
+          LATEST=$(app-store-connect get-latest-testflight-build-number \
+            "$APP_STORE_APPLE_ID" 2>/dev/null || echo 0)
+          flutter build ipa --release \
+            --build-name="$BUILD_NAME" --build-number=$((LATEST + 1)) \
+            --dart-define-from-file=rova_defines.json \
+            --export-options-plist=/Users/builder/export_options.plist
+    artifacts:
+      - rova/app/build/ios/ipa/*.ipa
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        auth: integration
+        submit_to_testflight: true
+
+  rova-android:
+    name: Rova Android (AAB)
+    instance_type: linux_x2
+    max_build_duration: 45
+    environment:
+      <<: *env
+      android_signing:
+        - rova_upload_key
+    triggering:
+      events: [tag]
+      tag_patterns:
+        - pattern: "rova-v*"
+    scripts:
+      - *dart_defines
+      - *checks
+      - name: Build AAB
+        script: |
+          cd "$CM_BUILD_DIR/$APP_DIR"
+          flutter build appbundle --release \
+            --build-name="$BUILD_NAME" --build-number=$PROJECT_BUILD_NUMBER \
+            --dart-define-from-file=rova_defines.json
+    artifacts:
+      - rova/app/build/app/outputs/bundle/release/*.aab
+    # Enable after the app exists in Play Console and the first AAB was
+    # uploaded manually (Play requires the first upload by hand):
+    # publishing:
+    #   google_play:
+    #     credentials: $GCLOUD_SERVICE_ACCOUNT_CREDENTIALS
+    #     track: internal
