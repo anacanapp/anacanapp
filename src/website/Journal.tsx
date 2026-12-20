@@ -12,6 +12,7 @@ import {renderArticleContent} from './article-content';
 import { ArticleToolLink } from './tools/ToolLinks';
 import {HIGH_PRIORITY} from './images';
 import CampaignMercanBanner from './CampaignMercan';
+import CampaignYeniIlBanner from './CampaignYeniIl';
 
 export const JOURNAL_PAGE_SIZE=12;
 function queryState() {
@@ -42,7 +43,7 @@ export default function Journal() {
     for(const[name,item]of Object.entries(next))if(item)params.set(name,item);
     window.history.replaceState(null,'',href('journal')+(params.size?'?'+params.toString():''));
   };
-  return <><CampaignMercanBanner slot="journal"/><Intro title="journalTitle" description="journalDescription" eyebrow="journalEyebrow"/>
+  return <><CampaignMercanBanner slot="journal"/><CampaignYeniIlBanner slot="journal"/><Intro title="journalTitle" description="journalDescription" eyebrow="journalEyebrow"/>
     <form className="site-search" action={href('journal')} method="get" onSubmit={event=>event.preventDefault()}><Search size={21} strokeWidth={1.5} aria-hidden="true"/><label className="site-sr" htmlFor="journal-search">{t('search')}</label><input type="search" id="journal-search" name="q" value={filters.q} placeholder={t('searchPlaceholder')} onChange={event=>setFilter('q',event.target.value)}/>{filters.q&&<button type="button" onClick={()=>setFilter('q','')} aria-label={t('clearSearch')}><X size={18}/></button>}<button type="submit" className="site-outline-button">{t('searchAction')}<Arrow/></button></form>
     <div className="site-journal-filters"><div className="site-filter-tabs" aria-label={t('category')}><button onClick={()=>setFilter('category','')} aria-pressed={!filters.category}>{t('all')}</button>{[...new Set(articles.map(article=>article.category))].map(category=><button key={category} aria-pressed={filters.category===category} onClick={()=>setFilter('category',category)}>{t(categoryKey(category))}</button>)}</div><label className="site-stage-filter"><span className="site-sr">{t('stageTitle')}</span><select value={filters.stage} onChange={event=>setFilter('stage',event.target.value)} aria-label={t('stageTitle')}><option value="">{t('all')}</option>{(['flow','bump','mommy'] as const).map(stage=><option key={stage} value={stage}>{t(stage)}</option>)}</select></label></div>
     <p className="site-results-count" role="status">{t('results',{count:all.length})}</p>
