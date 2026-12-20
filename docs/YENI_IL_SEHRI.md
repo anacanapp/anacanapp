@@ -1,0 +1,24 @@
+# Yeni il sehri (2026-12-22 to 2027-01-07, Baku time)
+
+New Year Premium campaign on the website and in the app. Same mechanics and prices as Mərcan Cümə (see `MERCAN_CUME.md`).
+
+- Prices: yearly $9.99 / 16.99 AZN (−67%), monthly $1.99 / 3.39 AZN (−50%).
+- Page: `public/website/premium/yeni-il/` (az, en, ru, tr; kk/uz/ky get ru). Before 2026-12-21T20:00Z the page shows a
+  countdown and the buttons are disabled; after the end it shows the ended state.
+- Art: `yeni-il/img/` generated with Vertex (Gemini image) on 2026-12-20: hero (wide/tall), festive Ritm, Tumurcuq,
+  Qucaq, gifts, og.jpg.
+- Banners: `scripts/banners/yeni-il/render-yeni-il-banners.mjs` → `yeni-il/banners/<design>-<lang>[-wide].webp`
+  (coral / peach / light × 4 languages, 1200×500 app and 2240×320 website).
+- Bank returns: `premium/kampaniya/` forwards to the page between 2026-12-22 and 2027-01-08.
+- Server: migration `20261222000000_yeni_il_sehri_campaign.sql` (NOT applied yet): `web_premium_campaign`
+  `yeniil-2027`, `dodo_campaign` (codes YENIIL / YENIILAY), 20 app banners, book banners paused until the end.
+
+## Before launch (owner)
+
+1. Create Dodo discount codes `YENIIL` (yearly, 66.69% off) and `YENIILAY` (monthly, 50.13% off), expiring
+   2027-01-07T19:59:59Z.
+2. Deploy the website (gateway / website runtime) so the page, images and banners are live.
+3. Apply the migration (it checks itself: `YENIIL_CAMPAIGN_NOT_SET`, `YENIIL_BANNERS_COUNT`).
+4. Optional: lower store prices for the same window if the in-app paywall should also be discounted.
+
+Nothing has to be switched off at the end: the campaign, codes and banners all carry the end date.

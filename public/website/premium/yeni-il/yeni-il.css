@@ -270,7 +270,7 @@ section.sec { background-image: radial-gradient(#e5484e0d 1.5px, transparent 1.6
 .wish { padding-top: 0; }
 .wish-card { display: grid; gap: 18px; align-items: center; padding: 26px; border-radius: 32px;
   background: linear-gradient(135deg, #fff0eb 0%, #ffe4e6 55%, #fff3e0 100%); box-shadow: inset 0 0 0 1px #e5484e1a; overflow: hidden; }
-.wish-card img { width: min(240px, 70%); justify-self: center; filter: drop-shadow(0 16px 20px #c4262e33); }
+.wish-card img { height: auto; width: min(300px, 80%); justify-self: center; filter: drop-shadow(0 16px 20px #c4262e33); }
 .wish-card small { font-size: 13px; font-weight: 800; letter-spacing: .08em; text-transform: uppercase; color: var(--coral-deep); }
 .wish-card h2 { margin-top: 6px; }
 .wish-card p { margin-top: 12px; font-size: 17px; color: var(--muted); max-width: 46ch; }

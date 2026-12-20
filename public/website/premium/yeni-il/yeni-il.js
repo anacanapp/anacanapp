@@ -156,7 +156,7 @@
       '</div></section>' +
       '<section class="sec math"><div class="w"><h2>' + T.math_h + '</h2><div class="row num">' +
         T.math.map(function (r) { return '<div><b>' + esc(fill(r[0])) + '</b><span>' + esc(fill(r[1])) + '</span></div>'; }).join('') + '</div></div></section>' +
-      '<section class="sec wish"><div class="w"><div class="wish-card"><img src="' + IMG + 'gifts.webp" alt="" width="512" height="512" loading="lazy">' +
+      '<section class="sec wish"><div class="w"><div class="wish-card"><img src="' + IMG + 'gifts.webp" alt="" width="720" height="436" loading="lazy">' +
         '<div><small>' + esc(T.wish_tag) + '</small><h2>' + T.wish_h + '</h2><p>' + esc(T.wish_t) + '</p></div></div></div></section>' +
       '<section class="sec"><div class="w"><h2>' + T.feat_h + '</h2><p class="intro">' + esc(T.feat_intro) + '</p><ul class="feat">' +
         T.features.map(function (f, i) { return '<li><span class="ic" aria-hidden="true">' + icon(i) + '</span><b>' + esc(f[1]) + '</b><small>' + esc(f[2]) + '</small></li>'; }).join('') + '</ul></div></section>' +
