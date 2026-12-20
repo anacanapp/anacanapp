@@ -38,3 +38,7 @@ Nothing has to be switched off at the end: the campaign, codes and banners all c
   `yeniil4-web-plan.json`, rollback `rollback-yeniil4-web-plan.json` → `e4d8a768…`). Centred headings, list-style
   features on phones, festive stage characters (`img/ch-*-t.webp`), FAQ beside the gifts on desktop; the price math
   section ("Hesab sadədir") removed at the owner's request. `yeni-il.css?v=4` / `yeni-il.js?v=4`.
+- Home-page banner live (2026-12-20): `src/website/CampaignYeniIl.tsx` (coral, above the home hero; az/en/ru/tr,
+  kk/uz/ky → ru, others → en; shown 2026-12-21T20:00Z to 2027-01-07T19:59:59Z). Website runtime `sha256:e16f78f6…`
+  (FROM `e88ea1e2…`, rollback `website-runtime-plan.before-yeniil.json`), gateway `sha256:e2cf5fc4…` (FROM `690bf2fa…`
+  + website assets `index-DPVn0xLS.js`; plan `yeniil5-web-plan.json`, rollback `rollback-yeniil5-web-plan.json`).
