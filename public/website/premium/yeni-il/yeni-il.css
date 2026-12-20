@@ -379,3 +379,4 @@ section.sec { padding-block: clamp(56px, 7vw, 88px); }
 .end-trio img { width: auto !important; height: clamp(96px, 22vw, 132px); margin-inline: 4px; }
 .end-trio img:nth-child(2) { height: clamp(116px, 27vw, 160px); }
 @media (min-width: 900px) { .faq-sec .w { max-width: 980px; grid-template-columns: 300px minmax(0, 1fr); } }
+#plans + .wish { padding-top: 0; }
