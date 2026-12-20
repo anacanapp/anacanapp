@@ -283,3 +283,99 @@ section.sec { background-image: radial-gradient(#e5484e0d 1.5px, transparent 1.6
   linear-gradient(180deg, #b8303a 0%, var(--coral) 60%, #ee6f6c 100%); }
 .end h2 em { color: var(--gold-soft); }
 .soon .cta[data-go], .soon .sub-cta { pointer-events: none; opacity: .6; }
+
+/* ── v3 polish (2026-12-20): calmer, symmetric layout on phones and desktop ─────────────────────────────── */
+/* Section headings: centred, with a small gold snowflake ornament above. */
+section.sec { padding-block: clamp(56px, 7vw, 88px); }
+.sec .w > h2, .faq-head h2 { margin-inline: auto; text-align: center; }
+.sec .w > h2::before, .faq-head h2::before { content: "❄"; display: block; margin: 0 auto 12px; width: 40px; height: 40px; line-height: 40px; border-radius: 50%;
+  background: #fff4e0; color: #d9a441; font-size: 18px; box-shadow: inset 0 0 0 1px #f3c46b55; }
+.sec .intro { margin-inline: auto; text-align: center; }
+.sec + .sec { padding-top: 0; }
+.math { padding-top: clamp(56px, 7vw, 88px) !important; }
+.math + .wish { padding-top: clamp(56px, 7vw, 88px); }
+
+/* Hero: steadier type on phones, more weight on the text side on desktop. */
+.stage:not(.end)::after { background: linear-gradient(180deg, #a3202bdd 0%, #b8303ab3 34%, #c4404866 58%, #c4404800 74%); }
+@media (min-width: 900px) {
+  .stage:not(.end)::after { background: linear-gradient(90deg, #9e1f2ae0 0%, #b8303a99 38%, #c4404800 62%); }
+  .hero { min-height: min(640px, calc(100vh - 150px)); }
+  .hero h1 { font-size: min(112px, calc(100cqi / (var(--L, 8) * .62))); }
+  .hero-txt { gap: 22px; padding-bottom: 64px; }
+}
+@media (max-width: 899px) {
+  .hero-txt { gap: 16px; }
+  .hero h1 { font-size: min(88px, calc(100cqi / (var(--L, 8) * .62))); }
+  .hero-art { margin-top: 10px; padding-top: 22px; }
+  .hero-art img { width: clamp(92px, 26vw, 170px); }
+  .hero-art img:nth-of-type(2) { width: clamp(108px, 31vw, 200px); }
+  .stick { width: clamp(78px, 20vw, 110px); }
+}
+.sub-cta { color: #fffdfb; text-shadow: 0 1px 10px #7a141a66; }
+
+/* Plans: a white festive panel holding both cards and the button. */
+#plans .w { max-width: 980px; }
+.plans { margin-top: 34px; }
+.go { justify-content: center; }
+@media (min-width: 760px) { .go { flex-direction: column; gap: 14px; } .go .cta { min-width: 420px; max-width: 100%; } .go .fine { text-align: center; } }
+.fine { margin-inline: auto; text-align: center; }
+
+/* Price math: one colour family, centred numbers. */
+.math .row div { text-align: center; padding: 26px 22px; }
+.math .row div b { color: var(--coral-deep) !important; }
+.math span { margin-inline: auto; max-width: 30ch; }
+
+/* Wish card: modest art on phones. */
+.wish-card { text-align: center; }
+.wish-card img { width: min(220px, 64%); }
+.wish-card h2 { margin-inline: auto; }
+.wish-card p { margin-inline: auto; }
+@media (min-width: 760px) { .wish-card { text-align: start; grid-template-columns: 300px 1fr; } .wish-card h2, .wish-card p { margin-inline: 0; } .wish-card img { width: 100%; } }
+
+/* Features: one tidy list card on phones, an even 4-column grid on desktop. */
+.feats .w { max-width: 1040px; }
+.feat li { justify-content: flex-start; }
+@media (max-width: 759px) {
+  .feat { grid-template-columns: 1fr; gap: 0; padding: 6px 16px; border-radius: 26px; background: #fff; box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
+  .feat li { display: grid; grid-template-columns: 40px 1fr; column-gap: 14px; align-items: center; padding: 12px 0; border-radius: 0; background: none; box-shadow: none; }
+  .feat li + li { border-top: 1px solid var(--line); }
+  .feat .ic { grid-row: span 2; margin: 0; }
+  .feat b { align-self: end; } .feat small { align-self: start; }
+}
+@media (min-width: 760px) { .feat li { background: #fff; box-shadow: inset 0 0 0 1px var(--line); padding: 18px; } .feat li:hover { box-shadow: inset 0 0 0 1px #e5484e33, var(--shadow); } }
+
+/* Stages: festive characters, even card heights. */
+.stages { max-width: 1040px; margin-inline: auto; }
+.stg { min-height: 200px; padding: 22px 14px 0 24px; box-shadow: inset 0 0 0 1px #2a1f200a; }
+.stg div { padding-bottom: 24px; }
+.stg img { width: 124px; margin-bottom: -4px; }
+@media (min-width: 760px) and (max-width: 1000px) { .stg { flex-direction: column; align-items: stretch; } .stg img { align-self: flex-end; } }
+
+/* FAQ: centred list on phones, heading + gifts beside the list on desktop. */
+.faq-head img { display: none; }
+.faq { margin: 26px auto 0; background: #fff; border-radius: 26px; padding: 4px 22px; border-top: 0; box-shadow: var(--shadow), inset 0 0 0 1px var(--line); }
+.faq details:last-child { border-bottom: 0; }
+@media (min-width: 900px) {
+  .faq-sec .w { display: grid; grid-template-columns: 320px 1fr; gap: 56px; align-items: start; max-width: 1040px; }
+  .faq-head { position: sticky; top: 72px; text-align: start; }
+  .faq-head h2 { text-align: start; margin-inline: 0; }
+  .faq-head h2::before { margin-inline: 0; }
+  .faq-head img { display: block; width: 260px; height: auto; margin-top: 24px; filter: drop-shadow(0 16px 20px #c4262e2e); }
+  .faq { margin-top: 0; max-width: none; }
+}
+
+/* Closing block: the three characters wave goodbye above the heading. */
+.end-trio { display: flex; justify-content: center; align-items: flex-end; margin-bottom: 18px; }
+.end-trio img { width: clamp(76px, 18vw, 120px); height: auto; margin-inline: -6px; filter: drop-shadow(0 12px 16px #6e101855); }
+.end-trio img:nth-child(2) { width: clamp(92px, 22vw, 146px); position: relative; z-index: 1; }
+.end h2 { margin-inline: auto; }
+.foot { background: #fff8f4; padding-top: 26px; }
+.sec .w > h2::before, .faq-head h2::before { text-align: center; }
+.math .row { align-items: stretch; }
+.math .row div { display: flex; flex-direction: column; justify-content: center; }
+.stg { align-items: flex-end; }
+.stg img { width: auto; height: 150px; max-width: 42%; object-fit: contain; object-position: bottom; margin-bottom: 0; }
+@media (max-width: 759px) { .stg { min-height: 172px; } .stg img { height: 140px; } }
+.end-trio img { width: auto !important; height: clamp(96px, 22vw, 132px); margin-inline: 4px; }
+.end-trio img:nth-child(2) { height: clamp(116px, 27vw, 160px); }
+@media (min-width: 900px) { .faq-sec .w { max-width: 980px; grid-template-columns: 300px minmax(0, 1fr); } }

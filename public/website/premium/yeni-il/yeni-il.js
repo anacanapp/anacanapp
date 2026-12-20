@@ -158,16 +158,16 @@
         T.math.map(function (r) { return '<div><b>' + esc(fill(r[0])) + '</b><span>' + esc(fill(r[1])) + '</span></div>'; }).join('') + '</div></div></section>' +
       '<section class="sec wish"><div class="w"><div class="wish-card"><img src="' + IMG + 'gifts.webp" alt="" width="720" height="436" loading="lazy">' +
         '<div><small>' + esc(T.wish_tag) + '</small><h2>' + T.wish_h + '</h2><p>' + esc(T.wish_t) + '</p></div></div></div></section>' +
-      '<section class="sec"><div class="w"><h2>' + T.feat_h + '</h2><p class="intro">' + esc(T.feat_intro) + '</p><ul class="feat">' +
+      '<section class="sec feats"><div class="w"><h2>' + T.feat_h + '</h2><p class="intro">' + esc(T.feat_intro) + '</p><ul class="feat">' +
         T.features.map(function (f, i) { return '<li><span class="ic" aria-hidden="true">' + icon(i) + '</span><b>' + esc(f[1]) + '</b><small>' + esc(f[2]) + '</small></li>'; }).join('') + '</ul></div></section>' +
-      '<section class="sec" style="padding-top:0"><div class="w"><h2>' + T.stages_h + '</h2><div class="stages">' +
+      '<section class="sec stages-sec"><div class="w"><h2>' + T.stages_h + '</h2><div class="stages">' +
         [['s-ritm', 'ritm'], ['s-tum', 'tumurcuq'], ['s-qucaq', 'qucaq']].map(function (c, i) {
           var s = T.stages[i];
-          return '<div class="stg ' + c[0] + '"><div><small>' + esc(s[0]) + '</small><h3>' + esc(s[1]) + '</h3><p>' + esc(s[2]) + '</p></div><img src="' + CH + c[1] + '-welcome.webp" alt="" width="333" height="512"></div>';
+          return '<div class="stg ' + c[0] + '"><div><small>' + esc(s[0]) + '</small><h3>' + esc(s[1]) + '</h3><p>' + esc(s[2]) + '</p></div><img src="' + IMG + 'ch-' + c[1] + '-t.webp" alt="" decoding="async"></div>';
         }).join('') + '</div></div></section>' +
-      '<section class="sec" style="padding-top:0"><div class="w"><h2>' + esc(T.faq_h) + '</h2><div class="faq">' +
+      '<section class="sec faq-sec"><div class="w"><div class="faq-head"><h2>' + esc(T.faq_h) + '</h2><img src="' + IMG + 'gifts.webp" alt="" width="720" height="436" loading="lazy"></div><div class="faq">' +
         T.faq.map(function (q) { return '<details><summary>' + esc(q[0]) + '</summary><p>' + esc(fill(q[1])) + '</p></details>'; }).join('') + '</div></div></section>' +
-      '<div class="stage end"><div class="w"><h2>' + T.end_h + '</h2>' + cd('cd2') +
+      '<div class="stage end"><div class="w"><div class="end-trio" aria-hidden="true"><img src="' + IMG + 'ch-ritm-t.webp" alt="" decoding="async"><img src="' + IMG + 'ch-tumurcuq-t.webp" alt="" decoding="async"><img src="' + IMG + 'ch-qucaq-t.webp" alt="" decoding="async"></div><h2>' + T.end_h + '</h2>' + cd('cd2') +
         '<button class="cta" type="button" data-go>' + esc(T.end_cta) + '</button><p>' + esc(T.end_note) + '</p>' +
         '<div class="stores" aria-label="' + esc(T.stores_label) + '">' +
           '<a data-store="ios" data-store-placement="premium_yeniil" href="https://apps.apple.com/app/id6758301924" target="_blank" rel="noopener">App Store</a>' +
@@ -357,13 +357,13 @@
   }
 
   function showState(kind) {
-    var b = body(), img = CH + 'tumurcuq-success.webp', title = '', text = '', actions = '';
+    var b = body(), img = IMG + 'ch-tumurcuq.webp', title = '', text = '', actions = '';
     var appBtn = function (src) { return '<a class="cta" href="' + APP + '?src=' + src + '">' + esc(T.open_app) + '</a>'; };
     if (kind === 'wait') { title = T.wait_h; text = esc(T.wait_t); img = ''; }
     else if (kind === 'ok') { title = T.ok_h; text = esc(fill(T.ok_t, { plan: planName(plan) })); actions = appBtn('yeniil_success') + (PAY === 'epoint' ? '<a class="btn2" href="' + CABINET + '">' + esc(T.cabinet) + '</a>' : ''); }
-    else if (kind === 'late') { title = T.late_h; text = esc(T.late_t); img = CH + 'qucaq-welcome.webp'; actions = appBtn('yeniil_pending') + (PAY === 'epoint' ? '<a class="btn2" href="' + CABINET + '">' + esc(T.cabinet) + '</a>' : ''); }
-    else if (kind === 'has') { title = T.has_h; text = esc(T.has_t); img = CH + 'qucaq-success.webp'; actions = appBtn('yeniil_active'); }
-    else if (kind === 'ended') { title = T.ended_h; text = esc(T.ended_t); img = CH + 'ritm-welcome.webp'; actions = appBtn('yeniil_ended'); }
+    else if (kind === 'late') { title = T.late_h; text = esc(T.late_t); img = IMG + 'ch-qucaq.webp'; actions = appBtn('yeniil_pending') + (PAY === 'epoint' ? '<a class="btn2" href="' + CABINET + '">' + esc(T.cabinet) + '</a>' : ''); }
+    else if (kind === 'has') { title = T.has_h; text = esc(T.has_t); img = IMG + 'ch-qucaq.webp'; actions = appBtn('yeniil_active'); }
+    else if (kind === 'ended') { title = T.ended_h; text = esc(T.ended_t); img = IMG + 'ch-ritm.webp'; actions = appBtn('yeniil_ended'); }
     else { title = T.err_load; text = ''; img = ''; actions = '<button class="cta" type="button" data-retry>' + esc(T.retry) + '</button>'; }
     b.innerHTML = '<div class="fh"><button type="button" data-close aria-label="' + esc(T.back) + '">←</button><div class="steps"><i class="on"></i><i class="on"></i><i class="on"></i></div></div>' +
       '<div class="state">' + (kind === 'wait' ? '<span class="spin" style="width:40px;height:40px"></span>' : img ? '<img src="' + img + '" alt="">' : '') +
