@@ -34,3 +34,7 @@ Nothing has to be switched off at the end: the campaign, codes and banners all c
   `web_premium_campaign_before_yeniil`.
 - Still open: Dodo codes `YENIIL` / `YENIILAY` (owner, Dodo dashboard). Until they exist, foreign (USD) checkouts
   show an error; Epoint (AZN) works without them.
+- Redesign live (2026-12-20): gateway `sha256:690bf2fa…` (tag `gateway-yeniil4-…`, FROM `e4d8a768…`; plan
+  `yeniil4-web-plan.json`, rollback `rollback-yeniil4-web-plan.json` → `e4d8a768…`). Centred headings, list-style
+  features on phones, festive stage characters (`img/ch-*-t.webp`), FAQ beside the gifts on desktop; the price math
+  section ("Hesab sadədir") removed at the owner's request. `yeni-il.css?v=4` / `yeni-il.js?v=4`.
