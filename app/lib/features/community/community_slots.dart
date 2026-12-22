@@ -1,7 +1,7 @@
 // Ported from: the CommunityScreen children owned by other ports: components/community/StoriesBar.tsx
 //              (`social.stories-bar`), ChatGroupsPanel.tsx / GroupChatScreen.tsx (`social.groups`),
 //              banners/BannerSlot.tsx + ads/AdExperienceProvider.tsx (`AdSurface`, `AdInlineAnchor`), and the header
-//              counters (useNotifications, useDirectMessages)
+//              counters (useNotifications, useDirectMessages), supermama/SupermamaLabel.tsx (author label)
 //
 // Safe defaults until the owners land; each owner overrides its provider in `featureWiringOverrides()`.
 import 'package:flutter/widgets.dart';
@@ -32,6 +32,12 @@ typedef CommunityBannerBuilder = Widget Function(BuildContext context, String pl
 
 /// Default: nothing (banners / ads are not ported).
 final communityBannerProvider = Provider<CommunityBannerBuilder>((ref) => (context, placement) => const SizedBox.shrink());
+
+/// A label next to a post or comment author's name (`<SupermamaLabel userId />` of PostCard.tsx).
+typedef CommunityAuthorLabelBuilder = Widget Function(BuildContext context, String? userId);
+
+/// Default: nothing (the Supermama feature overrides it in `featureWiringOverrides()`).
+final communityAuthorLabelProvider = Provider<CommunityAuthorLabelBuilder>((ref) => (context, userId) => const SizedBox.shrink());
 
 /// `useNotifications().unreadCount`.
 final communityNotificationsUnreadProvider = Provider.autoDispose<int>((ref) {

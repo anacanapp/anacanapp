@@ -20,6 +20,7 @@ import '../data/tool_config.dart';
 import 'fold_text.dart';
 import 'hub_copy.dart';
 import '../../supermama/supermama_providers.dart' show supermamaTileText;
+import '../../family_finance/ff_copy.dart' show familyFinanceTileText;
 
 /// Everything the hub reads from stores / auth / subscription / settings (one seam for tests).
 @immutable
@@ -39,6 +40,7 @@ class HubContext {
     this.weaningSetting,
     this.parentingSetting,
     this.supermamaVisible = false,
+    this.familyFinanceVisible = false,
     this.now,
   });
 
@@ -80,6 +82,9 @@ class HubContext {
   /// `showSupermama`: `!disabledTools.includes('supermama') && hubVisible(useSupermamaFlags())`.
   final bool supermamaVisible;
 
+  /// The family finance section (`family-finance`, app-defined, no tool_configs row): not disabled for the user.
+  final bool familyFinanceVisible;
+
   /// Clock for the age predicates (null = now).
   final DateTime? now;
 
@@ -100,11 +105,12 @@ class HubContext {
       other.weaningSetting == weaningSetting &&
       other.parentingSetting == parentingSetting &&
       other.supermamaVisible == supermamaVisible &&
+      other.familyFinanceVisible == familyFinanceVisible &&
       other.now == now;
 
   @override
   int get hashCode => Object.hash(lifeStage, language, countryCode, profileCountryCode, hasPartner, isAdmin, isPremium, currentWeek,
-      Object.hashAll(disabledTools), childBirthDate, Object.hashAll(childBirthDates), weaningSetting, parentingSetting, supermamaVisible, now);
+      Object.hashAll(disabledTools), childBirthDate, Object.hashAll(childBirthDates), weaningSetting, parentingSetting, supermamaVisible, familyFinanceVisible, now);
 }
 
 /// One tile (`Tool` interface of ToolsHub.tsx).
@@ -332,6 +338,22 @@ List<HubTool> buildHubTools(List<ToolConfig> configs, HubContext c) {
           stages: const ['bump', 'mommy'],
           isPremium: tile.isPremium,
           limited: tile.limited,
+        );
+      }(),
+    // Family finance (Ailə maliyyəsi): app-defined section for the pregnancy and mommy stages, device-only data.
+    if (c.familyFinanceVisible && !fromDb.any((t) => t.id == 'family-finance'))
+      () {
+        final t = familyFinanceTileText();
+        return HubTool(
+          id: 'family-finance',
+          name: t.name,
+          description: t.description,
+          icon: AIcons.wallet,
+          color: 'green',
+          bgColor: 'green',
+          stages: const ['bump', 'mommy'],
+          isPremium: toolAccess(toolId: 'family-finance') == 'premium',
+          limited: toolAccess(toolId: 'family-finance') == 'limited',
         );
       }(),
   ];

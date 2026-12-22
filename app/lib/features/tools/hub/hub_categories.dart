@@ -25,7 +25,7 @@ const Set<String> _pregnancy = {
 
 const Set<String> _mom = {
   'mental-health', 'mood', 'exercise', 'vitamin-tracker', 'doctors', 'recipes', 'blog', 'shopping', 'weight',
-  'secondhand-market', 'mom-friendly-map', 'affiliate',
+  'secondhand-market', 'mom-friendly-map', 'affiliate', 'family-finance',
 };
 
 /// The category row a tool belongs to.

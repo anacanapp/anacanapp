@@ -4,8 +4,8 @@
 // wrappers only shape the answers. All calls go through [SupermamaBackend], so tests swap one object.
 //
 // Payments: `epointReady`, `epointStart` and `orderStatus` of supermama-pay (Epoint card checkout, the only way to buy a
-// course, see purchase.dart). Not ported: `storeConfirm` (there are no store products for Supermama courses) and
-// `staffLabels` (the community label is not part of the app port yet).
+// course, see purchase.dart). Not ported: `storeConfirm` (there are no store products for Supermama courses).
+// `staffLabels` feeds the community author label (ui/supermama_label.dart).
 import 'package:flutter/foundation.dart';
 import 'package:supabase_flutter/supabase_flutter.dart' show FunctionException, HttpMethod, PostgrestException;
 
@@ -451,6 +451,13 @@ class SupermamaApi {
       _s(_map(await backend.rpc('supermama_ask_v1', {'p_expert': expertId, 'p_question': question, 'p_consent': kSmQuestionConsent}))['id']);
 
   Future<List<SmQuestion>> myQuestions() async => [for (final q in _list(await backend.rpc('supermama_my_questions_v1'))) SmQuestion.fromJson(q)];
+
+  /// `staffLabels(userIds)`: which of these authors (at most 200) are Supermama staff; empty while the
+  /// `community_label` flag is off.
+  Future<List<String>> staffLabels(List<String> userIds) async {
+    final v = await backend.rpc('supermama_staff_labels_v1', {'p_users': userIds});
+    return v is List ? [for (final id in v) if (id is String) id] : const [];
+  }
 
   Future<SmSignedVideo> videoUrl(String lessonId) async {
     final j = _map(await backend.invoke('supermama-video', {'lesson_id': lessonId}));

@@ -42,9 +42,24 @@ class FakeRemoteConfig implements RemoteConfigPort {
 
 void main() {
   test('defaults match the React flags', () {
-    expect(kRemoteFlagDefaults, {'paywall_default_plan': 'yearly', 'paywall_variant': 'control', 'onboarding_variant': 'control'});
+    expect(kRemoteFlagDefaults, {
+      'paywall_default_plan': 'yearly',
+      'paywall_variant': 'control',
+      'onboarding_variant': 'control',
+      'pregnancy_milestones_enabled': 'false',
+    });
     expect(RemoteFlags.defaults.paywallDefaultPlan, 'yearly');
     expect(RemoteFlags.defaults.shortOnboarding, isFalse);
+    expect(RemoteFlags.defaults.pregnancyMilestonesEnabled, isFalse);
+  });
+
+  test('pregnancy milestones stay off unless the server sends exactly "true"', () {
+    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', 'true'), 'true');
+    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', 'TRUE'), 'false');
+    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', '1'), 'false');
+    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', null), 'false');
+    expect(RemoteFlags.of({'pregnancy_milestones_enabled': 'true'}).pregnancyMilestonesEnabled, isTrue);
+    expect(RemoteFlags.of({'pregnancy_milestones_enabled': 'yes'}).pregnancyMilestonesEnabled, isFalse);
   });
 
   test('sanitises every value to its allowed set', () {

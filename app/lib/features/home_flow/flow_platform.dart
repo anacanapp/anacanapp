@@ -76,7 +76,7 @@ final flowIsPremiumProvider = Provider<bool>((ref) => true);
 
 /// Shared widgets of other features, rendered inside the flow home.
 class FlowHomeSlots {
-  const FlowHomeSlots({this.waterWidget, this.partnerHomeCard, this.upcomingAppointments});
+  const FlowHomeSlots({this.waterWidget, this.partnerHomeCard, this.upcomingAppointments, this.dayPlan});
 
   /// `<WaterWidget variant="anacan" />` (home.water).
   final WidgetBuilder? waterWidget;
@@ -86,6 +86,9 @@ class FlowHomeSlots {
 
   /// `<UpcomingAppointments />` (home.appointments).
   final WidgetBuilder? upcomingAppointments;
+
+  /// "Bu günün planı" (home feature `DayPlanCard(stage: 'flow')`, prototype dayPlan), under the trackers.
+  final WidgetBuilder? dayPlan;
 }
 
 final flowHomeSlotsProvider = Provider<FlowHomeSlots>((ref) => const FlowHomeSlots());

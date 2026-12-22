@@ -34,6 +34,8 @@ import '../features/album_order/register.dart' show albumOrderWiringOverrides, p
 import '../features/blog/register.dart' show blogHospitalBagArticles, blogWiringOverrides;
 import '../features/books/register.dart' show booksCarouselSlot, booksHomeCardSlot;
 import '../features/supermama/register.dart' show supermamaHomeCardSlot;
+import '../features/supermama/ui/supermama_label.dart' show supermamaCommunityLabelSlot;
+import '../features/corporate/register.dart' show corporateJoinDialogSlot, corporateWiringOverrides;
 import '../features/chat/data/unread.dart' show chatHomeTotalUnreadProvider;
 import '../core/auth/auth_controller.dart' show authControllerProvider;
 import '../core/i18n/tr.dart' show tr;
@@ -42,7 +44,7 @@ import '../features/games/hub/data/game_scores.dart' show gameAuthLoadingProvide
 import '../features/banners/banners_seams.dart'
     show communityBanner, homeBannerSlot, profileBannerSlot, toolsHubBannerSlot;
 import '../features/blog/ui/blog_ui.dart' show BlogAdSlots, blogAdSlotsProvider;
-import '../features/community/community_slots.dart' show communityBannerProvider;
+import '../features/community/community_slots.dart' show communityAuthorLabelProvider, communityBannerProvider;
 import '../features/community/data/community.dart' show communityPostCreatedTrackerProvider;
 import '../features/community_stories/data/story_ads.dart' show storyAdBreaksProvider;
 import '../features/games/ui_common/game_ads.dart' show gameAdsPlatformProvider;
@@ -98,6 +100,8 @@ import '../features/home/dashboard/water_widget.dart';
 import '../features/home/data/appointments.dart' show appointmentsApiProvider;
 import '../features/home/home_inputs.dart';
 import '../features/home/home_slots.dart';
+import '../features/home/plan/day_plan.dart' show HomeTrackerToday, homeKickSessionTodayProvider, homeVitaminsTodayProvider;
+import '../features/home/plan/day_plan_card.dart' show DayPlanCard;
 import '../features/home_flow/data/flow_hooks.dart' show effectiveCycleLengthProvider;
 import '../features/home_flow/data/flow_repository.dart' show flowRepositoryProvider;
 import '../features/home_flow/flow_platform.dart';
@@ -111,6 +115,7 @@ import '../features/onboarding/onboarding_tour_host.dart'
     show tourBlockedProvider, tourConsentDecidedProvider, tourRunningProvider, tourToolConfigsProvider;
 import '../features/tools/baby_tracker/achievements.dart' show achievementsActionsProvider;
 import '../features/tools/kick/kick_sessions.dart' show kickSessionsProvider;
+import '../features/tools/vitamins/vitamin_data.dart' show vitaminLogsTodayQuery, vitaminSchedulesQuery;
 import '../features/tools/weight/weight_entries.dart' show weightEntriesProvider;
 import '../features/tools/tour_configs.dart' show toolsTourConfigsProvider;
 import '../features/premium/ad_free_premium_offer.dart' show AdFreePremiumOffer;
@@ -181,6 +186,7 @@ List<Override> featureWiringOverrides() => [
         partnerLinkForm: partnerLinkFormSlot,
         qaygiCashCard: commerceQaygiCashProfileCard,
         promoDialog: commercePromoDialog,
+        corporateDialog: corporateJoinDialogSlot,
         pregnancyCard: pregnancyCardSlot,
         bannerSlot: profileBannerSlot,
       )),
@@ -202,6 +208,10 @@ List<Override> featureWiringOverrides() => [
           (context, value, size) => QrImageView(data: value, size: size, padding: EdgeInsets.zero, errorCorrectionLevel: QrErrorCorrectLevel.M)),
 
       ...communityWiringOverrides(),
+      // Company programme row (membership state) in the profile.
+      ...corporateWiringOverrides(),
+      // Supermama staff label next to community authors (flag community_label).
+      communityAuthorLabelProvider.overrideWithValue(supermamaCommunityLabelSlot),
       ...communityStoriesWiringOverrides(),
       ...groupsWiringOverrides(),
 
@@ -215,6 +225,22 @@ List<Override> featureWiringOverrides() => [
       homeEffectiveCycleLengthProvider.overrideWith((ref) => ref.watch(effectiveCycleLengthProvider)),
       homeToolDisabledProvider.overrideWith((ref, toolId) => ref.watch(disabledToolsProvider).contains(toolId)),
       homeEmergencyNumberProvider.overrideWith((ref) => ref.watch(emergencyNumberProvider)),
+      // "Bu günün planı" ticks: vitamin intakes of today vs schedules, a kick session today.
+      homeVitaminsTodayProvider.overrideWith((ref) {
+        final schedules = ref.watch(vitaminSchedulesQuery);
+        final logs = ref.watch(vitaminLogsTodayQuery);
+        final rows = schedules.data;
+        if (rows == null) return HomeTrackerToday(available: false, loading: schedules.isLoading);
+        if (rows.isEmpty) return HomeTrackerToday.unavailable;
+        final today = logs.data ?? const [];
+        final taken = rows.where((s) => today.any((l) => l['schedule_id'] == s['id'])).length;
+        return HomeTrackerToday(
+            available: true, done: taken >= rows.length, loading: logs.isLoading, count: taken, total: rows.length);
+      }),
+      homeKickSessionTodayProvider.overrideWith((ref) {
+        final kicks = ref.watch(kickSessionsProvider);
+        return HomeTrackerToday(available: true, done: kicks.todaySessions.isNotEmpty, loading: kicks.loading);
+      }),
       homeSlotsProvider.overrideWithValue(HomeSlots(
         adFreeOffer: (context, position) => AdFreePremiumOffer(position: position),
         childSelectorCompact: buildMommyTopBarAction,
@@ -239,6 +265,7 @@ List<Override> featureWiringOverrides() => [
       flowHomeSlotsProvider.overrideWithValue(FlowHomeSlots(
         waterWidget: (context) => const WaterWidget(variant: WaterWidgetVariant.anacan),
         upcomingAppointments: (context) => const UpcomingAppointments(),
+        dayPlan: (context) => const DayPlanCard(stage: 'flow'),
         partnerHomeCard: commerceFlowPartnerHomeCard,
       )),
       // AI request context: useWeightEntries().entries (newest first), useKickSessions().todaySessions.
@@ -299,6 +326,7 @@ List<Override> featureWiringOverrides() => [
         slots: {
           MommySlot.upcomingAppointments: (context, _) => const UpcomingAppointments(),
           MommySlot.waterWidget: (context, _) => const WaterWidget(variant: WaterWidgetVariant.anacan),
+          MommySlot.dayPlan: (context, _) => const DayPlanCard(stage: 'mommy'),
           MommySlot.booksCarousel: booksCarouselSlot,
           ...commerceMommySlots,
           ...programmeMommySlots(),

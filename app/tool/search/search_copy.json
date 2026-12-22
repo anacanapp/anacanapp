@@ -1,0 +1,50 @@
+{
+  "az": {
+    "popular": "Tez-tez axtarılır",
+    "articles": "Məqalələr",
+    "ask_about": "«{query}» haqqında soruş",
+    "term_kick": "təpik",
+    "term_coffee": "qəhvə",
+    "term_contraction": "sancı",
+    "term_sleep": "yuxu",
+    "term_vaccine": "peyvənd",
+    "term_name": "ad",
+    "term_pressure": "təzyiq"
+  },
+  "en": {
+    "popular": "Popular searches",
+    "articles": "Articles",
+    "ask_about": "Ask about “{query}”",
+    "term_kick": "kicks",
+    "term_coffee": "coffee",
+    "term_contraction": "contractions",
+    "term_sleep": "sleep",
+    "term_vaccine": "vaccine",
+    "term_name": "name",
+    "term_pressure": "blood pressure"
+  },
+  "ru": {
+    "popular": "Часто ищут",
+    "articles": "Статьи",
+    "ask_about": "Спросить о «{query}»",
+    "term_kick": "шевеления",
+    "term_coffee": "кофе",
+    "term_contraction": "схватки",
+    "term_sleep": "сон",
+    "term_vaccine": "прививка",
+    "term_name": "имя",
+    "term_pressure": "давление"
+  },
+  "tr": {
+    "popular": "Sık arananlar",
+    "articles": "Makaleler",
+    "ask_about": "«{query}» hakkında sor",
+    "term_kick": "tekme",
+    "term_coffee": "kahve",
+    "term_contraction": "kasılma",
+    "term_sleep": "uyku",
+    "term_vaccine": "aşı",
+    "term_name": "isim",
+    "term_pressure": "tansiyon"
+  }
+}

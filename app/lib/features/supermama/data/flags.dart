@@ -33,6 +33,7 @@ class SupermamaFlags {
   bool get askExpert => this['ask_expert'];
   bool get promoCodes => this['promo_codes'];
   bool get banner => this['banner'];
+  bool get communityLabel => this['community_label'];
 
   Map<String, bool> toMap() => {for (final k in kSupermamaFlagKeys) k: this[k]};
 

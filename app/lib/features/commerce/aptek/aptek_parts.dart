@@ -3,7 +3,9 @@
 //              .ap-offer, .ap-thumb)
 import 'package:flutter/services.dart';
 import 'package:flutter/widgets.dart';
+import 'package:flutter_svg/flutter_svg.dart';
 
+import '../../../core/i18n/i18n.dart' show tr;
 import '../../../design/design.dart';
 import '../../../domain/aptek/aptek_pricing.dart' show AptekBundle;
 import '../common/commerce_ui.dart';
@@ -71,7 +73,17 @@ class QtyStepper extends StatelessWidget {
 
 /// 'rail' | 'small' | null.
 class AptekProductCard extends StatelessWidget {
-  const AptekProductCard({super.key, required this.product, required this.qty, required this.onOpen, required this.onQty, this.variant, this.width});
+  const AptekProductCard({
+    super.key,
+    required this.product,
+    required this.qty,
+    required this.onOpen,
+    required this.onQty,
+    this.variant,
+    this.width,
+    this.fav = false,
+    this.onFav,
+  });
   final AptekProduct product;
   final int qty;
   final VoidCallback onOpen;
@@ -80,6 +92,10 @@ class AptekProductCard extends StatelessWidget {
 
   /// Explicit width (`.ap-offer .ap-card.small`: half the rail).
   final double? width;
+
+  /// Favourite state and toggle (prototype `.pc-fav`); no heart when [onFav] is null.
+  final bool fav;
+  final VoidCallback? onFav;
 
   @override
   Widget build(BuildContext context) {
@@ -114,6 +130,12 @@ class AptekProductCard extends StatelessWidget {
                     children: [
                       if (product.images.isNotEmpty) Positioned.fill(child: CommerceImage(product.images.first, fit: BoxFit.contain)),
                       if (off > 0) PositionedDirectional(top: -2, start: -2, child: _OffBadge(off: off)),
+                      if (onFav != null)
+                        PositionedDirectional(
+                          top: -2,
+                          end: -2,
+                          child: AptekFavButton(key: ValueKey('ap-fav-${product.id}'), on: fav, onTap: onFav!),
+                        ),
                     ],
                   ),
                 ),
@@ -216,6 +238,70 @@ class AptekProductCard extends StatelessWidget {
       ),
     );
     return w == null ? card : SizedBox(width: w, child: card);
+  }
+}
+
+/// Prototype `.pc-fav` (34px, `.lg` 42px): white disc with a heart; filled coral when the product is a favourite.
+class AptekFavButton extends StatelessWidget {
+  const AptekFavButton({super.key, required this.on, required this.onTap, this.large = false});
+  final bool on;
+  final VoidCallback onTap;
+  final bool large;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    final d = large ? 42.0 : 34.0;
+    final icon = large ? 18.0 : 16.0;
+    return Semantics(
+      button: true,
+      toggled: on,
+      label: on
+          ? tr('aptek_fav_remove', 'Seçilmişlərdən çıxar')
+          : tr('aptek_fav_add', 'Seçilmişlərə əlavə et'),
+      child: PressScale.css(
+        scale: 0.85,
+        onTap: () {
+          HapticFeedback.selectionClick();
+          onTap();
+        },
+        child: Container(
+          width: d,
+          height: d,
+          alignment: Alignment.center,
+          decoration: const BoxDecoration(
+            shape: BoxShape.circle,
+            // rgba(255, 255, 255, 0.92) + 0 1px 4px rgba(0, 0, 0, 0.08) (prototype literal)
+            color: Color(0xEBFFFFFF),
+            boxShadow: [BoxShadow(color: Color(0x14000000), offset: Offset(0, 1), blurRadius: 4)],
+          ),
+          child: on
+              ? _FilledHeart(size: icon, color: a.coralStrong)
+              : AIcon(AIcons.heart, size: icon, color: const Color(0xFF6B5A56)),
+        ),
+      ),
+    );
+  }
+}
+
+/// lucide `heart` with `fill: currentColor` (`.pc-fav.on svg`).
+class _FilledHeart extends StatelessWidget {
+  const _FilledHeart({required this.size, required this.color});
+  final double size;
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) {
+    final argb = color.toARGB32();
+    final hex = (argb & 0xFFFFFF).toRadixString(16).padLeft(6, '0');
+    final alpha = ((argb >> 24) & 0xFF) / 255;
+    return SvgPicture.string(
+      '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="#$hex" fill-opacity="$alpha" '
+      'stroke="#$hex" stroke-opacity="$alpha" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">'
+      '<path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
+      width: size,
+      height: size,
+    );
   }
 }
 

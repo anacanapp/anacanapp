@@ -52,6 +52,7 @@ class ProfileSlots {
     this.pregnancyCard,
     this.partnerLinkForm,
     this.promoDialog,
+    this.corporateDialog,
   });
 
   /// `<BannerSlot placement="profile_top" onNavigate className="mb-3" />`.
@@ -68,6 +69,9 @@ class ProfileSlots {
 
   /// `<PromoCodeDialog open onClose />`.
   final Future<void> Function(BuildContext context)? promoDialog;
+
+  /// `<CorporateJoinDialog open onClose />` (row `company-programme`; null = no row).
+  final Future<void> Function(BuildContext context)? corporateDialog;
 }
 
 final profileSlotsProvider = Provider<ProfileSlots>((ref) => const ProfileSlots());
@@ -86,6 +90,10 @@ final recapProfileRowProvider = Provider<ProfileRowData?>((ref) => null);
 
 /// `useQaygiCashWallet().wallet` → `{label: QC_BRAND, badge: formatQc(available), sub: qf('qc_profile_sub')}`.
 final qaygiCashRowProvider = Provider<ProfileRowData?>((ref) => null);
+
+/// The company programme row (`company-programme`, corporate feature): label, and in [ProfileRowData.sub]
+/// `Premium · <until date>` while Premium comes through the employer. Null = the default row (the label only).
+final corporateProfileRowProvider = Provider<ProfileRowData?>((ref) => null);
 
 /// Whether the Aptek store (and so its order history, `aptek/orders`) is available to this user: the commerce
 /// feature overrides it with `aptekAvailableProvider`. Drives the artboard's "Sifarişlərim" row.

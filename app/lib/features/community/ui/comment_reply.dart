@@ -17,6 +17,7 @@ import '../../chat/data/stickers.dart' show stickerFromImageUrl;
 import '../../chat/ui/sticker_picker.dart' show StickerImage;
 import '../../moderation/moderator.dart' show moderatorText;
 import '../../settings/ui/settings_ui.dart' show ShadButton, ShadButtonVariant, ShadDialogFrame, showShadDialog, Tw;
+import '../community_slots.dart' show communityAuthorLabelProvider;
 import '../copy/community_copy.dart';
 import '../data/community.dart';
 import '../data/community_backend.dart' show CRow;
@@ -305,6 +306,7 @@ class _CommentReplyState extends ConsumerState<CommentReply> {
       if (verified) const VerifiedTick(size: 11),
       if (!anonymous && (badge != null || _author['is_premium'] == true))
         Transform.scale(scale: 0.85, alignment: AlignmentDirectional.centerStart, child: UserBadge(type: badge, premium: _author['is_premium'] as bool?)),
+      if (!anonymous) ref.watch(communityAuthorLabelProvider)(context, c['user_id'] as String?),
       Text(timeAgo, style: V4.t(12, color: a.inkSoft, height: 1.35)),
       if (c['is_pinned'] == true)
         Row(mainAxisSize: MainAxisSize.min, children: [

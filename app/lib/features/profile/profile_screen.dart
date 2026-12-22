@@ -117,6 +117,9 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     } else if (id == 'gift-code') {
       final open = ref.read(profileSlotsProvider).promoDialog;
       if (open != null) unawaited(open(context));
+    } else if (id == 'company-programme') {
+      final open = ref.read(profileSlotsProvider).corporateDialog;
+      if (open != null) unawaited(open(context));
     } else {
       _navigate(id);
     }
@@ -236,6 +239,10 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final recap = ref.watch(recapProfileRowProvider);
     final qc = ref.watch(qaygiCashRowProvider);
     final slots = ref.watch(profileSlotsProvider);
+    // Company programme (React row `company-programme`): with the menu while Premium comes through the employer,
+    // else under "Digər" next to the gift code.
+    final corp = slots.corporateDialog == null ? null : ref.watch(corporateProfileRowProvider);
+    final corpRow = corp == null ? null : _V4Row(corp.id, AIcons.building2, corp.label, value: corp.sub);
     final stage = _stageInfo(lifeStage, language);
     final promo = promoText(language);
     final feedback = feedbackText(language);
@@ -260,6 +267,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
     final mainRows = <_V4Row>[
       if (ordersAvailable) _V4Row('aptek/orders', AIcons.shoppingBag, trInline(_f, 'Sifarişlərim'), svg: _bagPath),
       _V4Row('billing', AIcons.crown, trInline(_f, 'Abunəlik'), value: isPremium ? 'Premium' : null, svg: _crownPath),
+      if (corpRow != null && corp!.sub != null) corpRow,
       _V4Row('language', AIcons.globe, trInline(_f, 'Dil'), value: _languageName(language), svg: _globePath),
       _V4Row('privacy', AIcons.shield, trInline(_f, 'Məxfilik və təhlükəsizlik'), svg: _shieldPath),
       _V4Row('help', AIcons.circleHelp, trInline(_f, 'Kömək və əlaqə'), svg: _helpPath),
@@ -270,6 +278,7 @@ class _ProfileScreenState extends ConsumerState<ProfileScreen> {
       if (recap != null) _V4Row(recap.id, AIcons.clapperboard, recap.label, badge: '✨'),
       _V4Row('referral', AIcons.gift, tr('profilescreen_referral', 'Dostunu dəvət et'), badge: tr('profilescreen_referral_badge', '+7 gün')),
       _V4Row('gift-code', AIcons.ticket, promo('profile_title')),
+      if (corpRow != null && corp!.sub == null) corpRow,
       _V4Row('partners', AIcons.sparkles, tr('profilescreen_partnyor_endirimleri_e44036', 'Partnyor Endirimləri'), badge: tr('profilescreen_badge_yeni', 'Yeni')),
       _V4Row('doctor-report', AIcons.fileText, tr('profilescreen_hekim_hesabati', 'Həkim Hesabatı (PDF)')),
       _V4Row('appearance', AIcons.palette, tr('profilescreen_gorunus_165fe3', 'Görünüş')),

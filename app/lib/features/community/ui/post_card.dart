@@ -25,6 +25,7 @@ import '../../moderation/moderator.dart' show moderatorText;
 import '../../profile/profile_interfaces.dart' show shareServiceProvider;
 import '../../settings/copy/feature_copy.dart' show lifeStageName;
 import '../../settings/ui/settings_ui.dart' show ShadButton, ShadButtonVariant, ShadDialogFrame, showShadDialog, shadTitle, shadDescription, toasts, Tw;
+import '../community_slots.dart' show communityAuthorLabelProvider;
 import '../copy/community_copy.dart';
 import '../data/community.dart';
 import '../data/community_backend.dart';
@@ -456,6 +457,7 @@ class _PostCardState extends ConsumerState<PostCard> {
       ),
       if (!anonymous && verified) const VerifiedTick(),
       if (!anonymous) UserBadge(type: badge, premium: _author['is_premium'] as bool?),
+      if (!anonymous) ref.watch(communityAuthorLabelProvider)(context, p['user_id'] as String?),
       if (anonymous) Text('(${tr('untranslated_anonim_89j5l6', 'Anonim')})', style: px(11.5, weight: FontWeight.w500, color: a.inkFaint, height: 1.3)),
     ]);
 

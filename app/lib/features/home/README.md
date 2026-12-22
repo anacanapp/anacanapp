@@ -41,6 +41,11 @@ classes inlined because flutter_svg ignores them), `node app/tool/home/gen_stori
 * `home_slots.dart` `HomeSlots` (render nothing by default): BannerSlot (`home_top`/`home_bottom`), AdFreePremiumOffer,
   AdInlineAnchor, PartnerCareCard, RecoveryHome, BabyChatCard, BooksHomeCard, AptekHomeCard, PartnerHomeCard,
   ChildSelector (mommy top bar), DailySummaryAutoSync, BirthOnboardingModal. `homeWidgetBridgeProvider` (native widgets).
+* `plan/`: "Bu günün planı" card (prototype dayPlan). `homeVitaminsTodayProvider` / `homeKickSessionTodayProvider`
+  (default unavailable = item hidden) are wired in app_wiring.dart; mommy / flow get the card through
+  `MommySlot.dayPlan` / `FlowHomeSlots.dayPlan`. Copy: `node app/tool/home/gen_home_plan_copy.mjs` (@copy.home.plan.*).
+* `bump/pregnancy_milestones.dart` + `bump/bump_upcoming.dart`: bump "Qarşıda" list, only while the remote flag
+  `pregnancy_milestones_enabled` is on (default off, [VERIFY] medical board review pending).
 * `homeBlogPostsProvider` — stand-in query (title/excerpt translation only); override with the blog feature's useBlog
   (country filter, editorial localisation).
 * `recapHomeYearQuery` uses its own key until the recap feature exposes useRecap.

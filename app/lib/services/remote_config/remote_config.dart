@@ -29,6 +29,11 @@ abstract final class RemoteFlag {
 
   /// `short` hides the separate Premium features step in onboarding (results → paywall).
   static const String onboardingVariant = 'onboarding_variant';
+
+  /// `true` shows the pregnancy milestones (tests, vaccine, scans, bag, due date) in the bump home's "Qarşıda" list.
+  /// A kill switch for content the medical board has not reviewed yet: default `false`, the texts stay in code
+  /// (features/home/bump/pregnancy_milestones.dart).
+  static const String pregnancyMilestonesEnabled = 'pregnancy_milestones_enabled';
 }
 
 /// `FLAG_DEFAULTS`.
@@ -36,6 +41,7 @@ const Map<String, String> kRemoteFlagDefaults = {
   RemoteFlag.paywallDefaultPlan: 'yearly',
   RemoteFlag.paywallVariant: 'control',
   RemoteFlag.onboardingVariant: 'control',
+  RemoteFlag.pregnancyMilestonesEnabled: 'false',
 };
 
 final RegExp _variantLabel = RegExp(r'^[a-z0-9_]{1,40}$');
@@ -45,6 +51,7 @@ bool _allowed(String key, String value) => switch (key) {
       RemoteFlag.paywallDefaultPlan => value == 'yearly' || value == 'monthly',
       RemoteFlag.paywallVariant => _variantLabel.hasMatch(value),
       RemoteFlag.onboardingVariant => value == 'control' || value == 'short',
+      RemoteFlag.pregnancyMilestonesEnabled => value == 'true' || value == 'false',
       _ => false,
     };
 
@@ -72,6 +79,7 @@ class RemoteFlags {
   String get paywallDefaultPlan => this[RemoteFlag.paywallDefaultPlan];
   String get paywallVariant => this[RemoteFlag.paywallVariant];
   bool get shortOnboarding => this[RemoteFlag.onboardingVariant] == 'short';
+  bool get pregnancyMilestonesEnabled => this[RemoteFlag.pregnancyMilestonesEnabled] == 'true';
 }
 
 /// Remote Config SDK calls (FlutterFire on device).

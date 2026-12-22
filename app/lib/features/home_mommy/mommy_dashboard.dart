@@ -31,6 +31,7 @@ import '../baby/hooks/use_children.dart';
 import '../baby/hooks/use_content_queries.dart';
 import '../baby/widgets/child_selector.dart';
 import '../recovery/recovery_home_card.dart';
+import '../search/global_search_sheet.dart' show GlobalSearchButton;
 import 'mommy_home_slots.dart';
 import 'period/mommy_period_banner.dart';
 import 'mommy_parenting_tip.dart';
@@ -363,7 +364,11 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
           padding: const EdgeInsets.only(top: 13),
           child: MommyHomeHeader(
             days: age.dayNumber,
-            switcher: const ChildSelector(v4: true),
+            switcher: const Row(mainAxisSize: MainAxisSize.min, crossAxisAlignment: CrossAxisAlignment.start, children: [
+              GlobalSearchButton(source: 'mommy'),
+              SizedBox(width: 8),
+              ChildSelector(v4: true),
+            ]),
             below: age.correctionApplied
                 ? Padding(
                     padding: const EdgeInsets.only(top: 8),
@@ -474,6 +479,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
           ),
         ),
         slots.slot(context, MommySlot.waterWidget, slotArgs),
+        slots.slot(context, MommySlot.dayPlan, slotArgs),
       ])),
 
       // Weekly sleep / feeding / diaper summary.

@@ -14,6 +14,8 @@ import '../../domain/js_compat.dart' show differenceInCalendarDays, jsRoundInt, 
 import '../../state/user_store.dart';
 import '../../shell/nav/ids.dart' show ScreenId;
 import '../home/home_inputs.dart' show homeNavigationProvider;
+import '../search/fit_headline.dart';
+import '../search/global_search_sheet.dart' show GlobalSearchButton;
 import '../stories/stories.dart' show azOrdinal;
 import '../ttc/ttc_section.dart';
 import 'daily_story_cards.dart';
@@ -265,23 +267,27 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text.rich(
-              TextSpan(
-                children: [
-                  TextSpan(text: trInline('flow_dashboard.dart', 'Tsiklin {day} günü').replaceFirst('{day}', _dayLabel(currentDay))),
-                  const TextSpan(text: '\n'),
-                  TextSpan(
-                    text: flowSentence(info.labelAz),
-                    style: const TextStyle(fontWeight: FontWeight.w600),
-                  ),
-                ],
+            child: FitHeadline(
+              child: Text.rich(
+                TextSpan(
+                  children: [
+                    TextSpan(text: trInline('flow_dashboard.dart', 'Tsiklin {day} günü').replaceFirst('{day}', _dayLabel(currentDay))),
+                    const TextSpan(text: '\n'),
+                    TextSpan(
+                      text: flowSentence(info.labelAz),
+                      style: const TextStyle(fontWeight: FontWeight.w600),
+                    ),
+                  ],
+                ),
+                key: const ValueKey('flow-headline'),
+                style: V4.t(24, ls: -0.02, height: 1.2),
               ),
-              key: const ValueKey('flow-headline'),
-              style: V4.t(24, ls: -0.02, height: 1.2),
             ),
           ),
         ),
         const SizedBox(width: 12),
+        const Padding(padding: EdgeInsets.only(top: 2), child: GlobalSearchButton(source: 'flow')),
+        const SizedBox(width: 8),
         Padding(
           padding: const EdgeInsets.only(top: 2),
           child: Semantics(
@@ -952,6 +958,7 @@ class _FlowDashboardState extends ConsumerState<FlowDashboard> {
           onAction: () => _openScreen(FlowCycleTab.stats),
         ),
         trackers,
+        if (ref.watch(flowHomeSlotsProvider).dayPlan case final dayPlan?) dayPlan(context),
 
         FlowSectionTitle(
           trInline('flow_dashboard.dart', 'Faza məsləhətləri'),

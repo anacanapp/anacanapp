@@ -30,6 +30,9 @@ enum MommySlot {
   /// `<WaterWidget variant="anacan" />`.
   waterWidget,
 
+  /// "Bu günün planı" (home feature `DayPlanCard(stage: 'mommy')`, prototype dayPlan), under the trackers.
+  dayPlan,
+
   /// `<WeaningFeedingLink />` (inside the open feeding picker, while breastfeeding is offered).
   weaningFeedingLink,
 

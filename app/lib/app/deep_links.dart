@@ -1,5 +1,5 @@
 // Ported from: src/lib/deeplink.ts (initDeeplinkListener: `appUrlOpen` + `App.getLaunchUrl()`, promo `/h/<code>`
-//              first), src/lib/promo.ts (promoCodeFromUrl), src/lib/native-auth.ts (ensureNativeOAuthCallbackListener:
+//              first, then the company link `/sirket/<code>`), src/lib/promo.ts (promoCodeFromUrl), src/lib/native-auth.ts (ensureNativeOAuthCallbackListener:
 //              `com.atlasoon.anacan://auth-callback…` → completeNativeOAuthCallback), src/pages/Index.tsx
 //              (handleDeeplink)
 //
@@ -9,6 +9,8 @@
 // backend is open); links that arrive during a restart wait for the next handler. Routing ([routeIncomingLink]):
 //   1. the browser OAuth callback → AuthController.completeNativeOAuthCallback (Capacitor's second listener);
 //   2. a promo gift link `/h/<CODE>` → pending promo (LocalStore `anacan:promo-code`; the redeemer grants it);
+//   2b. a company QR link `/sirket/<CODE>` (or `?kod=`) → pending company code (LocalStore `anacan:corp-code`;
+//      features/corporate CorporateRedeemer joins once signed in), as src/lib/deeplink.ts does after the promo check;
 //   3. anything else → the shell's `openUrl` (parseDeeplink; non-app links are ignored, like React). A Supermama QR
 //      link `/tool/supermama?promo=CODE` also leaves its code for the course page's promo field (React reads it from
 //      the page URL with `promoFromUrl`).
@@ -20,6 +22,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../core/auth/auth.dart' show authControllerProvider, isNativeOAuthCallback;
+import '../features/corporate/data/corporate.dart' show corpCodeFromUrl, savePendingCorp;
 import '../features/entry/auth/promo.dart' show normalizePromoCode, savePendingPromo;
 import '../features/supermama/data/purchase.dart' show supermamaPromoFromUrl;
 import '../features/supermama/supermama_providers.dart' show supermamaPendingPromoProvider;
@@ -43,14 +46,16 @@ String? promoCodeFromUrl(String url) {
 }
 
 /// What a link turned into (tests, logs).
-enum IncomingLinkKind { oauthCallback, promo, appLink, ignored }
+enum IncomingLinkKind { oauthCallback, promo, corporate, appLink, ignored }
 
-/// Routes one incoming URL. [completeOAuth], [savePromo], [openUrl] are the app's actions.
+/// Routes one incoming URL. [completeOAuth], [savePromo], [saveCorp], [openUrl] are the app's actions (without
+/// [saveCorp] a company link goes to [openUrl] like any other link).
 IncomingLinkKind routeIncomingLink(
   String url, {
   required Future<bool> Function(String url) completeOAuth,
   required void Function(String code) savePromo,
   required bool Function(String url) openUrl,
+  void Function(String code)? saveCorp,
 }) {
   if (isNativeOAuthCallback(url)) {
     unawaited(completeOAuth(url).catchError((Object _) => false));
@@ -60,6 +65,11 @@ IncomingLinkKind routeIncomingLink(
   if (promo != null) {
     savePromo(promo);
     return IncomingLinkKind.promo;
+  }
+  final corp = saveCorp == null ? null : corpCodeFromUrl(url);
+  if (corp != null) {
+    saveCorp!(corp);
+    return IncomingLinkKind.corporate;
   }
   return openUrl(url) ? IncomingLinkKind.appLink : IncomingLinkKind.ignored;
 }
@@ -156,6 +166,7 @@ class _IncomingLinkHostState extends ConsumerState<IncomingLinkHost> {
       url,
       completeOAuth: (u) => ref.read(authControllerProvider.notifier).completeNativeOAuthCallback(u),
       savePromo: (code) => savePendingPromo(ref.read(localStoreProvider), code),
+      saveCorp: (code) => savePendingCorp(ref.read(localStoreProvider), code),
       openUrl: (u) => ref.read(shellProvider.notifier).openUrl(u),
     );
   }

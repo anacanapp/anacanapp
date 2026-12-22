@@ -34,12 +34,12 @@ import 'aptek_parts.dart';
 
 const List<String> _kinds = ['bottles', 'cups', 'bowls', 'cutlery', 'appliances', 'food'];
 const String _recentKey = 'anacan-aptek-recent';
-const String _checkoutKey = 'anacan-aptek-checkout';
+const String _checkoutKey = aptekCheckoutKey;
 
 /// A view of the store's internal stack.
 class AptekView {
   const AptekView(this.name, {this.id, this.kind, this.query, this.deals = false, this.number, this.qc});
-  final String name; // home | list | product | cart | checkout | success | orders
+  final String name; // home | list | product | cart | checkout | success | orders | favs
   final String? id;
   final String? kind;
   final String? query;
@@ -52,9 +52,6 @@ AptekView _initialView(String? screen) {
   final v = initialAptekView(screen);
   return AptekView(v.name, id: v.id);
 }
-
-// Coupon state is shared between cart and checkout through a module-level holder.
-AptekCoupon? _sharedCoupon;
 
 class AptekScreen extends ConsumerStatefulWidget {
   const AptekScreen({super.key, required this.onBack, this.initialScreen});
@@ -69,6 +66,14 @@ class _AptekScreenState extends ConsumerState<AptekScreen> {
   late List<AptekView> _stack;
   final ScrollController _scroll = ScrollController();
   VoidCallback? _releaseBack;
+
+  /// The promo code shared by the cart and checkout views; starts with the code saved at the last apply.
+  late final AptekPromoController _promo = AptekPromoController(
+    initialCode: () {
+      final v = ref.read(localStoreProvider).readJson(_checkoutKey);
+      return v is Map && v['coupon'] is String ? v['coupon'] as String : '';
+    }(),
+  );
 
   @override
   void initState() {
@@ -85,6 +90,7 @@ class _AptekScreenState extends ConsumerState<AptekScreen> {
   void dispose() {
     _releaseBack?.call();
     _scroll.dispose();
+    _promo.dispose();
     super.dispose();
   }
 
@@ -124,6 +130,14 @@ class _AptekScreenState extends ConsumerState<AptekScreen> {
     final recent = _readRecent().where((id) => id != p.id).toList();
     ref.read(localStoreProvider).writeJson(_recentKey, [p.id, ...recent].take(12).toList());
     _push(AptekView('product', id: p.id));
+  }
+
+  void _toggleFav(String id) {
+    final on = ref.read(aptekFavoritesProvider.notifier).toggle(id);
+    toasts(context).success(
+      on ? tr('aptek_fav_added', 'Seçilmişlərə əlavə olundu') : tr('aptek_fav_removed', 'Seçilmişlərdən çıxarıldı'),
+      duration: const Duration(milliseconds: 1500),
+    );
   }
 
   void _setQty(AptekCart cart, String id, int n) {
@@ -196,6 +210,7 @@ class _AptekScreenState extends ConsumerState<AptekScreen> {
     final products = productsQ.data ?? const <AptekProduct>[];
     final isLoading = productsQ.isLoading;
     final cart = ref.watch(aptekCartProvider);
+    final favs = ref.watch(aptekFavoritesProvider);
     final byId = {for (final p in products) p.id: p};
     final a = context.a;
 
@@ -232,6 +247,9 @@ class _AptekScreenState extends ConsumerState<AptekScreen> {
       addBundle: (skus) => _addBundle(cart, products, skus),
       push: _push,
       recent: _readRecent,
+      favs: favs,
+      toggleFav: _toggleFav,
+      promo: _promo,
     );
     final title = view.name == 'cart'
         ? ap('cart_title')
@@ -239,9 +257,19 @@ class _AptekScreenState extends ConsumerState<AptekScreen> {
         ? ap('checkout')
         : view.name == 'orders'
         ? ap('my_orders')
+        : view.name == 'favs'
+        ? tr('aptek_favorites', 'Seçilmişlər')
         : ap('title');
     final showCart = !(view.name == 'cart' || view.name == 'checkout' || view.name == 'success');
+    final showFavs = showCart && view.name != 'favs';
     final actions = [
+      if (showFavs)
+        A3IconButton(
+          buttonKey: const ValueKey('aptek-favs-button'),
+          icon: AIcons.heart,
+          label: tr('aptek_favorites', 'Seçilmişlər'),
+          onTap: () => _push(const AptekView('favs')),
+        ),
       if (showCart)
         A3IconButton(
           buttonKey: const ValueKey('aptek-cart-button'),
@@ -343,6 +371,15 @@ class _AptekScreenState extends ConsumerState<AptekScreen> {
             _OrdersView(byId: byId),
           ],
         );
+      case 'favs':
+        return _shell(
+          title,
+          actions: actions,
+          children: [
+            ...head,
+            if (!isLoading) _FavoritesView(c: c),
+          ],
+        );
       default:
         return _shell(
           title,
@@ -367,6 +404,9 @@ class _Common {
     required this.addBundle,
     required this.push,
     required this.recent,
+    required this.favs,
+    required this.toggleFav,
+    required this.promo,
   });
   final List<AptekProduct> products;
   final Map<String, AptekProduct> byId;
@@ -377,6 +417,24 @@ class _Common {
   final void Function(List<String> skus) addBundle;
   final void Function(AptekView v) push;
   final List<String> Function() recent;
+
+  /// Favourite product ids, oldest first.
+  final List<String> favs;
+  final void Function(String id) toggleFav;
+  final AptekPromoController promo;
+
+  bool isFav(String id) => favs.contains(id);
+
+  /// A product card wired to the cart and the favourites.
+  AptekProductCard card(AptekProduct p, {String? variant}) => AptekProductCard(
+    variant: variant,
+    product: p,
+    qty: cart.quantityOf(p.id),
+    onOpen: () => openProduct(p),
+    onQty: (n) => setQty(p.id, n),
+    fav: isFav(p.id),
+    onFav: () => toggleFav(p.id),
+  );
 }
 
 class _Note extends StatelessWidget {
@@ -431,7 +489,16 @@ class _Grid extends StatelessWidget {
 
 /// `.a3-search` pill with an input.
 class _SearchBox extends StatelessWidget {
-  const _SearchBox({required this.controller, this.onSubmitted, this.onChanged, this.trailing, this.placeholder, this.icon = true, this.fieldKey});
+  const _SearchBox({
+    required this.controller,
+    this.onSubmitted,
+    this.onChanged,
+    this.trailing,
+    this.placeholder,
+    this.icon = true,
+    this.fieldKey,
+    this.inputFormatters,
+  });
   final TextEditingController controller;
   final ValueChanged<String>? onSubmitted;
   final ValueChanged<String>? onChanged;
@@ -439,6 +506,7 @@ class _SearchBox extends StatelessWidget {
   final String? placeholder;
   final bool icon;
   final Key? fieldKey;
+  final List<TextInputFormatter>? inputFormatters;
 
   @override
   Widget build(BuildContext context) {
@@ -458,6 +526,7 @@ class _SearchBox extends StatelessWidget {
               bare: true,
               placeholder: placeholder ?? ap('search_placeholder'),
               textInputAction: TextInputAction.search,
+              inputFormatters: inputFormatters,
               onSubmitted: onSubmitted,
               onChanged: onChanged,
             ),
@@ -485,8 +554,7 @@ class _Rail extends StatelessWidget {
       onLink: onMore,
       child: A3Rail(
         children: [
-          for (final p in items)
-            AptekProductCard(variant: 'rail', product: p, qty: c.cart.quantityOf(p.id), onOpen: () => c.openProduct(p), onQty: (n) => c.setQty(p.id, n)),
+          for (final p in items) c.card(p, variant: 'rail'),
         ],
       ),
     );
@@ -726,7 +794,7 @@ class _ProductListState extends ConsumerState<_ProductList> {
         if (list.isNotEmpty)
           _Grid(
             children: [
-              for (final p in list) AptekProductCard(product: p, qty: c.cart.quantityOf(p.id), onOpen: () => c.openProduct(p), onQty: (n) => c.setQty(p.id, n)),
+              for (final p in list) c.card(p),
             ],
           )
         else
@@ -849,6 +917,11 @@ class _ProductPageState extends State<_ProductPage> {
                   ],
                 ),
                 if (off > 0) PositionedDirectional(top: 14, start: 14, child: aptekOffBadge(off, fontSize: 13)),
+                PositionedDirectional(
+                  top: 14,
+                  end: 14,
+                  child: AptekFavButton(key: const ValueKey('aptek-product-fav'), large: true, on: c.isFav(p.id), onTap: () => c.toggleFav(p.id)),
+                ),
                 if (p.images.length > 1)
                   Positioned(
                     left: 0,
@@ -1091,36 +1164,20 @@ class _CartView extends ConsumerStatefulWidget {
 }
 
 class _CartViewState extends ConsumerState<_CartView> {
-  late final TextEditingController _code = TextEditingController(
-    text: () {
-      final v = ref.read(localStoreProvider).readJson(_checkoutKey);
-      return v is Map && v['coupon'] is String ? v['coupon'] as String : '';
-    }(),
-  );
-  AptekCoupon? _coupon;
-  String? _error;
+  @override
+  void initState() {
+    super.initState();
+    widget.c.promo.addListener(_changed);
+  }
 
   @override
   void dispose() {
-    _code.dispose();
+    widget.c.promo.removeListener(_changed);
     super.dispose();
   }
 
-  Future<void> _apply(num subtotal) async {
-    final found = await fetchAptekCoupon(ref.read(commerceBackendProvider), _code.text);
-    final problem = couponProblem(found, subtotal);
-    if (!mounted) return;
-    setState(() {
-      _error = problem;
-      _coupon = problem != null ? null : found;
-      _sharedCoupon = _coupon;
-    });
-    if (problem == null) {
-      unawaited(HapticFeedback.mediumImpact());
-      final store = ref.read(localStoreProvider);
-      final saved = store.readJson(_checkoutKey);
-      store.writeJson(_checkoutKey, {...(saved is Map ? Map<String, Object?>.from(saved) : const {}), 'coupon': _code.text.trim().toUpperCase()});
-    }
+  void _changed() {
+    if (mounted) setState(() {});
   }
 
   @override
@@ -1128,7 +1185,8 @@ class _CartViewState extends ConsumerState<_CartView> {
     final c = widget.c;
     final a = context.a;
     final language = currentLanguage();
-    final totals = aptekTotals(c.cart.lines, c.config, _coupon);
+    final subtotal = aptekTotals(c.cart.lines, c.config).subtotal;
+    final totals = aptekTotals(c.cart.lines, c.config, c.promo.activeFor(subtotal));
     final free = c.config?.freeShippingMin ?? 30;
     if (c.cart.lines.isEmpty) {
       return widget.shell([
@@ -1237,35 +1295,7 @@ class _CartViewState extends ConsumerState<_CartView> {
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              _SearchBox(
-                fieldKey: const ValueKey('aptek-coupon'),
-                controller: _code,
-                icon: false,
-                placeholder: ap('coupon_placeholder'),
-                onChanged: (_) => setState(() {
-                  _coupon = null;
-                  _error = null;
-                  _sharedCoupon = null;
-                }),
-                onSubmitted: (_) => unawaited(_apply(totals.subtotal)),
-                trailing: AButton(
-                  key: const ValueKey('aptek-coupon-apply'),
-                  variant: AButtonVariant.soft,
-                  size: AButtonSize.sm,
-                  onPressed: _code.text.trim().isEmpty ? null : () => unawaited(_apply(totals.subtotal)),
-                  child: Text(ap('apply')),
-                ),
-              ),
-              if (_error != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(ap(_error!), style: context.aText.a3Meta.copyWith(color: a.bad)),
-                ),
-              if (_coupon != null)
-                Padding(
-                  padding: const EdgeInsets.only(bottom: 8),
-                  child: Text(ap('coupon_applied', {'code': _coupon!.code}), style: context.aText.a3Meta.copyWith(color: a.greenInk)),
-                ),
+              _PromoField(promo: c.promo, subtotal: totals.subtotal, discount: totals.couponDiscount),
               A3Card(
                 child: _Summary(totals: totals, language: language),
               ),
@@ -1321,12 +1351,16 @@ class _CheckoutViewState extends ConsumerState<_CheckoutView> {
   void initState() {
     super.initState();
     _qc.addListener(_changed);
+    widget.c.promo.addListener(_changed);
   }
 
-  void _changed() => setState(() {});
+  void _changed() {
+    if (mounted) setState(() {});
+  }
 
   @override
   void dispose() {
+    widget.c.promo.removeListener(_changed);
     _qc.removeListener(_changed);
     _qc.dispose();
     _address.dispose();
@@ -1339,12 +1373,19 @@ class _CheckoutViewState extends ConsumerState<_CheckoutView> {
   bool get _phoneOk => RegExp(r'^\+?[0-9][0-9 ()-]{6,19}$').hasMatch(_phone.text.trim());
   bool get _addressOk => _address.text.trim().length >= 5;
 
-  Future<void> _submit(QcRedeemState qc, int earn) async {
+  Future<void> _submit(QcRedeemState qc, int earn, AptekCoupon? coupon) async {
     setState(() => _touched = true);
     final c = widget.c;
     if (!_phoneOk || !_addressOk || _slot.isEmpty || c.cart.lines.isEmpty) return;
     final store = ref.read(localStoreProvider);
-    store.writeJson(_checkoutKey, {..._saved, 'address': _address.text.trim(), 'phone': _phone.text.trim(), 'name': _name.text.trim()});
+    // Re-read: the promo field may have saved a code since this view opened.
+    final current = store.readJson(_checkoutKey);
+    store.writeJson(_checkoutKey, {
+      ...(current is Map ? Map<String, Object?>.from(current) : _saved),
+      'address': _address.text.trim(),
+      'phone': _phone.text.trim(),
+      'name': _name.text.trim(),
+    });
     final toast = toasts(context);
     setState(() => _pending = true);
     try {
@@ -1357,7 +1398,7 @@ class _CheckoutViewState extends ConsumerState<_CheckoutView> {
           items: [
             for (final l in c.cart.lines) {'product_id': l.productId, 'quantity': l.quantity},
           ],
-          coupon: _sharedCoupon?.code,
+          coupon: coupon?.code,
           slot: _slot,
           payment: _payment,
           address: {'line': _address.text.trim(), if (_name.text.trim().isNotEmpty) 'name': _name.text.trim()},
@@ -1366,14 +1407,16 @@ class _CheckoutViewState extends ConsumerState<_CheckoutView> {
           cashback: qc.amount > 0 ? toAzn(qc.amount) : null,
         ),
       );
-      _sharedCoupon = null;
+      c.promo.reset();
       store.writeJson(_checkoutKey, {'address': _address.text.trim(), 'phone': _phone.text.trim(), 'name': _name.text.trim()});
       final used = res.cashback != null ? toMinor(res.cashback!) : qc.amount;
       if (used > 0) qcTrack(ref, 'qc_redeem_commit', {'channel': 'aptek', 'amount_minor': used});
       widget.onDone(res.orderNumber, QcOrderNote(earnMinor: earn, usedMinor: used, digital: false));
     } catch (e) {
       final code = qcErrorCode(e);
-      toast.error(code != null ? qk(qcErrorKey(code)) : ap(aptekErrorKey(e)));
+      final key = aptekErrorKey(e);
+      if (code == null && key == 'coupon_invalid') c.promo.reject();
+      toast.error(code != null ? qk(qcErrorKey(code)) : ap(key));
     } finally {
       if (mounted) setState(() => _pending = false);
     }
@@ -1385,7 +1428,9 @@ class _CheckoutViewState extends ConsumerState<_CheckoutView> {
     final a = context.a;
     final language = currentLanguage();
     final slots = c.config?.slots ?? const <String>[];
-    final totals = aptekTotals(c.cart.lines, c.config, _sharedCoupon);
+    final subtotal = aptekTotals(c.cart.lines, c.config).subtotal;
+    final coupon = c.promo.activeFor(subtotal);
+    final totals = aptekTotals(c.cart.lines, c.config, coupon);
     // QayğıCash: up to max % of the goods after discounts (delivery excluded); Anacan-brand lines earn on their paid share.
     final discountMinor = toMinor(totals.bundleDiscount + totals.couponDiscount);
     final qc = qcRedeemState(ref, _qc, 'aptek', toMinor(totals.subtotal) - discountMinor);
@@ -1534,6 +1579,10 @@ class _CheckoutViewState extends ConsumerState<_CheckoutView> {
             ],
           ),
         ),
+        ASection(
+          title: ap('coupon_discount'),
+          child: _PromoField(promo: c.promo, subtotal: totals.subtotal, discount: totals.couponDiscount),
+        ),
         if (qc.wallet != null && qc.limits.show)
           Padding(
             padding: const EdgeInsets.only(top: 24),
@@ -1556,10 +1605,173 @@ class _CheckoutViewState extends ConsumerState<_CheckoutView> {
           key: const ValueKey('aptek-place-order'),
           variant: AButtonVariant.accent,
           block: true,
-          onPressed: _pending || c.cart.lines.isEmpty ? null : () => unawaited(_submit(qc, earn)),
+          onPressed: _pending || c.cart.lines.isEmpty ? null : () => unawaited(_submit(qc, earn, coupon)),
           child: Text(_pending ? ap('placing') : ap('place_order', {'amount': formatAzn(payTotal)})),
         ),
       ),
+    );
+  }
+}
+
+/// Promo code row of the cart and checkout (prototype `form[data-form=promo]`: "Promo kod" + "Tətbiq et" /
+/// "Tətbiq olundu"). The code is checked against the catalogue's coupon (`couponProblem` texts), a valid one is
+/// saved in the checkout store and previewed in the totals; the server re-validates it on the order.
+class _PromoField extends ConsumerStatefulWidget {
+  const _PromoField({required this.promo, required this.subtotal, required this.discount});
+  final AptekPromoController promo;
+  final num subtotal;
+
+  /// The coupon's discount in the current totals (0 when it does not apply).
+  final num discount;
+
+  @override
+  ConsumerState<_PromoField> createState() => _PromoFieldState();
+}
+
+class _PromoFieldState extends ConsumerState<_PromoField> {
+  late final TextEditingController _text = TextEditingController(text: widget.promo.code);
+
+  @override
+  void initState() {
+    super.initState();
+    widget.promo.addListener(_sync);
+  }
+
+  @override
+  void dispose() {
+    widget.promo.removeListener(_sync);
+    _text.dispose();
+    super.dispose();
+  }
+
+  void _sync() {
+    if (_text.text != widget.promo.code) _text.text = widget.promo.code;
+    if (mounted) setState(() {});
+  }
+
+  Future<void> _apply() async {
+    FocusScope.of(context).unfocus();
+    final store = ref.read(localStoreProvider);
+    final applied = await widget.promo.apply(ref.read(commerceBackendProvider), widget.subtotal);
+    if (applied == null) return;
+    unawaited(HapticFeedback.mediumImpact());
+    final saved = store.readJson(_checkoutKey);
+    store.writeJson(_checkoutKey, {
+      ...(saved is Map ? Map<String, Object?>.from(saved) : const <String, Object?>{}),
+      'coupon': widget.promo.code.trim().toUpperCase(),
+    });
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    final promo = widget.promo;
+    final active = promo.activeFor(widget.subtotal);
+    final problem = promo.problemFor(widget.subtotal);
+    final empty = _text.text.trim().isEmpty;
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        _SearchBox(
+          fieldKey: const ValueKey('aptek-coupon'),
+          controller: _text,
+          icon: false,
+          placeholder: ap('coupon_placeholder'),
+          inputFormatters: [_UpperCase(), LengthLimitingTextInputFormatter(40)],
+          onChanged: promo.edit,
+          onSubmitted: (_) {
+            if (!empty) unawaited(_apply());
+          },
+          trailing: AButton(
+            key: const ValueKey('aptek-coupon-apply'),
+            variant: active != null ? AButtonVariant.soft : AButtonVariant.ink,
+            size: AButtonSize.sm,
+            leading: active != null ? const AIcon(AIcons.check, size: 14) : null,
+            onPressed: empty || promo.checking ? null : () => unawaited(_apply()),
+            child: Text(active != null ? tr('aptek_coupon_applied_btn', 'Tətbiq olundu') : ap('apply')),
+          ),
+        ),
+        if (problem != null)
+          Padding(
+            key: const ValueKey('aptek-coupon-error'),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(ap(problem), style: context.aText.a3Meta.copyWith(color: a.bad)),
+            ),
+          )
+        else if (active != null)
+          Padding(
+            key: const ValueKey('aptek-coupon-ok'),
+            padding: const EdgeInsets.only(bottom: 8),
+            child: Semantics(
+              liveRegion: true,
+              child: Text(
+                widget.discount > 0
+                    ? '${ap('coupon_applied', {'code': active.code})} · −${formatAzn(widget.discount)}'
+                    : ap('coupon_applied', {'code': active.code}),
+                style: context.aText.a3Meta.copyWith(color: a.greenInk),
+              ),
+            ),
+          ),
+      ],
+    );
+  }
+}
+
+/// Upper-cases promo codes as they are typed (prototype `text-transform: uppercase`; codes are matched without case).
+class _UpperCase extends TextInputFormatter {
+  @override
+  TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) =>
+      newValue.copyWith(text: newValue.text.toUpperCase());
+}
+
+/// Favourite products (prototype `shopFavs()`), or an empty state.
+class _FavoritesView extends StatelessWidget {
+  const _FavoritesView({required this.c});
+  final _Common c;
+
+  @override
+  Widget build(BuildContext context) {
+    final a = context.a;
+    final list = [
+      for (final id in c.favs.reversed)
+        if (c.byId[id] != null) c.byId[id]!,
+    ];
+    if (list.isEmpty) {
+      return Padding(
+        key: const ValueKey('aptek-favs-empty'),
+        padding: const EdgeInsets.only(top: 40),
+        child: Column(
+          children: [
+            const CommerceMascot(stage: 'mommy', width: 110),
+            const SizedBox(height: 6),
+            Text(
+              tr('aptek_fav_empty', 'Seçilmiş məhsul yoxdur'),
+              textAlign: TextAlign.center,
+              style: TextStyle(fontWeight: FontWeight.w600, color: a.ink),
+            ),
+            const SizedBox(height: 6),
+            Text(
+              tr('aptek_fav_empty_sub', 'Bəyəndiyiniz məhsullarda ürək işarəsinə toxunun.'),
+              textAlign: TextAlign.center,
+              style: context.aText.a3Meta,
+            ),
+            const SizedBox(height: 6),
+            AButton(variant: AButtonVariant.accent, onPressed: () => c.push(const AptekView('list')), child: Text(ap('go_shopping'))),
+          ],
+        ),
+      );
+    }
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Padding(
+          padding: const EdgeInsets.only(bottom: 8),
+          child: Text(ap('products_n', {'n': list.length}), style: context.aText.a3Meta),
+        ),
+        _Grid(children: [for (final p in list) c.card(p)]),
+      ],
     );
   }
 }

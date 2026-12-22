@@ -1,22 +1,35 @@
 // Ported from: src/components/community/UserBadge.tsx, src/styles/anacan-design.css (.a-post-badge(.admin|.moderator),
 //              .a-verified-tick)
+//
+// Flutter addition: professional badges for `profiles.badge_type` 'expert' (Ekspert), 'gynecologist' (Ginekoloq) and
+// 'pediatrician' (Pediatr). badge_type is free text set by admins only (a trigger keeps users from changing it); the
+// labels are in @copy.community.badges.* (app/tool/community/gen_community_badges.mjs).
 import 'package:flutter/widgets.dart';
 
 import '../../../core/i18n/i18n.dart';
 import '../../../design/design.dart';
 import '../../chat/copy/chat_copy.dart' show groupTr;
 import '../../settings/ui/settings_ui.dart' show cssUpper;
+import '../copy/community_badges.g.dart';
 import 'community_widgets.dart';
 
-/// `UserBadge type premium`: staff badge (admin / moderator), the Anacan AI bot badge (`ai`) and the Premium badge
-/// (an explicit `premium: false` hides it even for a stale `premium` badge type; the bot never shows Premium).
+/// `badge_type` values shown as a professional badge (admin-assigned).
+const Set<String> kProfessionalBadgeTypes = {'expert', 'gynecologist', 'pediatrician'};
+
+/// The label of a professional badge in [language] (English, then Azerbaijani when the language has none).
+String professionalBadgeLabel(String type, [String? language]) =>
+    kCommunityBadgesCopy.lookup(type, normalizeAppLanguage(language ?? currentLanguage())) ?? type;
+
+/// `UserBadge type premium`: staff badge (admin / moderator), the Anacan AI bot badge (`ai`), a professional badge
+/// (expert / gynecologist / pediatrician) and the Premium badge (an explicit `premium: false` hides it even for a stale
+/// `premium` badge type; the bot never shows Premium).
 class UserBadge extends StatelessWidget {
   const UserBadge({super.key, required this.type, this.premium});
   final String? type;
   final bool? premium;
 
   static List<String> kinds(String? type, bool? premium) => [
-        if (type == 'admin' || type == 'moderator' || type == 'ai') type!,
+        if (type == 'admin' || type == 'moderator' || type == 'ai' || kProfessionalBadgeTypes.contains(type)) type!,
         if (type != 'ai' && (premium == true || (premium == null && type == 'premium'))) 'premium',
       ];
 
@@ -38,6 +51,10 @@ class _Badge extends StatelessWidget {
       'admin' => (a.gradPink, a.alertInk, AIcons.shield),
       'moderator' => (a.gradBlue, a.blueInk, AIcons.shield),
       'ai' => (a.gradLav, a.lavInk, AIcons.bot),
+      // Professionals: one green family, told apart by label and icon.
+      'expert' => (a.gradGreen, a.greenInk, AIcons.award),
+      'gynecologist' => (a.gradGreen, a.greenInk, AIcons.stethoscope),
+      'pediatrician' => (a.gradGreen, a.greenInk, AIcons.baby),
       _ => (a.gradYellow, a.warnInk, AIcons.sparkles),
     };
     final label = kind == 'admin'
@@ -46,7 +63,9 @@ class _Badge extends StatelessWidget {
             ? groupTr('community_moderator_label')
             : kind == 'ai'
                 ? tr('community_ai_badge', 'Süni Zəka - AI Bələdçi')
-                : 'Premium';
+                : kProfessionalBadgeTypes.contains(kind)
+                    ? professionalBadgeLabel(kind)
+                    : 'Premium';
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 2),
       decoration: BoxDecoration(gradient: bg, borderRadius: BorderRadius.circular(999)),

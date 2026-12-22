@@ -42,6 +42,7 @@ final toolsHubContextProvider = Provider.autoDispose<HubContext>((ref) {
     weaningSetting: ref.watch(appSettingProvider('weaning_tool')),
     parentingSetting: ref.watch(appSettingProvider('parenting_tool')),
     supermamaVisible: supermamaTileVisible(ref.watch(supermamaFlagsProvider), ref.watch(disabledToolsProvider)),
+    familyFinanceVisible: !ref.watch(disabledToolsProvider).contains('family-finance'),
   );
 }, name: 'toolsHubContextProvider');
 

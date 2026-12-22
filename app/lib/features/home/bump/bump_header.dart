@@ -7,6 +7,8 @@ import 'package:material_ui/material_ui.dart';
 import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../state/user_store.dart';
+import '../../search/fit_headline.dart';
+import '../../search/global_search_sheet.dart' show GlobalSearchButton;
 import '../../stories/stories.dart' show azOrdinal;
 import '../data/pregnancy_content.dart';
 import '../home_inputs.dart';
@@ -30,18 +32,22 @@ class BumpHeader extends ConsumerWidget {
         Expanded(
           child: Semantics(
             header: true,
-            child: Text.rich(
-              TextSpan(children: [
-                TextSpan(text: formatTrInline(_file, 'Həftə {inline_0} · Gün {inline_1}', [week, nav.selectedDayInWeek])),
-                const TextSpan(text: '\n'),
-                TextSpan(text: bumpTrimester(nav.selectedTrimester), style: const TextStyle(fontWeight: FontWeight.w600)),
-              ]),
-              key: const ValueKey('bump-header-title'),
-              style: V4.t(24, ls: -0.02, height: 1.2),
+            child: FitHeadline(
+              child: Text.rich(
+                TextSpan(children: [
+                  TextSpan(text: formatTrInline(_file, 'Həftə {inline_0} · Gün {inline_1}', [week, nav.selectedDayInWeek])),
+                  const TextSpan(text: '\n'),
+                  TextSpan(text: bumpTrimester(nav.selectedTrimester), style: const TextStyle(fontWeight: FontWeight.w600)),
+                ]),
+                key: const ValueKey('bump-header-title'),
+                style: V4.t(24, ls: -0.02, height: 1.2),
+              ),
             ),
           ),
         ),
         const SizedBox(width: 12),
+        const Padding(padding: EdgeInsets.only(top: 2), child: GlobalSearchButton(source: 'bump')),
+        const SizedBox(width: 8),
         Padding(padding: const EdgeInsets.only(top: 2), child: _ModePill(week: week)),
       ]),
     );

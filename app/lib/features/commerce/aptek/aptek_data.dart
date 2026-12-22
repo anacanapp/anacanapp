@@ -4,6 +4,7 @@
 import 'dart:async';
 import 'dart:math' as math;
 
+import 'package:flutter/foundation.dart' show ChangeNotifier;
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth.dart';
@@ -13,6 +14,7 @@ import '../../../core/i18n/i18n.dart';
 import '../../../domain/aptek/aptek_offers.dart' show OfferProduct;
 import '../../../domain/aptek/aptek_pricing.dart';
 import '../../../domain/vaccines/vaccine_schedule.dart' show regionalCountry;
+import '../../../state/persisted_store.dart' show localStoreProvider;
 import '../../../state/user_store.dart';
 import '../commerce_backend.dart';
 import '../qaygicash/qaygicash_hooks.dart' show invalidateQaygiCash;
@@ -297,6 +299,116 @@ AptekTotals aptekTotals(List<AptekCartLine> lines, AptekConfig? config, [AptekCo
   config ?? parseAptekConfig(null),
   coupon,
 );
+
+/// Local store key of the saved checkout (`{address, phone, name, coupon}`), shared with React's CHECKOUT_KEY.
+const String aptekCheckoutKey = 'anacan-aptek-checkout';
+
+/// The promo code typed in the cart or at checkout (`useCoupon()` of AptekScreen.tsx), shared by both views while
+/// the store is open. [coupon] is the looked-up coupon after a successful "apply"; it only discounts while it
+/// still fits the cart ([activeFor]), and the server re-validates it when the order is placed.
+class AptekPromoController extends ChangeNotifier {
+  AptekPromoController({String initialCode = ''}) : _code = initialCode;
+
+  String _code;
+  AptekCoupon? _coupon;
+  String? _error;
+  bool _checking = false;
+
+  String get code => _code;
+  AptekCoupon? get coupon => _coupon;
+
+  /// Copy key of the last apply / order problem ('coupon_invalid', 'coupon_expired', 'coupon_used_up', 'coupon_min_order').
+  String? get error => _error;
+  bool get checking => _checking;
+
+  /// The coupon when it still applies to [subtotal] (the cart may have changed since it was applied).
+  AptekCoupon? activeFor(num subtotal) => _coupon != null && couponProblem(_coupon, subtotal) == null ? _coupon : null;
+
+  /// Copy key of the problem shown under the field: the last error, else why the applied coupon no longer fits.
+  String? problemFor(num subtotal) => _error ?? (_coupon != null ? couponProblem(_coupon, subtotal) : null);
+
+  /// Typing drops the applied coupon and the error (React: `setCode` + `clear()`).
+  void edit(String value) {
+    if (value == _code && _coupon == null && _error == null) return;
+    _code = value;
+    _coupon = null;
+    _error = null;
+    notifyListeners();
+  }
+
+  /// Looks the code up and checks it against [subtotal]. Returns the applied coupon, or null with [error] set.
+  Future<AptekCoupon?> apply(CommerceBackend backend, num subtotal) async {
+    if (_code.trim().isEmpty || _checking) return null;
+    _checking = true;
+    notifyListeners();
+    final requested = _code;
+    AptekCoupon? found;
+    try {
+      found = await fetchAptekCoupon(backend, requested);
+    } catch (_) {
+      found = null;
+    }
+    _checking = false;
+    if (requested != _code) {
+      // Edited while the lookup ran: the result belongs to an older code.
+      notifyListeners();
+      return null;
+    }
+    final problem = couponProblem(found, subtotal);
+    _error = problem;
+    _coupon = problem == null ? found : null;
+    notifyListeners();
+    return _coupon;
+  }
+
+  /// The server refused the coupon at checkout (APTEK_BAD_COUPON).
+  void reject([String key = 'coupon_invalid']) {
+    _coupon = null;
+    _error = key;
+    notifyListeners();
+  }
+
+  /// After a placed order: the code was used, start empty.
+  void reset() {
+    _code = '';
+    _coupon = null;
+    _error = null;
+    notifyListeners();
+  }
+}
+
+/// Local store key of the favourite product ids ("Seçilmişlər"), oldest first, kept on this device.
+const String aptekFavoritesKey = 'anacan-aptek-favs';
+const int _maxFavorites = 200;
+
+/// Favourite Aptek products (prototype `S.fav`). There is no favourites table in the backend, so the ids live
+/// in the device's local store; ids of products that leave the catalogue are kept but not shown.
+class AptekFavorites extends Notifier<List<String>> {
+  @override
+  List<String> build() {
+    final v = ref.read(localStoreProvider).readJson(aptekFavoritesKey);
+    if (v is! List) return const [];
+    final out = <String>[];
+    for (final x in v) {
+      if (x is String && x.isNotEmpty && !out.contains(x)) out.add(x);
+    }
+    return List.unmodifiable(out);
+  }
+
+  bool contains(String productId) => state.contains(productId);
+
+  /// Adds or removes [productId]; returns whether it is a favourite now.
+  bool toggle(String productId) {
+    final on = !state.contains(productId);
+    final next = on ? [...state, productId] : state.where((id) => id != productId).toList();
+    final capped = next.length > _maxFavorites ? next.sublist(next.length - _maxFavorites) : next;
+    state = List.unmodifiable(capped);
+    ref.read(localStoreProvider).writeJson(aptekFavoritesKey, capped);
+    return on;
+  }
+}
+
+final aptekFavoritesProvider = NotifierProvider<AptekFavorites, List<String>>(AptekFavorites.new, name: 'aptekFavoritesProvider');
 
 class PlaceOrderInput {
   const PlaceOrderInput({

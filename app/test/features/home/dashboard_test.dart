@@ -55,6 +55,7 @@ void main() {
         const ValueKey('bump-hero'),
         const ValueKey('bump-read-baby'),
         const ValueKey('quick-vitamin'),
+        const ValueKey('day-plan'),
         const ValueKey('trimester-tips'),
         const ValueKey('dev-0-on'),
         const ValueKey('medical-disclaimer'),
@@ -76,6 +77,11 @@ void main() {
       expect(find.byKey(const ValueKey('dev-4-on')), findsOneWidget);
       // Not on the artboard: appointments calendar and the blog rail.
       expect(find.byKey(const ValueKey('upcoming-add')), findsNothing);
+      // Pregnancy milestones list: behind pregnancy_milestones_enabled (default off).
+      expect(find.byKey(const ValueKey('bump-upcoming')), findsNothing);
+      // Week 24: no kick item yet; vitamins / kicks not wired in tests -> water, walk, mood.
+      expect(find.byKey(const ValueKey('day-plan-kick')), findsNothing);
+      expect(find.text('3 addım qalıb'), findsOneWidget);
       expect(find.byKey(const ValueKey('blog-rail')), findsNothing);
       expect(find.text('Bu gün 0/4 yerinə yetirildi'), findsOneWidget);
     });

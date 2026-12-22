@@ -299,7 +299,8 @@ enum ToolId {
   weaning('weaning'),
   parenting('parenting'),
   supermama('supermama'),
-  miniGames('mini-games');
+  miniGames('mini-games'),
+  familyFinance('family-finance');
 
   const ToolId(this.id, {this.aliases = const []});
   final String id;
