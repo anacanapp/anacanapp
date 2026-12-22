@@ -3,6 +3,9 @@
 // "Supermama" label next to a community author who is Supermama staff (flag community_label). The community feature
 // renders it through `communityAuthorLabelProvider` (community_slots.dart); trees without that wiring show nothing,
 // like the React label without a query client.
+//
+// Flutter addition: next to a professional badge (Ekspert / Ginekoloq / Pediatr) the label is `compact`: only the
+// Supermama mark in a small round chip (accessible label "Supermama"), so badge and mark read as one group.
 import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -22,12 +25,22 @@ final supermamaLabelBatcherProvider = Provider<SmLabelBatcher>((ref) {
 }, name: 'supermamaLabelBatcherProvider');
 
 /// `CommunityAuthorLabelBuilder` for the community wiring: `<SupermamaLabel userId />`.
-Widget supermamaCommunityLabelSlot(BuildContext context, String? userId) =>
-    userId == null || userId.isEmpty ? const SizedBox.shrink() : SupermamaLabel(userId: userId);
+Widget supermamaCommunityLabelSlot(BuildContext context, String? userId, {bool compact = false, double scale = 1}) =>
+    userId == null || userId.isEmpty ? const SizedBox.shrink() : SupermamaLabel(userId: userId, compact: compact, scale: scale);
+
+/// SupermamaLabel.tsx literals: background #fff3c4, color #1c5a80.
+const _kSmLabelBg = V4Auto(0xFFFFF3C4);
+const _kSmLabelInk = V4Auto(0xFF1C5A80);
 
 class SupermamaLabel extends ConsumerStatefulWidget {
-  const SupermamaLabel({super.key, required this.userId});
+  const SupermamaLabel({super.key, required this.userId, this.compact = false, this.scale = 1});
   final String userId;
+
+  /// Icon-only chip right after a professional badge (carries its own 4px leading gap).
+  final bool compact;
+
+  /// Size factor of the compact chip, matching the badge beside it (comments use 0.85).
+  final double scale;
 
   @override
   ConsumerState<SupermamaLabel> createState() => _SupermamaLabelState();
@@ -57,19 +70,48 @@ class _SupermamaLabelState extends ConsumerState<SupermamaLabel> {
     if (!on) return const SizedBox.shrink();
     _lookup(ref.watch(supermamaLabelBatcherProvider));
     if (!_staff) return const SizedBox.shrink();
+    if (widget.compact) {
+      final k = widget.scale;
+      // The yellow mark on the label ink (#1c5a80): readable at badge size, unlike yellow on the pale pill colour.
+      return Semantics(
+        label: 'Supermama',
+        excludeSemantics: true,
+        child: Padding(
+          padding: EdgeInsetsDirectional.only(start: 4 * k),
+          child: Container(
+            key: const ValueKey('supermama-mark'),
+            width: 17 * k,
+            height: 17 * k,
+            alignment: Alignment.center,
+            decoration: const BoxDecoration(color: _kSmLabelInk, shape: BoxShape.circle),
+            child: Image.asset(kSmMark, width: 8 * k, height: 11.5 * k, errorBuilder: (_, _, _) => SizedBox(width: 8 * k, height: 11.5 * k)),
+          ),
+        ),
+      );
+    }
     return Semantics(
       label: 'Supermama',
       excludeSemantics: true,
       child: Container(
         key: const ValueKey('supermama-label'),
         padding: const EdgeInsets.symmetric(horizontal: 7, vertical: 1),
-        // SupermamaLabel.tsx literals: background #fff3c4, color #1c5a80.
-        decoration: BoxDecoration(color: const V4Auto(0xFFFFF3C4), borderRadius: BorderRadius.circular(999)),
-        child: Row(mainAxisSize: MainAxisSize.min, children: [
-          Image.asset(kSmMark, width: 8, height: 12, errorBuilder: (_, _, _) => const SizedBox(width: 8, height: 12)),
-          const SizedBox(width: 3),
-          Text('Supermama', style: V4.t(10.5, weight: FontWeight.w800, color: const V4Auto(0xFF1C5A80), height: 1.3)),
-        ]),
+        decoration: BoxDecoration(color: _kSmLabelBg, borderRadius: BorderRadius.circular(999)),
+        child: Row(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            Image.asset(kSmMark, width: 8, height: 12, errorBuilder: (_, _, _) => const SizedBox(width: 8, height: 12)),
+            const SizedBox(width: 3),
+            Flexible(
+              child: Text(
+                'Supermama',
+                maxLines: 1,
+                overflow: TextOverflow.ellipsis,
+                softWrap: false,
+                style: V4.t(10.5, weight: FontWeight.w800, color: _kSmLabelInk, height: 1.3),
+              ),
+            ),
+          ],
+        ),
       ),
     );
   }

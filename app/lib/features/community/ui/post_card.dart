@@ -25,7 +25,6 @@ import '../../moderation/moderator.dart' show moderatorText;
 import '../../profile/profile_interfaces.dart' show shareServiceProvider;
 import '../../settings/copy/feature_copy.dart' show lifeStageName;
 import '../../settings/ui/settings_ui.dart' show ShadButton, ShadButtonVariant, ShadDialogFrame, showShadDialog, shadTitle, shadDescription, toasts, Tw;
-import '../community_slots.dart' show communityAuthorLabelProvider;
 import '../copy/community_copy.dart';
 import '../data/community.dart';
 import '../data/community_backend.dart';
@@ -440,26 +439,33 @@ class _PostCardState extends ConsumerState<PostCard> {
                   style: V4.t(16, weight: FontWeight.w600, color: tint.ink, height: 1)),
     );
 
-    final nameRow = Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 2, children: [
-      CommunityButton(
-        enabled: !hidden,
-        tapScale: 0.98,
-        label: anonymous ? tr('untranslated_anonim_89j5l6', 'Anonim') : authorName,
-        onTap: () => _avatarTap(isAdmin),
-        child: anonymous
-            ? (isAdmin
-                ? Text.rich(TextSpan(children: [
-                    TextSpan(text: tr('untranslated_anonim_89j5l6', 'Anonim'), style: TextStyle(fontStyle: FontStyle.italic, color: a.inkSoft)),
-                    TextSpan(text: ' (${_author['name'] ?? tr('postcard_i_stifadeci_b6bdd6', 'İstifadəçi')})', style: px(11, weight: FontWeight.w600, color: a.peach2)),
-                  ]), style: px(14, weight: FontWeight.w700, color: a.ink, height: 1.3))
-                : Text(tr('untranslated_anonim_89j5l6', 'Anonim'), style: px(14, weight: FontWeight.w700, color: a.inkSoft, height: 1.3).copyWith(fontStyle: FontStyle.italic)))
-            : Text(authorName, style: V4.t(14, weight: FontWeight.w600, height: 1.3)),
-      ),
-      if (!anonymous && verified) const VerifiedTick(),
-      if (!anonymous) UserBadge(type: badge, premium: _author['is_premium'] as bool?),
-      if (!anonymous) ref.watch(communityAuthorLabelProvider)(context, p['user_id'] as String?),
-      if (anonymous) Text('(${tr('untranslated_anonim_89j5l6', 'Anonim')})', style: px(11.5, weight: FontWeight.w500, color: a.inkFaint, height: 1.3)),
-    ]);
+    final nameButton = CommunityButton(
+      enabled: !hidden,
+      tapScale: 0.98,
+      label: anonymous ? tr('untranslated_anonim_89j5l6', 'Anonim') : authorName,
+      onTap: () => _avatarTap(isAdmin),
+      child: anonymous
+          ? (isAdmin
+              ? Text.rich(TextSpan(children: [
+                  TextSpan(text: tr('untranslated_anonim_89j5l6', 'Anonim'), style: TextStyle(fontStyle: FontStyle.italic, color: a.inkSoft)),
+                  TextSpan(text: ' (${_author['name'] ?? tr('postcard_i_stifadeci_b6bdd6', 'İstifadəçi')})', style: px(11, weight: FontWeight.w600, color: a.peach2)),
+                ]), style: px(14, weight: FontWeight.w700, color: a.ink, height: 1.3))
+              : Text(tr('untranslated_anonim_89j5l6', 'Anonim'), style: px(14, weight: FontWeight.w700, color: a.inkSoft, height: 1.3).copyWith(fontStyle: FontStyle.italic)))
+          : Text(authorName, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: V4.t(14, weight: FontWeight.w600, height: 1.3)),
+    );
+    // Name, tick, professional badge + Supermama mark, Premium (AuthorNameLine: the name ellipsizes first).
+    final Widget nameRow = anonymous
+        ? Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, runSpacing: 2, children: [
+            nameButton,
+            Text('(${tr('untranslated_anonim_89j5l6', 'Anonim')})', style: px(11.5, weight: FontWeight.w500, color: a.inkFaint, height: 1.3)),
+          ])
+        : AuthorNameLine(
+            name: nameButton,
+            userId: p['user_id'] as String?,
+            badgeType: badge,
+            premium: _author['is_premium'] as bool?,
+            verified: verified,
+          );
 
     final head = Padding(
       padding: const EdgeInsets.only(bottom: 12),

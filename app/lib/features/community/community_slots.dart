@@ -33,11 +33,15 @@ typedef CommunityBannerBuilder = Widget Function(BuildContext context, String pl
 /// Default: nothing (banners / ads are not ported).
 final communityBannerProvider = Provider<CommunityBannerBuilder>((ref) => (context, placement) => const SizedBox.shrink());
 
-/// A label next to a post or comment author's name (`<SupermamaLabel userId />` of PostCard.tsx).
-typedef CommunityAuthorLabelBuilder = Widget Function(BuildContext context, String? userId);
+/// A label next to a post, comment or profile author's name (`<SupermamaLabel userId />` of PostCard.tsx).
+/// [compact]: the author also shows a professional badge (Ekspert / Ginekoloq / Pediatr); the label sits right beside
+/// it as an icon-only mark (with its own leading gap when shown) instead of the text pill. [scale]: the size factor of
+/// that badge (comments use 0.85).
+typedef CommunityAuthorLabelBuilder = Widget Function(BuildContext context, String? userId, {bool compact, double scale});
 
 /// Default: nothing (the Supermama feature overrides it in `featureWiringOverrides()`).
-final communityAuthorLabelProvider = Provider<CommunityAuthorLabelBuilder>((ref) => (context, userId) => const SizedBox.shrink());
+final communityAuthorLabelProvider =
+    Provider<CommunityAuthorLabelBuilder>((ref) => (context, userId, {compact = false, scale = 1}) => const SizedBox.shrink());
 
 /// `useNotifications().unreadCount`.
 final communityNotificationsUnreadProvider = Provider.autoDispose<int>((ref) {

@@ -306,11 +306,16 @@ class _UserProfileScreenState extends ConsumerState<UserProfileScreen> {
             const SizedBox(width: 16),
             Expanded(
               child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 8, runSpacing: 4, children: [
-                  Text(name, style: V4.t(20, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.35)),
-                  if (verified) const VerifiedTick(size: 17),
-                  UserBadge(type: profile['badge_type'] as String?, premium: profile['is_premium'] as bool?),
-                ]),
+                // Name, tick, professional badge + Supermama mark (the same author slot and batched lookup as posts).
+                AuthorNameLine(
+                  name: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis, style: V4.t(20, weight: FontWeight.w600, color: a.ink, ls: -0.01, height: 1.35)),
+                  userId: (profile['user_id'] as String?) ?? widget.userId,
+                  badgeType: profile['badge_type'] as String?,
+                  premium: profile['is_premium'] as bool?,
+                  verified: verified,
+                  tickSize: 17,
+                  gap: 8,
+                ),
                 if (stage != null)
                   Padding(
                     padding: const EdgeInsets.only(top: 8),

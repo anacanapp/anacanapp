@@ -17,7 +17,6 @@ import '../../chat/data/stickers.dart' show stickerFromImageUrl;
 import '../../chat/ui/sticker_picker.dart' show StickerImage;
 import '../../moderation/moderator.dart' show moderatorText;
 import '../../settings/ui/settings_ui.dart' show ShadButton, ShadButtonVariant, ShadDialogFrame, showShadDialog, Tw;
-import '../community_slots.dart' show communityAuthorLabelProvider;
 import '../copy/community_copy.dart';
 import '../data/community.dart';
 import '../data/community_backend.dart' show CRow;
@@ -295,18 +294,28 @@ class _CommentReplyState extends ConsumerState<CommentReply> {
     final nameDisabled = anonymous && !isAdmin;
     final likes = (c['likes_count'] as num?)?.toInt() ?? 0;
 
+    final nameButton = CommunityButton(
+      label: name,
+      enabled: !nameDisabled,
+      onTap: () => _avatarTap(isAdmin),
+      tapScale: 0.98,
+      child: Text(name, maxLines: 1, overflow: TextOverflow.ellipsis, softWrap: false, style: V4.t(13, weight: FontWeight.w600, color: a.ink, height: 1.35)),
+    );
     final head = Wrap(crossAxisAlignment: WrapCrossAlignment.center, spacing: 6, children: [
-      CommunityButton(
-        label: name,
-        enabled: !nameDisabled,
-        onTap: () => _avatarTap(isAdmin),
-        tapScale: 0.98,
-        child: Text(name, style: V4.t(13, weight: FontWeight.w600, color: a.ink, height: 1.35)),
-      ),
-      if (verified) const VerifiedTick(size: 11),
-      if (!anonymous && (badge != null || _author['is_premium'] == true))
-        Transform.scale(scale: 0.85, alignment: AlignmentDirectional.centerStart, child: UserBadge(type: badge, premium: _author['is_premium'] as bool?)),
-      if (!anonymous) ref.watch(communityAuthorLabelProvider)(context, c['user_id'] as String?),
+      if (anonymous) ...[
+        nameButton,
+        if (verified) const VerifiedTick(size: 11),
+      ] else
+        // Name, tick, professional badge + Supermama mark, Premium (the name ellipsizes first).
+        AuthorNameLine(
+          name: nameButton,
+          userId: c['user_id'] as String?,
+          badgeType: badge,
+          premium: _author['is_premium'] as bool?,
+          verified: verified,
+          tickSize: 11,
+          badgeScale: 0.85,
+        ),
       Text(timeAgo, style: V4.t(12, color: a.inkSoft, height: 1.35)),
       if (c['is_pinned'] == true)
         Row(mainAxisSize: MainAxisSize.min, children: [
