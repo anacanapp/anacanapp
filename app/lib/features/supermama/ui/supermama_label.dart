@@ -10,6 +10,7 @@ import 'package:flutter/widgets.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../../core/auth/auth_providers.dart' show authUserProvider;
+import '../../../core/i18n/tr.dart' show trInline;
 import '../../../design/design.dart';
 import '../data/labels.dart';
 import '../supermama_providers.dart' show supermamaApiProvider, supermamaFlagsProvider;
@@ -74,7 +75,7 @@ class _SupermamaLabelState extends ConsumerState<SupermamaLabel> {
       final k = widget.scale;
       // The yellow mark on the label ink (#1c5a80): readable at badge size, unlike yellow on the pale pill colour.
       return Semantics(
-        label: 'Supermama',
+        label: trInline('SupermamaLabel.tsx', 'Supermama'),
         excludeSemantics: true,
         child: Padding(
           padding: EdgeInsetsDirectional.only(start: 4 * k),
@@ -90,7 +91,7 @@ class _SupermamaLabelState extends ConsumerState<SupermamaLabel> {
       );
     }
     return Semantics(
-      label: 'Supermama',
+      label: trInline('SupermamaLabel.tsx', 'Supermama'),
       excludeSemantics: true,
       child: Container(
         key: const ValueKey('supermama-label'),
@@ -103,7 +104,7 @@ class _SupermamaLabelState extends ConsumerState<SupermamaLabel> {
             const SizedBox(width: 3),
             Flexible(
               child: Text(
-                'Supermama',
+                trInline('SupermamaLabel.tsx', 'Supermama'),
                 maxLines: 1,
                 overflow: TextOverflow.ellipsis,
                 softWrap: false,

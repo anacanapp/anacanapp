@@ -257,7 +257,7 @@ class _BookPreviewViewerState extends State<_BookPreviewViewer> {
                                   AIcons.chevronLeft,
                                   () => _step(-1),
                                   key: const ValueKey('book-preview-prev'),
-                                  label: 'Previous',
+                                  label: trInline('BookStoreScreen.tsx', 'Previous'),
                                 ),
                                 const SizedBox(width: 16),
                                 Text(
@@ -269,7 +269,7 @@ class _BookPreviewViewerState extends State<_BookPreviewViewer> {
                                   AIcons.chevronRight,
                                   () => _step(1),
                                   key: const ValueKey('book-preview-next'),
-                                  label: 'Next',
+                                  label: trInline('BookStoreScreen.tsx', 'Next'),
                                 ),
                               ],
                             ),

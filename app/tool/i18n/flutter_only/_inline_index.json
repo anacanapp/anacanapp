@@ -1,0 +1,1432 @@
+{
+ "inline_aichatscreen.dart_2c873c860c7b": {
+  "azText": "Salam.",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_aichatscreen.dart_3c073a55f660": {
+  "azText": "Yeni söhbət",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_aichatscreen.dart_52c7d7ec946d": {
+  "azText": "Səsi mətnə çevirmək alınmadı. Yenidən cəhd edin.",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_aichatscreen.dart_5bbef37ad49c": {
+  "azText": "Səs aydın eşidilmədi. Yenidən cəhd edin.",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_aichatscreen.dart_695a8b16701f": {
+  "azText": "Səs çox qısadır. Düyməyə basıb sualınızı deyin.",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_aichatscreen.dart_7891398b0712": {
+  "azText": "Dayandır və mətnə çevir",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_aichatscreen.dart_8348bff35710": {
+  "azText": "Salam, {name}.",
+  "file": "AIChatScreen.dart",
+  "placeholders": [
+   "name"
+  ]
+ },
+ "inline_aichatscreen.dart_9abbde428cf8": {
+  "azText": "Bu gün nə ilə kömək edim?",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_aichatscreen.dart_a43754bb9313": {
+  "azText": "Sualınızı yazın…",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_aichatscreen.dart_ae1e77bfda34": {
+  "azText": "Səslə soruş",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_aichatscreen.dart_dd05620a8149": {
+  "azText": "Səs mətnə çevrilir…",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_aichatscreen.dart_e5d818ebd034": {
+  "azText": "Dinləyirəm…",
+  "file": "AIChatScreen.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_048fa8df5ea1": {
+  "azText": "Məs.: yeni dad — brokoli, yaxşı qəbul etdi",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_0ff72a22b8ce": {
+  "azText": "Tarix və vaxt",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_11b933733e6f": {
+  "azText": "Bezin vəziyyəti",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_181977ff0162": {
+  "azText": "Nə qeyd edirik?",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_189e496dd5f5": {
+  "azText": "Gecə yuxusu",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_1e03bea1b4ef": {
+  "azText": "Əlavə qida",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_27953127b0d5": {
+  "azText": "Nəm",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_2af8e977497b": {
+  "azText": "Yeni qeyd",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_2dc57ac89be6": {
+  "azText": "Tarix",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_323ffbc41e72": {
+  "azText": "Ana südü",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_361847a8cfe5": {
+  "azText": "Sol",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_3f701c92def5": {
+  "azText": "Qida",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_414113620084": {
+  "azText": "Məs.: 150",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_4197398266ed": {
+  "azText": "Qida növü",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_45c52562c8b1": {
+  "azText": "Çirkli",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_5241ee348c82": {
+  "azText": "Gündüz yuxusu",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_5579df227240": {
+  "azText": "Qeyd",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_5dc1c90633c4": {
+  "azText": "Bez",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_68965f919749": {
+  "azText": "Müddəti 1–{inline_0} dəqiqə arasında daxil edin",
+  "file": "baby_log_form.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_baby_log_form.dart_704ebfe030f6": {
+  "azText": "Miqdar (ml)",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_78db9773602e": {
+  "azText": "Yadda saxla",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_7eb32077a43c": {
+  "azText": "Yuxu",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_88bd88e3bb04": {
+  "azText": "Məs.: tərəvəz püresi, 120 q",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_9918f7173e82": {
+  "azText": "Məs.: 60",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_a3d324a7335f": {
+  "azText": "Butulka",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_a8e0e801a5b6": {
+  "azText": "Sağ",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_a8e32d1b7378": {
+  "azText": "Nə yediyini yazın",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_ac5d1e517d20": {
+  "azText": "Hansı döş?",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_b4be9bcc1740": {
+  "azText": "Yuxu növü",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_b53ed3264fb2": {
+  "azText": "Nə yedi, nə qədər?",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_bf443058368a": {
+  "azText": "Gələcək vaxt seçmək olmaz",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_c1cf91466150": {
+  "azText": "Bağla",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_c7d8cd2ba4dc": {
+  "azText": "Vaxt",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_d4dc9fbf7f1c": {
+  "azText": "Məs.: 15",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_dcf4d1d0a177": {
+  "azText": "Qarışıq",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_log_form.dart_ec61c62f8e7f": {
+  "azText": "Müddət (dəqiqə)",
+  "file": "baby_log_form.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_037b434fdd23": {
+  "azText": "−{inline_0} keçən həftə",
+  "file": "baby_tracker.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_baby_tracker.dart_05baaa13db95": {
+  "azText": "dəyişməyib",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_0bd854a17bdf": {
+  "azText": "Bugünkü xülasə",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_0d00d7e8561b": {
+  "azText": "səhər",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_1825e83bbdd7": {
+  "azText": "PDF hesabat",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_191cade9ee82": {
+  "azText": "günü",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_1e03bea1b4ef": {
+  "azText": "Əlavə qida",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_27953127b0d5": {
+  "azText": "Nəm",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_2d2133a74be5": {
+  "azText": "günorta",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_2d769b04fc4a": {
+  "azText": "Bez dəyişmə",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_2eacf8c64356": {
+  "azText": "{inline_0}-{inline_1} qədər",
+  "file": "baby_tracker.dart",
+  "placeholders": [
+   "inline_0",
+   "inline_1"
+  ]
+ },
+ "inline_baby_tracker.dart_323ffbc41e72": {
+  "azText": "Ana südü",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_324e5ba6c30b": {
+  "azText": "{inline_0}s {inline_1}d",
+  "file": "baby_tracker.dart",
+  "placeholders": [
+   "inline_0",
+   "inline_1"
+  ]
+ },
+ "inline_baby_tracker.dart_361847a8cfe5": {
+  "azText": "Sol",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_3f701c92def5": {
+  "azText": "Qida",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_45c52562c8b1": {
+  "azText": "Çirkli",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_4f6c671950d9": {
+  "azText": "Ətraflı qeyd əlavə et",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_52d810df2446": {
+  "azText": "{inline_0} qeyd",
+  "file": "baby_tracker.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_baby_tracker.dart_56a6d995a13f": {
+  "azText": "AI analiz",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_5dc1c90633c4": {
+  "azText": "Bez",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_61ffe9fb9695": {
+  "azText": "Canlı izləmə",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_6e801facdd7e": {
+  "azText": "Qeyd əlavə et",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_7eb32077a43c": {
+  "azText": "Yuxu",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_7ecf08a5d9a5": {
+  "azText": "Qidalanma",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_9d8fe45718d3": {
+  "azText": "gecə",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_a3850dec1c48": {
+  "azText": "{inline_0} qeydləri",
+  "file": "baby_tracker.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_baby_tracker.dart_a3d324a7335f": {
+  "azText": "Butulka",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_a8e0e801a5b6": {
+  "azText": "Sağ",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_a9b8f8b8b0cc": {
+  "azText": "saat / gün",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_afa1a8e75ac2": {
+  "azText": "dəfə / gün",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_b68a3150ea85": {
+  "azText": "Geri",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_b93b44696ed3": {
+  "azText": "axşam",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_badac1c96804": {
+  "azText": "{inline_0}-a qədər",
+  "file": "baby_tracker.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_baby_tracker.dart_c8fb7c5a4d8b": {
+  "azText": "Bugünkü qeydlər",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_cfba5b3c3792": {
+  "azText": "Həftəlik",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_d08c4b2faadd": {
+  "azText": "+{inline_0} keçən həftə",
+  "file": "baby_tracker.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_baby_tracker.dart_d7f4faeb9189": {
+  "azText": "{inline_0} xülasəsi",
+  "file": "baby_tracker.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_baby_tracker.dart_db3201445d6e": {
+  "azText": "Gündəlik",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_dcf4d1d0a177": {
+  "azText": "Qarışıq",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_e525d3c7051b": {
+  "azText": "{inline_0} nəm · {inline_1} çirkli",
+  "file": "baby_tracker.dart",
+  "placeholders": [
+   "inline_0",
+   "inline_1"
+  ]
+ },
+ "inline_baby_tracker.dart_e7d112a4b656": {
+  "azText": "qarışıq",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_ee0b1157e902": {
+  "azText": "Tarixçə",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_ee140b261d02": {
+  "azText": "Həftəlik orta",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_ef02906fb489": {
+  "azText": "Körpənin",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_f592ac417fda": {
+  "azText": "Bütün gün",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_baby_tracker.dart_fba8f830baad": {
+  "azText": "Hamısı",
+  "file": "baby_tracker.dart",
+  "placeholders": []
+ },
+ "inline_babyphotoshoot_453e0e19c12f": {
+  "azText": "Əvvəlcə şəkil seçin",
+  "file": "BabyPhotoshoot.tsx",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_04765912bce3": {
+  "azText": "Bədəndəki dəyişikliklər",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_28efa0f9852f": {
+  "azText": "1-ci trimester tövsiyələri",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_2da80a7f2c9b": {
+  "azText": "Həftənin bələdçisi",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_3888ee0b59c7": {
+  "azText": "Bu günü qeyd et",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_3ae6136f28ab": {
+  "azText": "Boyu təxminən {inline_0} sm, çəkisi {inline_1} qr.",
+  "file": "bump_dashboard.dart",
+  "placeholders": [
+   "inline_0",
+   "inline_1"
+  ]
+ },
+ "inline_bump_dashboard.dart_3c5f139a2b5a": {
+  "azText": "3-cü trimester tövsiyələri",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_4c4b88800762": {
+  "azText": "Günün məsləhəti",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_592e761c0f69": {
+  "azText": "Statistika",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_60e96104cc58": {
+  "azText": "Əhvalı qeyd et",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_68417d653372": {
+  "azText": "Günün tövsiyəsi",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_68ed3f85d862": {
+  "azText": "Pis",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_74de0a48857a": {
+  "azText": "Vitamin qəbulunu qeyd et",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_906b0bfafaf0": {
+  "azText": "Bir stəkan su əlavə et",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_9088431054e7": {
+  "azText": "Bu həftə",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_9591383b8ab1": {
+  "azText": "~{inline_0}. həftə",
+  "file": "bump_dashboard.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_bump_dashboard.dart_9c3596ddb6b0": {
+  "azText": "Hazırda {fruit} boydayam",
+  "file": "bump_dashboard.dart",
+  "placeholders": [
+   "fruit"
+  ]
+ },
+ "inline_bump_dashboard.dart_a7248eeb45eb": {
+  "azText": "Normal",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_a77ded69430c": {
+  "azText": "Həftə {inline_0} · Gün {inline_1}",
+  "file": "bump_dashboard.dart",
+  "placeholders": [
+   "inline_0",
+   "inline_1"
+  ]
+ },
+ "inline_bump_dashboard.dart_ab120a56bad1": {
+  "azText": "Nə vaxt formalaşır",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_c03b8f2bdde9": {
+  "azText": "Davamını oxu",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_cbe49ad72910": {
+  "azText": "2-ci trimester tövsiyələri",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_f72d20487103": {
+  "azText": "Yaxşı",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_dashboard.dart_fba8f830baad": {
+  "azText": "Hamısı",
+  "file": "bump_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_bump_header.dart_387f449b1275": {
+  "azText": "Rejimi dəyiş, seçilib: {inline_0}",
+  "file": "bump_header.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_bump_header.dart_6a7f18e9e6b3": {
+  "azText": "Hamiləlik",
+  "file": "bump_header.dart",
+  "placeholders": []
+ },
+ "inline_bump_header.dart_a77ded69430c": {
+  "azText": "Həftə {inline_0} · Gün {inline_1}",
+  "file": "bump_header.dart",
+  "placeholders": [
+   "inline_0",
+   "inline_1"
+  ]
+ },
+ "inline_bump_header.dart_c089e15dfd95": {
+  "azText": "həftə",
+  "file": "bump_header.dart",
+  "placeholders": []
+ },
+ "inline_bump_v4.dart_2523d47bae8d": {
+  "azText": "1-ci trimester",
+  "file": "bump_v4.dart",
+  "placeholders": []
+ },
+ "inline_bump_v4.dart_29cf7a2c06dc": {
+  "azText": "3-cü trimester",
+  "file": "bump_v4.dart",
+  "placeholders": []
+ },
+ "inline_bump_v4.dart_9e643fadb1a5": {
+  "azText": "2-ci trimester",
+  "file": "bump_v4.dart",
+  "placeholders": []
+ },
+ "inline_care_trackers.dart_3dad4e83e473": {
+  "azText": "+ Qeyd",
+  "file": "care_trackers.dart",
+  "placeholders": []
+ },
+ "inline_care_trackers.dart_3f701c92def5": {
+  "azText": "Qida",
+  "file": "care_trackers.dart",
+  "placeholders": []
+ },
+ "inline_care_trackers.dart_5dc1c90633c4": {
+  "azText": "Bez",
+  "file": "care_trackers.dart",
+  "placeholders": []
+ },
+ "inline_care_trackers.dart_62b9675ccecc": {
+  "azText": "{time}-dən bəri",
+  "file": "care_trackers.dart",
+  "placeholders": [
+   "time"
+  ]
+ },
+ "inline_care_trackers.dart_6cf290279d0e": {
+  "azText": "Oyandı",
+  "file": "care_trackers.dart",
+  "placeholders": []
+ },
+ "inline_care_trackers.dart_7eb32077a43c": {
+  "azText": "Yuxu",
+  "file": "care_trackers.dart",
+  "placeholders": []
+ },
+ "inline_care_trackers.dart_94b0676ea535": {
+  "azText": "Yatıb",
+  "file": "care_trackers.dart",
+  "placeholders": []
+ },
+ "inline_care_trackers.dart_98aa66754825": {
+  "azText": "son",
+  "file": "care_trackers.dart",
+  "placeholders": []
+ },
+ "inline_care_trackers.dart_bfc670af6f69": {
+  "azText": "+ Yatdı",
+  "file": "care_trackers.dart",
+  "placeholders": []
+ },
+ "inline_care_trackers.dart_ec92a6d0a954": {
+  "azText": "{time}-dan bəri",
+  "file": "care_trackers.dart",
+  "placeholders": [
+   "time"
+  ]
+ },
+ "inline_communityscreen.dart_223feb852438": {
+  "azText": "Yeni post yaz",
+  "file": "CommunityScreen.dart",
+  "placeholders": []
+ },
+ "inline_cycle_trend_chart.dart_bea250079721": {
+  "azText": "Tsikl uzunluğu: {points}. Normal diapazon 21–35 gün.",
+  "file": "cycle_trend_chart.dart",
+  "placeholders": [
+   "points"
+  ]
+ },
+ "inline_cycle_trend_chart.dart_cedb8e33bc5b": {
+  "azText": "Normal 21–35",
+  "file": "cycle_trend_chart.dart",
+  "placeholders": []
+ },
+ "inline_daily_story_cards.dart_f6d647dfa506": {
+  "azText": "Kəşf et",
+  "file": "daily_story_cards.dart",
+  "placeholders": []
+ },
+ "inline_dangersignsscreen_f6f1e5b1e670": {
+  "azText": "Bu gün həkimə",
+  "file": "DangerSignsScreen.tsx",
+  "placeholders": []
+ },
+ "inline_exercises_2b88a710cfd0": {
+  "azText": "tamamlandı",
+  "file": "Exercises.tsx",
+  "placeholders": []
+ },
+ "inline_flow_cycle_screen.dart_174de9b945cd": {
+  "azText": "Bölmələr",
+  "file": "flow_cycle_screen.dart",
+  "placeholders": []
+ },
+ "inline_flow_cycle_screen.dart_1fffe003dc10": {
+  "azText": "Dövr izləmə",
+  "file": "flow_cycle_screen.dart",
+  "placeholders": []
+ },
+ "inline_flow_cycle_screen.dart_46b34aaba0d8": {
+  "azText": "Xatırlatmalar",
+  "file": "flow_cycle_screen.dart",
+  "placeholders": []
+ },
+ "inline_flow_cycle_screen.dart_592e761c0f69": {
+  "azText": "Statistika",
+  "file": "flow_cycle_screen.dart",
+  "placeholders": []
+ },
+ "inline_flow_cycle_screen.dart_8687bbb82cb0": {
+  "azText": "Proqnozlar qeyd etdiyiniz tsikllərə əsaslanır və dəqiq olmaya bilər. Kontrasepsiya üsulu kimi istifadə etməyin.",
+  "file": "flow_cycle_screen.dart",
+  "placeholders": []
+ },
+ "inline_flow_cycle_screen.dart_8d19d24dd27a": {
+  "azText": "Təqvim",
+  "file": "flow_cycle_screen.dart",
+  "placeholders": []
+ },
+ "inline_flow_cycle_screen.dart_b68a3150ea85": {
+  "azText": "Geri",
+  "file": "flow_cycle_screen.dart",
+  "placeholders": []
+ },
+ "inline_flow_cycle_screen.dart_c355eca7cf6b": {
+  "azText": "Təqvim və statistika",
+  "file": "flow_cycle_screen.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_18264137877f": {
+  "azText": "Ovulyasiya fazası: məhsuldar günlərin zirvəsi.",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_3888ee0b59c7": {
+  "azText": "Bu günü qeyd et",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_3abd7793e685": {
+  "azText": "Məhsuldar pəncərə {n} gün sonra",
+  "file": "flow_dashboard.dart",
+  "placeholders": [
+   "n"
+  ]
+ },
+ "inline_flow_dashboard.dart_41038b072739": {
+  "azText": "Ən yüksək şans {range} arasıdır.",
+  "file": "flow_dashboard.dart",
+  "placeholders": [
+   "range"
+  ]
+ },
+ "inline_flow_dashboard.dart_4ab8cc81844b": {
+  "azText": "Rejimi dəyiş, seçilib: Dövr izləmə",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_4c4ba5b767ba": {
+  "azText": "Faza məsləhətləri",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_4d612c885ec7": {
+  "azText": "Bütün təqvim",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_4ee4c410b6d0": {
+  "azText": "Həb",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_5468f475896a": {
+  "azText": "{n} gün sonra",
+  "file": "flow_dashboard.dart",
+  "placeholders": [
+   "n"
+  ]
+ },
+ "inline_flow_dashboard.dart_554140b32df0": {
+  "azText": "Məhsuldar pəncərədəsiniz",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_592e761c0f69": {
+  "azText": "Statistika",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_60e96104cc58": {
+  "azText": "Əhvalı qeyd et",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_67441aa49f52": {
+  "azText": "Follikulyar faza: enerji və əhval yüksəlir.",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_6ce8752a2cb6": {
+  "azText": "Tsikl dairəsi: {len} günün {day} günü",
+  "file": "flow_dashboard.dart",
+  "placeholders": [
+   "len",
+   "day"
+  ]
+ },
+ "inline_flow_dashboard.dart_6e795d4d3cc2": {
+  "azText": "Period",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_746285b92a8f": {
+  "azText": "Dövr",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_75ed79782c1f": {
+  "azText": "Tsiklin {day} günü",
+  "file": "flow_dashboard.dart",
+  "placeholders": [
+   "day"
+  ]
+ },
+ "inline_flow_dashboard.dart_76975e6e0576": {
+  "azText": "{n} qeyd",
+  "file": "flow_dashboard.dart",
+  "placeholders": [
+   "n"
+  ]
+ },
+ "inline_flow_dashboard.dart_7a4344d21133": {
+  "azText": "Luteal faza: özünüzə qayğı göstərin, PMS əlamətləri ola bilər.",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_87c93ba3ffe3": {
+  "azText": "Simptom əlavə et",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_895892f04cb0": {
+  "azText": "Növbəti period {n} gün sonra",
+  "file": "flow_dashboard.dart",
+  "placeholders": [
+   "n"
+  ]
+ },
+ "inline_flow_dashboard.dart_8d19d24dd27a": {
+  "azText": "Təqvim",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_bfd0c702d7ca": {
+  "azText": "Menstrual faza: bədəninizə qulaq asın və dincəlin.",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_d06fde20e0ce": {
+  "azText": "Period bu gün gözlənilir",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_d10b0f787bd0": {
+  "azText": "Simptom",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_dfb2e7d9a440": {
+  "azText": "Bu gün",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_e337b148edc5": {
+  "azText": "Period başladı",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_e3ba704d0c23": {
+  "azText": "Ovulyasiya",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_dashboard.dart_f3ea5c9d8b70": {
+  "azText": "Məhsuldar",
+  "file": "flow_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_flow_mood_chart.dart_04a4471afb89": {
+  "azText": "Hələ əhval qeydi yoxdur. Bir neçə gün qeyd etdikdən sonra qrafik burada görünəcək.",
+  "file": "flow_mood_chart.dart",
+  "placeholders": []
+ },
+ "inline_flow_mood_chart.dart_04de5190b04b": {
+  "azText": "Əhval qeyd et",
+  "file": "flow_mood_chart.dart",
+  "placeholders": []
+ },
+ "inline_flow_period_calendar.dart_2a3de809918f": {
+  "azText": "Növbəti ay",
+  "file": "flow_period_calendar.dart",
+  "placeholders": []
+ },
+ "inline_flow_period_calendar.dart_9d1d02c74862": {
+  "azText": "Əvvəlki ay",
+  "file": "flow_period_calendar.dart",
+  "placeholders": []
+ },
+ "inline_mentalhealthtracker.dart_01690dab9b0a": {
+  "azText": "EPDS testi",
+  "file": "MentalHealthTracker.dart",
+  "placeholders": []
+ },
+ "inline_mentalhealthtracker.dart_1b81fa0e88e1": {
+  "azText": "Psixoloq",
+  "file": "MentalHealthTracker.dart",
+  "placeholders": []
+ },
+ "inline_mentalhealthtracker.dart_33944bbfc18d": {
+  "azText": "Tək deyilsən.",
+  "file": "MentalHealthTracker.dart",
+  "placeholders": []
+ },
+ "inline_mentalhealthtracker.dart_497a0b470543": {
+  "azText": "Əhvalını seç, istəsən qısa qeyd yaz.",
+  "file": "MentalHealthTracker.dart",
+  "placeholders": []
+ },
+ "inline_mentalhealthtracker.dart_6084fcef07a0": {
+  "azText": "Ətraflı",
+  "file": "MentalHealthTracker.dart",
+  "placeholders": []
+ },
+ "inline_mentalhealthtracker.dart_6e5562b658bc": {
+  "azText": "Kömək lazımdır?",
+  "file": "MentalHealthTracker.dart",
+  "placeholders": []
+ },
+ "inline_mentalhealthtracker.dart_b51315a47b85": {
+  "azText": "Sənin üçün",
+  "file": "MentalHealthTracker.dart",
+  "placeholders": []
+ },
+ "inline_mentalhealthtracker.dart_c1cf91466150": {
+  "azText": "Bağla",
+  "file": "MentalHealthTracker.dart",
+  "placeholders": []
+ },
+ "inline_mentalhealthtracker.dart_dbc5f705058f": {
+  "azText": "Tibbi məsləhət əvəzi deyil.",
+  "file": "MentalHealthTracker.dart",
+  "placeholders": []
+ },
+ "inline_mommy_dashboard.dart_1c500550da1e": {
+  "azText": "{month} ay · {day} gün",
+  "file": "mommy_dashboard.dart",
+  "placeholders": [
+   "month",
+   "day"
+  ]
+ },
+ "inline_mommy_dashboard.dart_21d1e1b76482": {
+  "azText": "Anaya mesaj",
+  "file": "mommy_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_mommy_dashboard.dart_2b6db34e11d7": {
+  "azText": "Körpənin inkişafı",
+  "file": "mommy_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_mommy_dashboard.dart_592e761c0f69": {
+  "azText": "Statistika",
+  "file": "mommy_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_mommy_dashboard.dart_873f62366508": {
+  "azText": "Diş",
+  "file": "mommy_dashboard.dart",
+  "placeholders": []
+ },
+ "inline_mommy_v4.dart_423a6ae39751": {
+  "azText": "həyatınızdadır",
+  "file": "mommy_v4.dart",
+  "placeholders": []
+ },
+ "inline_mommy_v4.dart_78fd81b82812": {
+  "azText": "Körpə illüstrasiyası",
+  "file": "mommy_v4.dart",
+  "placeholders": []
+ },
+ "inline_mommy_v4.dart_bea6e6549873": {
+  "azText": "{days} gündür",
+  "file": "mommy_v4.dart",
+  "placeholders": [
+   "days"
+  ]
+ },
+ "inline_preemiehubscreen_13e41402fbc0": {
+  "azText": "Nə vaxt həkimə?",
+  "file": "PreemieHubScreen.tsx",
+  "placeholders": []
+ },
+ "inline_preemiehubscreen_307b661d540f": {
+  "azText": "İnfeksiyadan qorunma",
+  "file": "PreemieHubScreen.tsx",
+  "placeholders": []
+ },
+ "inline_preemiehubscreen_3cd23790bc26": {
+  "azText": "Neçə həftə tez",
+  "file": "PreemieHubScreen.tsx",
+  "placeholders": []
+ },
+ "inline_preemiehubscreen_7ecf08a5d9a5": {
+  "azText": "Qidalanma",
+  "file": "PreemieHubScreen.tsx",
+  "placeholders": []
+ },
+ "inline_preemiehubscreen_c089e15dfd95": {
+  "azText": "həftə",
+  "file": "PreemieHubScreen.tsx",
+  "placeholders": []
+ },
+ "inline_preemiehubscreen_c540329932a5": {
+  "azText": "Korreksiya olunmuş yaş",
+  "file": "PreemieHubScreen.tsx",
+  "placeholders": []
+ },
+ "inline_preemiehubscreen_de56ecb366d2": {
+  "azText": "NICU bələdçisi",
+  "file": "PreemieHubScreen.tsx",
+  "placeholders": []
+ },
+ "inline_preemiehubscreen_f1249245e6de": {
+  "azText": "Kenquru qayğısı",
+  "file": "PreemieHubScreen.tsx",
+  "placeholders": []
+ },
+ "inline_preemiehubscreen_f35045168dbb": {
+  "azText": "Doğulduğu gündən",
+  "file": "PreemieHubScreen.tsx",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_04765912bce3": {
+  "azText": "Bədəndəki dəyişikliklər",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_19fa5fad4b7b": {
+  "azText": "Ana üçün məsləhət",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_2114620ded35": {
+  "azText": "Hamiləlik həftəsi",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_35784c3627d6": {
+  "azText": "Gün",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_3c250dae2ce2": {
+  "azText": "Çəki",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_5469fd57878e": {
+  "azText": "Körpəniz indi",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_601b8a582f22": {
+  "azText": "Simptomlar",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_6084fcef07a0": {
+  "azText": "Ətraflı",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_68417d653372": {
+  "azText": "Günün tövsiyəsi",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_6b6c765b9270": {
+  "azText": "Həkim görüşü",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_70984863eed4": {
+  "azText": "Mümkün simptomlar",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_72db5bea4592": {
+  "azText": "Körpədən mesaj",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_761aaa6fa4e0": {
+  "azText": "Həftə {inline_0}",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_pregnancy_week_screen.dart_7ecf08a5d9a5": {
+  "azText": "Qidalanma",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_96c58bfd568d": {
+  "azText": "Boy",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_98c05a55ddbb": {
+  "azText": "Bu həftə üçün yoxlama siyahısı",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_99b853603ebf": {
+  "azText": "Məşq",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_a7b65a6cc595": {
+  "azText": "Diqqət",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_ab7889ccb516": {
+  "azText": "boyda",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_adeec9c48b97": {
+  "azText": "Hamiləlik irəliləyişi",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_c089e15dfd95": {
+  "azText": "həftə",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_c1cf91466150": {
+  "azText": "Bağla",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_dbc5f705058f": {
+  "azText": "Tibbi məsləhət əvəzi deyil.",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_pregnancy_week_screen.dart_fd50b3b409b5": {
+  "azText": "Emosional sağlamlıq",
+  "file": "pregnancy_week_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_03b721bb2e07": {
+  "azText": "Paylaş",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_1dc98d791c53": {
+  "azText": "Tənzimləmələr",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_1f9d3f374476": {
+  "azText": "Bildirişlər",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_234d62c409f7": {
+  "azText": "Nələri görür?",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_277a8ccc4df4": {
+  "azText": "Abunəlik",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_78152f3fec16": {
+  "azText": "Dil",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_8163454f378f": {
+  "azText": "Aktiv",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_905a849fb716": {
+  "azText": "Kömək və əlaqə",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_a8bcca42d9ce": {
+  "azText": "Kopyala",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_ac05e2d44a41": {
+  "azText": "Premium · aktiv",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_af7c03d14c23": {
+  "azText": "Redaktə",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_c8d9ad6af04d": {
+  "azText": "Məxfilik və təhlükəsizlik",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_profile_screen.dart_d5f6e6d3d68e": {
+  "azText": "{inline_0} balansı",
+  "file": "profile_screen.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_profile_screen.dart_ee0b1157e902": {
+  "azText": "Tarixçə",
+  "file": "profile_screen.dart",
+  "placeholders": []
+ },
+ "inline_solidfoodguide_323cbf133e26": {
+  "azText": "Körpənizin yaşı",
+  "file": "SolidFoodGuide.tsx",
+  "placeholders": []
+ },
+ "inline_storiesbar.dart_be27a7125747": {
+  "azText": "Hekayə",
+  "file": "StoriesBar.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_18bb8686781f": {
+  "azText": "Oyna",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_361d67dc281c": {
+  "azText": "Əyləncə",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_388a3b6a9a93": {
+  "azText": "{inline_0} alət arasında axtarın…",
+  "file": "tools_hub.dart",
+  "placeholders": [
+   "inline_0"
+  ]
+ },
+ "inline_tools_hub.dart_6645e84c0fce": {
+  "azText": "Ana üçün",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_6a7f18e9e6b3": {
+  "azText": "Hamiləlik",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_9b75390bd5e9": {
+  "azText": "alətləriniz",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_9d32a11994ba": {
+  "azText": "Həftənin seçimi",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_c05e86a52f1f": {
+  "azText": "Körpə",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_c585fd2d37d3": {
+  "azText": "Körpə üçün",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_c95d4221a706": {
+  "azText": "\"{inline_0}\" üzrə {inline_1} alət",
+  "file": "tools_hub.dart",
+  "placeholders": [
+   "inline_0",
+   "inline_1"
+  ]
+ },
+ "inline_tools_hub.dart_cf49c29aa6d0": {
+  "azText": "Kateqoriyalar",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_db3201445d6e": {
+  "azText": "Gündəlik",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_dcc084f9a2e1": {
+  "azText": "Aç",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_dea210f058b4": {
+  "azText": "Ana",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_tools_hub.dart_fba8f830baad": {
+  "azText": "Hamısı",
+  "file": "tools_hub.dart",
+  "placeholders": []
+ },
+ "inline_weaningscreens_1d48b456601b": {
+  "azText": "Acı, bint, qəfil kəsmə",
+  "file": "WeaningScreens.tsx",
+  "placeholders": []
+ },
+ "inline_weaningscreens_2a2184f8221e": {
+  "azText": "Gecələri necə azaltmaq olar",
+  "file": "WeaningScreens.tsx",
+  "placeholders": []
+ },
+ "inline_weaningscreens_68220d4d9d10": {
+  "azText": "Qidalanma və maye",
+  "file": "WeaningScreens.tsx",
+  "placeholders": []
+ },
+ "inline_weaningscreens_b02d41c1a380": {
+  "azText": "Döşdə gərginlik, əhval",
+  "file": "WeaningScreens.tsx",
+  "placeholders": []
+ },
+ "inline_weaningscreens_ea449b7a2272": {
+  "azText": "Ana və körpə qucaqlaşır",
+  "file": "WeaningScreens.tsx",
+  "placeholders": []
+ },
+ "inline_weatherclothing_490e2b1fb042": {
+  "azText": "Bayır geyimi",
+  "file": "WeatherClothing.tsx",
+  "placeholders": []
+ },
+ "inline_weatherclothing_cf089024ee41": {
+  "azText": "Hazırladıqca işarələyin",
+  "file": "WeatherClothing.tsx",
+  "placeholders": []
+ },
+ "inline_weatherclothing_ee0001340798": {
+  "azText": "Son yenilənmə:",
+  "file": "WeatherClothing.tsx",
+  "placeholders": []
+ }
+}

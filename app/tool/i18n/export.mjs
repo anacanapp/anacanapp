@@ -61,6 +61,12 @@ const EXPANSION = [...registry.LANGUAGE_EXPANSION_21, ...registry.LANGUAGE_EXPAN
 const seedPath = lang => lang === 'az' || lang === 'en' ? `src/locales/${lang}.json` : `scripts/i18n/${lang}.seed.json`;
 const seeds = Object.fromEntries(LANGS.map(lang => [lang, readJson(seedPath(lang))]));
 const copies = Object.fromEntries(LANGS.map(lang => [lang, existsSync(join(ROOT, `scripts/i18n/copy/${lang}.json`)) ? readJson(`scripts/i18n/copy/${lang}.json`) : null]));
+// Flutter-only texts (app/tool/i18n/flutter_only/<lang>.json): keys the Flutter app uses that no React source holds,
+// such as inline texts of Dart screens; a key React also defines keeps React's value. _inline_index.json there holds
+// their inline index entries.
+const flutterOnlyPath = name => `app/tool/i18n/flutter_only/${name}.json`;
+const flutterOnly = Object.fromEntries(LANGS.map(lang => [lang, existsSync(join(ROOT, flutterOnlyPath(lang))) ? readJson(flutterOnlyPath(lang)) : {}]));
+const flutterOnlyIndex = existsSync(join(ROOT, flutterOnlyPath('_inline_index'))) ? readJson(flutterOnlyPath('_inline_index')) : {};
 
 // Inline extraction: the Vite plugin's own analyzeInlineCopy over every src/**/*.ts(x).
 // Its built-in exclusions (tests, brand-portal, public-blog, website, web-entry, main.tsx,
@@ -89,14 +95,14 @@ for (const file of sourceFiles()) {
     } else inline[key] = { azText: text, files: [file] };
   }
 }
-const inlineIndex = sortObject(Object.fromEntries(Object.entries(inline).map(([key, { azText, files }]) => {
+const inlineIndex = sortObject({ ...flutterOnlyIndex, ...Object.fromEntries(Object.entries(inline).map(([key, { azText, files }]) => {
   const placeholders = [...new Set([...azText.matchAll(/\{(inline_\d+)\}/g)].map(match => match[1]))];
   const sorted = [...files].sort();
   const entry = { file: sorted[0], azText, placeholders };
   if (sorted.length > 1) entry.files = sorted;
   if (sorted.every(isAdminFile)) entry.admin = true;
   return [key, entry];
-})));
+})) });
 
 // ── Per-language maps ──
 // <lang>.json = what translationCache[lang] holds after the bundled seed is merged, i.e. what
@@ -129,7 +135,7 @@ const generatedEntries = lang => {
 };
 const maps = {};
 for (const lang of LANGS) {
-  const map = { ...seeds[lang] };
+  const map = { ...flutterOnly[lang], ...seeds[lang] };
   if (lang === 'az') for (const [key, { azText }] of Object.entries(inline)) if (!(key in map)) map[key] = azText;
   for (const key of Object.keys(map)) if (key.startsWith(COPY_PREFIX)) throw new Error(`COPY_NAMESPACE_COLLISION ${lang}:${key}`);
   const copy = copyEntries(lang);
@@ -328,8 +334,10 @@ const GOLDEN_LANGS = ['az', 'en', 'ru', 'ar', 'tk', 'ja'];
 const pick = (list, count) => { const step = Math.max(1, Math.floor(list.length / count)); return list.filter((_, index) => index % step === 0).slice(0, count); };
 const seedKeySample = pick(Object.keys(seeds.az).sort(), 60);
 const extraKeys = pick(Object.keys(seeds.ja).filter(key => !(key in seeds.az)).sort(), 20);
-const inlineSample = [...pick(Object.keys(inlineIndex).filter(key => !inlineIndex[key].admin && !inlineIndex[key].placeholders.length), 25),
-  ...pick(Object.keys(inlineIndex).filter(key => inlineIndex[key].placeholders.length), 5)];
+// React resolution only: the Flutter-only inline texts (flutter_only/_inline_index.json) have no React counterpart.
+const reactInline = Object.keys(inlineIndex).filter(key => !(key in flutterOnlyIndex));
+const inlineSample = [...pick(reactInline.filter(key => !inlineIndex[key].admin && !inlineIndex[key].placeholders.length), 25),
+  ...pick(reactInline.filter(key => inlineIndex[key].placeholders.length), 5)];
 const copySample = Object.entries(copies.en).flatMap(([section, values]) => pick(Object.keys(values).sort(), 6).map(key => [section, key]));
 const trCases = [];
 for (const lang of GOLDEN_LANGS) {
