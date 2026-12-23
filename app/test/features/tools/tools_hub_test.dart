@@ -217,7 +217,8 @@ void main() {
       final h = HubHarness(rows: [
         cfg('recipes', 'Reseptlər', {'is_premium': false}),
         cfg('cry-translator', 'Ağlama tərcüməçisi'),
-        cfg('kick', 'Təpik', {'is_premium': false, 'life_stages': ['bump', 'mommy']}),
+        // A pregnancy-only tool keeps the Hamiləlik row; one also open in this stage would sit under Ana üçün.
+        cfg('kick', 'Təpik', {'is_premium': false, 'life_stages': ['bump']}),
       ]);
       await h.pump(tester);
       expect(find.text('Körpə üçün'), findsOneWidget);

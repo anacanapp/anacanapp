@@ -909,15 +909,6 @@ class _HubTileState extends State<_HubTile> with SingleTickerProviderStateMixin 
             ),
           ),
         ),
-        Positioned(
-          left: grid ? 50 : 52,
-          top: grid ? 48 : 50,
-          child: Container(
-            width: 24,
-            height: 24,
-            decoration: BoxDecoration(color: fg, shape: BoxShape.circle, border: Border.all(color: V4.white, width: 3)),
-          ),
-        ),
         if (widget.locked)
           Positioned(
             right: grid ? 12 : 8,

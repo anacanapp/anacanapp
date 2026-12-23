@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:anacan/design/icons.g.dart';
 import 'package:anacan/features/tools/hub/fold_text.dart';
+import 'package:anacan/features/tools/hub/hub_categories.dart';
 import 'package:anacan/features/tools/hub/hub_copy.dart';
 import 'package:anacan/features/tools/hub/hub_copy.g.dart';
 import 'package:anacan/features/tools/hub/hub_model.dart';
@@ -136,6 +137,31 @@ void main() {
       expect(lists.free.map((t) => t.id), ['first-aid', 'mood']);
       expect(lists.premium.map((t) => t.id), ['whitenoise']);
       expect(hubLists(tools, rows, 'ILK').displayed.map((t) => t.id), ['first-aid']);
+    });
+  });
+
+  group('hub categories by stage', () {
+    HubTool t(String id, List<String> stages) => HubTool(id: id, name: id, description: '', icon: _icon, stages: stages);
+    final bp = t('blood-pressure', ['flow', 'bump', 'mommy']);
+    final kick = t('kick', ['bump']);
+    final nutrition = t('nutrition', ['flow', 'bump', 'mommy']);
+
+    test('pregnancy: blood pressure and kick counter sit under Hamiləlik', () {
+      const c = HubContext(lifeStage: 'bump');
+      expect(hubCategoryOf(bp, c), HubCategory.pregnancy);
+      expect(hubCategoryOf(kick, c), HubCategory.pregnancy);
+      expect(hubCategoryOf(nutrition, c), HubCategory.baby);
+    });
+
+    test('baby and cycle stages: a pregnancy tool open there moves to Ana üçün (no one-tool Hamiləlik row)', () {
+      expect(hubCategoryOf(bp, const HubContext(lifeStage: 'mommy')), HubCategory.mom);
+      expect(hubCategoryOf(bp, const HubContext(lifeStage: 'flow')), HubCategory.mom);
+      expect(hubCategoryOf(nutrition, const HubContext(lifeStage: 'mommy')), HubCategory.baby);
+      expect(hubCategoryOf(nutrition, const HubContext(lifeStage: 'flow')), HubCategory.mom);
+      // A tool of another stage (admins see it) keeps its own row.
+      expect(hubCategoryOf(kick, const HubContext(lifeStage: 'mommy', isAdmin: true)), HubCategory.pregnancy);
+      final rows = hubCategoryRows([bp, nutrition], const [], const HubContext(lifeStage: 'mommy'));
+      expect(rows.map((r) => r.category), [HubCategory.baby, HubCategory.mom]);
     });
   });
 }

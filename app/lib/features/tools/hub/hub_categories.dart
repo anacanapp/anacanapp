@@ -28,8 +28,21 @@ const Set<String> _mom = {
   'secondhand-market', 'mom-friendly-map', 'affiliate', 'family-finance',
 };
 
-/// The category row a tool belongs to.
-HubCategory hubCategoryOf(HubTool tool) {
+/// The category row a tool belongs to in [c]'s stage. A pregnancy tool that is also open outside pregnancy (blood
+/// pressure in the baby and cycle stages) and a baby tool open in the cycle stage (nutrition) show under "Ana üçün"
+/// there, so those stages get no "Hamiləlik" / "Körpə üçün" row holding a single general tool. Tools of another stage
+/// (shown to admins) keep their own row.
+HubCategory hubCategoryOf(HubTool tool, [HubContext? c]) {
+  final base = _baseCategory(tool);
+  final stage = c?.lifeStage;
+  final openHere = tool.stages == null || tool.stages!.contains(stage);
+  if (c == null || stage == null || !openHere) return base;
+  if (base == HubCategory.pregnancy && stage != 'bump') return HubCategory.mom;
+  if (base == HubCategory.baby && stage == 'flow') return HubCategory.mom;
+  return base;
+}
+
+HubCategory _baseCategory(HubTool tool) {
   final id = canonicalToolId(tool.id);
   if (_fun.contains(id)) return HubCategory.fun;
   if (_baby.contains(id)) return HubCategory.baby;
@@ -63,7 +76,7 @@ List<HubTool> hubCategoryTools(List<HubTool> list, List<ToolConfig> configs, Hub
   final heroOrder = {for (final t in configs.where((t) => t.isHero)) t.toolId: t.heroOrder};
   final indexed = [
     for (final (i, t) in list.indexed)
-      if (cat == HubCategory.all || hubCategoryOf(t) == cat) (i, t),
+      if (cat == HubCategory.all || hubCategoryOf(t, c) == cat) (i, t),
   ];
   int rank(HubTool t) => isHubToolAvailable(t, c) ? 0 : 1;
   indexed.sort((a, b) {
