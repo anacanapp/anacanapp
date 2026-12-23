@@ -28,14 +28,17 @@ def shots(src, dst):
 
 for d in ('ios', 'android'):
     shutil.rmtree(f'{ROOT}/{d}', ignore_errors=True)
-for lang, loc in IOS.items():
+# English (U.K.) is the App Store page in AZ, EE, GE, KZ, KG, TM, UZ (no own listing language there)
+IOS_EXTRA = {'en-GB': 'en'}
+PLAY_EXTRA = {'en-GB': 'en'}
+for lang, loc in [*IOS.items(), *((l, c) for c, l in IOS_EXTRA.items())]:
     i = json.load(open(f'store-listing/{lang}.json'))['ios']
     m = f'{ROOT}/ios/metadata/{loc}'
     for key, name in [('name', 'name'), ('subtitle', 'subtitle'), ('promotional_text', 'promotional_text'),
                       ('keywords', 'keywords'), ('description', 'description'), ('whats_new', 'release_notes')]:
         write(f'{m}/{name}.txt', i[key])
     shots(f'{V2}/out/{lang}-cpp-all', f'{ROOT}/ios/screenshots/{loc}')
-for lang, loc in PLAY.items():
+for lang, loc in [*PLAY.items(), *((l, c) for c, l in PLAY_EXTRA.items())]:
     a = json.load(open(f'store-listing/{lang}.json'))['android']
     m = f'{ROOT}/android/metadata/{loc}'
     write(f'{m}/title.txt', a['title'])
