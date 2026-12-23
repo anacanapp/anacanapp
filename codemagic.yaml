@@ -636,8 +636,8 @@ workflows:
         - anacan_ios_signing
       vars:
         APP_VERSION: "60.0"
-        # Empty: the latest processed build of APP_VERSION (e.g. 120 from ios-flutter-fast)
-        IOS_BUILD_NUMBER: ""
+        # "latest": the latest processed build of APP_VERSION (e.g. 120 from ios-flutter-fast); or a build number
+        IOS_BUILD_NUMBER: latest
         # false: only texts and screenshots, no review submission
         SUBMIT_FOR_REVIEW: "true"
     scripts:

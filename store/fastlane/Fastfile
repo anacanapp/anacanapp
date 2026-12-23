@@ -16,7 +16,7 @@ platform :ios do
       api_key: api_key,
       app_identifier: "com.atlasoon.anacan",
       app_version: ENV.fetch("APP_VERSION"),
-      build_number: build.empty? ? nil : build,
+      build_number: (build.empty? || build == "latest") ? nil : build,
       skip_binary_upload: true,
       metadata_path: "./fastlane/ios/metadata",
       screenshots_path: "./fastlane/ios/screenshots",
