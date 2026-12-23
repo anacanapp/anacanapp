@@ -22,6 +22,7 @@ import '../settings/ui/settings_ui.dart' show ATopbar, px, toasts;
 import '../tools/play_together/play_together_tool.dart' show pendingBookOpenProvider;
 import 'books_api.dart';
 import 'books_catalog.dart';
+import 'books_previews.dart';
 import 'books_qaygicash.dart';
 import 'books_widgets.dart';
 
@@ -400,6 +401,7 @@ class _BookStoreScreenState extends ConsumerState<BookStoreScreen> {
             t: t,
             qc: qcPort,
             onToggle: () => _toggle(detail.id),
+            onPreview: (page) => _log('book_preview_opened', {'book_id': detail.id, 'page': page}),
             onClose: () => setState(() => _detail = null),
             onMine: () => setState(() {
               _detail = null;
@@ -1039,7 +1041,7 @@ class _Chip extends StatelessWidget {
 
 /// `BookDetail` sheet.
 class _BookDetail extends StatelessWidget {
-  const _BookDetail({required this.book, required this.owned, required this.inCart, required this.price, required this.t, required this.qc, required this.onToggle, required this.onClose, required this.onMine});
+  const _BookDetail({required this.book, required this.owned, required this.inCart, required this.price, required this.t, required this.qc, required this.onToggle, required this.onPreview, required this.onClose, required this.onMine});
   final Book book;
   final bool owned;
   final bool inCart;
@@ -1047,6 +1049,7 @@ class _BookDetail extends StatelessWidget {
   final String Function(String key, [Map<String, Object?> vars]) t;
   final BooksQaygiCash qc;
   final VoidCallback onToggle;
+  final void Function(int page) onPreview;
   final VoidCallback onClose;
   final VoidCallback onMine;
 
@@ -1096,6 +1099,7 @@ class _BookDetail extends StatelessWidget {
         Padding(padding: const EdgeInsets.only(top: 10), child: Text(book.title, style: px(21, weight: FontWeight.w600, color: a.ink, ls: -0.02))),
         Padding(padding: const EdgeInsets.only(top: 2), child: Text(book.subtitle, style: px(13, color: a.inkSoft))),
         ?badge,
+        BookPreviews(bookId: book.id, title: book.title, t: t, onOpened: onPreview),
         h3(t('detail_skills')),
         Wrap(spacing: 6, runSpacing: 6, children: [
           for (final skill in book.skills)
