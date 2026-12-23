@@ -346,6 +346,138 @@ workflows:
         issuer_id: $APP_STORE_CONNECT_ISSUER_ID
         submit_to_testflight: false
 
+  # Same as ios-flutter-store without the analyze/test step, for a quick TestFlight build. Build number: at least
+  # IOS_BUILD_NUMBER_MIN, else one above the latest TestFlight build.
+  ios-flutter-fast:
+    name: iOS App Store, Flutter FAST (no tests, TestFlight upload)
+    instance_type: mac_mini_m2
+    max_build_duration: 90
+    environment:
+      flutter: 3.50.1
+      xcode: latest
+      node: 22
+      groups:
+        - anacan_native
+        - anacan_ios_signing
+      vars:
+        # 60.0: first Flutter release (docs/FLUTTER_MIGRATION_PLAN.md §7); above every Capacitor 53.0.x build.
+        APP_VERSION: "60.0"
+        FLUTTER_PLATFORM: ios
+        IOS_BUILD_NUMBER_MIN: "120"
+        # Signed targets as "<bundle id>=<Xcode target in app/ios>", space separated: the app, the widget / Live
+        # Activity extension and the push image extension (same bundle ids as ios-store; docs/flutter/IOS_EXTENSIONS.md).
+        IOS_SIGNED_TARGETS: "com.atlasoon.anacan=Runner com.atlasoon.anacan.AnacanTimerWidgetExt=AnacanTimerWidgetExtExtension com.atlasoon.anacan.AnacanNotificationService=AnacanNotificationService"
+    scripts:
+      - *flutter_check_env
+      - *flutter_prepare
+      - name: Resolve iOS build number (60.0.0, 60.0.1, …)
+        script: |
+          # Next build number = last TestFlight build of this version + 1; the first build of 60.0 is 60.0.0.
+          if OUT=$(app-store-connect get-latest-testflight-build-number 6758301924 --pre-release-version "$APP_VERSION" 2>/dev/null); then
+            LATEST=$(echo "$OUT" | tail -n 1 | tr -d '[:space:]')
+          else
+            LATEST="lookup-failed"
+          fi
+          if echo "$LATEST" | grep -Eq "^${APP_VERSION//./\\.}\.[0-9]+$"; then
+            NEXT="$APP_VERSION.$(( ${LATEST##*.} + 1 ))"
+          elif echo "$LATEST" | grep -Eq '^[0-9]+$'; then
+            # Xcode Cloud uploads plain build numbers (its CI_BUILD_NUMBER, e.g. 109). "60.0.N" sorts below those, so
+            # App Store Connect would refuse it: go one above instead.
+            NEXT="$(( LATEST + 1 ))"
+          elif [ "$LATEST" = "lookup-failed" ]; then
+            # Could not ask App Store Connect: fall back to Codemagic's own counter so the upload never clashes.
+            NEXT="$APP_VERSION.$BUILD_NUMBER"
+          else
+            NEXT="$APP_VERSION.0"
+          fi
+          # Optional floor (IOS_BUILD_NUMBER_MIN): a plain build number at least this high.
+          if [ -n "${IOS_BUILD_NUMBER_MIN:-}" ]; then
+            if ! echo "$NEXT" | grep -Eq '^[0-9]+$' || [ "$NEXT" -lt "$IOS_BUILD_NUMBER_MIN" ]; then NEXT="$IOS_BUILD_NUMBER_MIN"; fi
+          fi
+          echo "Latest TestFlight build for $APP_VERSION: ${LATEST:-none} -> building $NEXT"
+          echo "IOS_BUILD_VERSION=$NEXT" >> "$CM_ENV"
+      - *flutter_native_config
+      - name: Sync iOS extension targets, Runner Swift sources and Swift packages
+        script: |
+          # Idempotent (docs/flutter/IOS_EXTENSIONS.md): the committed project already has the widget and notification
+          # service targets; this adds Swift files dropped into app/ios/Runner/ and app/ios/spm_packages.json entries
+          # that are not in project.pbxproj yet, then checks the project structure.
+          if ! ruby -rxcodeproj -e 'exit(Gem::Version.new(Xcodeproj::VERSION) >= Gem::Version.new("1.27.0"))' 2>/dev/null; then
+            gem install xcodeproj --no-document || gem install xcodeproj --no-document --user-install
+          fi
+          ruby app/tool/ios/add_extensions.rb
+          node app/tool/ios/check_pbxproj.mjs
+      - name: Generate Flutter Xcode configuration
+        script: |
+          # Writes Generated.xcconfig and the Swift package wrappers so xcodebuild can read the project below
+          cd app
+          flutter build ios --release --config-only \
+            --build-name="$APP_VERSION" --build-number="$IOS_BUILD_VERSION" \
+            --dart-define-from-file="$DART_DEFINES_FILE"
+      - name: Fetch App Store certificate and profiles (IOS_SIGNED_TARGETS)
+        script: |
+          # Uses APP_STORE_CONNECT_* and CERTIFICATE_PRIVATE_KEY from anacan_ios_signing (same as ios-store)
+          keychain initialize
+          # Notification Service Extension App ID: create once; "already exists" is ignored (as in ios-store).
+          app-store-connect bundle-ids create com.atlasoon.anacan.AnacanNotificationService \
+            --name "Anacan Notification Service" --platform IOS || true
+          for PAIR in $IOS_SIGNED_TARGETS; do
+            app-store-connect fetch-signing-files "${PAIR%%=*}" --type IOS_APP_STORE --create
+          done
+          keychain add-certificates
+          echo "Signing identities in the build keychain:"; security find-identity -v -p codesigning || true
+          # Also writes $HOME/export_options.plist, used by flutter build ipa below
+          xcode-project use-profiles --project app/ios/Runner.xcodeproj
+          # Fail here (not later in archive) when a target got no App Store profile (see ios-store for the causes).
+          if ! SETTINGS=$(xcodebuild -project app/ios/Runner.xcodeproj -alltargets -configuration Release -showBuildSettings 2>/tmp/anacan-showbuildsettings.log); then
+            echo "xcodebuild could not read app/ios/Runner.xcodeproj:"; tail -n 40 /tmp/anacan-showbuildsettings.log
+            exit 1
+          fi
+          MISSING=0
+          for PAIR in $IOS_SIGNED_TARGETS; do
+            T="${PAIR#*=}"
+            SPEC=$(echo "$SETTINGS" | awk -v t="$T" '/^Build settings for action build and target /{cur=$NF; sub(/:$/,"",cur)} cur==t && $1=="PROVISIONING_PROFILE_SPECIFIER"{print $3; exit}')
+            echo "$T (${PAIR%%=*}) -> profile: ${SPEC:-<none>}"
+            [ -n "$SPEC" ] || MISSING=1
+          done
+          if [ "$MISSING" = 1 ]; then
+            echo "No App Store provisioning profile was applied. Check that CERTIFICATE_PRIVATE_KEY in anacan_ios_signing"
+            echo "belongs to an active Apple Distribution certificate (App Store Connect > Certificates) for team 8B6976J8H7."
+            exit 1
+          fi
+      - name: Build IPA (Flutter)
+        script: |
+          cd app
+          # --obfuscate/--split-debug-info: smaller app binary; symbolize crash traces with the symbols artifact
+          flutter build ipa --release \
+            --build-name="$APP_VERSION" --build-number="$IOS_BUILD_VERSION" \
+            --obfuscate --split-debug-info=build/symbols/ios \
+            --dart-define-from-file="$DART_DEFINES_FILE" \
+            --export-options-plist="$HOME/export_options.plist"
+          (cd build/symbols && zip -qr "../flutter-symbols-ios-$APP_VERSION-$IOS_BUILD_VERSION.zip" ios)
+      - name: Verify IPA (Customer.io write key not in Dart output)
+        script: node app/tool/codemagic/apply_native_config.mjs verify ios
+      - name: Upload dSYMs to Firebase Crashlytics
+        script: |
+          # Symbolicated native crash reports. Never fails the build: the IPA is already made.
+          UPLOAD=$(find "$HOME/Library/Developer/Xcode/DerivedData" app/build/ios -path "*SourcePackages/checkouts/firebase-ios-sdk/Crashlytics/upload-symbols" -type f 2>/dev/null | head -n 1)
+          PLIST=app/ios/Runner/GoogleService-Info.plist
+          if [ -z "$UPLOAD" ] || [ ! -f "$PLIST" ]; then echo "upload-symbols or GoogleService-Info.plist not found, skipping"; exit 0; fi
+          find app/build/ios/archive "$HOME/Library/Developer/Xcode/Archives" -name "*.dSYM" -type d 2>/dev/null | while read -r DSYM; do
+            "$UPLOAD" -gsp "$PLIST" -p ios "$DSYM" || echo "warning: dSYM upload failed for $DSYM"
+          done
+          exit 0
+    artifacts:
+      - app/build/ios/ipa/*.ipa
+      - app/build/flutter-symbols-ios-*.zip
+      - /tmp/xcodebuild_logs/*.log
+    publishing:
+      app_store_connect:
+        api_key: $APP_STORE_CONNECT_PRIVATE_KEY
+        key_id: $APP_STORE_CONNECT_KEY_IDENTIFIER
+        issuer_id: $APP_STORE_CONNECT_ISSUER_ID
+        submit_to_testflight: false
+
   android-flutter-store:
     name: Android Google Play, Flutter (AAB)
     instance_type: mac_mini_m2
