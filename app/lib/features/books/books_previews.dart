@@ -6,6 +6,7 @@
 // image does not load is left out, and the block is hidden when none loads.
 import 'package:material_ui/material_ui.dart';
 
+import '../../core/i18n/tr.dart' show trInline;
 import '../../design/design.dart';
 import '../settings/ui/settings_ui.dart' show px;
 
@@ -285,7 +286,7 @@ class _BookPreviewViewerState extends State<_BookPreviewViewer> {
                   AIcons.x,
                   () => Navigator.of(context).pop(),
                   key: const ValueKey('book-preview-close'),
-                  label: 'Close',
+                  label: trInline('BookStoreScreen.tsx', 'Close'),
                 ),
               ),
             ],
