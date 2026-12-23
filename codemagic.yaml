@@ -91,6 +91,10 @@ workflows:
           fi
           if echo "$LATEST" | grep -Eq "^${APP_VERSION//./\\.}\.[0-9]+$"; then
             NEXT="$APP_VERSION.$(( ${LATEST##*.} + 1 ))"
+          elif echo "$LATEST" | grep -Eq '^[0-9]+$'; then
+            # Xcode Cloud uploads plain build numbers (its CI_BUILD_NUMBER, e.g. 109). "60.0.N" sorts below those, so
+            # App Store Connect would refuse it: go one above instead.
+            NEXT="$(( LATEST + 1 ))"
           elif [ "$LATEST" = "lookup-failed" ]; then
             # Could not ask App Store Connect: fall back to Codemagic's own counter so the upload never clashes.
             NEXT="$APP_VERSION.$BUILD_NUMBER"
@@ -248,6 +252,10 @@ workflows:
           fi
           if echo "$LATEST" | grep -Eq "^${APP_VERSION//./\\.}\.[0-9]+$"; then
             NEXT="$APP_VERSION.$(( ${LATEST##*.} + 1 ))"
+          elif echo "$LATEST" | grep -Eq '^[0-9]+$'; then
+            # Xcode Cloud uploads plain build numbers (its CI_BUILD_NUMBER, e.g. 109). "60.0.N" sorts below those, so
+            # App Store Connect would refuse it: go one above instead.
+            NEXT="$(( LATEST + 1 ))"
           elif [ "$LATEST" = "lookup-failed" ]; then
             # Could not ask App Store Connect: fall back to Codemagic's own counter so the upload never clashes.
             NEXT="$APP_VERSION.$BUILD_NUMBER"
