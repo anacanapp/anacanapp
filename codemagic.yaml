@@ -577,7 +577,7 @@ workflows:
       - *flutter_native_config
       - name: Next versionCode from Google Play
         script: |
-          cd store && fastlane android next_code
+          cd store && FASTLANE_SKIP_UPDATE_CHECK=1 FASTLANE_HIDE_CHANGELOG=1 fastlane android next_code
       - name: Write upload keystore and keystore.properties
         script: |
           # CM_KEYSTORE (base64) and passwords come from anacan_android_signing (same as android-store)
@@ -621,7 +621,10 @@ workflows:
       - name: Upload to Google Play (AAB, texts, release notes, screenshots)
         script: |
           AAB_PATH=$(ls "$CM_BUILD_DIR"/app/build/app/outputs/bundle/release/*.aab | head -n 1)
-          cd store && AAB_PATH="$AAB_PATH" fastlane android publish
+          export FASTLANE_SKIP_UPDATE_CHECK=1 FASTLANE_HIDE_CHANGELOG=1 FASTLANE_DISABLE_COLORS=1
+          cd store && AAB_PATH="$AAB_PATH" fastlane android publish 2>&1 | tee /tmp/fastlane.log; RC=${PIPESTATUS[0]}
+          if [ "$RC" != 0 ]; then echo "===== fastlane errors ====="; grep -nE "\[!\]|rror|ERROR|invalid|Invalid|403|409" /tmp/fastlane.log | tail -n 40; fi
+          exit $RC
     artifacts:
       - app/build/app/outputs/bundle/release/*.aab
       - app/build/app/outputs/flutter-apk/app-release.apk
@@ -643,7 +646,11 @@ workflows:
     scripts:
       - name: App Store texts, screenshots and review submission (fastlane deliver)
         script: |
-          cd store && fastlane ios store
+          # No update notice or changelog, and on failure repeat the errors at the end (the log view shows the last lines)
+          export FASTLANE_SKIP_UPDATE_CHECK=1 FASTLANE_HIDE_CHANGELOG=1 FASTLANE_DISABLE_COLORS=1
+          cd store && fastlane ios store 2>&1 | tee /tmp/fastlane.log; RC=${PIPESTATUS[0]}
+          if [ "$RC" != 0 ]; then echo "===== fastlane errors ====="; grep -nE "\[!\]|rror|ERROR|invalid|Invalid|STATE_ERROR|409|403|422" /tmp/fastlane.log | tail -n 40; fi
+          exit $RC
 
   flutter-goldens-linux:
     name: Flutter goldens on Linux (regenerate, no signing)
