@@ -35,16 +35,16 @@
    "title": [
     "täna on su beebi"
    ],
-   "hl": "tomati suurune",
+   "hl": "maisitõlviku suurune",
    "sub": "Jälgi rasedust nädal-nädalalt: suurus, kaal ja jäänud päevad",
    "chips": [
     [
-     "142",
+     "109",
      "päeva jäänud"
     ],
     [
-     "19",
-     "nädalat, 4 päeva"
+     "24",
+     "nädalat, 2 päeva"
     ]
    ]
   },
@@ -59,7 +59,7 @@
    "sub": "Päeva info, Sõnum emale, areng ja arsti meeldetuletused",
    "chips": [
     [
-     "245",
+     "192",
      "päeva koos"
     ]
    ]

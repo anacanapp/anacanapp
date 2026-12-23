@@ -89,3 +89,6 @@ tools/reference-shots/out/
 
 # Standalone web builds
 dist-supermama
+
+# Store screenshots rendered by app/test/store_shots (STORE_LANG=...)
+app/test/store_shots/out/

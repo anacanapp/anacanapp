@@ -18,6 +18,8 @@ Future<void> loadAnacanFonts() async {
     'Plus Jakarta Sans UI': 'assets/fonts/plus_jakarta_sans',
   };
   for (final e in families.entries) {
+    // STORE_SKIP_FONTS=Nunito,Inter leaves those slots to the fonts the store-shot test loads.
+    if ((Platform.environment['STORE_SKIP_FONTS'] ?? '').split(',').contains(e.key)) continue;
     final loader = FontLoader(e.key);
     final files = Directory(e.value).listSync().whereType<File>().where((f) => f.path.endsWith('.ttf')).toList()
       ..sort((a, b) => a.path.compareTo(b.path));
