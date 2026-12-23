@@ -32,3 +32,13 @@ No new code: these are brand lead forms (`app/lib/features/banners/lead_form.dar
 
 1. Apply the migration (needs the owner's approval), then redeploy the `promo-redeem` function.
 2. Add the clinic, its logo and its doctors; create the gift campaign with the sponsor fields.
+
+## Deploy (2026-12-23)
+
+- Migration `20261223100000_clinic_partners.sql` applied with `run-sql.py` on anacan-gcp-candidate (passed; 2 relations
+  enrolled in `guarded_relations`, `promo_campaigns.sponsor_name` / `sponsor_logo_url` present).
+- Functions `d02c5aba…` (FROM `c3d398f9…`, promo-redeem `index.ts` only) via `/root/functions-clinic.py`; the previous
+  container is kept as `anacan-functions-before-cai5-1798013711`, env unchanged.
+- Gateway `32f589fc…` (FROM `f208e00e…`, app-i18n only: Flutter copy packs incl. `seasonal`); plan `i18nny-web-plan.json`,
+  rollback `rollback-i18nny-web-plan.json`.
+- Not deployed: the web admin sponsor fields (`AdminPromoQr`); until the web app is rebuilt, sponsor name and logo are set in SQL.
