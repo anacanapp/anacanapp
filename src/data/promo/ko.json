@@ -30,5 +30,9 @@
   "d_yearly": "1년",
   "d_lifetime": "평생",
   "discount_success": "{title}: 할인이 적용되었습니다. 새 가격은 Premium 페이지에서 확인할 수 있어요.",
-  "discount_code": "할인 코드: {code}"
+  "discount_code": "할인 코드: {code}",
+  "gift_from": "{sponsor}의 선물",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} Premium이 활성화되었습니다. 모든 기능을 이용할 수 있어요.",
+  "gift_ok": "시작하기"
 }

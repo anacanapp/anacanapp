@@ -30,5 +30,9 @@
   "d_yearly": "1年",
   "d_lifetime": "永久",
   "discount_success": "{title}：割引が有効になりました。新しい価格は Premium ページで確認できます。",
-  "discount_code": "割引コード：{code}"
+  "discount_code": "割引コード：{code}",
+  "gift_from": "{sponsor}からの贈り物",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration}のPremiumが有効です。すべての機能が使えます。",
+  "gift_ok": "はじめる"
 }

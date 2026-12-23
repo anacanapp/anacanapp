@@ -30,5 +30,9 @@
   "d_yearly": "1 yil",
   "d_lifetime": "umrbod",
   "discount_success": "{title}: chegirma faol. Yangi narxni Premium sahifasida ko‘rasiz.",
-  "discount_code": "Chegirma kodi: {code}"
+  "discount_code": "Chegirma kodi: {code}",
+  "gift_from": "{sponsor} sovg‘asi",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} Premium faol. Barcha imkoniyatlar ochiq.",
+  "gift_ok": "Boshlash"
 }

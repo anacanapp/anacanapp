@@ -30,5 +30,9 @@
   "d_yearly": "1 год",
   "d_lifetime": "навсегда",
   "discount_success": "{title}: скидка активна. Новую цену вы увидите на странице Premium.",
-  "discount_code": "Код скидки: {code}"
+  "discount_code": "Код скидки: {code}",
+  "gift_from": "Подарок от {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "Premium на {duration} активен. Все возможности уже открыты.",
+  "gift_ok": "Начать"
 }

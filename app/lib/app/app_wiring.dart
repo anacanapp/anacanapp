@@ -35,6 +35,7 @@ import '../features/blog/register.dart' show blogHospitalBagArticles, blogWiring
 import '../features/books/register.dart' show booksCarouselSlot, booksHomeCardSlot;
 import '../features/supermama/register.dart' show supermamaHomeCardSlot;
 import '../features/supermama/ui/supermama_label.dart' show supermamaCommunityLabelSlot;
+import '../features/clinics/clinic_label.dart' show clinicAndSupermamaLabels;
 import '../features/corporate/register.dart' show corporateJoinDialogSlot, corporateWiringOverrides;
 import '../features/chat/data/unread.dart' show chatHomeTotalUnreadProvider;
 import '../core/auth/auth_controller.dart' show authControllerProvider;
@@ -210,8 +211,8 @@ List<Override> featureWiringOverrides() => [
       ...communityWiringOverrides(),
       // Company programme row (membership state) in the profile.
       ...corporateWiringOverrides(),
-      // Supermama staff label next to community authors (flag community_label).
-      communityAuthorLabelProvider.overrideWithValue(supermamaCommunityLabelSlot),
+      // Next to community authors: the Supermama staff label (flag community_label) and the partner clinic's logo.
+      communityAuthorLabelProvider.overrideWithValue(communityAuthorLabelsSlot),
       ...communityStoriesWiringOverrides(),
       ...groupsWiringOverrides(),
 
@@ -413,3 +414,8 @@ class _FlowMommyPeriodSource implements MommyPeriodSource {
     if (data is! Map || data['ok'] != true || data['userId'] != userId) throw StateError('PERIOD_WRITE_FAILED');
   }
 }
+
+/// Next to a community author: the Supermama staff label and the partner clinic's logo.
+Widget communityAuthorLabelsSlot(BuildContext context, String? userId, {bool compact = false, double scale = 1}) =>
+    clinicAndSupermamaLabels(supermamaCommunityLabelSlot(context, userId, compact: compact, scale: scale), context, userId,
+        compact: compact, scale: scale);

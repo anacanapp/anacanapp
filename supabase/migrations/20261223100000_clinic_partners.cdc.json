@@ -1,0 +1,38 @@
+{
+  "protocol": "anacan-cdc-enrollment-request-v1",
+  "migration": "20261223100000_clinic_partners.sql",
+  "runtime": "google-clinic-partners",
+  "install": "/home/anacan-runner/run-sql.py on anacan-gcp-candidate; enrolls the two clinic relations in guarded_relations with the three standard triggers (the migration refuses without the guard catalog and verifies 2 relations / 6 triggers); promo_campaigns gains two nullable columns",
+  "relations": [
+    {
+      "relation": "public.partner_clinics",
+      "change": "created",
+      "cdc": true,
+      "writer_guard": true,
+      "pii": false,
+      "primary_key": [
+        "id"
+      ],
+      "note": "partner clinic: name, https logo, active switch"
+    },
+    {
+      "relation": "public.partner_clinic_doctors",
+      "change": "created",
+      "cdc": true,
+      "writer_guard": true,
+      "pii": false,
+      "primary_key": [
+        "id"
+      ],
+      "note": "community account of a clinic doctor (one clinic per account); public professional role, no health data"
+    },
+    {
+      "relation": "public.promo_campaigns",
+      "change": "columns sponsor_name, sponsor_logo_url added (nullable)",
+      "cdc": true,
+      "writer_guard": true,
+      "pii": false,
+      "note": "already guarded"
+    }
+  ]
+}

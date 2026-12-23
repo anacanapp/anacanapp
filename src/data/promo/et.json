@@ -30,5 +30,9 @@
   "d_yearly": "1 aasta",
   "d_lifetime": "eluaegne",
   "discount_success": "{title}: soodustus on aktiivne. Uut hinda näed Premiumi lehel.",
-  "discount_code": "Sooduskood: {code}"
+  "discount_code": "Sooduskood: {code}",
+  "gift_from": "Kingitus: {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} Premiumit on aktiivne. Kõik võimalused on nüüd avatud.",
+  "gift_ok": "Alustame"
 }

@@ -30,5 +30,9 @@
   "d_yearly": "1 il",
   "d_lifetime": "ömürlük",
   "discount_success": "{title}: endirim aktivdir. Yeni qiyməti Premium səhifəsində görəcəksiniz.",
-  "discount_code": "Endirim kodu: {code}"
+  "discount_code": "Endirim kodu: {code}",
+  "gift_from": "{sponsor} sizə hədiyyə etdi",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} Premium aktivdir. Bütün imkanlar artıq açıqdır.",
+  "gift_ok": "Başlayaq"
 }

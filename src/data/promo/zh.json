@@ -30,5 +30,9 @@
   "d_yearly": "1 年",
   "d_lifetime": "终身",
   "discount_success": "{title}：折扣已生效。您将在 Premium 页面看到新价格。",
-  "discount_code": "折扣码：{code}"
+  "discount_code": "折扣码：{code}",
+  "gift_from": "来自{sponsor}的礼物",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} Premium 已激活。所有功能现已开放。",
+  "gift_ok": "开始"
 }

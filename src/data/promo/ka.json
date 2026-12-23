@@ -30,5 +30,9 @@
   "d_yearly": "1 წლით",
   "d_lifetime": "სამუდამოდ",
   "discount_success": "{title}: ფასდაკლება აქტიურია. ახალ ფასს Premium-ის გვერდზე ნახავთ.",
-  "discount_code": "ფასდაკლების კოდი: {code}"
+  "discount_code": "ფასდაკლების კოდი: {code}",
+  "gift_from": "საჩუქარი: {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} Premium აქტიურია. ყველა ფუნქცია უკვე ღიაა.",
+  "gift_ok": "დავიწყოთ"
 }

@@ -30,5 +30,9 @@
   "d_yearly": "1 рік",
   "d_lifetime": "назавжди",
   "discount_success": "{title}: знижка активна. Нову ціну ви побачите на сторінці Premium.",
-  "discount_code": "Код знижки: {code}"
+  "discount_code": "Код знижки: {code}",
+  "gift_from": "Подарунок від {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "Premium на {duration} активний. Усі можливості вже відкриті.",
+  "gift_ok": "Почати"
 }

@@ -202,6 +202,7 @@ class _BookPreviewViewerState extends State<_BookPreviewViewer> {
     );
     return Semantics(
       scopesRoute: true,
+      explicitChildNodes: true,
       namesRoute: true,
       label: widget.title,
       child: GestureDetector(

@@ -30,5 +30,9 @@
   "d_yearly": "1 jaar",
   "d_lifetime": "levenslang",
   "discount_success": "{title}: je korting is actief. Je ziet de nieuwe prijs op de Premium-pagina.",
-  "discount_code": "Kortingscode: {code}"
+  "discount_code": "Kortingscode: {code}",
+  "gift_from": "Een cadeau van {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} Premium is actief. Alle functies zijn nu open.",
+  "gift_ok": "Beginnen"
 }

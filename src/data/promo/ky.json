@@ -30,5 +30,9 @@
   "d_yearly": "1 жыл",
   "d_lifetime": "өмүр бою",
   "discount_success": "{title}: арзандатуу иштеп жатат. Жаңы бааны Premium баракчасынан көрөсүз.",
-  "discount_code": "Арзандатуу коду: {code}"
+  "discount_code": "Арзандатуу коду: {code}",
+  "gift_from": "{sponsor} белеги",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} Premium активдүү. Бардык мүмкүнчүлүктөр ачык.",
+  "gift_ok": "Баштоо"
 }

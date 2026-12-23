@@ -30,5 +30,9 @@
   "d_yearly": "1 ano",
   "d_lifetime": "vitalício",
   "discount_success": "{title}: o seu desconto está ativo. Verá o novo preço na página Premium.",
-  "discount_code": "Código de desconto: {code}"
+  "discount_code": "Código de desconto: {code}",
+  "gift_from": "Um presente de {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "Premium de {duration} está ativo. Todos os recursos já estão abertos.",
+  "gift_ok": "Começar"
 }

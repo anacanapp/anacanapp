@@ -41,19 +41,26 @@ class PromoCampaignPublic {
 
 /// `{ok: true, duration, title, expires_at}` or `{ok: false, code}`.
 class PromoResult {
-  const PromoResult.ok({required this.duration, this.title, this.expiresAt}) : ok = true, code = null;
-  const PromoResult.failed(this.code) : ok = false, duration = null, title = null, expiresAt = null;
+  const PromoResult.ok({required this.duration, this.title, this.expiresAt, this.sponsorName, this.sponsorLogoUrl}) : ok = true, code = null;
+  const PromoResult.failed(this.code) : ok = false, duration = null, title = null, expiresAt = null, sponsorName = null, sponsorLogoUrl = null;
   final bool ok;
   final String? duration;
   final String? title;
   final String? expiresAt;
+
+  /// The clinic (or other partner) that bought this gift campaign, e.g. "Sağlam Ailə"; null for Anacan's own QR codes.
+  final String? sponsorName;
+
+  /// Its https logo, only with [sponsorName].
+  final String? sponsorLogoUrl;
   final PromoErrorCode? code;
 
   @override
   bool operator ==(Object other) =>
-      other is PromoResult && other.ok == ok && other.duration == duration && other.title == title && other.expiresAt == expiresAt && other.code == code;
+      other is PromoResult && other.ok == ok && other.duration == duration && other.title == title && other.expiresAt == expiresAt &&
+      other.sponsorName == sponsorName && other.sponsorLogoUrl == sponsorLogoUrl && other.code == code;
   @override
-  int get hashCode => Object.hash(ok, duration, title, expiresAt, code);
+  int get hashCode => Object.hash(ok, duration, title, expiresAt, sponsorName, sponsorLogoUrl, code);
   @override
   String toString() => ok ? '{ok: true, duration: $duration, title: $title, expires_at: $expiresAt}' : '{ok: false, code: $code}';
 }
@@ -100,6 +107,11 @@ Future<PromoCampaignPublic> fetchPromoCampaign(CommerceBackend backend, String c
   return const PromoCampaignPublic(state: 'not_found');
 }
 
+String? _sponsor(Map<dynamic, dynamic> data) {
+  final v = data['sponsor_name'];
+  return v is String && v.trim().isNotEmpty ? v.trim() : null;
+}
+
 Future<PromoResult> redeemPromo(CommerceBackend backend, String code) async {
   try {
     final res = await backend.invoke('promo-redeem', {'code': code});
@@ -109,6 +121,10 @@ Future<PromoResult> redeemPromo(CommerceBackend backend, String code) async {
         duration: data['duration'] as String,
         title: data['title'] is String ? data['title'] as String : null,
         expiresAt: data['expires_at'] is String ? data['expires_at'] as String : null,
+        sponsorName: _sponsor(data),
+        sponsorLogoUrl: _sponsor(data) != null && data['sponsor_logo_url'] is String && (data['sponsor_logo_url'] as String).startsWith('https://')
+            ? data['sponsor_logo_url'] as String
+            : null,
       );
     }
     final body = functionErrorBody(res.error) ?? data;

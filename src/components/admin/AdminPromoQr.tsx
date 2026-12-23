@@ -19,6 +19,8 @@ import { PROMO_CODE_RE, PROMO_DURATIONS, promoRpc, type PromoDuration, type Prom
 export interface PromoCampaign {
   id: string; code: string; title: string; duration: PromoDuration; eligibility: 'new_users' | 'everyone'; new_user_days: number;
   max_uses: number | null; starts_at: string; ends_at: string | null; is_active: boolean; notes: string | null; created_at: string;
+  /** Clinic or partner that bought the gifts (shown on the gift card in the app). */
+  sponsor_name?: string | null; sponsor_logo_url?: string | null;
   state: PromoState; granted: number; failed: number; last_granted_at: string | null;
 }
 interface Redemption { id: string; user_id: string; status: 'reserved' | 'granted' | 'failed'; note: string | null; created_at: string; finished_at: string | null; name: string | null; email: string | null }
@@ -43,10 +45,11 @@ const toLocalInput = (value: string | null) => {
 };
 const fromLocalInput = (value: string) => value ? new Date(value).toISOString() : '';
 
-type Draft = { code: string; title: string; duration: PromoDuration; eligibility: 'new_users' | 'everyone'; new_user_days: string; max_uses: string; starts_at: string; ends_at: string; is_active: boolean; notes: string };
-const emptyDraft = (): Draft => ({ code: '', title: '', duration: 'monthly', eligibility: 'new_users', new_user_days: '7', max_uses: '', starts_at: toLocalInput(new Date().toISOString()), ends_at: '', is_active: true, notes: '' });
+type Draft = { code: string; title: string; duration: PromoDuration; eligibility: 'new_users' | 'everyone'; new_user_days: string; max_uses: string; starts_at: string; ends_at: string; is_active: boolean; notes: string; sponsor_name: string; sponsor_logo_url: string };
+const emptyDraft = (): Draft => ({ code: '', title: '', duration: 'monthly', eligibility: 'new_users', new_user_days: '7', max_uses: '', starts_at: toLocalInput(new Date().toISOString()), ends_at: '', is_active: true, notes: '', sponsor_name: '', sponsor_logo_url: '' });
 const draftOf = (c: PromoCampaign): Draft => ({ code: c.code, title: c.title, duration: c.duration, eligibility: c.eligibility, new_user_days: String(c.new_user_days),
-  max_uses: c.max_uses == null ? '' : String(c.max_uses), starts_at: toLocalInput(c.starts_at), ends_at: toLocalInput(c.ends_at), is_active: c.is_active, notes: c.notes ?? '' });
+  max_uses: c.max_uses == null ? '' : String(c.max_uses), starts_at: toLocalInput(c.starts_at), ends_at: toLocalInput(c.ends_at), is_active: c.is_active, notes: c.notes ?? '',
+  sponsor_name: c.sponsor_name ?? '', sponsor_logo_url: c.sponsor_logo_url ?? '' });
 
 /** Validation shared by the form and its tests. Returns an Azerbaijani message or null. */
 export function validateDraft(d: Draft, isNew: boolean): string | null {
@@ -55,6 +58,9 @@ export function validateDraft(d: Draft, isNew: boolean): string | null {
   const days = Number(d.new_user_days);
   if (d.eligibility === 'new_users' && (!Number.isInteger(days) || days < 1 || days > 90)) return 'Yeni hesab müddəti 1–90 gün olmalıdır.';
   if (d.max_uses && (!Number.isInteger(Number(d.max_uses)) || Number(d.max_uses) < 1)) return 'Limit müsbət tam ədəd olmalıdır.';
+  if (d.sponsor_logo_url.trim() && !d.sponsor_name.trim()) return 'Loqo üçün sponsorun adını da yazın.';
+  if (d.sponsor_logo_url.trim() && !/^https:\/\/\S{4,490}$/.test(d.sponsor_logo_url.trim())) return 'Loqo ünvanı https:// ilə başlamalıdır.';
+  if (d.sponsor_name.trim().length > 80) return 'Sponsorun adı ən çox 80 simvol olmalıdır.';
   if (d.ends_at && d.starts_at && new Date(d.ends_at) <= new Date(d.starts_at)) return 'Bitmə tarixi başlanğıcdan sonra olmalıdır.';
   return null;
 }
@@ -69,6 +75,7 @@ function CampaignForm({ campaign, onDone }: { campaign: PromoCampaign | null; on
     setBusy(true);
     const payload = { title: d.title.trim(), duration: d.duration, eligibility: d.eligibility, new_user_days: Number(d.new_user_days) || 7,
       max_uses: d.max_uses, starts_at: fromLocalInput(d.starts_at), ends_at: fromLocalInput(d.ends_at), is_active: d.is_active, notes: d.notes,
+      sponsor_name: d.sponsor_name.trim(), sponsor_logo_url: d.sponsor_logo_url.trim(),
       ...(campaign ? {} : { code: d.code }) };
     const { error } = await promoRpc('promo_admin_save_v1', { p_id: campaign?.id ?? null, p_data: payload });
     setBusy(false);
@@ -126,6 +133,17 @@ function CampaignForm({ campaign, onDone }: { campaign: PromoCampaign | null; on
           <Input type="datetime-local" value={d.ends_at} onChange={(e) => set('ends_at', e.target.value)} />
         </div>
       </div>
+      <div className="grid grid-cols-2 gap-3">
+        <div className="grid gap-1.5">
+          <Label>Sponsor (klinika)</Label>
+          <Input value={d.sponsor_name} maxLength={80} placeholder="Sağlam Ailə" onChange={(e) => set('sponsor_name', e.target.value)} />
+        </div>
+        <div className="grid gap-1.5">
+          <Label>Sponsor loqosu (https)</Label>
+          <Input value={d.sponsor_logo_url} maxLength={500} placeholder="https://..." onChange={(e) => set('sponsor_logo_url', e.target.value)} />
+        </div>
+      </div>
+      <p className="-mt-1 text-xs text-muted-foreground">Sponsor yazılsa, tətbiqdə hədiyyə kuponu kartı açılır: "{d.sponsor_name.trim() || 'Sponsor'} sizə hədiyyə etdi".</p>
       <div className="grid gap-1.5">
         <Label>Qeyd (yalnız admin)</Label>
         <Textarea rows={2} value={d.notes} placeholder="Harada paylanır, kim üçündür…" onChange={(e) => set('notes', e.target.value)} />
@@ -249,6 +267,7 @@ export default function AdminPromoQr() {
                 <div className="flex flex-wrap gap-1.5">
                   <Badge variant="secondary">{DURATION_LABEL[c.duration]} Premium</Badge>
                   <Badge variant="secondary">{c.eligibility === 'new_users' ? `Yeni hesablar (${c.new_user_days} gün)` : 'Hamı'}</Badge>
+                  {c.sponsor_name ? <Badge variant="outline">Sponsor: {c.sponsor_name}</Badge> : null}
                 </div>
                 <div>
                   <div className="flex justify-between"><span>İstifadə</span><span className="font-semibold">{c.granted}{c.max_uses ? ` / ${c.max_uses}` : ''}</span></div>

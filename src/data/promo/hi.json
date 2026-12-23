@@ -30,5 +30,9 @@
   "d_yearly": "1 साल",
   "d_lifetime": "आजीवन",
   "discount_success": "{title}: आपकी छूट सक्रिय है। नई कीमत Premium पेज पर दिखेगी।",
-  "discount_code": "छूट कोड: {code}"
+  "discount_code": "छूट कोड: {code}",
+  "gift_from": "{sponsor} की ओर से उपहार",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} का Premium सक्रिय है। अब सभी सुविधाएँ खुली हैं।",
+  "gift_ok": "शुरू करें"
 }

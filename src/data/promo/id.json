@@ -30,5 +30,9 @@
   "d_yearly": "1 tahun",
   "d_lifetime": "seumur hidup",
   "discount_success": "{title}: diskon aktif. Kamu akan melihat harga baru di halaman Premium.",
-  "discount_code": "Kode diskon: {code}"
+  "discount_code": "Kode diskon: {code}",
+  "gift_from": "Hadiah dari {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "Premium {duration} aktif. Semua fitur kini terbuka.",
+  "gift_ok": "Mulai"
 }

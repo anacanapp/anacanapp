@@ -30,5 +30,9 @@
   "d_yearly": "1 жыл",
   "d_lifetime": "өмір бойы",
   "discount_success": "{title}: жеңілдік белсенді. Жаңа бағаны Premium бетінде көресіз.",
-  "discount_code": "Жеңілдік коды: {code}"
+  "discount_code": "Жеңілдік коды: {code}",
+  "gift_from": "{sponsor} сыйлығы",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} Premium белсенді. Барлық мүмкіндік ашық.",
+  "gift_ok": "Бастау"
 }

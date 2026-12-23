@@ -30,5 +30,9 @@
   "d_yearly": "1 an",
   "d_lifetime": "à vie",
   "discount_success": "{title} : votre réduction est active. Vous verrez le nouveau prix sur la page Premium.",
-  "discount_code": "Code de réduction : {code}"
+  "discount_code": "Code de réduction : {code}",
+  "gift_from": "Un cadeau de {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} de Premium est actif. Toutes les fonctions sont ouvertes.",
+  "gift_ok": "Commencer"
 }

@@ -30,5 +30,9 @@
   "d_yearly": "سنة",
   "d_lifetime": "مدى الحياة",
   "discount_success": "{title}: الخصم مفعّل. سترين السعر الجديد في صفحة Premium.",
-  "discount_code": "رمز الخصم: {code}"
+  "discount_code": "رمز الخصم: {code}",
+  "gift_from": "هدية من {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "اشتراك Premium لمدة {duration} مفعّل. كل الميزات متاحة الآن.",
+  "gift_ok": "لنبدأ"
 }

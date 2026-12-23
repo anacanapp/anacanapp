@@ -98,5 +98,10 @@ Deno.serve(async (req) => {
 
   const sync = await syncEntitlementForUser(userId);
   if (!sync.ok) console.error('[promo-redeem] entitlement sync failed:', sync.reason);
-  return json(200, { ok: true, duration, title: reserved.title ?? null, expires_at: sync.expiresAt ?? null });
+  // A clinic campaign names its sponsor, so the app can say who gave the gift.
+  const sponsor = typeof reserved.sponsor_name === 'string' && reserved.sponsor_name ? reserved.sponsor_name : null;
+  const sponsorLogo = sponsor && typeof reserved.sponsor_logo_url === 'string' && /^https:\/\//.test(reserved.sponsor_logo_url)
+    ? reserved.sponsor_logo_url : null;
+  return json(200, { ok: true, duration, title: reserved.title ?? null, expires_at: sync.expiresAt ?? null,
+    sponsor_name: sponsor, sponsor_logo_url: sponsorLogo });
 });

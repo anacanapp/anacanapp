@@ -30,5 +30,9 @@
   "d_yearly": "1 år",
   "d_lifetime": "livstid",
   "discount_success": "{title}: din rabatt är aktiv. Du ser det nya priset på Premium-sidan.",
-  "discount_code": "Rabattkod: {code}"
+  "discount_code": "Rabattkod: {code}",
+  "gift_from": "En gåva från {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "{duration} Premium är aktivt. Alla funktioner är nu öppna.",
+  "gift_ok": "Sätt igång"
 }

@@ -139,6 +139,37 @@ void main() {
       expect(find.text('Premium aktivdir: 1 ay hədiyyə!'), findsOneWidget);
     });
 
+    screenTest('a clinic gift opens the coupon card with the sponsor instead of the toast', (tester) async {
+      final backend = FakeCommerceBackend(
+        onInvoke: (_, _) => const DbResult<Object?>(
+            data: {'ok': true, 'duration': 'yearly', 'sponsor_name': 'Sağlam Ailə', 'sponsor_logo_url': 'http://not-https.test/l.png'}),
+      );
+      final store = LocalStore.memory();
+      savePendingPromo(store, 'SAGLAM-12');
+      await pumpApp(tester, const PromoRedeemer(), overrides: commerceOverrides(backend, store: store));
+      await tester.pumpAndSettle();
+      expect(readPendingPromo(store), isNull);
+      expect(find.byKey(const ValueKey('promo-gift-card')), findsOneWidget);
+      expect(find.text('Sağlam Ailə'), findsOneWidget);
+      expect(find.text('1 il'), findsOneWidget);
+      expect(find.text('Premium aktivdir: 1 il hədiyyə!'), findsNothing);
+      await tester.tap(find.byKey(const ValueKey('promo-gift-ok')));
+      await tester.pumpAndSettle();
+      expect(find.byKey(const ValueKey('promo-gift-card')), findsNothing);
+    });
+
+    test('the sponsor logo must be https and needs a sponsor name', () async {
+      final ok = FakeCommerceBackend(
+          onInvoke: (_, _) => const DbResult<Object?>(
+              data: {'ok': true, 'duration': 'six_month', 'sponsor_name': ' Sağlam Ailə ', 'sponsor_logo_url': 'https://saglamaile.az/l.png'}));
+      expect(await redeemPromo(ok, 'SAGLAM-6'),
+          const PromoResult.ok(duration: 'six_month', sponsorName: 'Sağlam Ailə', sponsorLogoUrl: 'https://saglamaile.az/l.png'));
+      final noName = FakeCommerceBackend(
+          onInvoke: (_, _) => const DbResult<Object?>(
+              data: {'ok': true, 'duration': 'six_month', 'sponsor_name': '', 'sponsor_logo_url': 'https://saglamaile.az/l.png'}));
+      expect(await redeemPromo(noName, 'SAGLAM-6'), const PromoResult.ok(duration: 'six_month'));
+    });
+
     screenTest('keeps the code after a failure that can change', (tester) async {
       final backend = FakeCommerceBackend(
         onInvoke: (_, _) => const DbResult<Object?>(error: FunctionException(status: 500, details: {'error': 'grant_failed'}), status: 500),

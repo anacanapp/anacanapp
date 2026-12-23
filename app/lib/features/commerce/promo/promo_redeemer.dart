@@ -17,11 +17,23 @@ import '../../../core/i18n/i18n.dart';
 import '../../../design/design.dart';
 import '../../../state/persisted_store.dart' show localStoreProvider;
 import '../../premium/discount.dart' show activeDiscountProvider;
-import '../../settings/copy/feature_copy.dart' as copy show fill, promoText;
+import '../../settings/copy/feature_copy.dart' as copy show FeatureText, fill, promoText;
 import '../../settings/ui/settings_ui.dart' show ShadButton, ShadDialogFrame, ShadInput, shadDescription, shadTitle, toasts;
 import '../commerce_backend.dart';
 import 'discount_codes.dart';
 import 'promo.dart';
+import 'promo_gift_card.dart';
+
+/// A partner's gift opens the coupon card; Anacan's own codes keep the toast.
+void _announceGift(BuildContext context, AToastController toast, copy.FeatureText text, PromoResult gift) {
+  final duration = promoDurationLabel(text, gift.duration);
+  final sponsor = gift.sponsorName;
+  if (sponsor == null) {
+    toast.success(copy.fill(text('success'), {'duration': duration}));
+    return;
+  }
+  unawaited(showPromoGiftCard(context, sponsor: sponsor, logoUrl: gift.sponsorLogoUrl, duration: duration, text: (key) => text(key)));
+}
 
 void _refreshPremium(QueryClient client) =>
     unawaited(client.invalidateQueries(predicate: (q) => q.queryKey.isNotEmpty && promoPremiumRoots.contains('${q.queryKey.first}')));
@@ -62,8 +74,8 @@ class _PromoRedeemerState extends ConsumerState<PromoRedeemer> {
         toast.success(copy.fill(text('discount_success'), {'title': result.discount!.title}));
       } else {
         clearPendingPromo(store);
-        toast.success(copy.fill(text('success'), {'duration': promoDurationLabel(text, result.gift!.duration)}));
         _refreshPremium(client);
+        _announceGift(context, toast, text, result.gift!);
       }
     } finally {
       _busy = false;
@@ -154,11 +166,13 @@ class _PromoCodeDialogState extends ConsumerState<PromoCodeDialog> {
       ref.read(activeDiscountProvider.notifier).set(result.discount);
       toast.success(copy.fill(text('discount_success'), {'title': result.discount!.title}));
     } else {
-      toast.success(copy.fill(text('success'), {'duration': promoDurationLabel(text, result.gift!.duration)}));
       _refreshPremium(client);
     }
     _value.clear();
+    final gift = result.gift;
+    final host = nav.context;
     nav.pop();
+    if (gift != null && host.mounted) _announceGift(host, toast, text, gift);
   }
 
   @override

@@ -30,5 +30,9 @@
   "d_yearly": "1 năm",
   "d_lifetime": "trọn đời",
   "discount_success": "{title}: ưu đãi đã được kích hoạt. Bạn sẽ thấy giá mới ở trang Premium.",
-  "discount_code": "Mã giảm giá: {code}"
+  "discount_code": "Mã giảm giá: {code}",
+  "gift_from": "Quà tặng từ {sponsor}",
+  "gift_title": "Anacan Premium",
+  "gift_body": "Premium {duration} đã kích hoạt. Mọi tính năng đã mở.",
+  "gift_ok": "Bắt đầu"
 }
