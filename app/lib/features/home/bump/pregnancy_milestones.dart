@@ -1,9 +1,9 @@
 // Ported from: (Flutter-only) prototype `upcoming()` (anacanapp/prototype/anacan-prototype.html): the bump home's
 //              "Qarşıda" list = the user's appointments merged with pregnancy milestones, soonest first.
 //
-// HEALTH SAFETY: the milestones are medical schedule items that the Anacan medical board has NOT reviewed for
-// Azerbaijan. They are off unless the remote config flag `pregnancy_milestones_enabled` is "true" (default false), and
-// every medical text tells the user to confirm with her doctor.
+// HEALTH SAFETY: the milestones are medical schedule items. They are on by default (owner decision, 23 Dec 2026);
+// the remote config flag `pregnancy_milestones_enabled` = "false" turns them off at once. Every medical text tells
+// the user to confirm with her doctor. [VERIFY] medical board review of weeks and wording is still recommended.
 import 'package:flutter/foundation.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
@@ -12,7 +12,7 @@ import '../../../services/remote_config/remote_config.dart' show remoteFlagsServ
 import '../data/appointments.dart';
 import '../plan/home_plan_copy.dart';
 
-/// `pregnancy_milestones_enabled` of this launch (Remote Config, default false). Tests override it.
+/// `pregnancy_milestones_enabled` of this launch (Remote Config, default true). Tests override it.
 final homePregnancyMilestonesEnabledProvider =
     Provider<bool>((ref) => ref.watch(remoteFlagsServiceProvider).flags.pregnancyMilestonesEnabled);
 

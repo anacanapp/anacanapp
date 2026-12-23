@@ -46,20 +46,20 @@ void main() {
       'paywall_default_plan': 'yearly',
       'paywall_variant': 'control',
       'onboarding_variant': 'control',
-      'pregnancy_milestones_enabled': 'false',
+      'pregnancy_milestones_enabled': 'true',
     });
     expect(RemoteFlags.defaults.paywallDefaultPlan, 'yearly');
     expect(RemoteFlags.defaults.shortOnboarding, isFalse);
-    expect(RemoteFlags.defaults.pregnancyMilestonesEnabled, isFalse);
+    expect(RemoteFlags.defaults.pregnancyMilestonesEnabled, isTrue);
   });
 
-  test('pregnancy milestones stay off unless the server sends exactly "true"', () {
-    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', 'true'), 'true');
-    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', 'TRUE'), 'false');
-    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', '1'), 'false');
-    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', null), 'false');
-    expect(RemoteFlags.of({'pregnancy_milestones_enabled': 'true'}).pregnancyMilestonesEnabled, isTrue);
-    expect(RemoteFlags.of({'pregnancy_milestones_enabled': 'yes'}).pregnancyMilestonesEnabled, isFalse);
+  test('pregnancy milestones are on unless the server sends exactly "false"', () {
+    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', 'false'), 'false');
+    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', 'FALSE'), 'true');
+    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', '1'), 'true');
+    expect(sanitizeRemoteFlag('pregnancy_milestones_enabled', null), 'true');
+    expect(RemoteFlags.of({'pregnancy_milestones_enabled': 'false'}).pregnancyMilestonesEnabled, isFalse);
+    expect(RemoteFlags.of({'pregnancy_milestones_enabled': 'yes'}).pregnancyMilestonesEnabled, isTrue);
   });
 
   test('sanitises every value to its allowed set', () {

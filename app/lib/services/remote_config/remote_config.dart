@@ -31,8 +31,8 @@ abstract final class RemoteFlag {
   static const String onboardingVariant = 'onboarding_variant';
 
   /// `true` shows the pregnancy milestones (tests, vaccine, scans, bag, due date) in the bump home's "Qarşıda" list.
-  /// A kill switch for content the medical board has not reviewed yet: default `false`, the texts stay in code
-  /// (features/home/bump/pregnancy_milestones.dart).
+  /// On by default since 23 Dec 2026 (owner decision). The server can still send `false` as a kill switch
+  /// (texts: features/home/bump/pregnancy_milestones.dart).
   static const String pregnancyMilestonesEnabled = 'pregnancy_milestones_enabled';
 }
 
@@ -41,7 +41,7 @@ const Map<String, String> kRemoteFlagDefaults = {
   RemoteFlag.paywallDefaultPlan: 'yearly',
   RemoteFlag.paywallVariant: 'control',
   RemoteFlag.onboardingVariant: 'control',
-  RemoteFlag.pregnancyMilestonesEnabled: 'false',
+  RemoteFlag.pregnancyMilestonesEnabled: 'true',
 };
 
 final RegExp _variantLabel = RegExp(r'^[a-z0-9_]{1,40}$');
