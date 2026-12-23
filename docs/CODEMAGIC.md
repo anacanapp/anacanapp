@@ -168,6 +168,19 @@ Play Console → App integrity → Upload key certificate ilə eyni olması; App
 TestFlight / Play internal testing-də 53.0-ın üzərinə yeniləmə kimi quraşdırma. Siyahının tam variantı:
 `docs/flutter/BUILD.md` → "First Codemagic run".
 
+## Mağazaya göndərmə (mətnlər, ekran şəkilləri, build)
+
+Mətnlər `store-listing/<dil>.json`, slaydlar `scripts/store-screenshots/v2`. Hər ikisindən fastlane qovluğu:
+`python3 store/build_fastlane.py` → `store/fastlane/{ios,android}` (commit olunur; Codemagic bunu yükləyir).
+
+- **store-ios-publish**: App Store-un 18 dilinə mətn və ekran şəkillərini yükləyir, `SUBMIT_FOR_REVIEW=true` olduqda
+  `APP_VERSION`-un son işlənmiş buildini (məs. ios-flutter-fast ilə 120) App Review-a göndərir. Təsdiqdən sonra
+  yayım əl ilədir. Açar: mövcud `anacan_ios_signing` qrupu. App Store Connect-də az, et, ka, kk, ky, tk, uz yoxdur.
+- **android-flutter-publish**: AAB-ni yığır (versionCode Play-dən: hamı izlərdən bir yuxarı, ən az 6001), AAB,
+  23 dilin mətnləri, yeniliklər və telefon ekran şəkillərini `PLAY_TRACK`-a yükləyir; `PLAY_ROLLOUT` (0.2 = 20%).
+  Lazımdır: `anacan_google_play` qrupu, `GCLOUD_SERVICE_ACCOUNT_CREDENTIALS` (Play Console → Users and permissions-də
+  buraxılış icazəsi verilmiş Google Cloud xidmət hesabının JSON açarı). Play-də tk və uz yoxdur.
+
 ## Məhdudiyyətlər
 
 - Bu, 47-ni hazırlayan PC-dəki izolə namizəd pipeline-ının (routing case və asset

@@ -1,0 +1,68 @@
+# Store listing, screenshots and release for Anacan (run from store/ by the Codemagic workflows
+# store-ios-publish and android-flutter-publish). Metadata and screenshots: python3 store/build_fastlane.py
+PACKAGE = "com.atlasoon.anacan"
+
+platform :ios do
+  # Texts and screenshots for every App Store locale, then (SUBMIT_FOR_REVIEW=true) the latest processed build
+  # of APP_VERSION goes to App Review. Release stays manual after approval.
+  lane :store do
+    api_key = app_store_connect_api_key(
+      key_id: ENV.fetch("APP_STORE_CONNECT_KEY_IDENTIFIER"),
+      issuer_id: ENV.fetch("APP_STORE_CONNECT_ISSUER_ID"),
+      key_content: ENV.fetch("APP_STORE_CONNECT_PRIVATE_KEY")
+    )
+    build = ENV["IOS_BUILD_NUMBER"].to_s.strip
+    deliver(
+      api_key: api_key,
+      app_identifier: "com.atlasoon.anacan",
+      app_version: ENV.fetch("APP_VERSION"),
+      build_number: build.empty? ? nil : build,
+      skip_binary_upload: true,
+      metadata_path: "./fastlane/ios/metadata",
+      screenshots_path: "./fastlane/ios/screenshots",
+      overwrite_screenshots: true,
+      force: true,
+      run_precheck_before_submit: false,
+      submit_for_review: ENV["SUBMIT_FOR_REVIEW"] == "true",
+      automatic_release: false,
+      submission_information: { export_compliance_uses_encryption: false }
+    )
+  end
+end
+
+platform :android do
+  def play_key
+    ENV["GCLOUD_SERVICE_ACCOUNT_CREDENTIALS"].to_s.tap do |k|
+      UI.user_error!("GCLOUD_SERVICE_ACCOUNT_CREDENTIALS is missing (Codemagic group anacan_google_play)") if k.empty?
+    end
+  end
+
+  # Next versionCode: one above every code on any Play track, and at least 6001.
+  lane :next_code do
+    codes = %w[internal alpha beta production].flat_map do |t|
+      begin
+        google_play_track_version_codes(track: t, package_name: PACKAGE, json_key_data: play_key)
+      rescue StandardError
+        []
+      end
+    end
+    code = [codes.map(&:to_i).max.to_i + 1, 6001].max
+    UI.message("Play version codes: #{codes.inspect}, next #{code}")
+    File.write(ENV.fetch("CM_ENV"), "PLAY_VERSION_CODE=#{code}\n", mode: "a")
+  end
+
+  # AAB, texts, release notes and phone screenshots for every Play locale on PLAY_TRACK.
+  lane :publish do
+    rollout = ENV.fetch("PLAY_ROLLOUT", "1").to_f
+    upload_to_play_store(
+      package_name: PACKAGE,
+      json_key_data: play_key,
+      track: ENV.fetch("PLAY_TRACK", "production"),
+      aab: ENV.fetch("AAB_PATH"),
+      metadata_path: "./fastlane/android/metadata",
+      release_status: rollout < 1 ? "inProgress" : "completed",
+      rollout: rollout < 1 ? rollout.to_s : nil,
+      sync_image_upload: true
+    )
+  end
+end

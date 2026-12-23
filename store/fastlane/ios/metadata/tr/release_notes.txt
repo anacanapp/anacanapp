@@ -1,0 +1,7 @@
+Yepyeni Anacan’la tanış! Uygulamayı sıfırdan yeniden geliştirdik ve ona taptaze bir görünüm kazandırdık.
+• Döngü, hamilelik ve bebek için yeni ana ekranlar
+• Yenilenen Araçlar bölümü
+• Anacan.AI için yeni sohbet ekranı
+• Topluluk için yeni tasarım
+• Uygulama artık 25 dilde
+• Kararlılık iyileştirmeleri

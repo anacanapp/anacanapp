@@ -1,0 +1,1 @@
+gebelik,hafta,adet,döngü,ovulasyon,tekme,kasılma,sayaç,doğum,anne,emzirme,uyku,aşı,isim,takip,günlük

@@ -549,6 +549,102 @@ workflows:
       - app/build/app/outputs/flutter-apk/app-release.apk
       - app/build/flutter-symbols-android-*.zip
 
+  android-flutter-publish:
+    name: Android Google Play, Flutter PUBLISH (build, upload AAB, texts and screenshots)
+    instance_type: mac_mini_m2
+    max_build_duration: 60
+    environment:
+      flutter: 3.50.1
+      node: 22
+      java: 21
+      groups:
+        - anacan_native
+        - anacan_android_signing
+        # GCLOUD_SERVICE_ACCOUNT_CREDENTIALS: JSON key of a Google Play Console service account with release rights
+        - anacan_google_play
+      vars:
+        APP_VERSION: "60.0"
+        FLUTTER_PLATFORM: android
+        # versionCode comes from Google Play (one above every track, at least 6001); versionName 60.0.<code-6000>
+        PLAY_TRACK: production
+        # Staged rollout share for production (1 = everyone at once)
+        PLAY_ROLLOUT: "0.2"
+        # app/android/app/build.gradle.kts refuses to fall back to debug signing when this is set
+        ANACAN_REQUIRE_RELEASE_SIGNING: "true"
+    scripts:
+      - *flutter_check_env
+      - *flutter_prepare
+      - *flutter_native_config
+      - name: Next versionCode from Google Play
+        script: |
+          cd store && fastlane android next_code
+      - name: Write upload keystore and keystore.properties
+        script: |
+          # CM_KEYSTORE (base64) and passwords come from anacan_android_signing (same as android-store)
+          KEYSTORE_PATH="$CM_BUILD_DIR/anacan-upload.jks"
+          echo "$CM_KEYSTORE" | base64 --decode > "$KEYSTORE_PATH"
+          cat > app/android/keystore.properties <<EOF
+          storeFile=$KEYSTORE_PATH
+          storePassword=$CM_KEYSTORE_PASSWORD
+          keyAlias=$CM_KEY_ALIAS
+          keyPassword=$CM_KEY_PASSWORD
+          EOF
+      - name: Build signed AAB and APK (Flutter)
+        script: |
+          cd app
+          VERSION_ARGS="--build-name=$APP_VERSION.$(( PLAY_VERSION_CODE - 6000 )) --build-number=$PLAY_VERSION_CODE"
+          # --obfuscate/--split-debug-info: smaller libapp.so (~3.7 MB less); crash stack traces are symbolized
+          # with the build's symbols artifact: flutter symbolize -i trace.txt -d app.android-arm64.symbols
+          SIZE_ARGS="--obfuscate --split-debug-info=build/symbols/android"
+          flutter build appbundle --release $VERSION_ARGS $SIZE_ARGS --dart-define-from-file="$DART_DEFINES_FILE"
+          flutter build apk --release $VERSION_ARGS $SIZE_ARGS --dart-define-from-file="$DART_DEFINES_FILE"
+          (cd build/symbols && zip -qr "../flutter-symbols-android-$APP_VERSION.$(( PLAY_VERSION_CODE - 6000 )).zip" android)
+      - name: Verify packages (write key, upload signer, 16 KB alignment)
+        script: |
+          node app/tool/codemagic/apply_native_config.mjs verify android
+          AAB=$(ls app/build/app/outputs/bundle/release/*.aab | head -n 1)
+          APK=app/build/app/outputs/flutter-apk/app-release.apk
+          BT=$(ls -d "${ANDROID_SDK_ROOT:-$ANDROID_HOME}"/build-tools/* | sort -V | tail -n 1)
+          # Signer fingerprints only (public); must equal the Play upload certificate, never the debug key
+          AAB_CERT=$(keytool -printcert -jarfile "$AAB")
+          APK_CERT=$("$BT/apksigner" verify --print-certs "$APK")
+          echo "$AAB_CERT" | grep -E "Owner:|SHA256:"
+          echo "$APK_CERT" | grep -E "certificate DN|SHA-256 digest"
+          if echo "$AAB_CERT$APK_CERT" | grep -q "CN=Android Debug"; then echo "Release package is debug-signed"; exit 1; fi
+          # Google Play requires 16 KB page-size compatible native libraries (zip alignment of uncompressed .so)
+          if "$BT/zipalign" 2>&1 | grep -q -- "-P"; then
+            "$BT/zipalign" -c -P 16 -v 4 "$APK" > /tmp/anacan-zipalign.log || { grep -v "(OK" /tmp/anacan-zipalign.log | tail -n 20; exit 1; }
+            echo "16 KB zip alignment OK ($(basename "$BT"))"
+          else
+            echo "zipalign in $(basename "$BT") has no -P; 16 KB alignment not checked"
+          fi
+      - name: Upload to Google Play (AAB, texts, release notes, screenshots)
+        script: |
+          AAB_PATH=$(ls "$CM_BUILD_DIR"/app/build/app/outputs/bundle/release/*.aab | head -n 1)
+          cd store && AAB_PATH="$AAB_PATH" fastlane android publish
+    artifacts:
+      - app/build/app/outputs/bundle/release/*.aab
+      - app/build/app/outputs/flutter-apk/app-release.apk
+      - app/build/flutter-symbols-android-*.zip
+
+  store-ios-publish:
+    name: iOS App Store PUBLISH (texts, screenshots, latest build to App Review)
+    instance_type: mac_mini_m2
+    max_build_duration: 30
+    environment:
+      groups:
+        - anacan_ios_signing
+      vars:
+        APP_VERSION: "60.0"
+        # Empty: the latest processed build of APP_VERSION (e.g. 120 from ios-flutter-fast)
+        IOS_BUILD_NUMBER: ""
+        # false: only texts and screenshots, no review submission
+        SUBMIT_FOR_REVIEW: "true"
+    scripts:
+      - name: App Store texts, screenshots and review submission (fastlane deliver)
+        script: |
+          cd store && fastlane ios store
+
   flutter-goldens-linux:
     name: Flutter goldens on Linux (regenerate, no signing)
     # Goldens are only compared strictly on Linux (app/test/flutter_test_config.dart); this workflow re-renders them
