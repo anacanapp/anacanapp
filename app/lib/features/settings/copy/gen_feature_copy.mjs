@@ -23,7 +23,7 @@ const TABLES = {
   privacy: ['scripts/i18n/privacy-copy.json', null],
 };
 // Feature text packs (`src/data/<name>/<lang>.json`, fallback en → az).
-const PACKS = ['feedback', 'widgets', 'health-sync', 'lock-offer', 'promo'];
+const PACKS = ['feedback', 'widgets', 'health-sync', 'lock-offer', 'promo', 'seasonal'];
 
 let out = '// GENERATED — do not edit; run node app/lib/features/settings/copy/gen_feature_copy.mjs\n';
 out += '// Ported from: scripts/i18n/{feature37,privacy}-copy.json, src/data/{' + PACKS.join(',') + '}/*.json\n';

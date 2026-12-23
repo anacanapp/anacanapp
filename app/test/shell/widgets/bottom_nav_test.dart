@@ -2,6 +2,7 @@
 // Goldens are Flutter renders only — not compared against browser screenshots.
 import 'package:anacan/design/design.dart';
 import 'package:anacan/design/gallery.dart';
+import 'package:anacan/features/seasonal/new_year.dart' show newYearSeasonProvider;
 import 'package:anacan/shell/shell.dart';
 import 'dart:ui' show Tristate;
 
@@ -131,6 +132,24 @@ void main() {
         });
         expect(dots.length, 1);
       }
+    });
+
+    testWidgets('v4, New Year: the active dot becomes one gold star', (tester) async {
+      tester.view.physicalSize = const Size(390, 120);
+      tester.view.devicePixelRatio = 1;
+      addTearDown(tester.view.reset);
+      Future<void> pumpSeason(bool season) async {
+        await tester.pumpWidget(ProviderScope(
+          overrides: [newYearSeasonProvider.overrideWithValue(season)],
+          child: frame(nav(active: ShellTab.home, style: BottomNavStyle.v4)),
+        ));
+        await tester.pump(const Duration(milliseconds: 300));
+      }
+
+      await pumpSeason(true);
+      expect(find.byKey(const ValueKey('nav-new-year-star')), findsOneWidget);
+      await pumpSeason(false);
+      expect(find.byKey(const ValueKey('nav-new-year-star')), findsNothing);
     });
 
     for (final style in [BottomNavStyle.classic, BottomNavStyle.capsule]) {

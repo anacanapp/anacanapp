@@ -34,6 +34,10 @@ abstract final class RemoteFlag {
   /// On by default since 23 Dec 2026 (owner decision). The server can still send `false` as a kill switch
   /// (texts: features/home/bump/pregnancy_milestones.dart).
   static const String pregnancyMilestonesEnabled = 'pregnancy_milestones_enabled';
+
+  /// `false` turns the New Year touches off at once (they also need the 22 Dec – 7 Jan window, Baku time;
+  /// features/seasonal/new_year.dart).
+  static const String seasonalNewYear = 'seasonal_new_year';
 }
 
 /// `FLAG_DEFAULTS`.
@@ -42,6 +46,7 @@ const Map<String, String> kRemoteFlagDefaults = {
   RemoteFlag.paywallVariant: 'control',
   RemoteFlag.onboardingVariant: 'control',
   RemoteFlag.pregnancyMilestonesEnabled: 'true',
+  RemoteFlag.seasonalNewYear: 'true',
 };
 
 final RegExp _variantLabel = RegExp(r'^[a-z0-9_]{1,40}$');
@@ -52,6 +57,7 @@ bool _allowed(String key, String value) => switch (key) {
       RemoteFlag.paywallVariant => _variantLabel.hasMatch(value),
       RemoteFlag.onboardingVariant => value == 'control' || value == 'short',
       RemoteFlag.pregnancyMilestonesEnabled => value == 'true' || value == 'false',
+      RemoteFlag.seasonalNewYear => value == 'true' || value == 'false',
       _ => false,
     };
 
@@ -80,6 +86,7 @@ class RemoteFlags {
   String get paywallVariant => this[RemoteFlag.paywallVariant];
   bool get shortOnboarding => this[RemoteFlag.onboardingVariant] == 'short';
   bool get pregnancyMilestonesEnabled => this[RemoteFlag.pregnancyMilestonesEnabled] == 'true';
+  bool get seasonalNewYear => this[RemoteFlag.seasonalNewYear] == 'true';
 }
 
 /// Remote Config SDK calls (FlutterFire on device).

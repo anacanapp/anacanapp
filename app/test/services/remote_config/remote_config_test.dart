@@ -47,10 +47,18 @@ void main() {
       'paywall_variant': 'control',
       'onboarding_variant': 'control',
       'pregnancy_milestones_enabled': 'true',
+      // Flutter only: the New Year touches (features/seasonal/new_year.dart).
+      'seasonal_new_year': 'true',
     });
     expect(RemoteFlags.defaults.paywallDefaultPlan, 'yearly');
     expect(RemoteFlags.defaults.shortOnboarding, isFalse);
     expect(RemoteFlags.defaults.pregnancyMilestonesEnabled, isTrue);
+  });
+
+  test('the New Year touches are on unless the server sends exactly "false"', () {
+    expect(RemoteFlags.of({'seasonal_new_year': 'false'}).seasonalNewYear, isFalse);
+    expect(RemoteFlags.of({'seasonal_new_year': 'no'}).seasonalNewYear, isTrue);
+    expect(RemoteFlags.defaults.seasonalNewYear, isTrue);
   });
 
   test('pregnancy milestones are on unless the server sends exactly "false"', () {

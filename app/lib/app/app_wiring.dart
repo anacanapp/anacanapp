@@ -36,6 +36,7 @@ import '../features/books/register.dart' show booksCarouselSlot, booksHomeCardSl
 import '../features/supermama/register.dart' show supermamaHomeCardSlot;
 import '../features/supermama/ui/supermama_label.dart' show supermamaCommunityLabelSlot;
 import '../features/clinics/clinic_label.dart' show clinicAndSupermamaLabels;
+import '../features/seasonal/new_year.dart' show newYearSeasonLive, newYearSeasonProvider;
 import '../features/corporate/register.dart' show corporateJoinDialogSlot, corporateWiringOverrides;
 import '../features/chat/data/unread.dart' show chatHomeTotalUnreadProvider;
 import '../core/auth/auth_controller.dart' show authControllerProvider;
@@ -213,6 +214,8 @@ List<Override> featureWiringOverrides() => [
       ...corporateWiringOverrides(),
       // Next to community authors: the Supermama staff label (flag community_label) and the partner clinic's logo.
       communityAuthorLabelProvider.overrideWithValue(communityAuthorLabelsSlot),
+      // New Year touches: 22 Dec – 7 Jan (Baku) and Remote Config `seasonal_new_year`.
+      newYearSeasonProvider.overrideWith(newYearSeasonLive),
       ...communityStoriesWiringOverrides(),
       ...groupsWiringOverrides(),
 

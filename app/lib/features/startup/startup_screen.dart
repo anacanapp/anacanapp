@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart' show Theme;
 
 import '../../design/motion.dart' show animationsDisabled;
 import '../../design/widgets/v4.dart' show V4;
+import '../seasonal/new_year.dart' show NewYearStar, kNewYearGoldLight;
 
 /// `src/assets/brand-mark.png` (512×512, coral disc). Kept for the admission screens.
 const String kBrandMarkAsset = 'assets/images/brand-mark.png';
@@ -35,7 +36,10 @@ const Color _kTrackDark = _kTrack;
 
 /// `<StartupScreen />`: `role="status" aria-label="Anacan" aria-busy`.
 class StartupScreen extends StatelessWidget {
-  const StartupScreen({super.key, this.dark});
+  const StartupScreen({super.key, this.dark, this.newYear = false});
+
+  /// New Year window (features/seasonal/new_year.dart): a small gold star beside the mark.
+  final bool newYear;
 
   /// `html.dark`. Null → the ambient [Theme] brightness (Theme.of falls back to light without a theme).
   final bool? dark;
@@ -53,7 +57,18 @@ class StartupScreen extends StatelessWidget {
         child: Column(
           mainAxisSize: MainAxisSize.min,
           children: [
-            const _BrandMark(),
+            if (newYear)
+              SizedBox(
+                width: 112,
+                height: 112,
+                child: Stack(clipBehavior: Clip.none, children: [
+                  const _BrandMark(),
+                  const Positioned(top: -6, right: -14, child: NewYearStar(key: ValueKey('startup-new-year-star'), size: 18, color: kNewYearGoldLight)),
+                  const Positioned(top: 18, right: -24, child: NewYearStar(size: 8, color: kNewYearGoldLight)),
+                ]),
+              )
+            else
+              const _BrandMark(),
             const SizedBox(height: 20),
             // v4 brand title: Plus Jakarta 28 w600, -.01em.
             Text(

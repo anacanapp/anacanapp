@@ -47,6 +47,7 @@ FeatureText widgetText([String? language]) => _pack(kWidgetsPack, language);
 FeatureText healthSyncText([String? language]) => _pack(kHealthSyncPack, language);
 FeatureText lockOfferText([String? language]) => _pack(kLockOfferPack, language);
 FeatureText promoText([String? language]) => _pack(kPromoPack, language);
+FeatureText seasonalText([String? language]) => _pack(kSeasonalPack, language);
 
 /// `fill(template, values)`: `{name}` placeholders; unknown ones stay.
 String fill(String template, Map<String, Object?> values) => template.replaceAllMapped(

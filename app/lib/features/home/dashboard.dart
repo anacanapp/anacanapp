@@ -19,6 +19,7 @@ import '../../design/design.dart';
 import '../../state/user_store.dart';
 import '../stories/dashboard_stories.dart';
 import 'bump/bump_dashboard.dart';
+import '../seasonal/new_year.dart' show NewYearGreeting;
 import 'bump/bump_header.dart';
 import 'bump/bump_v4.dart' show BumpDisclaimerFootnote;
 import 'dashboard/medical_disclaimer.dart';
@@ -55,6 +56,8 @@ List<Widget> _dashboardSlivers(BuildContext context, WidgetRef ref, DateTime Fun
 
   Widget box(Widget w) => SliverToBoxAdapter(child: w);
   return <Widget>[
+    // New Year (22 Dec – 7 Jan): a small greeting and the once-a-day snowfall; never during loss recovery.
+    if (!recovering) box(const NewYearGreeting()),
     // v4: the bump home opens with its own headline (week · day, trimester, mode switcher).
     if (lifeStage == 'bump')
       box(const BumpHeader())

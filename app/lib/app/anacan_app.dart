@@ -20,6 +20,7 @@ import '../core/offline/connectivity.dart';
 import '../core/offline/offline_providers.dart' show appResumeEventsProvider;
 import '../features/startup/admission_screens.dart';
 import '../features/startup/startup_screen.dart';
+import '../features/seasonal/new_year.dart' show isNewYearSeason;
 import '../native/purchases/purchases_providers.dart' show bootstrapRevenueCat;
 import '../services/remote_config/remote_config.dart' show remoteFlagsServiceProvider;
 import '../shell/gates/gate_host.dart';
@@ -274,7 +275,7 @@ class AnacanAppState extends State<AnacanApp> {
       );
     }
     final Widget screen = switch (result) {
-      null => const StartupScreen(dark: false),
+      null => StartupScreen(dark: false, newYear: isNewYearSeason(DateTime.now())),
       StartupUpdateRequired() => AdmissionScreen(
         kind: AdmissionScreenKind.updateRequired,
         language: _language,

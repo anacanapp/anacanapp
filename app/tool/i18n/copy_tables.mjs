@@ -27,7 +27,7 @@ export const GENERATED_COPY_SECTIONS = [
   'pregnancyloss', 'illness',
   'partner.postpartum', 'partner.missions', 'partner.feature37', 'partner.screens',
   'settings.feature37', 'settings.privacy', 'settings.feedback', 'settings.widgets', 'settings.healthsync',
-  'settings.lockoffer', 'settings.promo',
+  'settings.lockoffer', 'settings.promo', 'settings.seasonal',
   'moderator', 'recovery', 'babychat',
   'chat.feature37', 'chat.followup', 'chat.sticker', 'chat.distance',
   'books', 'ttc', 'flow.feature37', 'supermama', 'corporate', 'community.badges',

@@ -13,6 +13,7 @@ import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../core/i18n/tr.dart';
 import '../../design/design.dart';
+import '../../features/seasonal/new_year.dart' show NewYearStar, newYearSeasonProvider;
 import '../nav/ids.dart';
 import '../nav/shell_controller.dart' show chatChromeHiddenProvider;
 import '../shell_inputs.dart';
@@ -533,11 +534,12 @@ class _V4NavItem extends StatelessWidget {
             overflow: TextOverflow.ellipsis,
             style: V4.t(11, weight: active ? FontWeight.w600 : FontWeight.w500, color: color, height: 1.25)),
         const SizedBox(height: 3),
-        Container(
-          width: 4,
-          height: 4,
-          decoration: BoxDecoration(shape: BoxShape.circle, color: active ? V4.primary : const V4Auto(0x00D93A40)),
-        ),
+        // New Year: the active dot becomes a small gold star (same 4px slot, drawn a little larger). The bar is also
+        // built without a ProviderScope (widget tests, previews): then it keeps the dot.
+        if (active && context.findAncestorWidgetOfExactType<UncontrolledProviderScope>() != null)
+          Consumer(builder: (context, ref, _) => ref.watch(newYearSeasonProvider) ? const _NavSeasonStar() : const _NavDot(active: true))
+        else
+          _NavDot(active: active),
       ]),
     );
     return Semantics(
@@ -594,4 +596,27 @@ class BottomNavCapsule extends ConsumerWidget {
       fadeColor: fadeColor,
     );
   }
+}
+
+class _NavDot extends StatelessWidget {
+  const _NavDot({required this.active});
+  final bool active;
+
+  @override
+  Widget build(BuildContext context) => Container(
+        width: 4,
+        height: 4,
+        decoration: BoxDecoration(shape: BoxShape.circle, color: active ? V4.primary : const V4Auto(0x00D93A40)),
+      );
+}
+
+class _NavSeasonStar extends StatelessWidget {
+  const _NavSeasonStar();
+
+  @override
+  Widget build(BuildContext context) => const SizedBox(
+        width: 4,
+        height: 4,
+        child: OverflowBox(maxWidth: 8, maxHeight: 8, child: NewYearStar(key: ValueKey('nav-new-year-star'), size: 8)),
+      );
 }
