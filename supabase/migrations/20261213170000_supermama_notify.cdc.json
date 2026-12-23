@@ -1,0 +1,17 @@
+{
+  "protocol": "anacan-cdc-enrollment-request-v1",
+  "migration": "20261213170000_supermama_notify.sql",
+  "runtime": "google-supermama",
+  "install": "/home/anacan-runner/run-sql.py on anacan-gcp-candidate; refuses without the guard catalog or the supermama tables; enrolls supermama_notify_outbox with the three standard triggers and verifies them; adds four AFTER triggers (questions, bookings, classes status; leads insert) that write public.notifications and the outbox",
+  "preserve": ["cron0", "8 enabled business timers", "Source sealed; new Google-only relation"],
+  "relations": [
+    { "relation": "public.supermama_notify_outbox", "change": "created", "cdc": true, "writer_guard": true, "pii": true, "primary_key": ["id"],
+      "note": "queued Supermama pushes: recipient user id, kind, reference id, short text without names or phone numbers; drained by supermama-crm / supermama-widget / web-premium-renew; removed by delete-user-account" },
+    { "relation": "public.notifications", "change": "rows (notification_type 'supermama') written by the new triggers", "cdc": true, "writer_guard": true, "pii": true,
+      "note": "already guarded; no column, grant or function change" },
+    { "relation": "public.supermama_questions", "change": "trigger supermama_question_notify added", "cdc": true, "writer_guard": true, "pii": true, "note": "already guarded" },
+    { "relation": "public.supermama_bookings", "change": "trigger supermama_booking_notify added", "cdc": true, "writer_guard": true, "pii": true, "note": "already guarded" },
+    { "relation": "public.supermama_classes", "change": "trigger supermama_class_notify added", "cdc": true, "writer_guard": true, "pii": false, "note": "already guarded" },
+    { "relation": "public.supermama_leads", "change": "trigger supermama_lead_notify added", "cdc": true, "writer_guard": true, "pii": true, "note": "already guarded" }
+  ]
+}

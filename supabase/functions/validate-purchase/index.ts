@@ -91,14 +91,14 @@ async function validateGooglePurchase(packageName: string, productId: string, pu
 
     // Try subscription first, fall back to product
     let purchaseRes = await fetch(
-      `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/purchases/subscriptions/${productId}/tokens/${purchaseToken}`,
+      `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/subscriptions/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`,
       { headers: { Authorization: `Bearer ${tokData.access_token}` } }
     );
     let purchaseData = await purchaseRes.json();
 
     if (purchaseRes.status === 404 || purchaseData.error) {
       purchaseRes = await fetch(
-        `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${packageName}/purchases/products/${productId}/tokens/${purchaseToken}`,
+        `https://androidpublisher.googleapis.com/androidpublisher/v3/applications/${encodeURIComponent(packageName)}/purchases/products/${encodeURIComponent(productId)}/tokens/${encodeURIComponent(purchaseToken)}`,
         { headers: { Authorization: `Bearer ${tokData.access_token}` } }
       );
       purchaseData = await purchaseRes.json();

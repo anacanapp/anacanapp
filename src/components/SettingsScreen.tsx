@@ -15,6 +15,7 @@ import { useScrollToTop } from '@/hooks/useScrollToTop';
 import { useScreenAnalytics } from '@/hooks/useScreenAnalytics';
 import { useAuth } from '@/hooks/useAuth';
 import { supabase } from '@/integrations/supabase/client';
+import { exportMyData } from '@/lib/exportMyData';
 import { toast } from 'sonner';
 import { tr } from "@/lib/tr";
 import {
@@ -30,7 +31,6 @@ import {
 import AppLockSetupSheet from '@/components/security/AppLockSetupSheet';
 import { isLockEnabled } from '@/lib/appLock';
 import { usePrivacyText } from '@/components/privacy/privacyCopy';
-import { todayKey } from '@/lib/local-date';
 
 interface SettingsScreenProps {
   onBack: () => void;
@@ -75,49 +75,12 @@ const SettingsScreen = ({ onBack, onNavigate }: SettingsScreenProps) => {
     setIsExporting(true);
 
     try {
-      const tables = [
-      { name: 'profiles', label: tr("untranslated_profil_v8b0sk", 'Profil') },
-      { name: 'daily_logs', label: tr("settingsscreen_gundelik_qeydler_285ea0", 'Gündəlik qeydlər') },
-      { name: 'appointments', label: tr("settingsscreen_randevular_a452fc", 'Randevular') },
-      { name: 'baby_growth', label: tr("settingsscreen_korpe_inkisafi_8816ce", 'Körpə inkişafı') },
-      { name: 'baby_logs', label: tr("settingsscreen_korpe_qeydleri_8d99a2", 'Körpə qeydləri') },
-      { name: 'weight_entries', label: tr("settingsscreen_ceki_qeydleri_43f237", 'Çəki qeydləri') },
-      { name: 'cycle_history', label: tr("settingsscreen_tsikl_tarixi_f723ad", 'Tsikl tarixi') },
-      { name: 'kick_sessions', label: tr("settingsscreen_tepik_sessiyalari_87edad", 'Təpik sessiyaları') },
-      { name: 'contractions', label: tr("settingsscreen_buzusmeler_1ec368", 'Büzüşmələr') },
-      { name: 'blood_sugar_logs', label: tr("settingsscreen_qan_sekeri_c922e6", 'Qan şəkəri') }];
-
-
-      const exportData: Record<string, any> = {
-        export_date: new Date().toISOString(),
-        user_email: user.email
-      };
-
-      for (const table of tables) {
-        try {
-          const { data } = await supabase.
-          from(table.name as any).
-          select('*').
-          eq('user_id', user.id);
-          if (data && data.length > 0) {
-            exportData[table.name] = data;
-          }
-        } catch {
-
-          // Skip tables that don't exist or have errors
-        }}
-
-      // Create and download JSON file
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const link = document.createElement('a');
-      link.href = url;
-      link.download = `anacan-data-${todayKey()}.json`;
-      document.body.appendChild(link);
-      link.click();
-      document.body.removeChild(link);
-      URL.revokeObjectURL(url);
-
+      // Server export (export-my-data) covers every personal-data table and file.
+      const result = await exportMyData(user.id);
+      if ((result as any).partial) {
+        toast.warning(tr("settingsscreen_export_partial", "Tam ixrac hazırda əlçatan deyil. Cihazdan qismən ixrac yükləndi."));
+        return;
+      }
       toast.success(tr("settingsscreen_melumatlariniz_ugurla_yuklendi_80afed", "M\u0259lumatlar\u0131n\u0131z u\u011Furla y\xFCkl\u0259ndi!"));
     } catch (error) {
       console.error('Export error:', error);

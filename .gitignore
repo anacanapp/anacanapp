@@ -84,3 +84,8 @@ scripts/store-screenshots/v2/.render-*.html
 # Reference screenshot harness: local caches and output
 tools/reference-shots/.cache/
 tools/reference-shots/out/
+# Claude Code agent worktrees (local only)
+.claude/worktrees/
+
+# Standalone web builds
+dist-supermama

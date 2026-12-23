@@ -54,6 +54,21 @@ Köhnə native build-lər səbətdə köhnə qiyməti göstərir, ödəniş isə
 - Smoke: e-poçt linki → 200 HTML → signed PDF 200; səhv token/başqa kitab 404; imzasız PDF 400.
 - Ödəniş bağlıdır: Epoint private key boşdur, `ENABLE_EPOINT_PAYMENTS=false`, `books_payments_enabled=false`.
 
+## Nümunə səhifələr (2026-12-15)
+
+- Kitab kartında (tətbiq `BookStoreScreen` → `BookPreviews`, sayt `Shop.tsx` → `BookPreviews`) kitabın içindən 3 səhifə
+  göstərilir; toxunanda tam ekranda açılır (tətbiqdə sürüşdürmə/oxlar). Şəkil yüklənməsə bölmə gizlənir.
+- 1-ci səhifə qapaqdır (artıq göstərilir), ona görə nümunə PDF-in 2–4-cü səhifələridir: "Bu kitab haqqında" və ilk 2 tapşırıq.
+- Şəkillər: `python3 scripts/books/render-previews.py <pdf_dir> <out_dir>` → `<id>-1..3.webp` (900 px, "NÜMUNƏ · Anacan" işarəsi,
+  210 fayl ≈ 12 MB). Public `book-covers` bucket-ə `previews/` qovluğuna yüklənir:
+  `https://gcp.anacan.az/storage/v1/object/public/book-covers/previews/<id>-<n>.webp`. PDF-lər private qalır.
+- Analitika: `book_preview_opened` (`book_id`, `page`).
+- Native: kod növbəti store build-ə düşür; şəkillər serverdən gəldiyi üçün bundle böyümür.
+- Canlı (2026-12-15): 210 şəkil `book-covers/previews/`-də. Gateway `bf3429795ad1…` (52.0.6-book-previews, baza acg
+  `8b5d4fea…`), website `e88ea1e24153…` (baza `88bf0ae2…`). Hər ikisi `b169fd2d` + bu dəyişiklikdən yığılıb (Supermama
+  `6dc1394b` daxil deyil). Rollback: `deploy-current-web.py rollback-bkp-web-plan.json`, website üçün
+  `website-runtime-plan.before-bkp.json` → `website-runtime-plan.json` + `deploy-website-runtime.py`.
+
 ## Admin (PDF kitablar)
 
 Göstəricilər (gəlir, ödənilmiş sifariş, orta çek, alıcılar/təkrar, konversiya, gözləyən/uğursuz, günlük gəlir,

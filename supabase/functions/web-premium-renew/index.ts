@@ -13,6 +13,7 @@ import { syncEntitlementForUser } from '../_shared/revenuecat-sync.ts';
 import { sendWebPremiumEmail } from '../_shared/web-premium-email.ts';
 import { checkReminderPush, runCheckoutNudges } from '../_shared/web-premium-nudge.ts';
 import { runBookCheckoutNudges } from '../_shared/book-nudge.ts';
+import { drainSupermamaNotifications } from '../_shared/supermama-notify.ts';
 import { fcmFromEnv, runStoreExpiringPushes, sendWebRenewalPush } from '../_shared/premium-lifecycle-push.ts';
 import { applyChargeResult, executeRenewal, isPlan } from '../_shared/web-premium-subscription.ts';
 
@@ -46,8 +47,10 @@ Deno.serve(async (req) => {
     const books = await runBookCheckoutNudges(admin).catch(() => ({ due: 0, push: 0, errors: 1, push_issues: {} }));
     // 2026-11-13: App Store / Google Play Premium ending soon with auto-renew off (23 languages, user local daytime).
     const store_expiring = await runStoreExpiringPushes(admin).catch(() => ({ due: 0, push: 0, errors: 1, push_issues: {} }));
-    console.log('[web-premium-renew] nudge', JSON.stringify({ ...nudges, books, store_expiring }));
-    return json(200, { mode: 'nudge', ...nudges, books, store_expiring });
+    // 2026-12-13: safety net for Supermama notifications the CRM / app / widget did not flush right away.
+    const supermama = await drainSupermamaNotifications(admin).catch(() => ({ due: 0, push: 0, errors: 1, push_issues: {} }));
+    console.log('[web-premium-renew] nudge', JSON.stringify({ ...nudges, books, store_expiring, supermama }));
+    return json(200, { mode: 'nudge', ...nudges, books, store_expiring, supermama });
   }
   const config = await epointConfig(admin);
   if (!config.merchantLive) return json(503, { error: 'payment_merchant_not_live' });

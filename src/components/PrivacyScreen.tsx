@@ -17,7 +17,7 @@ import ConsentControls from '@/components/privacy/ConsentControls';
 import ConsentSettings from '@/components/privacy/ConsentSettings';
 import { usePrivacyText } from '@/components/privacy/privacyCopy';
 import { setPrivacyConsent, usePrivacyConsent } from '@/lib/privacyConsent';
-import { todayKey } from '@/lib/local-date';
+import { exportMyData } from '@/lib/exportMyData';
 
 interface PrivacyScreenProps {
   onBack: () => void;
@@ -58,28 +58,12 @@ const PrivacyScreen = ({ onBack, onOpenAdSettings, onOpenLegal }: PrivacyScreenP
     toast({ title: tr("privacyscreen_melumatlar_hazirlanir_482381", 'Məlumatlar hazırlanır...'), description: tr("privacyscreen_bu_bir_nece_saniye_ceke_biler_49b373", 'Bu bir neçə saniyə çəkə bilər.') });
 
     try {
-      // Fetch user data
-      const { data: profile } = await supabase.from('profiles').select('*').eq('user_id', user.id).single();
-      const { data: dailyLogs } = await supabase.from('daily_logs').select('*').eq('user_id', user.id);
-      const { data: appointments } = await supabase.from('appointments').select('*').eq('user_id', user.id);
-      const { data: notifications } = await supabase.from('notifications').select('*').eq('user_id', user.id);
-
-      const exportData = {
-        profile,
-        dailyLogs,
-        appointments,
-        notifications,
-        exportedAt: new Date().toISOString()
-      };
-
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `anacan-data-export-${todayKey()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-
+      // Server export (export-my-data) covers every personal-data table and file.
+      const result = await exportMyData(user.id);
+      if ((result as { partial?: boolean }).partial) {
+        toast({ title: tr("settingsscreen_export_partial", "Tam ixrac hazırda əlçatan deyil. Cihazdan qismən ixrac yükləndi.") });
+        return;
+      }
       toast({ title: tr("privacyscreen_melumatlar_yuklendi_f04800", 'Məlumatlar yükləndi!') });
     } catch (error: any) {
       toast({ title: tr("privacyscreen_xeta_3cdbb6", 'Xəta'), description: error.message, variant: 'destructive' });

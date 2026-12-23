@@ -68,6 +68,8 @@ export const FLAVORS = ['Vanil', 'Şokolad', 'Çiyələk', 'Karamel'];
 export const cakeUnit = (line: CakeLine) => Number(line.price) + (line.photo_box ? PHOTO_BOX.extra : 0);
 export const isBento = (cake: ShopCake) => cake.category === 'month' || /bento/i.test(cake.name || '');
 export const money = (value: number) => { const n = Math.round(value * 100) / 100; return (Number.isInteger(n) ? String(n) : n.toFixed(2).replace('.', ',')) + ' ₼'; };
+/** First 3 pages of a book as sample images (public, watermarked; the PDF stays private). */
+export const previewUrls = (book: ShopBook) => [1, 2, 3].map((page) => `https://gcp.anacan.az/storage/v1/object/public/book-covers/previews/${encodeURIComponent(book.id)}-${page}.webp`);
 export const coverUrl = (book: ShopBook) => 'https://gcp.anacan.az/storage/v1/object/public/book-covers/' + encodeURIComponent(String(book.cover_path || '').split('/').pop() || '');
 
 export const BOOK_AGES: Array<[string, string]> = [['all', 'Hamısı'], ['6m', '6 ay+'], ['1y', '1 yaş'], ['2y', '2 yaş'], ['3y', '3 yaş'], ['4y', '4 yaş'], ['5y', '5 yaş'], ['6y', '6 yaş']];

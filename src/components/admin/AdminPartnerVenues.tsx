@@ -1,6 +1,6 @@
 import { tr } from "@/lib/tr";import { useState, useEffect } from 'react';
 import { supabase } from '@/integrations/supabase/client';
-import bcrypt from 'bcryptjs';
+import { FunctionsHttpError } from '@supabase/supabase-js';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Card } from '@/components/ui/card';
@@ -29,12 +29,25 @@ interface Venue {
   redemption_cooldown_hours: number;
   redemption_lifetime_limit?: number | null;
   qr_ttl_seconds: number;
-  pin_hash?: string;
   is_active: boolean;
   is_featured: boolean;
   sort_order: number;
   /** Boş = qlobal (bütün ölkələr); dolu = yalnız bu ISO kodlar */
   countries?: string[] | null;
+}
+
+const VENUE_SELECT = 'id, name, category_key, description, logo_url, cover_url, address, city, phone, website, instagram, '
+  + 'discount_label, discount_value, discount_terms, redemption_cooldown_hours, redemption_lifetime_limit, qr_ttl_seconds, '
+  + 'is_active, is_featured, sort_order, countries';
+
+async function venueSaveError(error: unknown): Promise<string> {
+  if (error instanceof FunctionsHttpError) {
+    try {
+      const body = await error.context.json();
+      if (body?.error) return body.field ? `${body.error}: ${body.field}` : String(body.error);
+    } catch { /* fall through */ }
+  }
+  return (error as Error)?.message || 'save_failed';
 }
 
 const emptyVenue = (): Venue => ({
@@ -57,7 +70,8 @@ export default function AdminPartnerVenues() {
 
   const load = async () => {
     const [{ data: v }, { data: c }] = await Promise.all([
-    supabase.from('partner_venues').select('*').order('sort_order'),
+    // pin_hash is server-only; list the editable columns explicitly.
+    supabase.from('partner_venues').select(VENUE_SELECT).order('sort_order'),
     supabase.from('partner_venue_categories').select('key, label_az').order('sort_order')]
     );
     setVenues(v as any || []);
@@ -79,18 +93,15 @@ export default function AdminPartnerVenues() {
     }
     setLoading(true);
     try {
-      const payload: any = { ...editing };
-      delete payload.id;
-      if (pin) payload.pin_hash = await bcrypt.hash(pin, 10);else
-      delete payload.pin_hash;
-
-      if (editing.id) {
-        const { error } = await supabase.from('partner_venues').update(payload).eq('id', editing.id);
-        if (error) throw error;
-      } else {
-        const { error } = await supabase.from('partner_venues').insert(payload);
-        if (error) throw error;
-      }
+      const venue: Record<string, unknown> = { ...editing };
+      delete venue.id;
+      // The plain PIN goes over HTTPS to the admin-only edge function, which
+      // hashes it on the server. The browser never hashes or sees pin_hash.
+      const { data, error } = await supabase.functions.invoke('admin-partner-venue-save', {
+        body: { venueId: editing.id ?? null, venue, ...(pin ? { pin } : {}) }
+      });
+      if (error) throw new Error(await venueSaveError(error));
+      if ((data as { error?: unknown } | null)?.error) throw new Error(String((data as { error: unknown }).error));
       toast({ title: tr("adminpartnervenues_yadda_saxlandi_f72ffd", "Yadda saxland\u0131") });
       setOpen(false);
       await load();

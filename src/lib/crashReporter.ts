@@ -1,4 +1,5 @@
 import { supabase } from '@/integrations/supabase/client';
+import { recordJsException } from '@/lib/crashlytics';
 
 interface CrashReport {
   error_message: string;
@@ -52,6 +53,10 @@ async function sendCrashReport(report: CrashReport) {
   const now = Date.now();
   if (report.error_message === lastReport.message && now - lastReport.time < DEDUPE_MS) return;
   lastReport = { message: report.error_message, time: now };
+
+  // Native: also a Crashlytics non-fatal (no-op on web or without analytics consent).
+  const kind = typeof report.extra_data?.type === 'string' ? report.extra_data.type : 'js_error';
+  void recordJsException({ message: report.error_message, stack: report.error_stack }, kind);
 
   try {
     const { data: { user } } = await supabase.auth.getUser();

@@ -13,6 +13,11 @@ var anacanForwarded = (function () {
       location.replace('/website/premium/mercan/index.html' + location.search + location.hash);
       return true;
     }
+    // Yeni il sehri (2026-12-22 → 2027-01-07, Baku) has its own page too, same rule.
+    if ((bakuDay >= '2026-12-22' && bakuDay <= '2027-01-07') || (returning && bakuDay === '2027-01-08')) {
+      location.replace('/website/premium/yeni-il/index.html' + location.search + location.hash);
+      return true;
+    }
   } catch (e) { /* stay on this page */ }
   return false;
 })();

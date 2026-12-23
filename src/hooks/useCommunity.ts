@@ -15,6 +15,7 @@ import { getBackendConfig } from '@/integrations/supabase/backend-config';
 import { moderationText } from '@/lib/community-moderation-i18n';
 import { moderationError, type AdReviewState } from '@/lib/community-moderation';
 import { moderatorError } from '@/lib/moderator';
+import { track } from '@/lib/analytics/track';
 
 export interface CommunityGroup {
   id: string;
@@ -394,14 +395,16 @@ export const useCreatePost = () => {
       const { data, error } = await (supabase as any).rpc('submit_community_post_v2', { ...payload, p_id: requestId });
       if (error) throw error;
       if (!data?.id || !['checking', 'review', 'approved', 'rejected'].includes(data.state)) throw new Error('MODERATION_INVALID_RESPONSE');
-      return { ...data, actor: user.id, backend, requestId };
+      return { ...data, actor: user.id, backend, requestId, groupId, hasMedia: !!mediaUrls?.length };
     },
     onSuccess: async (data) => {
       if (request.current?.id === data.requestId) request.current = null;
       await invalidateCommunityPosts(queryClient);
       await queryClient.invalidateQueries({ queryKey: ['community-ad-mine', data.backend, data.actor] });
       if (data.actor !== currentAccount.current) return;
-      void import('@/lib/customerio').then(({ customerIo }) => customerIo.postCreated(data.actor, data.backend, data.requestId)).catch(() => {});
+      // Firebase / internal / Meta (consent-gated) and Customer.io (own consent, de-duplicated per operation).
+      track('community_post_created', { in_group: !!data.groupId, has_media: !!data.hasMedia },
+        { customerio: { userId: data.actor, backend: data.backend, operationId: data.requestId } });
       const language = useUserStore.getState().language;
       const state = data.state as 'checking' | 'review' | 'approved' | 'rejected';
       toast({ title: moderationText(`${state}_title`, language), description: moderationText(`${state}_body`, language) });

@@ -14,6 +14,7 @@ import {
 import MedicalDisclaimer from '@/components/MedicalDisclaimer';
 import { useUserStore } from '@/store/userStore';
 import { useShallow } from 'zustand/react/shallow';
+import { track } from '@/lib/analytics/track';
 import { useTimerStore } from '@/store/timerStore';
 import { FRUIT_SIZES } from '@/types/anacan';
 import { hapticFeedback } from '@/lib/native';
@@ -63,6 +64,7 @@ import { AdInlineAnchor } from '@/components/ads/AdExperienceProvider';
 import { AptekHomeCard } from '@/components/aptek/AptekEntry';
 import { PartnerHomeCard } from '@/components/partner-shop/PartnerShop';
 import { RecapHomeCard } from '@/components/recap/RecapEntry';
+import SupermamaHomeCard from '@/components/supermama/SupermamaHomeCard';
 import { solidFoodGuideRelevant } from '@/lib/solid-food-guide-entry';
 import { feature37Text } from '@/lib/feature37-i18n';
 import { offersBreastfeeding } from '@/lib/breastfeeding';
@@ -212,6 +214,12 @@ const BumpDashboard = ({ onNavigateToTool, onNavigate }: {onNavigateToTool?: (to
     lastPeriodDate: pregData?.lastPeriodDate || null,
     dueDate: pregData?.dueDate
   });
+
+  // Pregnancy tracker viewed (once per mount; trimester only, never the day, week or due date).
+  useEffect(() => {
+    const trimester = Math.min(3, Math.max(1, Math.round(Number(selectedTrimester) || 1))) as 1 | 2 | 3;
+    track('pregnancy_tracker_viewed', { trimester });
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   // Fetch weekly tip from database based on selected week
   const { data: weeklyTips = [] } = useWeeklyTips(selectedWeek, 'bump');
@@ -2035,6 +2043,8 @@ const Dashboard = ({ onOpenChat, onNavigateToTool, onNavigate, onOpenAssistant }
               <AdFreePremiumOffer position="top" />
               {/* Anacan Recap 2026: only while anacan_recap_v1 says available (admins now, everyone from 10 Dec) */}
               <RecapHomeCard onOpen={onNavigate ? () => onNavigate('recap') : undefined} />
+              {/* Supermama partner card: only while the supermama flags enabled + home_card are on (Admin › Supermama) */}
+              {(lifeStage === 'bump' || lifeStage === 'mommy') && <SupermamaHomeCard onOpen={onNavigateToTool ? () => onNavigateToTool('supermama') : undefined} />}
               {/* QayğıCash lives on the Profile screen only (owner 2026-11-10: not on the dashboard). */}
 
               {lifeStage === 'mommy' && <MommyDashboard onNavigateToTool={onNavigateToTool} onNavigate={onNavigate} />}

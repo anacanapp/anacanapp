@@ -3,7 +3,7 @@ import { Check, Plus, X } from 'lucide-react';
 import { Eyebrow } from './components';
 import {
   BOOK_AGES, CAKE_CATEGORIES, FLAVORS, PHOTO_BOX, WEEKDAYS, ageLabel, bookTotal, bookUnit, cakeCategory, cakeSpecs, cakeStory, cakeTag, cakeUnit,
-  coverUrl, isBento, money, nextTier, readShopCatalog, readShopReady, shopDays, startShopCheckout,
+  coverUrl, previewUrls, isBento, money, nextTier, readShopCatalog, readShopReady, shopDays, startShopCheckout,
   type CakeLine, type ShopBook, type ShopCake, type ShopKind,
 } from './shop-data';
 import './shop.css';
@@ -43,6 +43,23 @@ function Sheet({ title, onClose, children }: { title: string; onClose: () => voi
       <div className="shop-sheet-head"><h2>{title}</h2><button type="button" className="shop-x" aria-label="Bağla" onClick={onClose} autoFocus><X size={20} /></button></div>
       {children}
     </div>
+  </div>;
+}
+/** Sample pages inside the book sheet; tap to see a page full size. Pages that fail to load are hidden. */
+function BookPreviews({ book }: { book: ShopBook }) {
+  const pages = previewUrls(book);
+  const [failed, setFailed] = useState<string[]>([]);
+  const [big, setBig] = useState<string | null>(null);
+  const shown = pages.filter((src) => !failed.includes(src));
+  if (!shown.length) return null;
+  return <div className="shop-previews">
+    <p className="shop-previews-title">Kitabın içindən: ilk 3 səhifə</p>
+    <div className="shop-previews-row">{shown.map((src) => <button key={src} type="button" aria-label={`${book.title}, səhifə ${pages.indexOf(src) + 1}`} onClick={() => setBig(src)}>
+      <img src={src} alt="" loading="lazy" onError={() => setFailed((list) => [...list, src])} /><span>{pages.indexOf(src) + 1}</span></button>)}</div>
+    {big && <div className="shop-zoom" role="dialog" aria-modal="true" aria-label="Nümunə səhifə" onClick={() => setBig(null)}>
+      <button type="button" className="shop-x" aria-label="Bağla" onClick={() => setBig(null)}><X size={20} /></button>
+      <img src={big} alt={`${book.title}, səhifə ${pages.indexOf(big) + 1}`} onClick={(event) => { event.stopPropagation(); const next = shown[(shown.indexOf(big) + 1) % shown.length]; setBig(next); }} />
+    </div>}
   </div>;
 }
 function Chips({ items, value, onChange, label }: { items: Array<[string, string]>; value: string; onChange: (value: string) => void; label: string }) {
@@ -127,6 +144,7 @@ function BooksShop() {
           <div className="shop-specs"><span><b>{open.pages} səhifə</b></span><span>A4 PDF</span>{open.size_mb ? <span>{Math.round(open.size_mb)} MB</span> : null}</div>
           {open.about && <p className="shop-about">{open.about}</p>}
           {open.skills?.length ? <div className="shop-chips shop-skills">{open.skills.map((skill) => <span key={skill} className="shop-chip">{skill}</span>)}</div> : null}
+          <BookPreviews book={open} />
           <button type="button" className={`shop-btn wide${items.includes(open.id) ? ' on' : ''}`} onClick={() => { toggle(open.id); setOpen(null); }}>{items.includes(open.id) ? 'Səbətdən çıxar' : 'Səbətə əlavə et'}</button>
         </div></div>
     </Sheet>}

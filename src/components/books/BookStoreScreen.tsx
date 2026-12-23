@@ -1,12 +1,13 @@
 import { useEffect, useMemo, useState } from 'react';
+import { createPortal } from 'react-dom';
 import { motion, AnimatePresence } from 'framer-motion';
 import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { ArrowLeft, BookOpen, Check, Download, Library, Loader2, Mail, Plus, Printer, ShoppingBag, Sparkles, X } from 'lucide-react';
+import { ArrowLeft, BookOpen, Check, ChevronLeft, ChevronRight, Download, Library, Loader2, Mail, Plus, Printer, ShoppingBag, Sparkles, X } from 'lucide-react';
 import { toast } from 'sonner';
 import { useAuth } from '@/hooks/useAuth';
 import { useChildren } from '@/hooks/useChildren';
 import { useScrollToTop } from '@/hooks/useScrollToTop';
-import { tintVars, BOOK_AGES, BOOK_TOPICS, BOOKS, bookAgeForMonths, bookCover, findBook, type Book, type BookAge, type BookTopic } from '@/lib/books/catalog';
+import { tintVars, BOOK_AGES, BOOK_TOPICS, BOOKS, bookAgeForMonths, bookCover, bookPreviews, findBook, type Book, type BookAge, type BookTopic } from '@/lib/books/catalog';
 import { BOOK_BASE_PRICE, bookOrderTotal, bookUnitPrice, formatAzn, nextBookTier } from '@/lib/books/pricing';
 import { adminTestGrant, bookDownloadUrl, fetchBookPaymentsReady, fetchMyBooks, openExternal, readCart, startBookCheckout, writeCart } from '@/lib/books/api';
 import { useBooksText } from './booksCopy';
@@ -300,6 +301,57 @@ function PrintGuide() {
   );
 }
 
+/** First pages of the book as sample images; tap one to see it full size. Hidden if no image loads. */
+function BookPreviews({ book }: { book: Book }) {
+  const { t } = useBooksText();
+  const pages = bookPreviews(book.id);
+  const [failed, setFailed] = useState<Set<number>>(() => new Set());
+  const [open, setOpen] = useState<number | null>(null);
+  useEffect(() => { setFailed(new Set()); setOpen(null); }, [book.id]);
+  const shown = pages.map((src, index) => ({ src, index })).filter(page => !failed.has(page.index));
+  if (!shown.length) return null;
+  const fail = (index: number) => setFailed(prev => new Set(prev).add(index));
+  const step = (delta: number) => setOpen(current => {
+    if (current == null) return current;
+    const at = shown.findIndex(page => page.index === current);
+    return shown[(at + delta + shown.length) % shown.length].index;
+  });
+  return (
+    <>
+      <h3 className="bk-h3">{t('detail_preview')}</h3>
+      <div className="bk-previews">
+        {shown.map(page => (
+          <button key={page.src} type="button" className="bk-preview" aria-label={`${book.title} · ${page.index + 1}`}
+            onClick={() => { void logEvent('book_preview_opened', { book_id: book.id, page: page.index + 1 }); setOpen(page.index); }}>
+            <img src={page.src} alt="" loading="lazy" onError={() => fail(page.index)} />
+            <span>{page.index + 1}</span>
+          </button>
+        ))}
+      </div>
+      <p className="bk-preview-hint">{t('preview_tap')}</p>
+      {createPortal(<AnimatePresence>
+        {open != null && (
+          <motion.div className="a-scope bk-lightbox" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            role="dialog" aria-modal="true" aria-label={t('detail_preview')} onClick={() => setOpen(null)}>
+            <button type="button" className="bk-close" onClick={() => setOpen(null)} aria-label="Close"><X size={16} /></button>
+            <motion.img key={open} src={pages[open]} alt={`${book.title} · ${open + 1}`} initial={{ scale: .96 }} animate={{ scale: 1 }}
+              drag={shown.length > 1 ? 'x' : false} dragConstraints={{ left: 0, right: 0 }} dragElastic={0.4}
+              onDragEnd={(_, info) => { if (Math.abs(info.offset.x) > 60) step(info.offset.x < 0 ? 1 : -1); }}
+              onClick={event => event.stopPropagation()} onError={() => { fail(open); setOpen(null); }} />
+            {shown.length > 1 && (
+              <div className="bk-lightbox-nav" onClick={event => event.stopPropagation()}>
+                <button type="button" onClick={() => step(-1)} aria-label="Previous"><ChevronLeft className="rtl:rotate-180" size={18} /></button>
+                <span>{shown.findIndex(page => page.index === open) + 1} / {shown.length}</span>
+                <button type="button" onClick={() => step(1)} aria-label="Next"><ChevronRight className="rtl:rotate-180" size={18} /></button>
+              </div>
+            )}
+          </motion.div>
+        )}
+      </AnimatePresence>, document.body)}
+    </>
+  );
+}
+
 function BookDetail({ book, owned, inCart, price, onToggle, onClose, onMine }: { book: Book; owned: boolean; inCart: boolean; price: number; onToggle: () => void; onClose: () => void; onMine: () => void }) {
   const { t } = useBooksText();
   const tint = tintVars(book.age) as React.CSSProperties;
@@ -316,6 +368,7 @@ function BookDetail({ book, owned, inCart, price, onToggle, onClose, onMine }: {
       <h2 className="bk-detail-title">{book.title}</h2>
       <p className="bk-detail-sub">{book.subtitle}</p>
       {!owned && <QcProductBadge channel="book" priceMinor={toMinor(price)} style={{ fontSize: 12 }} />}
+      <BookPreviews book={book} />
       <h3 className="bk-h3">{t('detail_skills')}</h3>
       <div className="bk-skills">{book.skills.map(skill => <span key={skill}>{skill}</span>)}</div>
       <h3 className="bk-h3">{t('detail_about')}</h3>

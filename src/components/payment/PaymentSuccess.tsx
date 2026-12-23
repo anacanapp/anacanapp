@@ -4,6 +4,7 @@ import { motion } from 'framer-motion';
 import { CheckCircle, Clock, ArrowLeft, ShoppingBag } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { isAzureBackend } from '@/integrations/supabase/backend-config';
+import SupermamaPaymentReturn from '@/components/supermama/SupermamaPaymentReturn';
 
 const PaymentSuccess = () => {
   const navigate = useNavigate();
@@ -12,6 +13,8 @@ const PaymentSuccess = () => {
   // provider certification and order-bound return verification are completed.
   const awaitingVerification = isAzureBackend();
   const StatusIcon = awaitingVerification ? Clock : CheckCircle;
+  // Supermama courses: the order status is read from the server (paid only after the signed Epoint callback).
+  if (searchParams.get('kind') === 'supermama') return <SupermamaPaymentReturn orderId={searchParams.get('order')} />;
 
   return (
     <div className="a-scope min-h-screen flex items-center justify-center p-4 relative" style={{ background: 'var(--a-bg)' }}>

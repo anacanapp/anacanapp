@@ -5,6 +5,7 @@ import { useUserStore } from '@/store/userStore';
 import { useLifeStageEnabled } from '@/hooks/useAppSettings';
 import { getBackendConfig } from '@/integrations/supabase/backend-config';
 import { isNativePlatform } from '@/lib/revenuecat';
+import { getFlag, trackExposure } from '@/lib/remoteConfig';
 import { pushBackHandler } from '@/lib/backButton';
 import { useChildStore } from '@/store/childStore';
 import { saveOnboardingSetup, claimOnboardingOffer, completeOnboarding, adoptLegacyOnboarding } from '@/lib/onboarding-persistence';
@@ -18,6 +19,7 @@ import { OnboardingFrame, OnboardingButton } from './OnboardingFrame';
 import { OnboardingFields } from './OnboardingFields';
 import { OnboardingBenefits } from './OnboardingBenefits';
 import OnboardingPaywall from './OnboardingPaywall';
+import { track } from '@/lib/analytics/track';
 import type { Profile } from '@/contexts/AuthContext';
 
 const LegalScreen = lazy(() => import('@/components/LegalScreen'));
@@ -56,12 +58,20 @@ export default function OnboardingJourney({ onComplete, legacyPending = false, o
   const nameOnly = !!profile?.life_stage && !legacyPending && (!journeyRecord(profile.onboarding_answers) || !!journeyRecord(profile.onboarding_answers)?.completedAt)
     && (!profile.name?.trim() || profile.name === 'İstifadəçi');
   const current: OnboardingStep = nameOnly ? 'name' : draft.step;
-  const steps = onboardingSteps(draft.stage, native);
+  // Remote Config experiment, fixed for this session. A draft already parked on 'features' keeps the full list.
+  const [shortVariant] = useState(() => getFlag('onboarding_variant') === 'short' && draft.step !== 'features');
+  useEffect(() => { if (!nameOnly) trackExposure('onboarding_variant', 'onboarding'); }, [nameOnly]);
+  const steps = onboardingSteps(draft.stage, native, { short: shortVariant });
   const progressStep = draft.setupComplete && ['offer','free','success'].includes(current) ? steps.length
     : Math.min(steps.length, Math.max(1, steps.indexOf(current) + 1));
   const t = useCallback((key: OnboardingCopyKey, values?: Record<string, string | number>) => onboardingText(language, key, values), [language]);
   const cancelAdvance = () => { if (advancing.current) clearTimeout(advancing.current); advancing.current = null; };
   useEffect(() => { alive.current = true; return () => { alive.current = false; cancelAdvance(); }; }, []);
+  // Funnel: one onboarding_step_viewed per step shown (step ids and the module only, never answers or names).
+  const stepIndex = nameOnly ? 1 : progressStep, stepCount = nameOnly ? 1 : steps.length;
+  useEffect(() => {
+    track('onboarding_step_viewed', { step: current, step_index: stepIndex, step_count: stepCount, ...(draft.stage ? { stage: draft.stage } : {}) });
+  }, [current]); // eslint-disable-line react-hooks/exhaustive-deps
 
   const commit = (next: OnboardingDraft): boolean => {
     if (!alive.current || next.actor !== actor || next.backend !== backend) return false;
@@ -172,6 +182,7 @@ export default function OnboardingJourney({ onComplete, legacyPending = false, o
       if (!alive.current) return;
       await syncUi(result.profile);
       try { localStorage.removeItem(onboardingDraftKey(actor, backend)); localStorage.removeItem('anacan_pending_funnel'); } catch { /* Server completion remains authoritative. */ }
+      track('onboarding_completed', { outcome, ...(draftRef.current.stage ? { stage: draftRef.current.stage } : {}) });
       if (alive.current) { useUserStore.getState().setFunnelCompleted(true); onComplete?.(); }
     } catch (failure) { reportError(failure); }
     finally { lock.current = false; if (alive.current) setBusy(false); }

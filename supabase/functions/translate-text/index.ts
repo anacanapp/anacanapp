@@ -26,6 +26,10 @@ Deno.serve(async (req) => {
     if (!text || !text.trim()) {
       throw new Error('Text is required');
     }
+    // Bound paid-model input (same ceiling as translate-post).
+    if (typeof text !== 'string' || text.length > 6000) {
+      return new Response(JSON.stringify({ success: false, error: 'text_too_long' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
     if (targetLanguage && !Object.hasOwn(LANGUAGE_NAMES, targetLanguage)) {
       return new Response(JSON.stringify({ success: false, error: 'unsupported_language' }), { status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }

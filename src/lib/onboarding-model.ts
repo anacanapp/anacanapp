@@ -87,7 +87,7 @@ export function onboardingQuestionOptions(draft: OnboardingDraft, question: Onbo
   if (question !== 'concern') return QUESTION_OPTIONS[question];
   return draft.stage ? CONCERNS[draft.stage].filter(option => !(draft.stage === 'flow' && draft.answers.regularity === 'regular' && option === 'irregular')) : [];
 }
-export function onboardingSteps(stage: OnboardingStage | null, native: boolean): OnboardingStep[] {
+export function onboardingSteps(stage: OnboardingStage | null, native: boolean, options: { short?: boolean } = {}): OnboardingStep[] {
   const base: OnboardingStep[] = ['welcome', 'stage', 'name', 'data'];
   if (!stage) return base;
   const branch = BRANCH_QUESTIONS[stage];
@@ -95,7 +95,9 @@ export function onboardingSteps(stage: OnboardingStage | null, native: boolean):
   // recommendation/paywall; they are dropped from setup to shorten onboarding.
   // recommendedOnboardingPlan still returns a valid plan without their answers.
   return [...base, branch[0], 'support', branch[1], branch[2], 'privacy', 'concern', 'sleep', 'supportLevel',
-    'value', ...(native ? ['notifications' as const] : []), 'analysis', 'results', 'features', 'paywall'];
+    'value', ...(native ? ['notifications' as const] : []), 'analysis', 'results',
+    // Remote Config onboarding_variant=short: results lead straight to the paywall.
+    ...(options.short ? [] : ['features' as const]), 'paywall'];
 }
 export function newOnboardingChild(): OnboardingChild {
   return { id: crypto.randomUUID(), name: '', gender: '', birthDate: '', term: '', gestationalWeeks: 34 };

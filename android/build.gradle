@@ -9,6 +9,8 @@ buildscript {
     dependencies {
         classpath 'com.android.tools.build:gradle:8.13.0'
         classpath 'com.google.gms:google-services:4.4.4'
+        // Firebase Crashlytics: build ID və R8 mapping faylının yüklənməsi üçün lazımdır
+        classpath 'com.google.firebase:firebase-crashlytics-gradle:3.0.6'
         // HealthCycle plugini (app modulunda Kotlin) üçün — capacitor-health ilə eyni versiya
         classpath 'org.jetbrains.kotlin:kotlin-gradle-plugin:2.2.20'
 

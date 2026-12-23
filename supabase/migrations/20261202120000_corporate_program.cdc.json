@@ -1,0 +1,23 @@
+{
+  "protocol": "anacan-cdc-enrollment-request-v1",
+  "migration": "20261202120000_corporate_program.sql",
+  "runtime": "google-corporate-program",
+  "install": "/home/anacan-runner/run-sql.py on anacan-gcp-candidate; enrolls the six corporate relations in guarded_relations with the three standard triggers (the migration refuses without the guard catalog and verifies 6 relations / 18 triggers); widens web_subscriptions_provider_check to dodo | epoint | corporate",
+  "preserve": ["cron0", "8 enabled business timers", "Source sealed; new Google-only relations"],
+  "relations": [
+    { "relation": "public.corporate_accounts", "change": "created", "cdc": true, "writer_guard": true, "pii": false, "primary_key": ["id"],
+      "note": "employer: name, work e-mail domains, seats, package, contract window, status" },
+    { "relation": "public.corporate_admins", "change": "created", "cdc": true, "writer_guard": true, "pii": true, "primary_key": ["id"],
+      "note": "HR users (user_id) of an account" },
+    { "relation": "public.corporate_codes", "change": "created", "cdc": true, "writer_guard": true, "pii": false, "primary_key": ["id"],
+      "note": "join codes / QR codes of an account" },
+    { "relation": "public.corporate_members", "change": "created", "cdc": true, "writer_guard": true, "pii": true, "primary_key": ["id"],
+      "note": "employee ↔ account membership (code or verified work e-mail stored as sha256); one active programme per user" },
+    { "relation": "public.corporate_email_otps", "change": "created", "cdc": true, "writer_guard": true, "pii": true, "primary_key": ["id"],
+      "note": "work e-mail 6-digit code, salted hash, 15 minutes, 5 attempts; service role only" },
+    { "relation": "public.business_leads", "change": "created", "cdc": true, "writer_guard": true, "pii": true, "primary_key": ["id"],
+      "note": "requests from the anacan.az business page form (company, contact person, work e-mail, phone, size, message)" },
+    { "relation": "public.web_subscriptions", "change": "constraint", "cdc": true, "writer_guard": true, "pii": true, "primary_key": ["id"],
+      "note": "provider CHECK widened with 'corporate' (rows corp_<member id>, end = contract end)" }
+  ]
+}

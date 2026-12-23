@@ -3,7 +3,7 @@ import {
   Activity, AlertTriangle, Baby, Eye, BadgeCheck, BadgePercent, Ban, BarChart3, Bell, BookOpen, Cake, Camera, CreditCard, Crown, Database, FileText, Flag,
   Gift, Globe, Globe2, HeartHandshake, HeartPulse, Image, Images, KeyRound, Languages, LayoutDashboard, LifeBuoy, Link2, Map, Megaphone, MessageCircle,
   MessagesSquare, Package, Palette, PiggyBank, Pill, Rocket, Scale, Settings, ShieldCheck, ShoppingBag, ShoppingCart, Smartphone, Sparkles,
-  Stethoscope, Store, Syringe, Tag, Ticket, TrendingUp, QrCode, Users, Utensils, Wallet, Wrench, Zap, LayoutGrid,
+  Stethoscope, Store, Syringe, Tag, Ticket, TrendingUp, QrCode, Users, UsersRound, Building2, Utensils, Wallet, Wrench, Zap, LayoutGrid, Repeat,
 } from 'lucide-react';
 
 /**
@@ -45,6 +45,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   s('analytics', 'İstifadə analitikası', 'overview', 'AdminAnalytics', BarChart3, 'analytics aktivlik insights hesabat'),
   s('premium-analytics', 'Premium mərkəzi', 'overview', 'AdminPremiumAnalytics', Crown, 'premium abunə trial gəlir revenuecat'),
   s('premium-funnel', 'Premium funnel', 'overview', 'AdminPremiumFunnel', TrendingUp, 'premium funnel paywall konversiya mənbə alış attribution source satış'),
+  s('retention', 'Retensiya', 'overview', 'AdminRetention', Repeat, 'retention retensiya kohort cohort d1 d7 d30 qayıdış qayıtma aktivlik churn'),
   s('push-notifications', 'Bildiriş kampaniyaları', 'overview', 'AdminPushNotifications', Bell, 'push notification bildiriş kampaniya göndər fcm'),
   s('country-stats', 'Ölkələr', 'overview', 'AdminCountryStats', Globe2, 'country ölkə statistika'),
   s('quick-actions', 'Sürətli keçidlər', 'overview', 'AdminQuickActions', Zap, 'quick actions qısayol'),
@@ -55,6 +56,7 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   s('moderation', 'Moderasiya', 'people', 'AdminModeration', Flag, 'moderation şikayət report blok post şərh'),
   s('ad-moderation', 'Reklam moderasiyası', 'people', 'AdminAdModeration', Ban, 'ad moderation reklam yoxlama'),
   s('community', 'Cəmiyyət', 'people', 'AdminCommunity', MessagesSquare, 'community qrup post icma'),
+  s('community-groups', 'Cəmiyyət qrupları', 'people', 'AdminCommunityGroups', UsersRound, 'community groups qruplar üzv qurucu blok bloklama icma söhbət çat chat'),
   s('verified-badges', 'Mavi tik', 'people', 'AdminVerifiedBadges', BadgeCheck, 'verified badge mavi tik təsdiq'),
   s('messages', 'Mesajlar', 'people', 'AdminMessages', MessageCircle, 'messages mesaj'),
   s('mommy-daily-messages', 'Anaya mesaj', 'people', 'AdminMommyDailyMessages', MessageCircle, 'mommy daily ana mesaj gündəlik'),
@@ -68,6 +70,8 @@ export const ADMIN_SECTIONS: AdminSection[] = [
   s('coupons', 'Kuponlar', 'commerce', 'AdminCoupons', Ticket, 'coupon kupon endirim promo kod'),
   s('promo-qr', 'QR kampaniyalar', 'commerce', 'AdminPromoQr', QrCode, 'qr kod promo hədiyyə premium kampaniya gift code qeydiyyat'),
   s('discount-codes', 'Endirim kodları', 'commerce', 'AdminDiscountCodes', BadgePercent, 'endirim kodu influenser influencer discount promo kod qiymət premium satış'),
+  s('supermama', 'Supermama', 'commerce', 'AdminSupermama', HeartHandshake, 'supermama tərəfdaş studiya kurs video crm yoqa pilates partner flag funksiya'),
+  s('corporate', 'Korporativ', 'commerce', 'AdminCorporate', Building2, 'korporativ şirkət biznes işəgötürən hr insan resursları kod müraciət lead b2b corporate'),
   s('products', 'Məhsullar', 'commerce', 'AdminProducts', Store, 'products məhsul aptek mağaza'),
   s('shop-partners', 'Partnyor mağazaları', 'commerce', 'AdminShopPartners', ShoppingBag, 'olivia partnyor tərəfdaş mağaza brend məhsul kampaniya shop partner'),
   s('admob', 'AdMob reklamları', 'commerce', 'AdminAdmob', Megaphone, 'admob ads reklam banner'),
@@ -159,7 +163,7 @@ export const componentFor = (id: string) => getSection(id)?.component ?? null;
 
 /** Mobile bottom tabs. `section` navigates; `group` opens the section list filtered to that group; `all` opens everything. */
 export const MOBILE_TABS: Array<{ key: string; label: string; icon: LucideIcon; section?: string; group?: AdminGroupId; all?: boolean; match: string[] }> = [
-  { key: 'home', label: 'İcmal', icon: LayoutDashboard, section: 'dashboard', match: ['dashboard', 'analytics', 'premium-analytics', 'premium-funnel', 'country-stats'] },
+  { key: 'home', label: 'İcmal', icon: LayoutDashboard, section: 'dashboard', match: ['dashboard', 'analytics', 'premium-analytics', 'premium-funnel', 'retention', 'country-stats'] },
   { key: 'orders', label: 'Sifarişlər', icon: Package, section: 'orders', match: ['orders', 'cakes', 'books', 'epoint', 'qaygicash', 'coupons', 'album-orders'] },
   { key: 'users', label: 'İstifadəçilər', icon: Users, section: 'users', match: ['users', 'subscriptions', 'support', 'moderation', 'ad-moderation', 'verified-badges'] },
   { key: 'content', label: 'Məzmun', icon: FileText, group: 'content', match: ADMIN_SECTIONS.filter(item => item.group === 'content').map(item => item.id) },

@@ -26,6 +26,8 @@ import {
 '@/lib/revenuecat';
 import { isoPeriod, type PaidPurchaseRequest } from '@/lib/onboarding-billing';
 import { classifyPurchaseError, purchaseErrorMessage } from '@/lib/purchase-errors';
+import { track } from '@/lib/analytics/track';
+import type { FailureReason } from '@/lib/analytics/events';
 
 /** The server confirmation must not keep a paywall spinner forever. */
 export const SYNC_TIMEOUT_MS = 10_000;
@@ -290,6 +292,7 @@ export function useInAppPurchase(): UseInAppPurchaseReturn {
   const executePurchase = useCallback(async (pkg: RCPackage, selection?: PaidPurchaseRequest, premium?: PremiumPurchaseContext): Promise<boolean> => {
     if (!user?.id || ownerRef.current !== user.id || purchaseLock.current || purchaseStatus === 'pending') return false;
     const owner = user.id;
+    const failed = (reason: FailureReason) => track('purchase_failed', { plan: pkg.identifier, reason });
     purchaseLock.current = true;
     setIsPurchasing(true);
     setPurchaseStatus('idle');
@@ -304,9 +307,11 @@ export function useInAppPurchase(): UseInAppPurchaseReturn {
       if (result.error === 'USER_CANCELLED') {
         setError(null);
         setPurchaseStatus('cancelled');
+        failed('cancelled');
         return false;
       }
       if (result.error === 'PURCHASE_PENDING') {
+        failed('pending');
         // Deferred / pending store payment (RC code "20", Ask to Buy, slow card):
         // not a failure. The user refreshes the status instead of paying again.
         setPurchaseStatus('pending');
@@ -324,6 +329,7 @@ export function useInAppPurchase(): UseInAppPurchaseReturn {
         const confirmed = await syncWithDatabase({ expectPro: true });
         if (ownerRef.current !== owner) return false;
         if (!confirmed) {
+          failed('activation_pending');
           setPurchaseStatus('pending');
           setError(tr('useiap_activation_pending', 'Mağaza əməliyyatı alındı, Premium təsdiqi gözlənilir. Yenidən ödəniş etməyin; bir qədər sonra bərpanı sınayın.'));
           return false;
@@ -334,27 +340,31 @@ export function useInAppPurchase(): UseInAppPurchaseReturn {
         // Analytics: real qiymət/valyuta ilə (FB value-optimization + GA4 purchase).
         // Trial başlanğıcı ayrıca konversiyadır (Meta StartTrial / GA4).
         const isTrial = (entitlement as any)?.periodType === 'TRIAL';
-        import('@/lib/analytics').then((m) => {
-          if (isTrial) {
-            m.analytics.logTrialStarted(pkg.identifier, pkg.product.price, pkg.product.currencyCode);
-          } else {
-            m.analytics.logPremiumSubscribed(pkg.identifier, selection?.price ?? pkg.product.price, selection?.currency ?? pkg.product.currencyCode);
+        if (isTrial) {
+          track('premium_trial_started', { plan: pkg.identifier, price: pkg.product.price, currency: pkg.product.currencyCode });
+        } else {
+          const price = selection?.price ?? pkg.product.price, currency = selection?.currency ?? pkg.product.currencyCode;
+          track('premium_subscribed', { plan: pkg.identifier, price, currency });
+          if (price && price > 0) {
+            track('purchase', { value: price, currency: currency || 'USD', item_id: pkg.identifier, transaction_id: `sub_${Date.now()}` });
           }
-        }).catch(() => {});
+        }
         return true;
       }
 
       setError(purchaseErrorMessage(result.error));
       setPurchaseStatus('failed');
+      failed('error');
       return false;
     } catch (err: any) {
       if (ownerRef.current !== owner) return false;
       const code = classifyPurchaseError(err);
       console.error('Purchase error:', code);
-      if (code === 'USER_CANCELLED') { setError(null); setPurchaseStatus('cancelled'); return false; }
-      if (code === 'PURCHASE_PENDING') { setPurchaseStatus('pending'); setError(purchaseErrorMessage(code)); return false; }
+      if (code === 'USER_CANCELLED') { setError(null); setPurchaseStatus('cancelled'); failed('cancelled'); return false; }
+      if (code === 'PURCHASE_PENDING') { setPurchaseStatus('pending'); setError(purchaseErrorMessage(code)); failed('pending'); return false; }
       setPurchaseStatus('failed');
       setError(purchaseErrorMessage(code));
+      failed('error');
       return false;
     } finally {
       purchaseLock.current = false;

@@ -11,6 +11,7 @@ import { OnboardingButton } from './OnboardingFrame';
 import { OnboardingBenefits } from './OnboardingBenefits';
 import { tr } from '@/lib/tr';
 import { funnelHit, purchaseIntent } from '@/lib/premium-funnel';
+import { track } from '@/lib/analytics/track';
 import EpointPayOption from '@/components/paywall/EpointPayOption';
 
 export default function OnboardingPaywall({ stage, language, mode, initialPlan, onPlanChange, offerSeen, pending, onPending, onOffer, onSkip, onSuccess, onLegal }: {
@@ -53,12 +54,18 @@ export default function OnboardingPaywall({ stage, language, mode, initialPlan, 
     try { await operation(); } catch { setMessage('purchase_failed'); }
     finally { actionLock.current = false; setWorking(false); }
   };
-  useEffect(() => { funnelHit('paywall_shown', mode === 'offer' ? 'onboarding_offer' : 'onboarding'); }, [mode]);
+  useEffect(() => {
+    const source = mode === 'offer' ? 'onboarding_offer' : 'onboarding';
+    funnelHit('paywall_shown', source);
+    track('premium_paywall_shown', { source });
+  }, [mode]);
   const purchase = () => run(async () => {
     if (!choice || !iap.isSupported || waiting) return;
     handledCancellation.current = false;
     const src = mode === 'offer' ? 'onboarding_offer' : 'onboarding';
     funnelHit('paywall_clicked', src); purchaseIntent(src, mode === 'offer' ? 'offer' : choice.kind); funnelHit('purchase_started', src);
+    const plan = mode === 'offer' ? 'offer' : choice.kind;
+    track('premium_paywall_clicked', { source: src, plan }); track('purchase_started', { source: src, plan });
     if (await iap.purchaseExact(choice.pkg, choice.request, { ownPremium, householdPremium })) { finished.current = true; onSuccess('purchased', choice.kind); }
   });
   const restore = () => run(async () => {

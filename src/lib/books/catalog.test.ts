@@ -23,3 +23,11 @@ describe('home carousel age group', () => {
     }
   });
 });
+
+describe('book previews', () => {
+  it('gives three public sample page URLs per book', async () => {
+    const { bookPreviews, BOOK_PREVIEW_PAGES } = await import('./catalog');
+    expect(BOOK_PREVIEW_PAGES).toBe(3);
+    expect(bookPreviews('2_03')).toEqual([1, 2, 3].map(n => `https://gcp.anacan.az/storage/v1/object/public/book-covers/previews/2_03-${n}.webp`));
+  });
+});

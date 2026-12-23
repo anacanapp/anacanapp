@@ -281,3 +281,33 @@ handoff-a daxil edilmir.
   (bundle 404, no hydration); fixed with website `01c0c0c7…` + gateway `ae0a13bc…` (Mərcan banners, docs/MERCAN_CUME.md).
 - Smoke tests that render with the prerendered `az/index.html` must first empty `<div id="root">` like server.mjs does,
   otherwise every language shows the Azerbaijani body.
+
+## Business page /az/biznes/ (2026-12-02)
+- `src/website/Business.tsx` + `business.css`: "Anacan iş yerində" employer page (Azerbaijani only, in the az sitemap,
+  footer and mobile menu link "Şirkətlər üçün"). Request form opens mail to info@anacan.az; prices on request.
+- Website runtime `503a4cb7…` (FROM `01c0c0c7…` + new `/app/server`, entry assets, `az/index.html`, redirects;
+  copy/details JSON kept as live). Rollback: `website-runtime-plan.before-biz.json`.
+- Gateway `243a7cc1…` (FROM p7 `1d91b9cf…` + website assets only; app unchanged). Plans `biz-web-plan.json`,
+  `rollback-biz-web-plan.json`.
+- Also shipped from the repo: Spain 19-week / Poland 41-week leave data (cff54eb2) and the period-word redirects.
+- Canary before switch: en/ru/tr pages identical to live, az pages differ only by the footer link; /az/biznes/ 200,
+  /en/biznes/ 404.
+- Redesign (2026-12-02, second deploy): photo-led layout, Azerbaijani-only wording, seven generated images in
+  `public/website/images/biznes/` (Runware, Nano Banana Pro). Website `17abf1b3…` (rollback
+  `website-runtime-plan.before-biz2.json` → `503a4cb7…`), gateway `6453fbd8…` (plan `biz2-web-plan.json`, rollback
+  `rollback-biz2-web-plan.json` → `243a7cc1…`). Canary: every other page identical to live.
+- Business page in az/ru/en + corporate programme front end (2026-12-02, third deploy, commit e021ce18 + panel link fix):
+  `/ru/biznes/` and `/en/business/` added with hreflang between the three and sitemap entries; menu link in ru/en; form posts
+  to `business-lead` (falls back to mailto until that function is enabled); app screens, sample report, PDFs
+  `website/biznes/*.pdf`, HR dashboard `website/biznes/panel/index.html` (the bare folder URL is 404 on the static server).
+  Website `ceb28b70…` (rollback `website-runtime-plan.before-biz4.json` → `22b68176…`, before that
+  `website-runtime-plan.before-biz3.json` → `17abf1b3…`), gateway `a2978e89…` (plan `biz4-web-plan.json`, rollback
+  `rollback-biz4-web-plan.json` → `3fa0c5fd…`; `rollback-biz3-web-plan.json` → `6453fbd8…`). Canary: other pages identical
+  except the new ru/en menu link. Migration and functions are NOT deployed yet, so the form uses mailto and the HR
+  dashboard cannot load data.
+- Employee page "Şirkətinizə Anacan təklif edin" (2026-12-07, commit 1da68828): `/az/biznes/sirketinize-teklif-edin/`,
+  `/ru/biznes/predlozhite-kompanii/`, `/en/business/suggest-to-your-employer/` with hreflang + sitemap; letter generator,
+  "biz yazaq" form (business-lead, mailto fallback), five `ask-*.webp` images; band on the business page. Website
+  `88bf0ae2…` (rollback `website-runtime-plan.before-bizask.json` → `9fde61f9…`), gateway `a45415e1…` (FROM `7910536f…`
+  appi18n; plan `bizask-web-plan.json`, rollback `rollback-bizask-web-plan.json`). Canary: other pages identical, business
+  pages differ only by the new band.

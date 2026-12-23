@@ -1,4 +1,5 @@
 import { promoCodeFromUrl, savePendingPromo } from './promo';
+import { corpCodeFromUrl, savePendingCorp } from './corporate';
 import { tr } from "@/lib/tr";import { Capacitor } from '@capacitor/core';
 import { appLaunchDestination, APP_ENTRY_HOSTS } from '@/web-entry/policy.mjs';
 import { isAppLanguage } from '@/lib/app-languages';
@@ -212,6 +213,9 @@ export function initDeeplinkListener(handler: (parsed: ParsedDeeplink) => void) 
       // QR gift link (/h/<CODE>): keep the code; PromoRedeemer grants it once signed in.
       const promo = promoCodeFromUrl(event.url);
       if (promo) { savePendingPromo(promo); return; }
+      // Company QR link (/sirket/<CODE>): CorporateRedeemer joins once signed in.
+      const corp = corpCodeFromUrl(event.url);
+      if (corp) { savePendingCorp(corp); return; }
       const parsed = parseDeeplink(event.url);
       if (parsed && !cancelled) {
         handler(parsed);
@@ -226,7 +230,9 @@ export function initDeeplinkListener(handler: (parsed: ParsedDeeplink) => void) 
       launchLinkChecked = true;
       const launch = await App.getLaunchUrl().catch(() => undefined);
       const launchPromo = launch?.url ? promoCodeFromUrl(launch.url) : null;
+      const launchCorp = launch?.url ? corpCodeFromUrl(launch.url) : null;
       if (launchPromo && !cancelled) savePendingPromo(launchPromo);
+      else if (launchCorp && !cancelled) savePendingCorp(launchCorp);
       else if (launch?.url && !cancelled) { const parsed = parseDeeplink(launch.url); if (parsed) handler(parsed); }
     }
   }).catch((err) => {

@@ -13,7 +13,7 @@ import { useScrollToTop } from '@/hooks/useScrollToTop';
 import { useToast } from '@/hooks/use-toast';
 import { usePrivacyPreferences, type PrivacyPrefs } from '@/hooks/usePrivacyPreferences';
 import { tr } from "@/lib/tr";
-import { todayKey } from '@/lib/local-date';
+import { exportMyData } from '@/lib/exportMyData';
 
 interface PartnerPrivacyScreenProps {
   onBack: () => void;
@@ -63,27 +63,12 @@ const PartnerPrivacyScreen = ({ onBack }: PartnerPrivacyScreenProps) => {
     toast({ title: tr("partnerprivacyscreen_melumatlar_hazirlanir_482381", 'Məlumatlar hazırlanır...'), description: tr("partnerprivacyscreen_bu_bir_nece_saniye_ceke_biler_49b373", 'Bu bir neçə saniyə çəkə bilər.') });
 
     try {
-      const { data: profile } = await supabase.from('profiles').select('*').eq('user_id', user.id).single();
-      const { data: messages } = await supabase.from('partner_messages').select('*').or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`);
-      const { data: missions } = await supabase.from('partner_missions').select('*').eq('user_id', user.id);
-      const { data: notifications } = await supabase.from('notifications').select('*').eq('user_id', user.id);
-
-      const exportData = {
-        profile,
-        messages,
-        missions,
-        notifications,
-        exportedAt: new Date().toISOString()
-      };
-
-      const blob = new Blob([JSON.stringify(exportData, null, 2)], { type: 'application/json' });
-      const url = URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.href = url;
-      a.download = `anacan-partner-data-${todayKey()}.json`;
-      a.click();
-      URL.revokeObjectURL(url);
-
+      // Server export (export-my-data) covers every personal-data table and file.
+      const result = await exportMyData(user.id);
+      if ((result as { partial?: boolean }).partial) {
+        toast({ title: tr("settingsscreen_export_partial", "Tam ixrac hazırda əlçatan deyil. Cihazdan qismən ixrac yükləndi.") });
+        return;
+      }
       toast({ title: tr("partnerprivacyscreen_melumatlar_yuklendi_f04800", 'Məlumatlar yükləndi!') });
     } catch (error: any) {
       toast({ title: tr("partnerprivacyscreen_xeta_3cdbb6", 'Xəta'), description: error.message, variant: 'destructive' });
@@ -95,10 +80,10 @@ const PartnerPrivacyScreen = ({ onBack }: PartnerPrivacyScreenProps) => {
 
     setDeleting(true);
     try {
-      await supabase.from('partner_messages').delete().or(`sender_id.eq.${user.id},receiver_id.eq.${user.id}`);
-      await supabase.from('partner_missions').delete().eq('user_id', user.id);
-      await supabase.from('notifications').delete().eq('user_id', user.id);
-      await supabase.from('profiles').delete().eq('user_id', user.id);
+      // Server path: removes personal rows, files and the auth account.
+      const { data, error } = await supabase.functions.invoke('delete-user-account', { body: {} });
+      if (error) throw error;
+      if ((data as { error?: unknown } | null)?.error) throw new Error(String((data as { error: unknown }).error));
 
       await signOut();
 

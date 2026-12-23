@@ -83,7 +83,9 @@
    "reco_bump_title": "Körpənizi ilk kitablarla qarşılayın",
    "reco_bump_body": "Qara-ağ şəkillər, ilk sözlər, laylalar: 6+ ay kitabları ilk aylar üçündür.",
    "recommended": "Tövsiyə olunur",
-   "for_child": "{name} üçün"
+   "for_child": "{name} üçün",
+   "detail_preview": "Kitabın içindən: ilk 3 səhifə",
+   "preview_tap": "Böyütmək üçün səhifəyə toxunun"
   },
   "en": {
    "store_title": "Printable Books",
@@ -168,7 +170,9 @@
    "reco_bump_title": "Welcome your baby with their first books",
    "reco_bump_body": "Black-and-white images, first words, and lullabies: 6+ month books are designed for the early months.",
    "recommended": "Recommended",
-   "for_child": "For {name}"
+   "for_child": "For {name}",
+   "detail_preview": "Look inside: first 3 pages",
+   "preview_tap": "Tap a page to enlarge"
   },
   "tr": {
    "store_title": "Yazdırılabilir Kitaplar",
@@ -253,7 +257,9 @@
    "reco_bump_title": "Bebeğinizi ilk kitaplarıyla tanıştırın",
    "reco_bump_body": "Siyah-beyaz görseller, ilk kelimeler, ninniler: 6+ ay kitapları ilk aylar içindir.",
    "recommended": "Önerilen",
-   "for_child": "{name} için"
+   "for_child": "{name} için",
+   "detail_preview": "Kitabın içinden: ilk 3 sayfa",
+   "preview_tap": "Büyütmek için sayfaya dokunun"
   },
   "ru": {
    "store_title": "Книги для печати",
@@ -338,7 +344,9 @@
    "reco_bump_title": "Первые книги для малыша",
    "reco_bump_body": "Черно-белые картинки, первые слова, колыбельные: книги для 6+ месяцев созданы для самых маленьких.",
    "recommended": "Рекомендуем",
-   "for_child": "Для {name}"
+   "for_child": "Для {name}",
+   "detail_preview": "Внутри книги: первые 3 страницы",
+   "preview_tap": "Нажмите на страницу, чтобы увеличить"
   },
   "de": {
    "store_title": "Bücher zum Ausdrucken",
@@ -423,7 +431,9 @@
    "reco_bump_title": "Begrüße dein Baby mit den ersten Büchern",
    "reco_bump_body": "Schwarz-Weiß-Bilder, erste Wörter, Schlaflieder: Die 6+ Monate-Bücher sind ideal für die ersten Monate.",
    "recommended": "Empfohlen",
-   "for_child": "Für {name}"
+   "for_child": "Für {name}",
+   "detail_preview": "Blick ins Buch: die ersten 3 Seiten",
+   "preview_tap": "Seite antippen zum Vergrößern"
   },
   "ar": {
    "store_title": "كتب للطباعة",
@@ -508,7 +518,9 @@
    "reco_bump_title": "استقبل طفلك بأولى كتبه",
    "reco_bump_body": "صور بالأبيض والأسود، كلمات أولى، وتهويدات: كتب 6+ أشهر مصممة لأشهره الأولى.",
    "recommended": "موصى به",
-   "for_child": "لـ {name}"
+   "for_child": "لـ {name}",
+   "detail_preview": "من داخل الكتاب: أول 3 صفحات",
+   "preview_tap": "اضغطي على الصفحة لتكبيرها"
   },
   "ka": {
    "store_title": "დასაბეჭდი წიგნები",
@@ -593,7 +605,9 @@
    "reco_bump_title": "შეახვედრეთ თქვენი პატარა პირველ წიგნებს",
    "reco_bump_body": "შავ-თეთრი სურათები, პირველი სიტყვები, იავნანა: 6+ თვის წიგნები პირველი თვეებისთვისაა შექმნილი.",
    "recommended": "რეკომენდებულია",
-   "for_child": "{name}-სთვის"
+   "for_child": "{name}-სთვის",
+   "detail_preview": "წიგნის შიგნით: პირველი 3 გვერდი",
+   "preview_tap": "შეეხეთ გვერდს გასადიდებლად"
   },
   "kk": {
    "store_title": "Баспа кітаптары",
@@ -678,7 +692,9 @@
    "reco_bump_title": "Бөпеңізді алғашқы кітаптармен қарсы алыңыз",
    "reco_bump_body": "Ақ-қара суреттер, алғашқы сөздер, бесік жырлары: 6+ айға арналған кітаптар алғашқы айларға арналған.",
    "recommended": "Ұсынылады",
-   "for_child": "{name} үшін"
+   "for_child": "{name} үшін",
+   "detail_preview": "Кітаптың ішінен: алғашқы 3 бет",
+   "preview_tap": "Үлкейту үшін бетті басыңыз"
   },
   "uz": {
    "store_title": "Chop kitoblar",
@@ -763,7 +779,9 @@
    "reco_bump_title": "Farzandingizni ilk kitoblar bilan kutib oling",
    "reco_bump_body": "Qora-oq rasmlar, ilk so'zlar, allalar: 6+ oylik kitoblar ilk oylar uchun mo'ljallangan.",
    "recommended": "Tavsiya etiladi",
-   "for_child": "{name} uchun"
+   "for_child": "{name} uchun",
+   "detail_preview": "Kitob ichidan: dastlabki 3 sahifa",
+   "preview_tap": "Kattalashtirish uchun sahifaga bosing"
   },
   "zh": {
    "store_title": "打印书",
@@ -848,7 +866,9 @@
    "reco_bump_title": "用第一本书迎接您的宝宝",
    "reco_bump_body": "黑白卡、启蒙词汇、摇篮曲：6个月+的书专为宝宝的最初几个月设计。",
    "recommended": "为您推荐",
-   "for_child": "给 {name}"
+   "for_child": "给 {name}",
+   "detail_preview": "内页预览：前 3 页",
+   "preview_tap": "点击页面放大"
   },
   "id": {
    "store_title": "Buku Cetak",
@@ -933,7 +953,9 @@
    "reco_bump_title": "Sambut si kecil dengan buku pertamanya",
    "reco_bump_body": "Gambar hitam-putih, kata-kata pertama, nina bobo: buku 6+ bulan untuk bulan-bulan awal.",
    "recommended": "Direkomendasikan",
-   "for_child": "Untuk {name}"
+   "for_child": "Untuk {name}",
+   "detail_preview": "Lihat isi: 3 halaman pertama",
+   "preview_tap": "Ketuk halaman untuk memperbesar"
   },
   "fr": {
    "store_title": "Livres à imprimer",
@@ -1018,7 +1040,9 @@
    "reco_bump_title": "Accueillez bébé avec ses premiers livres",
    "reco_bump_body": "Images noir et blanc, premiers mots, berceuses : les livres 6+ mois sont conçus pour les premiers mois.",
    "recommended": "Recommandé",
-   "for_child": "Pour {name}"
+   "for_child": "Pour {name}",
+   "detail_preview": "Aperçu : les 3 premières pages",
+   "preview_tap": "Touchez une page pour l'agrandir"
   },
   "es": {
    "store_title": "Libros para imprimir",
@@ -1103,7 +1127,9 @@
    "reco_bump_title": "Recibe a tu bebé con sus primeros libros",
    "reco_bump_body": "Imágenes en blanco y negro, primeras palabras, nanas: los libros de 6+ meses son para sus primeros meses.",
    "recommended": "Recomendado",
-   "for_child": "Para {name}"
+   "for_child": "Para {name}",
+   "detail_preview": "Mira por dentro: las 3 primeras páginas",
+   "preview_tap": "Toca una página para ampliarla"
   },
   "pt": {
    "store_title": "Livros para imprimir",
@@ -1188,7 +1214,9 @@
    "reco_bump_title": "Receba o seu bebé com os primeiros livros",
    "reco_bump_body": "Imagens a preto e branco, primeiras palavras, canções de embalar: os livros 6+ meses são para os primeiros meses.",
    "recommended": "Recomendado",
-   "for_child": "Para {name}"
+   "for_child": "Para {name}",
+   "detail_preview": "Veja por dentro: as 3 primeiras páginas",
+   "preview_tap": "Toque numa página para ampliar"
   },
   "vi": {
    "store_title": "Sách in",
@@ -1273,7 +1301,9 @@
    "reco_bump_title": "Chào đón bé với những cuốn sách đầu đời",
    "reco_bump_body": "Hình ảnh đen trắng, từ vựng đầu tiên, lời ru: sách cho bé 6+ tháng là khởi đầu hoàn hảo.",
    "recommended": "Được đề xuất",
-   "for_child": "Cho {name}"
+   "for_child": "Cho {name}",
+   "detail_preview": "Xem bên trong: 3 trang đầu",
+   "preview_tap": "Chạm vào trang để phóng to"
   },
   "hi": {
    "store_title": "प्रिंट करने वाली किताबें",
@@ -1358,7 +1388,9 @@
    "reco_bump_title": "पहली किताबों से अपने शिशु का स्वागत करें",
    "reco_bump_body": "ब्लैक-एंड-व्हाइट तस्वीरें, पहले शब्द, लोरियां: 6+ महीने की किताबें शुरुआती महीनों के लिए हैं।",
    "recommended": "सुझाए गए",
-   "for_child": "{name} के लिए"
+   "for_child": "{name} के लिए",
+   "detail_preview": "किताब के अंदर: पहले 3 पेज",
+   "preview_tap": "बड़ा करने के लिए पेज पर टैप करें"
   },
   "ja": {
    "store_title": "プリント教材",
@@ -1443,7 +1475,9 @@
    "reco_bump_title": "赤ちゃんの初めての知育体験",
    "reco_bump_body": "モノクロのイラスト、はじめての言葉、子守唄。生後6ヶ月〜の教材は、赤ちゃんの感覚を刺激します。",
    "recommended": "おすすめ",
-   "for_child": "{name}ちゃん向け"
+   "for_child": "{name}ちゃん向け",
+   "detail_preview": "中身を見る：最初の3ページ",
+   "preview_tap": "ページをタップして拡大"
   },
   "ko": {
    "store_title": "프린트 학습지",
@@ -1528,7 +1562,9 @@
    "reco_bump_title": "아이의 첫 책을 선물하세요",
    "reco_bump_body": "흑백 이미지, 첫 단어, 자장가: 6개월+ 책들은 아이의 첫 달을 위한 선물입니다.",
    "recommended": "추천",
-   "for_child": "{name}을 위해"
+   "for_child": "{name}을 위해",
+   "detail_preview": "미리 보기: 처음 3페이지",
+   "preview_tap": "페이지를 눌러 크게 보기"
   },
   "pl": {
    "store_title": "Książeczki do druku",
@@ -1613,7 +1649,9 @@
    "reco_bump_title": "Przywitaj maluszka pierwszymi książeczkami",
    "reco_bump_body": "Czarno-białe obrazki, pierwsze słowa, kołysanki: książeczki 6+ mies. są idealne na pierwsze miesiące.",
    "recommended": "Polecane",
-   "for_child": "Dla {name}"
+   "for_child": "Dla {name}",
+   "detail_preview": "Zajrzyj do środka: pierwsze 3 strony",
+   "preview_tap": "Dotknij strony, aby powiększyć"
   },
   "nl": {
    "store_title": "Printbare boekjes",
@@ -1698,7 +1736,9 @@
    "reco_bump_title": "Verwelkom je baby met de eerste boekjes",
    "reco_bump_body": "Zwart-wit afbeeldingen, eerste woordjes, slaapliedjes: de 6+ mnd boekjes zijn perfect voor de eerste maanden.",
    "recommended": "Aanbevolen",
-   "for_child": "Voor {name}"
+   "for_child": "Voor {name}",
+   "detail_preview": "Kijk binnen: de eerste 3 pagina's",
+   "preview_tap": "Tik op een pagina om te vergroten"
   },
   "sv": {
    "store_title": "Utskrivbara böcker",
@@ -1783,7 +1823,9 @@
    "reco_bump_title": "Ge ditt barn en bra start",
    "reco_bump_body": "Svartvita bilder, första orden, vaggvisor: böcker för 6+ månader är anpassade för de första månaderna.",
    "recommended": "Rekommenderas",
-   "for_child": "För {name}"
+   "for_child": "För {name}",
+   "detail_preview": "Titta in: de första 3 sidorna",
+   "preview_tap": "Tryck på en sida för att förstora"
   },
   "ky": {
    "store_title": "Басып чыгарылуучу китептер",
@@ -1868,7 +1910,9 @@
    "reco_bump_title": "Наристеңизди алгачкы китептер менен тосуп алыңыз",
    "reco_bump_body": "Ак-кара сүрөттөр, алгачкы сөздөр, бешик ырлары: 6+ ай китептери алгачкы айлар үчүн.",
    "recommended": "Сунушталат",
-   "for_child": "{name} үчүн"
+   "for_child": "{name} үчүн",
+   "detail_preview": "Китептин ичинен: алгачкы 3 бет",
+   "preview_tap": "Чоңойтуу үчүн бетти басыңыз"
   },
   "et": {
    "store_title": "Prinditavad raamatud",
@@ -1953,7 +1997,9 @@
    "reco_bump_title": "Tervita beebit tema esimeste raamatutega",
    "reco_bump_body": "Mustvalged pildid, esimesed sõnad, hällilaulud: 6+ kuu raamatud sobivad esimesteks elukuudeks.",
    "recommended": "Soovitatud",
-   "for_child": "Lapsele {name}"
+   "for_child": "Lapsele {name}",
+   "detail_preview": "Vaata sisse: esimesed 3 lehekülge",
+   "preview_tap": "Suurendamiseks puuduta lehekülge"
   },
   "tk": {
    "store_title": "Çap edilýän kitaplar",
@@ -2038,7 +2084,9 @@
    "reco_bump_title": "Çagaňyzy ilkinji kitaplary bilen garşylaň",
    "reco_bump_body": "Ak-gara suratlar, ilkinji sözler we hüwdüler: 6+ aýlyk kitaplar ilkinji aýlar üçin niýetlenendir.",
    "recommended": "Maslahat berilýän",
-   "for_child": "{name} üçin"
+   "for_child": "{name} üçin",
+   "detail_preview": "Kitabyň içinden: ilkinji 3 sahypa",
+   "preview_tap": "Ulaltmak üçin sahypa basyň"
   },
   "uk": {
    "store_title": "Книжки для друку",
@@ -2123,7 +2171,9 @@
    "reco_bump_title": "Подаруйте малюкові його перші книжки",
    "reco_bump_body": "Чорно-білі зображення, перші слова й колискові: книжки 6+ місяців створено для перших місяців життя.",
    "recommended": "Рекомендовані",
-   "for_child": "Для: {name}"
+   "for_child": "Для: {name}",
+   "detail_preview": "Усередині книги: перші 3 сторінки",
+   "preview_tap": "Торкніться сторінки, щоб збільшити"
   }
  }
 }

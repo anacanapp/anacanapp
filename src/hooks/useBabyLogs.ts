@@ -4,6 +4,7 @@ import { useAuth } from './useAuth';
 import { localDateKey, daysAgoKey } from '@/lib/local-date';
 import { useChildren } from './useChildren';
 import { pendingOutboxRows, retainOutboxUser, saveWithOutbox, subscribeOutbox } from '@/lib/offline-outbox';
+import { track } from '@/lib/analytics/track';
 
 export interface BabyLog {
   id: string;
@@ -184,6 +185,7 @@ export const useBabyLogs = () => {
       console.error('Error adding baby log:', outcome.error);
       return { data: null, error: outcome.error, queued: false };
     }
+    track('baby_log_added', { log_type: log.log_type, queued: outcome.status === 'queued' });
     if (outcome.status === 'queued') {
       return { data: outcome.data as unknown as BabyLog, error: null, queued: true };
     }

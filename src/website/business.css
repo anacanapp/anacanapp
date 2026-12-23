@@ -1,0 +1,267 @@
+/* anacan.az/az/biznes/ (Anacan iş yerində), part of the website bundle. Site tokens (--site-*), photo-led
+   sections, thin lines and pill buttons like the rest of anacan.az. */
+.anacan-website .biz { padding-bottom: 96px; }
+.anacan-website .biz h2 { font-size: clamp(24px, 3vw, 36px); line-height: 1.12; letter-spacing: -.035em; color: var(--site-ink); }
+.anacan-website .biz h3 { font-family: var(--site-display); font-size: 17px; line-height: 1.3; font-weight: 600; letter-spacing: -.02em; color: var(--site-ink); }
+.anacan-website .biz figure { margin: 0; }
+.anacan-website .biz img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.anacan-website .biz-heading { max-width: 680px; margin-bottom: 28px; }
+.anacan-website .biz-heading p:not(.site-eyebrow) { margin-top: 10px; font-size: 16px; line-height: 1.6; color: var(--site-muted); }
+.anacan-website .biz-primary, .anacan-website .biz-secondary { display: inline-flex; align-items: center; justify-content: center; gap: 8px; min-height: 46px; border-radius: 999px;
+  padding: 10px 24px; font-size: 15px; font-weight: 500; line-height: 1.3; text-decoration: none; cursor: pointer; transition: filter .2s, background .2s; }
+.anacan-website .biz-primary { color: #fff; background: var(--site-gradient); border: 0; box-shadow: 0 8px 20px -8px rgba(189,53,61,.55); }
+.anacan-website .biz-primary:hover { filter: brightness(1.07); }
+.anacan-website .biz-secondary { color: var(--site-ink); background: #fff; border: 1px solid rgba(51,51,51,.18); }
+.anacan-website .biz-secondary:hover { background: var(--site-mint); }
+
+/* hero */
+.anacan-website .biz-hero { display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 1fr); gap: 56px; align-items: center; padding-top: 48px; }
+.anacan-website .biz-hero h1 { font-size: clamp(34px, 4.6vw, 58px); line-height: 1.04; letter-spacing: -.05em; color: var(--site-ink); }
+.anacan-website .biz-hero h1 em { font-style: normal; color: var(--site-accent-dark); display: block; }
+.anacan-website .biz-hero-text > p:not(.site-eyebrow) { margin-top: 18px; font-size: 17px; line-height: 1.65; color: var(--site-muted); max-width: 560px; }
+.anacan-website .biz-actions { display: flex; flex-wrap: wrap; gap: 12px; margin-top: 28px; }
+.anacan-website .biz-hero-media { position: relative; aspect-ratio: 1200 / 896; border-radius: 28px; overflow: hidden; box-shadow: 0 30px 60px -30px rgba(120,60,40,.35); }
+.anacan-website .biz-float { position: absolute; inset-inline-start: 18px; bottom: 18px; display: flex; gap: 12px; align-items: center; max-width: 300px; padding: 12px 16px;
+  border-radius: 16px; background: rgba(255,255,255,.94); backdrop-filter: blur(8px); color: var(--site-accent-dark); box-shadow: 0 10px 30px -12px rgba(0,0,0,.25); }
+.anacan-website .biz-float span, .anacan-website .biz-trust span { display: flex; flex-direction: column; gap: 2px; font-size: 13px; line-height: 1.4; color: var(--site-muted); }
+.anacan-website .biz-float b, .anacan-website .biz-trust b { font-size: 14.5px; font-weight: 600; color: var(--site-ink); }
+
+/* trust strip */
+.anacan-website .biz-trust { list-style: none; margin: 40px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+  border: 1px solid var(--site-line); border-radius: 20px; background: #fff; }
+.anacan-website .biz-trust li { display: flex; gap: 14px; align-items: center; padding: 20px 24px; color: var(--site-accent-dark); }
+.anacan-website .biz-trust li + li { border-inline-start: 1px solid var(--site-line); }
+
+/* life stages */
+.anacan-website .biz-stages { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; }
+.anacan-website .biz-stage { display: flex; flex-direction: column; border-radius: 22px; overflow: hidden; background: #fff; border: 1px solid var(--site-line);
+  text-decoration: none; transition: transform .25s, box-shadow .25s; }
+.anacan-website .biz-stage:hover { transform: translateY(-3px); box-shadow: 0 20px 40px -24px rgba(120,60,40,.35); }
+.anacan-website .biz-stage img { aspect-ratio: 4 / 4.2; height: auto; flex: none; }
+.anacan-website .biz-stage > div { display: flex; flex-direction: column; gap: 8px; padding: 18px 18px 20px; flex: 1; }
+.anacan-website .biz-stage p { font-size: 14px; line-height: 1.55; color: var(--site-muted); flex: 1; }
+.anacan-website .biz-more { display: inline-flex; align-items: center; gap: 4px; font-size: 13.5px; font-weight: 500; color: var(--site-accent-dark); }
+
+/* split: reasons */
+.anacan-website .biz-split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 56px; align-items: center; }
+.anacan-website .biz-split-media { border-radius: 28px; overflow: hidden; aspect-ratio: 4 / 4.4; }
+.anacan-website .biz-reasons { list-style: none; margin: 24px 0 0; padding: 0; counter-reset: biz-r; }
+.anacan-website .biz-reasons li { counter-increment: biz-r; position: relative; padding: 18px 0 18px 52px; border-top: 1px solid var(--site-line); }
+.anacan-website .biz-reasons li::before { content: counter(biz-r, decimal-leading-zero); position: absolute; inset-inline-start: 0; top: 18px; font-family: var(--site-display);
+  font-weight: 600; font-size: 15px; color: var(--site-accent); }
+.anacan-website .biz-reasons p, .anacan-website .biz-steps p { margin-top: 6px; font-size: 14.5px; line-height: 1.6; color: var(--site-muted); }
+
+/* steps */
+.anacan-website .biz-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 18px; counter-reset: biz; }
+.anacan-website .biz-steps li { counter-increment: biz; padding: 24px; border-radius: 22px; background: var(--site-mint); }
+.anacan-website .biz-steps li::before { content: counter(biz); display: inline-flex; align-items: center; justify-content: center; width: 34px; height: 34px; border-radius: 50%;
+  background: #fff; color: var(--site-accent-dark); font-family: var(--site-display); font-weight: 600; font-size: 15px; margin-bottom: 16px; box-shadow: var(--site-shadow); }
+
+/* privacy */
+.anacan-website .biz-privacy { display: grid; grid-template-columns: minmax(0, 1.1fr) minmax(0, .9fr); border-radius: 28px; overflow: hidden; background: #2b2523; color: #fff; }
+.anacan-website .biz-privacy-text { padding: 48px; }
+.anacan-website .biz-privacy-text > svg { color: #ffb4a6; }
+.anacan-website .biz-privacy h2 { color: #fff; margin-top: 16px; }
+.anacan-website .biz-privacy p { margin-top: 14px; font-size: 16px; line-height: 1.65; color: rgba(255,255,255,.78); max-width: 560px; }
+.anacan-website .biz-privacy ul, .anacan-website .biz-form-intro ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+.anacan-website .biz-privacy li, .anacan-website .biz-form-intro li { display: flex; gap: 10px; align-items: center; font-size: 15px; }
+.anacan-website .biz-privacy li svg { color: #ffb4a6; flex: none; }
+.anacan-website .biz-link { display: inline-flex; align-items: center; gap: 4px; margin-top: 24px; color: #ffb4a6; font-size: 14.5px; font-weight: 500; }
+.anacan-website .biz-privacy figure { min-height: 100%; }
+
+/* packages */
+.anacan-website .biz-packages { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; align-items: stretch; }
+.anacan-website .biz-package { position: relative; display: flex; flex-direction: column; padding: 28px; border: 1px solid var(--site-line); border-radius: 24px; background: #fff; }
+.anacan-website .biz-package.on { border: 1.5px solid var(--site-accent); background: linear-gradient(180deg, #fff6f3 0%, #fff 60%); box-shadow: 0 24px 50px -30px rgba(189,53,61,.45); }
+.anacan-website .biz-badge { position: absolute; top: -13px; inset-inline-start: 28px; padding: 4px 12px; border-radius: 999px; background: var(--site-gradient); color: #fff; font-size: 12px; font-weight: 500; }
+.anacan-website .biz-who { font-size: 12px; letter-spacing: .08em; text-transform: uppercase; color: var(--site-accent-dark); margin-bottom: 8px; }
+.anacan-website .biz-package h3 { font-size: 24px; }
+.anacan-website .biz-package ul { list-style: none; margin: 20px 0 0; padding: 0; flex: 1; }
+.anacan-website .biz-package li { display: flex; gap: 10px; align-items: flex-start; padding: 10px 0; font-size: 14.5px; line-height: 1.45; border-top: 1px solid var(--site-line); color: var(--site-ink); }
+.anacan-website .biz-package li svg, .anacan-website .biz-form-intro li svg { color: var(--site-accent); flex: none; margin-top: 2px; }
+.anacan-website .biz-price { margin: 20px 0 14px; font-family: var(--site-display); font-weight: 600; font-size: 17px; color: var(--site-ink); }
+
+/* form */
+.anacan-website .biz-form-wrap { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); gap: 48px; padding: 48px; border-radius: 28px; background: var(--site-sky); }
+.anacan-website .biz-form-intro p:not(.site-eyebrow) { margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--site-muted); }
+.anacan-website .biz-form-intro li { color: var(--site-ink); }
+.anacan-website .biz-direct { margin-top: 24px !important; }
+.anacan-website .biz-direct a { color: var(--site-accent-dark); font-weight: 500; }
+.anacan-website .biz-form { display: grid; gap: 6px; padding: 28px; border-radius: 22px; background: #fff; box-shadow: 0 20px 50px -30px rgba(120,60,40,.3); }
+.anacan-website .biz-row { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin-bottom: 8px; }
+.anacan-website .biz-row > div { display: flex; flex-direction: column; gap: 6px; }
+.anacan-website .biz-form label { font-size: 13.5px; font-weight: 500; color: var(--site-ink); }
+.anacan-website .biz-form input, .anacan-website .biz-form select, .anacan-website .biz-form textarea { width: 100%; min-height: 46px; border: 1px solid rgba(51,51,51,.16); border-radius: 12px;
+  padding: 10px 14px; background: #fff; font: inherit; font-size: 15px; color: var(--site-ink); transition: border-color .2s, box-shadow .2s; }
+.anacan-website .biz-form textarea { resize: vertical; margin-top: 6px; }
+.anacan-website .biz-form input:focus, .anacan-website .biz-form select:focus, .anacan-website .biz-form textarea:focus { outline: none; border-color: var(--site-accent); box-shadow: 0 0 0 3px rgba(255,90,95,.15); }
+.anacan-website .biz-form .biz-primary { margin-top: 12px; justify-self: start; }
+.anacan-website .biz-help { font-size: 13px; color: var(--site-muted); line-height: 1.5; }
+.anacan-website .biz-faq .site-faq-list { max-width: 860px; }
+
+/* app screens: phone mockups (images already carry the status bar and island) */
+.anacan-website .biz-screens { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 28px; align-items: start;
+  padding: 44px 40px 36px; border-radius: 32px; background: radial-gradient(120% 90% at 50% 0%, #fff 0%, var(--site-sky) 70%); }
+.anacan-website .biz-screens figure { margin: 0; display: grid; justify-items: center; gap: 16px; text-align: center; }
+.anacan-website .biz-screens figure:nth-child(even) { margin-top: 40px; }
+.anacan-website .biz-phone { position: relative; width: 100%; max-width: 236px; padding: 7px; border-radius: 42px;
+  background: linear-gradient(145deg, #3a3230 0%, #1b1716 55%, #2d2725 100%);
+  box-shadow: inset 0 0 0 1.5px rgba(255,255,255,.14), 0 1px 0 rgba(255,255,255,.4), 0 30px 60px -28px rgba(70,30,20,.55), 0 12px 24px -16px rgba(70,30,20,.35); }
+.anacan-website .biz-phone img { display: block; width: 100%; height: auto; aspect-ratio: 600 / 1405; border-radius: 35px; background: #fdeee9; }
+.anacan-website .biz-screens figcaption { max-width: 236px; font-size: 14.5px; font-weight: 500; line-height: 1.35; color: var(--site-ink); }
+.anacan-website .biz-note { margin-top: 16px; font-size: 13px; color: var(--site-muted); text-align: center; }
+
+/* report */
+.anacan-website .biz-report { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: center; }
+.anacan-website .biz-report-lead { margin-top: 12px; font-size: 16px; line-height: 1.6; color: var(--site-muted); }
+.anacan-website .biz-report ul, .anacan-website .biz-medical ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+.anacan-website .biz-report li, .anacan-website .biz-medical li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: var(--site-ink); }
+.anacan-website .biz-report li svg, .anacan-website .biz-medical li svg { color: var(--site-accent); flex: none; margin-top: 3px; }
+.anacan-website .biz-report .biz-link, .anacan-website .biz-medical .biz-link { color: var(--site-accent-dark); }
+.anacan-website .biz-sample { margin: 0; padding: 24px; border-radius: 24px; background: #fff; border: 1px solid var(--site-line); box-shadow: 0 28px 60px -36px rgba(120,60,40,.45); }
+.anacan-website .biz-sample-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.anacan-website .biz-sample-top b { font-family: var(--site-display); font-size: 18px; }
+.anacan-website .biz-sample-tag { font-size: 12px; font-weight: 600; padding: 4px 10px; border-radius: 999px; background: #fff1c2; color: #7a5a00; }
+.anacan-website .biz-sample-kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+.anacan-website .biz-sample-kpis div { padding: 12px 14px; border-radius: 16px; background: var(--site-sky); }
+.anacan-website .biz-sample-kpis b { display: block; font-family: var(--site-display); font-size: 24px; color: var(--site-ink); }
+.anacan-website .biz-sample-kpis span { font-size: 12.5px; color: var(--site-muted); }
+.anacan-website .biz-sample-h { margin: 18px 0 8px; font-size: 13px; font-weight: 600; color: var(--site-ink); }
+.anacan-website .biz-sample-bars { display: flex; align-items: flex-end; gap: 8px; height: 80px; }
+.anacan-website .biz-sample-bars i { flex: 1; border-radius: 6px 6px 2px 2px; background: var(--site-gradient); }
+.anacan-website .biz-sample-stages { list-style: none; margin: 0; padding: 0; display: grid; gap: 8px; }
+.anacan-website .biz-sample-stages li { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr) 28px; gap: 10px; align-items: center; font-size: 13px; color: var(--site-ink); }
+.anacan-website .biz-sample-stages i { display: block; height: 8px; border-radius: 99px; background: var(--site-accent); }
+.anacan-website .biz-sample-stages b { text-align: end; }
+.anacan-website .biz-sample figcaption { margin-top: 14px; font-size: 12px; line-height: 1.5; color: var(--site-muted); }
+
+/* medical trust */
+.anacan-website .biz-medical { display: grid; grid-template-columns: auto minmax(0, 1.1fr) minmax(0, 1fr); gap: 20px 36px; align-items: start; padding: 40px; border-radius: 28px; border: 1px solid var(--site-line); background: #fff; }
+.anacan-website .biz-medical > svg { color: var(--site-accent); }
+.anacan-website .biz-medical p:not(.site-eyebrow) { margin-top: 12px; font-size: 15.5px; line-height: 1.6; color: var(--site-muted); }
+.anacan-website .biz-medical ul { margin-top: 0; }
+.anacan-website .biz-medical .biz-link { grid-column: 2 / -1; margin-top: 0; }
+
+/* price, pdf */
+.anacan-website .biz-price small { display: block; margin-top: 2px; font-weight: 400; font-size: 13px; color: var(--site-muted); }
+.anacan-website .biz-pdf { display: flex; justify-content: space-between; align-items: center; gap: 16px; flex-wrap: wrap; margin-top: 22px; padding: 20px 24px; border-radius: 20px; background: var(--site-sky); }
+.anacan-website .biz-pdf b { display: block; color: var(--site-ink); }
+.anacan-website .biz-pdf span { font-size: 14px; color: var(--site-muted); }
+.anacan-website .biz-pdf .biz-secondary { display: inline-flex; align-items: center; gap: 8px; }
+
+/* form extras */
+.anacan-website .biz-form .biz-check { display: flex; align-items: center; gap: 10px; margin: 4px 0 6px; font-weight: 500; cursor: pointer; }
+.anacan-website .biz-form .biz-check input { width: 18px; min-height: 18px; height: 18px; padding: 0; accent-color: var(--site-accent); }
+.anacan-website .biz-form #biz-time { margin-bottom: 8px; }
+.anacan-website .biz-form .biz-primary:disabled { opacity: .7; cursor: progress; }
+.anacan-website .biz-hp { position: absolute; left: -10000px; width: 1px; height: 1px; overflow: hidden; }
+.anacan-website .biz-form-done { place-items: center; text-align: center; align-content: center; gap: 12px; min-height: 280px; font-size: 16px; color: var(--site-ink); }
+.anacan-website .biz-form-done svg { color: var(--site-accent); }
+
+@media (max-width: 980px) {
+  .anacan-website .biz-hero, .anacan-website .biz-split, .anacan-website .biz-form-wrap, .anacan-website .biz-privacy, .anacan-website .biz-report { grid-template-columns: 1fr; gap: 28px; }
+  .anacan-website .biz-screens { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px 24px; padding: 36px 24px 28px; }
+  .anacan-website .biz-screens figure:nth-child(even) { margin-top: 0; }
+  .anacan-website .biz-medical { grid-template-columns: 1fr; padding: 28px; }
+  .anacan-website .biz-medical .biz-link { grid-column: auto; }
+  .anacan-website .biz-stages, .anacan-website .biz-steps { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .anacan-website .biz-packages { grid-template-columns: 1fr; gap: 26px; }
+  .anacan-website .biz-privacy figure { aspect-ratio: 16 / 10; }
+  .anacan-website .biz-split-media { aspect-ratio: 16 / 11; }
+}
+@media (max-width: 600px) {
+  .anacan-website .biz-hero { padding-top: 28px; }
+  .anacan-website .biz-float { display: none; }
+  .anacan-website .biz-trust { grid-template-columns: 1fr; }
+  .anacan-website .biz-trust li + li { border-inline-start: 0; border-top: 1px solid var(--site-line); }
+  .anacan-website .biz-stages, .anacan-website .biz-steps, .anacan-website .biz-row { grid-template-columns: 1fr; }
+  .anacan-website .biz-form-wrap { padding: 20px; }
+  .anacan-website .biz-form { padding: 20px; }
+  .anacan-website .biz-privacy-text { padding: 28px 22px; }
+  .anacan-website .biz-screens { display: flex; gap: 16px; overflow-x: auto; scroll-snap-type: x mandatory; padding: 28px 20px 24px;
+    margin-inline: -16px; border-radius: 0; scrollbar-width: none; -webkit-overflow-scrolling: touch; }
+  .anacan-website .biz-screens::-webkit-scrollbar { display: none; }
+  .anacan-website .biz-screens figure { flex: 0 0 62%; scroll-snap-align: center; }
+  .anacan-website .biz-phone { max-width: none; padding: 6px; border-radius: 36px; }
+  .anacan-website .biz-phone img { border-radius: 30px; }
+  .anacan-website .biz-screens figcaption { font-size: 14px; }
+  .anacan-website .biz-medical { padding: 22px; }
+}
+
+/* employee page: /az/biznes/sirketinize-teklif-edin/ (BusinessAsk.tsx) */
+.anacan-website .ask-ways { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 18px; }
+.anacan-website .ask-ways a { position: relative; display: flex; flex-direction: column; gap: 10px; height: 100%; padding: 28px; border-radius: 24px; background: #fff;
+  border: 1px solid var(--site-line); text-decoration: none; transition: transform .25s, box-shadow .25s, border-color .25s; }
+.anacan-website .ask-ways a:hover { transform: translateY(-3px); border-color: rgba(255,90,95,.35); box-shadow: 0 22px 44px -26px rgba(189,53,61,.4); }
+.anacan-website .ask-ways li:first-child a { background: linear-gradient(180deg, #fff6f3 0%, #fff 70%); border: 1.5px solid var(--site-accent); }
+.anacan-website .ask-way-icon { display: inline-flex; align-items: center; justify-content: center; width: 48px; height: 48px; border-radius: 16px; background: var(--site-gradient); color: #fff;
+  box-shadow: 0 10px 22px -10px rgba(189,53,61,.55); }
+.anacan-website .ask-way-n { position: absolute; top: 26px; inset-inline-end: 28px; font-family: var(--site-display); font-weight: 600; font-size: 15px; color: var(--site-accent); }
+.anacan-website .ask-ways h3 { font-size: 20px; margin-top: 6px; }
+.anacan-website .ask-ways p { flex: 1; font-size: 14.5px; line-height: 1.6; color: var(--site-muted); }
+
+.anacan-website .ask-letter-wrap { padding: 48px; border-radius: 32px; background: var(--site-sky); }
+.anacan-website .ask-letter-head { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 36px; align-items: center; margin-bottom: 28px; }
+.anacan-website .ask-letter-head .biz-heading { margin-bottom: 0; }
+.anacan-website .ask-letter-photo { border-radius: 24px; overflow: hidden; aspect-ratio: 1264 / 848; box-shadow: 0 24px 50px -30px rgba(120,60,40,.4); }
+.anacan-website .ask-letter { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 24px; align-items: start; }
+.anacan-website .ask-letter-fields, .anacan-website .ask-letter-preview { display: flex; flex-direction: column; gap: 6px; padding: 26px; border-radius: 22px; background: #fff;
+  box-shadow: 0 20px 50px -30px rgba(120,60,40,.3); }
+.anacan-website .ask-letter label, .anacan-website .ask-label { font-size: 13.5px; font-weight: 500; color: var(--site-ink); }
+.anacan-website .ask-letter label small { font-weight: 400; color: var(--site-muted); }
+.anacan-website .ask-letter-fields label:not(:first-child), .anacan-website .ask-letter-fields .ask-label { margin-top: 10px; }
+.anacan-website .ask-letter input, .anacan-website .ask-letter textarea { width: 100%; min-height: 46px; border: 1px solid rgba(51,51,51,.16); border-radius: 12px; padding: 10px 14px;
+  background: #fff; font: inherit; font-size: 15px; color: var(--site-ink); transition: border-color .2s, box-shadow .2s; }
+.anacan-website .ask-letter input:focus, .anacan-website .ask-letter textarea:focus { outline: none; border-color: var(--site-accent); box-shadow: 0 0 0 3px rgba(255,90,95,.15); }
+.anacan-website .ask-letter textarea { resize: vertical; line-height: 1.6; background: #fffaf8; font-size: 14.5px; }
+.anacan-website .ask-tones { display: inline-flex; gap: 6px; padding: 4px; border-radius: 999px; background: var(--site-sky); align-self: flex-start; }
+.anacan-website .ask-tones button { border: 0; border-radius: 999px; padding: 9px 16px; background: transparent; font: inherit; font-size: 14px; font-weight: 500; color: var(--site-muted); cursor: pointer; }
+.anacan-website .ask-tones button.on { background: #fff; color: var(--site-accent-dark); box-shadow: var(--site-shadow); }
+.anacan-website .ask-letter-fields .biz-help { margin-top: 14px; }
+.anacan-website .ask-letter-actions { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 12px; }
+.anacan-website .ask-letter-actions .biz-secondary, .anacan-website .ask-letter-actions .biz-primary { gap: 8px; }
+.anacan-website .ask-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); }
+
+.anacan-website .ask-company { display: grid; grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr); gap: 56px; align-items: center; }
+.anacan-website .ask-company figure, .anacan-website .ask-father figure { border-radius: 28px; overflow: hidden; aspect-ratio: 640 / 794; max-height: 560px; }
+.anacan-website .ask-company ul { list-style: none; margin: 20px 0 0; padding: 0; display: grid; gap: 10px; }
+.anacan-website .ask-company li { display: flex; gap: 10px; align-items: flex-start; font-size: 15px; line-height: 1.5; color: var(--site-ink); }
+.anacan-website .ask-company li svg { color: var(--site-accent); flex: none; margin-top: 3px; }
+.anacan-website .ask-price { margin-top: 20px; padding: 14px 18px; border-radius: 16px; background: var(--site-mint); font-size: 15px; font-weight: 500; color: var(--site-ink); }
+.anacan-website .ask-company .biz-actions { margin-top: 20px; }
+.anacan-website .ask-company .biz-secondary { gap: 8px; }
+
+.anacan-website .ask-father { display: grid; grid-template-columns: minmax(0, 1.2fr) minmax(0, .8fr); gap: 56px; align-items: center; padding: 48px; border-radius: 32px;
+  background: linear-gradient(135deg, #fff1ec 0%, #fde3dc 100%); }
+.anacan-website .ask-father figure { max-height: 460px; }
+.anacan-website .ask-father p:not(.site-eyebrow) { margin-top: 14px; font-size: 16px; line-height: 1.65; color: var(--site-muted); max-width: 560px; }
+.anacan-website .ask-link { display: inline-flex; align-items: center; gap: 4px; padding: 10px 6px; color: var(--site-accent-dark); font-size: 15px; font-weight: 500; }
+.anacan-website .ask-gap { margin-top: 10px; }
+.anacan-website .biz-form > input + label { margin-top: 10px; }
+.anacan-website .ask-privacy { grid-template-columns: 1fr; }
+.anacan-website .ask-end { text-align: center; padding: 56px 32px; border-radius: 32px; background: var(--site-gradient); color: #fff; }
+.anacan-website .ask .ask-end h2 { color: #fff; max-width: 720px; margin: 0 auto; }
+.anacan-website .ask-end p { margin-top: 12px; font-size: 17px; opacity: .92; }
+.anacan-website .ask-end .biz-actions { justify-content: center; }
+.anacan-website .ask-end .biz-primary { background: #fff; color: var(--site-accent-dark); }
+.anacan-website .ask-end .biz-secondary { background: transparent; color: #fff; border-color: rgba(255,255,255,.6); }
+.anacan-website .ask-end .biz-secondary:hover { background: rgba(255,255,255,.12); }
+
+/* business page: band that links employees to the page above */
+.anacan-website .biz-ask-band { display: flex; justify-content: space-between; align-items: center; gap: 18px; flex-wrap: wrap; padding: 22px 26px; border-radius: 22px;
+  border: 1px dashed rgba(255,90,95,.45); background: #fff8f5; }
+.anacan-website .biz-ask-band b { display: block; font-family: var(--site-display); font-size: 17px; color: var(--site-ink); }
+.anacan-website .biz-ask-band span { font-size: 14.5px; color: var(--site-muted); }
+
+@media (max-width: 980px) {
+  .anacan-website .ask-ways { grid-template-columns: 1fr; }
+  .anacan-website .ask-letter, .anacan-website .ask-letter-head, .anacan-website .ask-company, .anacan-website .ask-father { grid-template-columns: 1fr; gap: 24px; }
+  .anacan-website .ask-letter-wrap, .anacan-website .ask-father { padding: 28px; }
+  .anacan-website .ask-company figure, .anacan-website .ask-father figure { aspect-ratio: 16 / 11; }
+}
+@media (max-width: 600px) {
+  .anacan-website .ask-letter-wrap, .anacan-website .ask-father { padding: 20px; margin-inline: -4px; }
+  .anacan-website .ask-letter-fields, .anacan-website .ask-letter-preview { padding: 18px; }
+  .anacan-website .ask-letter-actions > * { flex: 1 1 100%; }
+  .anacan-website .ask-end { padding: 40px 20px; }
+}

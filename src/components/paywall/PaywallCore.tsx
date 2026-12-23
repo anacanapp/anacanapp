@@ -17,6 +17,8 @@ import { paywallFeatures, paywallHeadline, paywallSocialProof, paywallStage } fr
 import { QaygiCashPremiumOption, QcPremiumEarnLine } from '@/components/qaygicash/QaygiCashPremium';
 import EpointPayOption from '@/components/paywall/EpointPayOption';
 import { funnelHit, purchaseIntent } from '@/lib/premium-funnel';
+import { getFlag, trackExposure } from '@/lib/remoteConfig';
+import { track } from '@/lib/analytics/track';
 
 /**
  * Anacan Paywall Core — sıfırdan qurulmuş custom paywall (RevenueCat native UI YOX).
@@ -64,7 +66,8 @@ const PaywallCore = ({ feature, analyticsSource, onPurchased, onNonNativeCta, co
   const { ownPremium, householdPremium } = usePremiumEntitlement();
 
   const isNative = isNativePlatform();
-  const [selected, setSelected] = useState<PlanKey>('yearly');
+  // Remote Config experiment lever (defaults to yearly); read once so the plan never jumps while open.
+  const [selected, setSelected] = useState<PlanKey>(() => getFlag('paywall_default_plan'));
   const [restoring, setRestoring] = useState(false);
   const [refreshing, setRefreshing] = useState(false);
 
@@ -99,7 +102,11 @@ const PaywallCore = ({ feature, analyticsSource, onPurchased, onNonNativeCta, co
   const pricesMissing = isNative && !isLoading && !yearlyPlan && !monthlyPlan && !lifetimePkg;
 
   // Server-side funnel (anonymous daily counters, see premium-funnel.ts).
-  useEffect(() => { funnelHit('paywall_shown', analyticsSource || feature || 'general'); }, []); // eslint-disable-line react-hooks/exhaustive-deps
+  useEffect(() => {
+    funnelHit('paywall_shown', analyticsSource || feature || 'general');
+    trackExposure('paywall_default_plan', 'paywall');
+    trackExposure('paywall_variant', 'paywall');
+  }, []); // eslint-disable-line react-hooks/exhaustive-deps
 
   useEffect(() => {
     const map = { cancelled: 'purchase_cancelled', failed: 'purchase_failed', pending: 'purchase_pending' } as const;
@@ -151,7 +158,8 @@ const PaywallCore = ({ feature, analyticsSource, onPurchased, onNonNativeCta, co
     }
 
     const src = analyticsSource || feature || 'general';
-    import('@/lib/analytics').then((m) => m.analytics.logPaywallClicked(src, selected)).catch(() => {});
+    track('premium_paywall_clicked', { source: src, plan: selected });
+    track('purchase_started', { source: src, plan: selected });
     funnelHit('paywall_clicked', src); purchaseIntent(src, selected); funnelHit('purchase_started', src);
     const premium = { ownPremium, householdPremium };
     const ok = plan ? await purchaseExact(plan.pkg, plan.request, premium) : await purchaseByIdentifier(pkg.identifier, premium);
