@@ -251,8 +251,12 @@ List<HubTool> buildHubTools(List<ToolConfig> configs, HubContext c) {
   final v = HubVisibility.of(c);
   final now = c.now ?? DateTime.now();
   final cakesOk = (c.isAdmin || isCakesAvailable(c.profileCountryCode, c.language)) && (c.lifeStage == 'bump' || c.lifeStage == 'mommy' || c.isAdmin);
+  // Admins see every tool of the list in every stage: no language switch-off and no stage / age gate (each tool
+  // still checks its own access inside). Supermama keeps its feature flags.
+  final admin = c.isAdmin;
   final active = configs.where((config) {
     final id = config.toolId;
+    if (admin) return true;
     if (c.disabledTools.contains(id)) return false;
     if (id == 'weaning' && !v.weaning) return false;
     if (id == 'parenting' && !v.parenting) return false;
@@ -316,9 +320,9 @@ List<HubTool> buildHubTools(List<ToolConfig> configs, HubContext c) {
         limited: toolAccess(toolId: id) == 'limited',
       );
   final extra = <HubTool>[
-    if (v.weaning && !fromDb.any((t) => t.id == 'weaning'))
+    if ((admin || v.weaning) && !fromDb.any((t) => t.id == 'weaning'))
       virtual('weaning', weaningTileText('weaning_tool_name'), weaningTileText('weaning_tool_desc'), AIcons.sprout),
-    if (v.kidExercises && !fromDb.any((t) => t.id == 'kid-exercises'))
+    if ((admin || v.kidExercises) && !fromDb.any((t) => t.id == 'kid-exercises'))
       () {
         final t = kidExTileText(c.language);
         return virtual('kid-exercises', t.name, t.description, AIcons.personStanding);
@@ -341,7 +345,7 @@ List<HubTool> buildHubTools(List<ToolConfig> configs, HubContext c) {
         );
       }(),
     // Family finance (Ailə maliyyəsi): app-defined section for the pregnancy and mommy stages, device-only data.
-    if (c.familyFinanceVisible && !fromDb.any((t) => t.id == 'family-finance'))
+    if ((admin || c.familyFinanceVisible) && !fromDb.any((t) => t.id == 'family-finance'))
       () {
         final t = familyFinanceTileText();
         return HubTool(

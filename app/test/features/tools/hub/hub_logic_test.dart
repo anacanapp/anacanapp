@@ -7,6 +7,7 @@ import 'dart:io';
 
 import 'package:anacan/design/icons.g.dart';
 import 'package:anacan/features/tools/hub/fold_text.dart';
+import 'package:anacan/features/tools/data/tool_config.dart';
 import 'package:anacan/features/tools/hub/hub_categories.dart';
 import 'package:anacan/features/tools/hub/hub_copy.dart';
 import 'package:anacan/features/tools/hub/hub_copy.g.dart';
@@ -111,7 +112,9 @@ void main() {
           ['solid-food-guide', 'play-together']);
       final withBaby = HubContext(lifeStage: 'mommy', childBirthDate: '2026-08-01', now: DateTime(2026, 11, 27), disabledTools: const ['kid-exercises']);
       expect(buildHubTools(rows, withBaby).map((t) => t.id), contains('sleep-training'));
-      expect(buildHubTools(rows, const HubContext(lifeStage: 'flow', isAdmin: true)).map((t) => t.id), ['cakes', 'play-together', 'kid-exercises']);
+      // Admins see every code tool in every stage.
+      expect(buildHubTools(rows, const HubContext(lifeStage: 'flow', isAdmin: true)).map((t) => t.id),
+          containsAll(['cakes', 'solid-food-guide', 'play-together', 'sleep-training', 'weaning', 'kid-exercises']));
     });
 
     test('availability and hints', () {
@@ -137,6 +140,22 @@ void main() {
       expect(lists.free.map((t) => t.id), ['first-aid', 'mood']);
       expect(lists.premium.map((t) => t.id), ['whitenoise']);
       expect(hubLists(tools, rows, 'ILK').displayed.map((t) => t.id), ['first-aid']);
+    });
+  });
+
+  group('admin hub', () {
+    test('admins get every tool: language switch-offs and stage gates do not hide any', () {
+      final configs = [
+        for (final (id, stages) in [('cakes', ['bump']), ('kick', ['bump']), ('vaccine-calendar', ['mommy'])])
+          ToolConfig.fromRow({'tool_id': id, 'name': id, 'is_active': true, 'life_stages': stages}),
+      ];
+      const user = HubContext(lifeStage: 'flow', disabledTools: ['cakes']);
+      const admin = HubContext(lifeStage: 'flow', isAdmin: true, disabledTools: ['cakes']);
+      final userIds = buildHubTools(configs, user).map((t) => t.id).toSet();
+      final adminIds = buildHubTools(configs, admin).map((t) => t.id).toSet();
+      expect(userIds.contains('cakes'), isFalse);
+      expect(adminIds, containsAll(['cakes', 'kick', 'vaccine-calendar', 'weaning', 'kid-exercises', 'family-finance']));
+      expect(buildHubTools(configs, admin).every((t) => isHubToolAvailable(t, admin)), isTrue);
     });
   });
 
