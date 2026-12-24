@@ -498,7 +498,7 @@ workflows:
         # Raise it by one before every new Play upload (Play rejects a versionCode it has seen).
         # 60.0: first Flutter release; 6000+ is above every Capacitor 53.0.x code (5300+), so it installs as an
         # in-place update (same applicationId com.atlasoon.anacan and the same upload key).
-        ANDROID_BUILD_SEQ: "1"
+        ANDROID_BUILD_SEQ: "2"
         # app/android/app/build.gradle.kts refuses to fall back to debug signing when this is set
         ANACAN_REQUIRE_RELEASE_SIGNING: "true"
     scripts:
