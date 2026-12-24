@@ -270,11 +270,13 @@ void main() {
     expect(find.byKey(const ValueKey('reading-tab-mom')), findsOneWidget);
     expect(find.byKey(const ValueKey('reading-tab-edu')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('reading-tab-edu')), matching: find.text('Tərbiyə')), findsOneWidget);
-    // Card height does not depend on the selected tab (no jumping below the card).
+    // Each card is as tall as its own text (no empty space under a short reading).
     final before = tester.getSize(find.byKey(const ValueKey('today-info'))).height;
     await tap(tester, find.byKey(const ValueKey('reading-tab-edu')));
+    await tester.pumpAndSettle();
     final card = find.byKey(const ValueKey('parenting-tip'));
-    expect(tester.getSize(card).height, before);
+    expect(tester.getSize(card).height, isNot(before));
+    expect(find.byKey(const ValueKey('today-info')), findsNothing, reason: 'only the selected reading is laid out');
     expect(find.descendant(of: card, matching: find.text('TƏRBİYƏ · 0–1 YAŞ')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('Fixture tərbiyə məsləhəti')), findsOneWidget);
     expect(find.descendant(of: card, matching: find.text('Günün məsləhəti')), findsOneWidget);

@@ -269,6 +269,12 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
 
     Widget section(Widget child, {double top = 26}) => Padding(padding: EdgeInsets.only(top: top), child: child);
     Widget sec({double top = 26, required Widget child}) => section(child, top: top);
+    // A slot card (water, day plan) a little apart from the card above it; an empty slot adds no gap.
+    Widget spacedSlot(MommySlot id) {
+      final w = slots.slot(context, id, slotArgs);
+      return w is SizedBox ? w : Padding(padding: const EdgeInsets.only(top: 14), child: w);
+    }
+
     Widget gate(String feature, String title, String subtitle, Widget child, {String? blur}) =>
         slots.gate(context, PremiumGateArgs(feature: feature, title: title, subtitle: subtitle, blur: blur, child: child));
 
@@ -478,8 +484,8 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
             onNavigateToTool: _navigateTool,
           ),
         ),
-        slots.slot(context, MommySlot.waterWidget, slotArgs),
-        slots.slot(context, MommySlot.dayPlan, slotArgs),
+        spacedSlot(MommySlot.waterWidget),
+        spacedSlot(MommySlot.dayPlan),
       ])),
 
       // Weekly sleep / feeding / diaper summary.

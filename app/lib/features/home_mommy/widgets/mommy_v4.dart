@@ -13,8 +13,6 @@ const _file = 'mommy_v4.dart';
 abstract final class MommyIcons {
   static const chevronDown = '<path d="M6 9l6 6 6-6"/>';
   static const chevronRight = '<path d="M9 6l6 6-6 6"/>';
-  static const heart =
-      '<path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7z"/>';
   static const moon = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9z"/>';
   static const bottle = '<path d="M10 2h4M11 2v3M13 2v3"/><path d="M9 5h6l1 4v10a3 3 0 0 1-3 3h-2a3 3 0 0 1-3-3V9z"/><path d="M8.5 12h7"/>';
   static const diaper = '<path d="M3 6h18v4a9 9 0 0 1-9 9 9 9 0 0 1-9-9z"/><path d="M3 10c3 0 5 2 6 5M21 10c-3 0-5 2-6 5"/>';
@@ -277,8 +275,7 @@ class MommyReading {
   final VoidCallback? onLink;
 }
 
-/// Tab chips + the white article card of the selected reading. Every reading's card is laid out and the card takes
-/// the tallest one's height, so switching tabs never moves the sections below (only the selected card is shown).
+/// Tab chips + the white article card of the selected reading, as tall as its own text.
 class MommyReadingTabs extends StatefulWidget {
   const MommyReadingTabs({super.key, required this.items});
   final List<MommyReading> items;
@@ -295,28 +292,11 @@ class _MommyReadingTabsState extends State<MommyReadingTabs> {
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
         decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
         child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-            Expanded(
-              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-                Text(art.kicker, style: V4.t(11, weight: FontWeight.w600, color: art.kickerColor, ls: 0.02)),
-                if (art.title != null) ...[
-                  const SizedBox(height: 4),
-                  Text(art.title!, style: V4.t(17, weight: FontWeight.w600, height: 1.3)),
-                ],
-              ]),
-            ),
-            const SizedBox(width: 12),
-            // Decorative heart (the app has no "save reading" feature).
-            ExcludeSemantics(
-              child: Container(
-                width: 44,
-                height: 44,
-                decoration: const BoxDecoration(color: V4.coralTint, shape: BoxShape.circle),
-                alignment: Alignment.center,
-                child: const V4Svg(MommyIcons.heart, size: 20, color: V4.primaryText, strokeWidth: 1.8),
-              ),
-            ),
-          ]),
+          Text(art.kicker, style: V4.t(11, weight: FontWeight.w600, color: art.kickerColor, ls: 0.02)),
+          if (art.title != null) ...[
+            const SizedBox(height: 4),
+            Text(art.title!, style: V4.t(17, weight: FontWeight.w600, height: 1.3)),
+          ],
           const SizedBox(height: 10),
           Text(
             art.body,
@@ -324,8 +304,6 @@ class _MommyReadingTabsState extends State<MommyReadingTabs> {
             overflow: art.bodyMaxLines == null ? null : TextOverflow.ellipsis,
             style: V4.t(14, height: 1.6, color: V4.body),
           ),
-          // A shorter reading keeps the meta line at the card's bottom.
-          const Spacer(),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.only(top: 4),
@@ -374,12 +352,12 @@ class _MommyReadingTabsState extends State<MommyReadingTabs> {
         ]),
       ),
       const SizedBox(height: 12),
-      IntrinsicHeight(
-        child: IndexedStack(
-          index: items.indexOf(art),
-          sizing: StackFit.expand,
-          children: [for (final r in items) _card(r)],
-        ),
+      // The card fits the selected reading's text; switching tabs animates the height change.
+      AnimatedSize(
+        duration: const Duration(milliseconds: 220),
+        curve: Curves.easeOutCubic,
+        alignment: Alignment.topCenter,
+        child: _card(art),
       ),
     ]);
   }

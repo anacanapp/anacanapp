@@ -12,8 +12,15 @@ import '../../baby/hooks/use_children.dart';
 import '../../baby/hooks/use_content_queries.dart';
 import 'mommy_ui.dart';
 
-/// `getAgeGroup()`.
-String developmentAgeGroup(int ageInMonths) => ageInMonths < 3 ? 'newborn' : (ageInMonths < 6 ? 'infant' : 'older');
+/// Tip group of `development_tips` for an age: 0–2 months newborn, 3–5 infant, 6–11 older, 12–23 toddler, 24+ preschool
+/// (so a 14-month-old no longer gets the 6-month advice on first foods and crawling).
+String developmentAgeGroup(int ageInMonths) {
+  if (ageInMonths < 3) return 'newborn';
+  if (ageInMonths < 6) return 'infant';
+  if (ageInMonths < 12) return 'older';
+  if (ageInMonths < 24) return 'toddler';
+  return 'preschool';
+}
 
 /// `getAgeLabel()`.
 String developmentAgeLabel(int m) {
