@@ -63,6 +63,8 @@ void main() {
     expect(find.descendant(of: find.byKey(const ValueKey('child-selector-button')), matching: find.text('Aylin')), findsOneWidget);
     expect(find.text('6-cı ay · 7-ci gün'), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('hero-weight')), matching: find.text('7.4 kq')), findsOneWidget);
+    final hero = tester.widget<Image>(find.descendant(of: find.byKey(const ValueKey('mommy-hero-card')), matching: find.byType(Image)));
+    expect((hero.image as AssetImage).assetName, startsWith('assets/images/baby_hero/girl_'));
     expect(find.descendant(of: find.byKey(const ValueKey('hero-height')), matching: find.text('66 sm')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('hero-teeth')), matching: find.text('1 / 20')), findsOneWidget);
     // Reading tabs: today's info first, the message for mom behind its tab.
@@ -288,12 +290,12 @@ void main() {
     await h.finish(tester);
   });
 
-  testWidgets('Tərbiyə tab: hidden for free users and when no tip fits', (tester) async {
+  testWidgets('Tərbiyə tab: free users see it too; hidden when no tip fits or the tool is off', (tester) async {
     seedParentingPremium(h, premium: false);
     await pumpHome(tester);
     expect(find.byKey(const ValueKey('reading-tab-dev')), findsOneWidget);
     expect(find.byKey(const ValueKey('reading-tab-mom')), findsOneWidget);
-    expect(find.byKey(const ValueKey('reading-tab-edu')), findsNothing);
+    expect(find.byKey(const ValueKey('reading-tab-edu')), findsOneWidget);
     await h.finish(tester);
 
     resetChildrenSeedGuard();

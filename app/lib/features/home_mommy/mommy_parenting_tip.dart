@@ -3,8 +3,10 @@
 //
 // Today's Tərbiyə tip for the home's selected child: the same tip the tool's home and the old home card show (age
 // band of the child, or the band the parent picked in the tool). Same rules as that card: Ana module, content for
-// the app language, app_settings.parenting_tool = 'on', a child under 13, the tool not disabled for the language,
-// and Premium only (2026-11-09). Null while anything is unknown or no tip fits: the home then hides the tab.
+// the app language, app_settings.parenting_tool = 'on', a child under 13 and the tool not disabled for the language.
+// Shown to every user, free and Premium (owner, 2026-12-27; it was Premium only from 2026-11-09): the tab is part of
+// the design's reading tabs, and the tool behind "Davamını oxu" keeps its own free/Premium limits. Null while
+// anything is unknown or no tip fits: the home then hides the tab.
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import '../../domain/parenting/parenting.dart' show homeTipFor, isParentingHomeCardVisible;
@@ -29,7 +31,6 @@ class MommyParentingTip {
 
 final mommyParentingTipProvider = Provider.autoDispose<MommyParentingTip?>((ref) {
   final inputs = ref.watch(programmeInputsProvider);
-  if (inputs.premiumLoading || !inputs.isPremium) return null;
   final child = inputs.selectedChild ?? (inputs.children.isEmpty ? null : inputs.children.first);
   if (child == null) return null;
   final visible = isParentingHomeCardVisible(

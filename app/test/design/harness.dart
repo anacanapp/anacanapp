@@ -2,6 +2,7 @@
 import 'dart:io';
 
 import 'package:flutter/services.dart';
+import 'package:flutter/widgets.dart';
 import 'package:flutter_test/flutter_test.dart';
 
 bool _fontsLoaded = false;
@@ -31,8 +32,12 @@ Future<void> loadAnacanFonts() async {
   }
 }
 
-/// Pumps, then lets SVG decoding (flutter_svg compiles off the fake-async zone) finish.
+/// Pumps, then lets SVG decoding (flutter_svg compiles off the fake-async zone) and raster image decoding finish.
 Future<void> settleSvgs(WidgetTester tester) async {
+  for (final e in find.byType(Image).evaluate().toList()) {
+    if (!e.mounted) continue;
+    await tester.runAsync(() => precacheImage((e.widget as Image).image, e));
+  }
   for (var i = 0; i < 10; i++) {
     await tester.runAsync(() => Future<void>.delayed(const Duration(milliseconds: 60)));
     await tester.pump();
