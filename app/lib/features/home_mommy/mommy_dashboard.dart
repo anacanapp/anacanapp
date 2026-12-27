@@ -403,6 +403,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
           title: tip?.title ?? age.displayText,
           body: tip?.content,
           initial: selected.name.trim().isEmpty ? '' : String.fromCharCodes(selected.name.trim().runes.take(1)).toUpperCase(),
+          boy: selected.gender == 'boy',
           onTap: tips.length > 1 ? () => setState(() => _tipOffset++) : null,
           stats: [
             MommyHeroStat(tr('growthtrackerwidget_ceki_b10cc4', 'Çəki'),

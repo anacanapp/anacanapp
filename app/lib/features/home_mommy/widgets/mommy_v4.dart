@@ -154,6 +154,7 @@ class MommyHeroCard extends StatelessWidget {
     required this.title,
     this.body,
     required this.initial,
+    this.boy = false,
     required this.stats,
     this.onTap,
   });
@@ -163,6 +164,9 @@ class MommyHeroCard extends StatelessWidget {
 
   /// Letter on the toy block of the illustration (child's initial).
   final String initial;
+
+  /// Boy illustration (blue romper, short hair) instead of the artboard's girl.
+  final bool boy;
   final List<MommyHeroStat> stats;
   final VoidCallback? onTap;
 
@@ -211,7 +215,7 @@ class MommyHeroCard extends StatelessWidget {
                   child: Semantics(
                     image: true,
                     label: trInline(_file, 'Körpə illüstrasiyası'),
-                    child: SvgPicture.string(babyHeroSvg(initial), width: 150, height: 160),
+                    child: SvgPicture.string(babyHeroSvg(initial, boy: boy), width: 150, height: 160),
                   ),
                 ),
               ]),
@@ -489,15 +493,24 @@ String? milestoneIconFor(String key) {
   return null;
 }
 
-/// The toddler illustration of the hero card (artboard `Main`), with [initial] on the toy block.
-String babyHeroSvg(String initial) {
+/// The toddler illustration of the hero card (artboard `Main`), with [initial] on the toy block. The artboard draws a
+/// girl (coral romper, hair curl); [boy] swaps in a blue romper, blue shoes and short hair without the curl.
+String babyHeroSvg(String initial, {bool boy = false}) {
   final letter = initial.isEmpty ? 'A' : initial.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+  final romp = boy ? ('#8EC5F0', '#4A8FD0') : ('#FF9C98', '#E8606A');
+  final sleeve = boy ? '#6AAAE4' : '#F27E82';
+  final shade = boy ? '#3A78B8' : '#D9545E';
+  final shoe = boy ? '#2F6FB0' : '#D93A40';
+  final hair = boy
+      ? '<path d="M54 44c0-17 12-27 28-27 15 0 27 9 28 25-4-5-9-8-15-8 1-2 1-4 0-6-4 4-10 6-17 6-9 0-17 3-24 10z" fill="#7A4B3A"/>'
+      : '<path d="M55 40c2-15 14-23 28-23 13 0 24 7 27 20-5-5-11-7-17-6 2-3 2-6 0-8-3 5-9 8-17 8-8 0-14 3-21 9z" fill="#7A4B3A"/>\n'
+          '<path d="M80 18c-3-6 2-11 8-9 3 1 4 4 2 6" fill="none" stroke="#7A4B3A" stroke-width="3.5" stroke-linecap="round"/>';
   return '''
 <svg xmlns="http://www.w3.org/2000/svg" width="150" height="160" viewBox="0 0 160 170">
 <defs>
 <radialGradient id="kbg" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FFFFFF" stop-opacity="0.9"/><stop offset="1" stop-color="#FFFFFF" stop-opacity="0"/></radialGradient>
 <radialGradient id="kskin" cx="0.4" cy="0.35" r="0.7"><stop offset="0" stop-color="#FCDCC2"/><stop offset="1" stop-color="#F2BE9C"/></radialGradient>
-<linearGradient id="kromp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#FF9C98"/><stop offset="1" stop-color="#E8606A"/></linearGradient>
+<linearGradient id="kromp" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="${romp.$1}"/><stop offset="1" stop-color="${romp.$2}"/></linearGradient>
 <radialGradient id="kblush" cx="0.5" cy="0.5" r="0.5"><stop offset="0" stop-color="#FF7F86" stop-opacity="0.55"/><stop offset="1" stop-color="#FF7F86" stop-opacity="0"/></radialGradient>
 </defs>
 <circle cx="82" cy="84" r="76" fill="url(#kbg)"/>
@@ -509,15 +522,15 @@ String babyHeroSvg(String initial) {
 <rect x="87" y="118" width="14" height="32" rx="7" fill="url(#kskin)" transform="rotate(-9 94 118)"/>
 <rect x="61.5" y="141" width="14" height="7" rx="3" fill="#FFFFFF" transform="rotate(7 68 141)"/>
 <rect x="90" y="140" width="14" height="7" rx="3" fill="#FFFFFF" transform="rotate(-9 97 140)"/>
-<path d="M54 154c0-5 5-8 11-8s10 3 10 7c0 3-2 5-5 5H58c-2.4 0-4-1.6-4-4z" fill="#D93A40"/>
-<path d="M92 152c0-5 5-8 10-8 6 0 11 3 11 8 0 2.4-1.6 4-4 4H96c-2.4 0-4-1.6-4-4z" fill="#D93A40"/>
+<path d="M54 154c0-5 5-8 11-8s10 3 10 7c0 3-2 5-5 5H58c-2.4 0-4-1.6-4-4z" fill="$shoe"/>
+<path d="M92 152c0-5 5-8 10-8 6 0 11 3 11 8 0 2.4-1.6 4-4 4H96c-2.4 0-4-1.6-4-4z" fill="$shoe"/>
 <path d="M56 155h18M94 153h18" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.7"/>
-<path d="M62 84c-9-2-17-8-22-17" fill="none" stroke="#F27E82" stroke-width="12" stroke-linecap="round"/>
-<path d="M101 84c9-1 17-7 22-16" fill="none" stroke="#F27E82" stroke-width="12" stroke-linecap="round"/>
+<path d="M62 84c-9-2-17-8-22-17" fill="none" stroke="$sleeve" stroke-width="12" stroke-linecap="round"/>
+<path d="M101 84c9-1 17-7 22-16" fill="none" stroke="$sleeve" stroke-width="12" stroke-linecap="round"/>
 <circle cx="38" cy="63" r="7" fill="url(#kskin)"/>
 <circle cx="125" cy="64" r="7" fill="url(#kskin)"/>
 <path d="M60 80c2-6 8-9 14-9h15c6 0 12 3 14 9l5 36c1 9-6 15-15 15H70c-9 0-16-6-15-15z" fill="url(#kromp)"/>
-<path d="M70 131c-9 0-16-6-15-15l1-7c6 8 18 12 32 12 9 0 15-2 20-5l1 0c1 9-6 15-15 15z" fill="#D9545E" opacity="0.35"/>
+<path d="M70 131c-9 0-16-6-15-15l1-7c6 8 18 12 32 12 9 0 15-2 20-5l1 0c1 9-6 15-15 15z" fill="$shade" opacity="0.35"/>
 <path d="M70 74c3 6 7 9 12 9s9-3 12-9" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round"/>
 <rect x="72" y="96" width="20" height="16" rx="6" fill="#FFFFFF" opacity="0.9"/>
 <path d="M82 101.5c-1.4-2.4-5-1.8-5 .8 0 2 2.6 3.8 5 5.6 2.4-1.8 5-3.6 5-5.6 0-2.6-3.6-3.2-5-.8z" fill="#FF5A5F"/>
@@ -526,8 +539,7 @@ String babyHeroSvg(String initial) {
 <circle cx="53.5" cy="50" r="6.5" fill="#F2BE9C"/>
 <circle cx="110.5" cy="50" r="6.5" fill="#F2BE9C"/>
 <circle cx="82" cy="46" r="29" fill="url(#kskin)"/>
-<path d="M55 40c2-15 14-23 28-23 13 0 24 7 27 20-5-5-11-7-17-6 2-3 2-6 0-8-3 5-9 8-17 8-8 0-14 3-21 9z" fill="#7A4B3A"/>
-<path d="M80 18c-3-6 2-11 8-9 3 1 4 4 2 6" fill="none" stroke="#7A4B3A" stroke-width="3.5" stroke-linecap="round"/>
+$hair
 <ellipse cx="71" cy="49" rx="3.4" ry="4" fill="#3A1E24"/>
 <ellipse cx="93" cy="49" rx="3.4" ry="4" fill="#3A1E24"/>
 <circle cx="72.2" cy="47.6" r="1.2" fill="#FFFFFF"/>
