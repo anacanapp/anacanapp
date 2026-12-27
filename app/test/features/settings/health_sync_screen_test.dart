@@ -1,6 +1,7 @@
 // Ported from: src/components/HealthSyncScreen.test.tsx (case names kept), src/lib/health.test.ts (bucket cases
 //              exercised through the screen)
 import 'package:anacan/domain/cycle/health_cycle.dart' show MenstruationWrite;
+import 'package:anacan/domain/js_compat.dart' show DomainClock;
 import 'package:anacan/features/settings/copy/feature_copy.dart';
 import 'package:anacan/features/settings/data/health_service.dart';
 import 'package:anacan/features/settings/health_sync_screen.dart';
@@ -101,7 +102,7 @@ class NoVitals implements VitalsSource {
 
 final en = healthSyncText('en');
 DateTime midnight() {
-  final d = DateTime.now();
+  final d = DomainClock.now();
   return DateTime(d.year, d.month, d.day);
 }
 
@@ -251,6 +252,9 @@ void main() {
   group('goldens', () {
     for (final mode in ['light', 'dark']) {
       screenTest('health sync connected $mode', (tester) async {
+        // Fixed day: the 7-day chart labels its bars by weekday, so a real clock shifts them every day.
+        DomainClock.setSystemTime(DateTime(2026, 12, 26, 12));
+        addTearDown(DomainClock.reset);
         final env = Env();
         env.store.setItem(kHealthConnectedKey, '1');
         env.health.aggregated = (type) => type == 'steps' ? [{'startDate': midnight().millisecondsSinceEpoch, 'value': 5123}] : [];

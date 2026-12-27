@@ -12,6 +12,7 @@ import 'package:material_ui/material_ui.dart';
 import '../../core/cache/cache.dart';
 import '../../core/i18n/i18n.dart';
 import '../../design/design.dart';
+import '../../domain/js_compat.dart' show DomainClock;
 import '../../state/state.dart';
 import 'copy/feature_copy.dart';
 import 'data/health_service.dart';
@@ -189,7 +190,7 @@ class _HealthSyncScreenState extends ConsumerState<HealthSyncScreen> {
     final workouts = workoutsQ.data ?? const <HealthWorkout>[];
     final noAccess = android && access.data != null && !access.data!.steps && !access.data!.workouts;
 
-    final today = localDayKey(DateTime.now());
+    final today = localDayKey(DomainClock.now());
     final steps = daily.data?.steps ?? const <DailyHealthSample>[];
     final todaySteps = steps.where((e) => e.date == today).firstOrNull?.value ?? 0;
     final avgSteps = steps.isEmpty ? 0 : (steps.fold<int>(0, (s, e) => s + e.value) / steps.length + 0.5).floor();

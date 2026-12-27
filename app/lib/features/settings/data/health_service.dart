@@ -16,6 +16,7 @@ import '../../../core/data/data.dart';
 import '../../../domain/cycle/health_cycle.dart' as hc;
 import '../../../domain/cycle/period_flow.dart' show PeriodFlowAction;
 import '../../../state/state.dart';
+import '../../../domain/js_compat.dart' show DomainClock;
 
 const String kHealthConnectedKey = 'anacan_health_connected';
 const String kCycleWriteKey = hc.cycleWriteKey;
@@ -141,7 +142,7 @@ String? bucketDayKey(Object? value) {
 
 /// The last [days] local days, oldest first.
 List<String> lastDays(int days, [DateTime? now]) {
-  final n = now ?? DateTime.now();
+  final n = now ?? DomainClock.now();
   return [for (var i = days - 1; i >= 0; i--) localDayKey(DateTime(n.year, n.month, n.day - i, 12))];
 }
 
@@ -188,7 +189,7 @@ String weightMoment(String entryDate, String createdAt, {DateTime? now}) {
   final m = parts.length > 1 ? parts[1] : null;
   final d = parts.length > 2 ? parts[2] : null;
   String isoOf(DateTime t) => t.toUtc().toIso8601String().replaceFirstMapped(RegExp(r'\.(\d{3})\d*Z$'), (mm) => '.${mm[1]}Z');
-  if (y == null || m == null || d == null || y == 0 || m == 0 || d == 0) return isoOf(created ?? now ?? DateTime.now());
+  if (y == null || m == null || d == null || y == 0 || m == 0 || d == 0) return isoOf(created ?? now ?? DomainClock.now());
   if (created != null && created.year == y && created.month == m && created.day == d) return isoOf(created);
   return isoOf(DateTime(y, m, d, 12));
 }
@@ -235,7 +236,7 @@ class HealthService {
     required this.vitals,
     required this.vitalsSource,
     int Function()? now,
-  }) : _now = now ?? (() => DateTime.now().millisecondsSinceEpoch);
+  }) : _now = now ?? DomainClock.nowMs;
 
   final LocalStore store;
   final bool native;
