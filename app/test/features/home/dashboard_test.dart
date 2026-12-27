@@ -55,9 +55,9 @@ void main() {
         const ValueKey('bump-hero'),
         const ValueKey('bump-read-baby'),
         const ValueKey('quick-vitamin'),
-        const ValueKey('day-plan'),
         const ValueKey('trimester-tips'),
         const ValueKey('dev-0-on'),
+        const ValueKey('day-plan'),
         const ValueKey('medical-disclaimer'),
       ];
       final ys = [for (final k in keys) _y(tester, k)];

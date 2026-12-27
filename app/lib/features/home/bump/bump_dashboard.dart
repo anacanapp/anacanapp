@@ -251,8 +251,6 @@ class BumpDashboard extends ConsumerWidget {
           ),
         ),
       ]),
-      // "Bu günün planı": ticks from the trackers above (prototype dayPlan).
-      DayPlanCard(stage: 'bump', pregnancyWeek: preg.currentWeek),
       if (tips.isNotEmpty) _TrimesterTips(trimester: selectedTrimester, tips: tips),
       BumpSectionHeader(
         title: tr('dashboard_korpenin_inkisafi_269d83', 'Körpənin inkişafı'),
@@ -262,8 +260,6 @@ class BumpDashboard extends ConsumerWidget {
         onLink: () => openPregnancyWeek(context),
       ),
       _Development(week: selectedWeek),
-      // "Qarşıda": appointments + pregnancy milestones, only while `pregnancy_milestones_enabled` is on.
-      const BumpUpcoming(),
       // Aptek (only where the app wires the store): the compact "Doğuşa hazırlıq" rail, or the store's own card
       // when nothing matches the pregnancy offer.
       if (slots.aptekHomeCard != null)
@@ -271,6 +267,10 @@ class BumpDashboard extends ConsumerWidget {
           BumpAptekRail(products: offer)
         else
           slots.aptekHomeCard!(context, 'bump'),
+      // Below the artboard's sections: the day plan and "Qarşıda" (appointments, pregnancy milestones), which have no
+      // other place on the home.
+      DayPlanCard(stage: 'bump', pregnancyWeek: preg.currentWeek),
+      const BumpUpcoming(),
     ];
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, mainAxisSize: MainAxisSize.min, children: children);
   }

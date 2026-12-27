@@ -287,7 +287,14 @@ class MommyReadingTabs extends StatefulWidget {
 class _MommyReadingTabsState extends State<MommyReadingTabs> {
   String? _tab;
 
-  Widget _card(MommyReading art) => Container(
+  /// Readings opened in full with "Davamını oxu" (a clamped reading without a link of its own).
+  final Set<String> _open = {};
+
+  Widget _card(MommyReading art) {
+    final open = _open.contains(art.id);
+    final clamp = open ? null : art.bodyMaxLines;
+    final bodyStyle = V4.t(14, height: 1.6, color: V4.body);
+    return Container(
         key: art.contentKey,
         padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
         decoration: BoxDecoration(color: V4.white, borderRadius: BorderRadius.circular(28), boxShadow: V4.cardShadow),
@@ -298,12 +305,33 @@ class _MommyReadingTabsState extends State<MommyReadingTabs> {
             Text(art.title!, style: V4.t(17, weight: FontWeight.w600, height: 1.3)),
           ],
           const SizedBox(height: 10),
-          Text(
-            art.body,
-            maxLines: art.bodyMaxLines,
-            overflow: art.bodyMaxLines == null ? null : TextOverflow.ellipsis,
-            style: V4.t(14, height: 1.6, color: V4.body),
-          ),
+          LayoutBuilder(builder: (context, box) {
+            final text = Text(art.body, maxLines: clamp, overflow: clamp == null ? null : TextOverflow.ellipsis, style: bodyStyle);
+            // A clamped reading without its own link opens in place when the text is longer than the clamp.
+            if (art.onLink != null || art.bodyMaxLines == null) return text;
+            final painter = TextPainter(
+              text: TextSpan(text: art.body, style: bodyStyle),
+              maxLines: art.bodyMaxLines,
+              textDirection: Directionality.of(context),
+              textScaler: MediaQuery.textScalerOf(context),
+            )..layout(maxWidth: box.maxWidth);
+            final more = painter.didExceedMaxLines;
+            painter.dispose();
+            if (!more) return text;
+            return GestureDetector(
+              key: ValueKey('reading-more-${art.id}'),
+              behavior: HitTestBehavior.opaque,
+              onTap: () => setState(() => open ? _open.remove(art.id) : _open.add(art.id)),
+              child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+                text,
+                const SizedBox(height: 6),
+                Text(
+                  open ? tr('flowreminderscard_daha_az_goster_47a81d', 'Daha az göstər') : tr('partnerv2_davamini_oxu', 'Davamını oxu'),
+                  style: V4.t(12, weight: FontWeight.w600, color: V4.primaryText),
+                ),
+              ]),
+            );
+          }),
           const SizedBox(height: 10),
           Container(
             padding: const EdgeInsets.only(top: 4),
@@ -331,6 +359,7 @@ class _MommyReadingTabsState extends State<MommyReadingTabs> {
           ),
         ]),
       );
+  }
 
   @override
   Widget build(BuildContext context) {

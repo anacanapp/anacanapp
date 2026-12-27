@@ -72,8 +72,8 @@ void main() {
     expect(find.descendant(of: find.byKey(const ValueKey('care-feeding')), matching: find.text('2 dəfə')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const ValueKey('care-diaper')), matching: find.text('2 dəfə')), findsOneWidget);
     expect(find.textContaining('2/6'), findsOneWidget); // milestones achieved
-    // The tools the artboard left out stay on the home: growth (weight, height, head), teething and wonder weeks.
-    expect(find.byKey(const ValueKey('mommy-growth')), findsOneWidget);
+    // Artboard sections only: growth, teething and weekly stats live in their tools; wonder weeks stays below them.
+    expect(find.byKey(const ValueKey('mommy-growth')), findsNothing);
     expect(find.text('Kriz Təqvimi'), findsOneWidget);
     expect(find.byKey(const ValueKey('mommy-aptek')), findsNothing, reason: 'no store offer in the fixture');
     await h.finish(tester);

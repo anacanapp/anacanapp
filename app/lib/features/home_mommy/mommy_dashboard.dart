@@ -42,8 +42,6 @@ import 'widgets/mommy_ui.dart' show upper;
 import 'widgets/mommy_v4.dart';
 import 'widgets/prematurity_backfill_card.dart';
 import 'widgets/baby_crisis_widget.dart';
-import 'widgets/growth_tracker_widget.dart';
-import 'widgets/quick_stats_widget.dart';
 import 'widgets/teething_widget.dart';
 
 /// Account facts the mommy home reads (`useAuth().isAdmin`, `profile.country_code`); tests override it.
@@ -322,6 +320,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
             body: body,
             meta: meta.toString(),
             contentKey: const ValueKey('today-info'),
+            bodyMaxLines: 4,
           );
         }(),
       if (mommyMessage != null)
@@ -337,6 +336,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
             body: body,
             meta: meta.toString(),
             contentKey: const ValueKey('mommy-message'),
+            bodyMaxLines: 4,
           );
         }(),
       // Tərbiyə: today's parenting tip, Premium only (null for free users or when no tip fits: no tab).
@@ -456,12 +456,6 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
           MommyReadingTabs(key: ValueKey('reading-${selected.id}'), items: readings),
         ])),
 
-      // Mother's own cards: period after birth, doctor visits, recovery, a sick-day entry.
-      MommyPeriodBanner(onOpen: () => _navigate('mommy-period')),
-      slots.slot(context, MommySlot.upcomingAppointments, slotArgs),
-      RecoveryHomeCard(onOpen: () => _navigate('recovery')),
-      slots.slot(context, MommySlot.illnessEntry, slotArgs),
-
       // Bu günü qeyd et: sleep / feeding / diaper
       section(Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         MommySectionHead(
@@ -484,34 +478,7 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
             onNavigateToTool: _navigateTool,
           ),
         ),
-        spacedSlot(MommySlot.waterWidget),
-        spacedSlot(MommySlot.dayPlan),
       ])),
-
-      // Weekly sleep / feeding / diaper summary.
-      section(gate(
-        'weekly_stats',
-        tr('premiumgate_weekly_title', 'Həftəlik inkişaf icmalı'),
-        tr('premiumgate_weekly_sub', 'Yuxu, qidalanma və bez statistikası — körpənizin həftəlik analizi Premium-da'),
-        const QuickStatsWidget(),
-      )),
-
-      // Growth: add weight, height and head circumference; WHO curves.
-      section(gate(
-        'growth',
-        tr('premiumgate_growth_title', 'Boy-çəki artım əyriləri'),
-        tr('premiumgate_growth_sub', 'ÜST standartları ilə müqayisəli inkişaf qrafikləri Premium-da'),
-        const GrowthTrackerWidget(key: ValueKey('mommy-growth')),
-      )),
-
-      // Teething tracker.
-      section(gate(
-        'teething',
-        tr('premiumgate_teething_title', 'Diş çıxarma izləyicisi'),
-        tr('premiumgate_teething_sub', 'Hər dişin vaxtı, simptomlar və rahatlatma bələdçisi Premium-da'),
-        TeethingWidget(onOpen: () => _navigateTool('teething')),
-        blur: 'sm',
-      )),
 
       // Anacan Aptek: the age-based offer as the compact product rail; without an offer, the commerce slot (store banner).
       if (aptekOffer != null)
@@ -556,11 +523,18 @@ class _MommyDashboardState extends ConsumerState<MommyDashboard> {
                 padding: const EdgeInsets.fromLTRB(16, 10, 16, 0),
                 child: V4Progress(value: all.isEmpty ? 0 : achievedCount / all.length, height: 6),
               ),
-              const DevelopmentTipsWidget(embedded: true),
             ]),
           ),
         ])),
 
+      // Below the design's sections: cards that have no other entry point in the app (shown only when they apply,
+      // except the day plan and wonder weeks). Growth, teething, weekly stats and water live in their tools.
+      MommyPeriodBanner(onOpen: () => _navigate('mommy-period')),
+      slots.slot(context, MommySlot.upcomingAppointments, slotArgs),
+      RecoveryHomeCard(onOpen: () => _navigate('recovery')),
+      slots.slot(context, MommySlot.illnessEntry, slotArgs),
+
+      spacedSlot(MommySlot.dayPlan),
       // Wonder weeks: hidden after week 75 (the last one ends).
       if (weeks <= 75) section(BabyCrisisWidget(babyAgeWeeks: weeks, babyName: selected.name)),
 
