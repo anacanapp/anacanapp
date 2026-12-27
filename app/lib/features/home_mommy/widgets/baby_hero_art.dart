@@ -12,10 +12,8 @@ BabyArtStage babyArtStageFor(int months) {
   return BabyArtStage.walking;
 }
 
-/// The hero illustration (150x160) for [months] (corrected age for a premature child), [boy] or girl, with [initial]
-/// on the toy block.
-String babyHeroSvg(String initial, {bool boy = false, int months = 12}) {
-  final letter = initial.isEmpty ? 'A' : initial.replaceAll('&', '&amp;').replaceAll('<', '&lt;');
+/// The hero illustration (150x160) for [months] (corrected age for a premature child), [boy] or girl.
+String babyHeroSvg({bool boy = false, int months = 12}) {
   final p = _Palette(boy);
   final stage = babyArtStageFor(months);
   final body = switch (stage) {
@@ -24,11 +22,11 @@ String babyHeroSvg(String initial, {bool boy = false, int months = 12}) {
     BabyArtStage.standing => _standing(p),
     BabyArtStage.walking => _walking(p),
   };
+  // Toy block without a letter (also for the newborn, who lies asleep).
   final block = stage == BabyArtStage.newborn
       ? ''
       : '<g transform="rotate(-10 134 140)"><rect x="122" y="128" width="24" height="24" rx="6" fill="#FFC94D"/>'
-          '<text x="134" y="145.5" text-anchor="middle" font-family="Plus Jakarta Sans UI" font-weight="700" font-size="14" '
-          'fill="#8A4E00">$letter</text></g>';
+          '<rect x="127" y="133" width="14" height="14" rx="3.5" fill="none" stroke="#FFFFFF" stroke-width="2" opacity="0.6"/></g>';
   return '''
 <svg xmlns="http://www.w3.org/2000/svg" width="150" height="160" viewBox="0 0 160 170">
 <defs>
@@ -59,7 +57,7 @@ class _Palette {
 }
 
 /// The artboard's head (centre 82,46, radius 29) moved to ([cx], [cy]) and scaled by [s].
-String _head(_Palette p, {required double cx, required double cy, double s = 1, required String hair, bool sleeping = false}) {
+String _head(_Palette p, {required double cx, required double cy, double s = 1, required String hair, bool sleeping = false, bool ears = true}) {
   final eyes = sleeping
       ? '<path d="M66.5 50q4.5 3.5 9 0M88.5 50q4.5 3.5 9 0" fill="none" stroke="#3A1E24" stroke-width="2.2" stroke-linecap="round"/>'
       : '<ellipse cx="71" cy="49" rx="3.4" ry="4" fill="#3A1E24"/>\n'
@@ -72,8 +70,7 @@ String _head(_Palette p, {required double cx, required double cy, double s = 1, 
       : '<path d="M74.5 60c2 6 13 6 15 0z" fill="#C4262E"/>\n<path d="M78 63.5c2.2 1.4 5.8 1.4 8 0-1-1.8-7-1.8-8 0z" fill="#FF8D89"/>';
   return '''
 <g transform="translate(${_n(cx - 82 * s)} ${_n(cy - 46 * s)}) scale($s)">
-<circle cx="53.5" cy="50" r="6.5" fill="#F2BE9C"/>
-<circle cx="110.5" cy="50" r="6.5" fill="#F2BE9C"/>
+${ears ? '<circle cx="53.5" cy="50" r="6.5" fill="#F2BE9C"/>\n<circle cx="110.5" cy="50" r="6.5" fill="#F2BE9C"/>' : ''}
 <circle cx="82" cy="46" r="29" fill="url(#kskin)"/>
 $hair
 $eyes
@@ -100,25 +97,29 @@ String _chest(double dy) => '''
 <circle cx="90" cy="87" r="1.8" fill="#FFFFFF" opacity="0.8"/>
 </g>''';
 
-/// 0–3 months: asleep in a swaddle on a cloud pillow, knitted cap.
+/// 0–3 months: asleep on a cloud pillow, swaddled with a hood around the face, little hands over the fold.
 String _newborn(_Palette p) {
-  final cap = '<path d="M52 46c0-19 13-31 30-31s30 12 30 31c-9-5-19-7-30-7s-21 2-30 7z" fill="${p.cap}"/>\n'
-      '<path d="M53 45c9-5 18-7 29-7s20 2 29 7" fill="none" stroke="${p.capBand}" stroke-width="6" stroke-linecap="round"/>\n'
-      '<circle cx="82" cy="14" r="7" fill="${p.capBand}"/>';
+  final hair = '<path d="M70 21c4-4 9-5 13-4 5-3 11-2 14 2" fill="none" stroke="#7A4B3A" stroke-width="3" stroke-linecap="round"/>';
+  final bow = p.boy
+      ? ''
+      : '<path d="M44 74l-8-6v12zM44 74l8-6v12z" fill="#FF8D89"/><circle cx="44" cy="74" r="2.8" fill="#FF5A5F"/>';
   return '''
-<ellipse cx="82" cy="150" rx="62" ry="9" fill="#E9A2A8" opacity="0.4"/>
-<path d="M22 140c0-10 9-16 20-15 4-8 14-12 23-8 7-7 20-7 27 0 9-4 20 0 23 8 11-1 21 5 21 15 0 5-4 8-9 8H31c-5 0-9-3-9-8z" fill="#FFFFFF"/>
-<path d="M22 140c0 5 4 8 9 8h98c5 0 9-3 9-8" fill="none" stroke="#F6D3D6" stroke-width="2"/>
-<g transform="rotate(-10 100 114)">
-<ellipse cx="100" cy="114" rx="42" ry="26" fill="url(#kromp)"/>
-<path d="M64 106c18 7 38 8 68-5" fill="none" stroke="#FFFFFF" stroke-width="4" stroke-linecap="round" opacity="0.55"/>
-<path d="M70 125c20 3 40 1 62-9" fill="none" stroke="${p.shade}" stroke-width="3" stroke-linecap="round" opacity="0.35"/>
-<rect x="100" y="98" width="18" height="14" rx="5" fill="#FFFFFF" opacity="0.9"/>
-<path d="M109 102.6c-1.2-2.1-4.4-1.6-4.4.7 0 1.8 2.3 3.3 4.4 4.9 2.1-1.6 4.4-3.1 4.4-4.9 0-2.3-3.2-2.8-4.4-.7z" fill="#FF5A5F"/>
-</g>
-${_head(p, cx: 56, cy: 94, s: 0.95, hair: cap, sleeping: true)}
-<text x="104" y="62" font-family="Plus Jakarta Sans UI" font-weight="700" font-size="13" fill="#AB84EE" opacity="0.85">z</text>
-<text x="114" y="50" font-family="Plus Jakarta Sans UI" font-weight="700" font-size="10" fill="#AB84EE" opacity="0.7">z</text>''';
+<ellipse cx="84" cy="152" rx="62" ry="7" fill="#E9A2A8" opacity="0.4"/>
+<path d="M20 142c0-10 9-16 20-15 4-8 14-12 23-8 7-7 20-7 27 0 9-4 20 0 23 8 11-1 21 5 21 15 0 5-4 8-9 8H29c-5 0-9-3-9-8z" fill="#FFFFFF"/>
+<path d="M20 142c0 5 4 8 9 8h98c5 0 9-3 9-8" fill="none" stroke="#F6D3D6" stroke-width="2"/>
+<path d="M44 128c-6-14 2-30 18-34l58-6c16 0 26 10 26 22s-10 22-26 22H58c-6 0-12-1-14-4z" fill="url(#kromp)"/>
+<path d="M58 132h62c12 0 22-7 25-17" fill="none" stroke="${p.shade}" stroke-width="3" stroke-linecap="round" opacity="0.3"/>
+<path d="M70 98c10 12 26 18 44 16 12-1 22-6 28-13" fill="none" stroke="#FFFFFF" stroke-width="5" stroke-linecap="round" opacity="0.55"/>
+<circle cx="93" cy="103" r="6" fill="url(#kskin)"/>
+<circle cx="104" cy="106" r="6" fill="url(#kskin)"/>
+<rect x="108" y="112" width="18" height="14" rx="5" fill="#FFFFFF" opacity="0.9"/>
+<path d="M117 116.6c-1.2-2.1-4.4-1.6-4.4.7 0 1.8 2.3 3.3 4.4 4.9 2.1-1.6 4.4-3.1 4.4-4.9 0-2.3-3.2-2.8-4.4-.7z" fill="#FF5A5F"/>
+<circle cx="56" cy="98" r="31" fill="url(#kromp)"/>
+<circle cx="56" cy="98" r="25" fill="${p.shade}" opacity="0.18"/>
+${_head(p, cx: 56, cy: 99, s: 0.76, hair: hair, sleeping: true, ears: false)}
+$bow
+<text x="96" y="70" font-family="Plus Jakarta Sans UI" font-weight="700" font-size="13" fill="#AB84EE" opacity="0.85">z</text>
+<text x="106" y="58" font-family="Plus Jakarta Sans UI" font-weight="700" font-size="10" fill="#AB84EE" opacity="0.7">z</text>''';
 }
 
 /// 4–8 months: sitting, a rattle in one hand.
