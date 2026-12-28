@@ -365,7 +365,7 @@ workflows:
         # 60.0 approved by App Review on 2026-12-24 (train closed); next iOS release 60.1.
         APP_VERSION: "60.1"
         FLUTTER_PLATFORM: ios
-        IOS_BUILD_NUMBER_MIN: "122"
+        IOS_BUILD_NUMBER_MIN: "123"
         # Signed targets as "<bundle id>=<Xcode target in app/ios>", space separated: the app, the widget / Live
         # Activity extension and the push image extension (same bundle ids as ios-store; docs/flutter/IOS_EXTENSIONS.md).
         IOS_SIGNED_TARGETS: "com.atlasoon.anacan=Runner com.atlasoon.anacan.AnacanTimerWidgetExt=AnacanTimerWidgetExtExtension com.atlasoon.anacan.AnacanNotificationService=AnacanNotificationService"
@@ -498,7 +498,7 @@ workflows:
         # Raise it by one before every new Play upload (Play rejects a versionCode it has seen).
         # 60.0: first Flutter release; 6000+ is above every Capacitor 53.0.x code (5300+), so it installs as an
         # in-place update (same applicationId com.atlasoon.anacan and the same upload key).
-        ANDROID_BUILD_SEQ: "2"
+        ANDROID_BUILD_SEQ: "3"
         # app/android/app/build.gradle.kts refuses to fall back to debug signing when this is set
         ANACAN_REQUIRE_RELEASE_SIGNING: "true"
     scripts:
