@@ -395,7 +395,7 @@ Future<void> editApproval(BuildContext context, [Item? item]) => _edit(
       item == null ? 'Yeni mesaj' : 'Mesaj',
       const [
         F('to', 'Kimə', FK.text, required: true),
-        F('channel', 'Kanal', FK.choice, options: {'whatsapp': 'WhatsApp', 'email': 'E-poçt', 'sms': 'SMS'}),
+        F('channel', 'Kanal', FK.choice, options: {'whatsapp': 'WhatsApp', 'email': 'E-poçt', 'sms': 'SMS', 'instagram': 'Instagram'}),
         F('address', 'Telefon və ya e-poçt', FK.text),
         F('subject', 'Mövzu (e-poçt)', FK.text),
         F('text', 'Mətn', FK.multiline, required: true),

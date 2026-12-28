@@ -21,7 +21,19 @@ export interface Store {
   deleteAll(user: string): Promise<number>;
   /** Increments today's AI-call counter and returns the new value. */
   bumpUsage(user: string, day: string): Promise<number>;
+
+  // Raw records outside the user collections: integrations, OAuth states,
+  // webhook routes, seen-message markers. `ttl` is seconds from now.
+  getRaw(pk: string, sk: string): Promise<Record<string, unknown> | undefined>;
+  putRaw(pk: string, sk: string, data: Record<string, unknown>, ttl?: number): Promise<void>;
+  /** Writes only if the key is new; returns false when it already existed. */
+  putRawIfAbsent(pk: string, sk: string, data: Record<string, unknown>, ttl?: number): Promise<boolean>;
+  deleteRaw(pk: string, sk: string): Promise<void>;
+  listRaw(pk: string, prefix: string): Promise<{ sk: string; data: Record<string, unknown> }[]>;
 }
+
+export const userPk = (user: string) => `U#${user}`;
+const expiry = (ttl?: number) => (ttl ? Math.floor(Date.now() / 1000) + ttl : undefined);
 
 // Single table: pk = U#<sub>, sk = PROFILE | <collection>#<id> | USAGE#<day>
 export class DynamoStore implements Store {
@@ -123,6 +135,56 @@ export class DynamoStore implements Store {
     );
     return Number(r.Attributes?.n ?? 1);
   }
+
+  async getRaw(pk: string, sk: string) {
+    const r = await this.doc.send(new GetCommand({ TableName: this.table, Key: { pk, sk } }));
+    if (!r.Item) return undefined;
+    const exp = r.Item.expiresAt as number | undefined;
+    if (exp && exp < Date.now() / 1000) return undefined; // TTL deletion is lazy
+    return r.Item.data as Record<string, unknown>;
+  }
+
+  async putRaw(pk: string, sk: string, data: Record<string, unknown>, ttl?: number) {
+    await this.doc.send(new PutCommand({ TableName: this.table, Item: { pk, sk, data, expiresAt: expiry(ttl) } }));
+  }
+
+  async putRawIfAbsent(pk: string, sk: string, data: Record<string, unknown>, ttl?: number) {
+    try {
+      await this.doc.send(
+        new PutCommand({
+          TableName: this.table,
+          Item: { pk, sk, data, expiresAt: expiry(ttl) },
+          ConditionExpression: "attribute_not_exists(pk)",
+        }),
+      );
+      return true;
+    } catch (e) {
+      if ((e as Error).name === "ConditionalCheckFailedException") return false;
+      throw e;
+    }
+  }
+
+  async deleteRaw(pk: string, sk: string) {
+    await this.doc.send(new DeleteCommand({ TableName: this.table, Key: { pk, sk } }));
+  }
+
+  async listRaw(pk: string, prefix: string) {
+    const out: { sk: string; data: Record<string, unknown> }[] = [];
+    let start: Record<string, unknown> | undefined;
+    do {
+      const r = await this.doc.send(
+        new QueryCommand({
+          TableName: this.table,
+          KeyConditionExpression: "pk = :pk AND begins_with(sk, :p)",
+          ExpressionAttributeValues: { ":pk": pk, ":p": prefix },
+          ExclusiveStartKey: start,
+        }),
+      );
+      for (const it of r.Items ?? []) out.push({ sk: it.sk as string, data: it.data as Record<string, unknown> });
+      start = r.LastEvaluatedKey;
+    } while (start);
+    return out;
+  }
 }
 
 /** In-memory store for tests and local runs. */
@@ -155,6 +217,12 @@ export class MemoryStore implements Store {
   }
   async deleteAll(user: string) {
     let n = this.profiles.delete(user) ? 1 : 0;
+    for (const k of [...this.raw.keys()]) {
+      if (k.startsWith(`${userPk(user)}|`)) {
+        this.raw.delete(k);
+        n++;
+      }
+    }
     for (const k of [...this.data.keys()]) {
       if (k.startsWith(`${user}|`)) {
         n += this.data.get(k)!.size;
@@ -162,6 +230,28 @@ export class MemoryStore implements Store {
       }
     }
     return n;
+  }
+  raw = new Map<string, { data: Record<string, unknown>; exp?: number }>();
+  async getRaw(pk: string, sk: string) {
+    const r = this.raw.get(`${pk}|${sk}`);
+    if (!r || (r.exp && r.exp < Date.now() / 1000)) return undefined;
+    return structuredClone(r.data);
+  }
+  async putRaw(pk: string, sk: string, data: Record<string, unknown>, ttl?: number) {
+    this.raw.set(`${pk}|${sk}`, { data: structuredClone(data), exp: expiry(ttl) });
+  }
+  async putRawIfAbsent(pk: string, sk: string, data: Record<string, unknown>, ttl?: number) {
+    if (await this.getRaw(pk, sk)) return false;
+    await this.putRaw(pk, sk, data, ttl);
+    return true;
+  }
+  async deleteRaw(pk: string, sk: string) {
+    this.raw.delete(`${pk}|${sk}`);
+  }
+  async listRaw(pk: string, prefix: string) {
+    return [...this.raw.entries()]
+      .filter(([k]) => k.startsWith(`${pk}|${prefix}`))
+      .map(([k, v]) => ({ sk: k.slice(pk.length + 1), data: structuredClone(v.data) }));
   }
   async bumpUsage(user: string, day: string) {
     const k = `${user}|${day}`;

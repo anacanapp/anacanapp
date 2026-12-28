@@ -57,4 +57,26 @@ class Api {
           as Map<String, dynamic>;
 
   Future<void> deleteAccount() => _send('DELETE', '/v1/me');
+
+  // ---------- connected accounts ----------
+
+  Future<Map<String, dynamic>> integrations() async => (await _send('GET', '/v1/integrations')) as Map<String, dynamic>;
+
+  /// Google consent page URL; open it in the browser.
+  Future<String> googleConnectUrl() async =>
+      ((await _send('POST', '/v1/integrations/google/start')) as Map<String, dynamic>)['url'] as String;
+
+  Future<void> connectWhatsApp() => _send('POST', '/v1/integrations/whatsapp/connect');
+
+  Future<void> connectInstagram(String id) => _send('POST', '/v1/integrations/instagram/connect', body: {'id': id});
+
+  Future<void> disconnect(String provider, String account) =>
+      _send('DELETE', '/v1/integrations/$provider/${Uri.encodeComponent(account)}');
+
+  /// Asks the server to fetch new mail/messages now (runs in the background).
+  Future<void> refreshMessages() => _send('POST', '/v1/integrations/sync');
+
+  /// Sends an approved draft from the connected Gmail / WhatsApp / Instagram account.
+  Future<Map<String, dynamic>> sendApproval(String id) async =>
+      (await _send('POST', '/v1/approvals/$id/send', timeout: const Duration(seconds: 40))) as Map<String, dynamic>;
 }

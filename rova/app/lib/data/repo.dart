@@ -55,6 +55,13 @@ class AppState extends ChangeNotifier {
   /// Called after any data change (notifications are rescheduled from here).
   VoidCallback? onDataChanged;
 
+  /// Called with inbox items that arrived since the last sync and are marked important.
+  void Function(List<Item> items)? onImportantMessages;
+
+  /// Connected Gmail / WhatsApp / Instagram, as GET /v1/integrations returns it.
+  Map<String, dynamic>? integrations;
+  bool integrationsLoading = false;
+
   String get email => auth.session?.email ?? '';
   bool get isCloud => mode == AppMode.cloud;
   int get pendingWrites => _outbox.length;
@@ -95,7 +102,7 @@ class AppState extends ChangeNotifier {
     if (savedMode == 'cloud' && Config.cloudConfigured && await auth.restore() != null) {
       mode = AppMode.cloud;
       notifyListeners();
-      unawaited(sync());
+      unawaited(sync().then((_) => loadIntegrations()));
     } else if (savedMode == 'local') {
       mode = AppMode.local;
     } else {
@@ -141,6 +148,7 @@ class AppState extends ChangeNotifier {
     await _prefs!.setString(_kMode, 'cloud');
     notifyListeners();
     await sync();
+    unawaited(loadIntegrations());
   }
 
   Future<void> signOut() async {
@@ -179,11 +187,19 @@ class AppState extends ChangeNotifier {
         profile = remoteProfile;
       }
       final remote = r['items'] as Map<String, dynamic>;
+      final known = {for (final i in items['inbox']!) i['id']};
+      final firstSync = lastSync == null && known.isEmpty;
       for (final c in collections) {
         items[c] = ((remote[c] as List?) ?? []).cast<Map<String, dynamic>>();
         await _saveCol(c);
       }
       await _saveProfile();
+      if (!firstSync) {
+        final important = items['inbox']!
+            .where((i) => !known.contains(i['id']) && i['priority'] == 'high' && i['status'] == 'new')
+            .toList();
+        if (important.isNotEmpty) onImportantMessages?.call(important);
+      }
       lastSync = DateTime.now();
       lastSyncError = null;
     } on ApiError catch (e) {
@@ -234,6 +250,74 @@ class AppState extends ChangeNotifier {
       lastSyncError = e.message;
     }
     notifyListeners();
+  }
+
+  // ---------- connected accounts ----------
+
+  Future<void> loadIntegrations() async {
+    if (!isCloud) return;
+    integrationsLoading = true;
+    notifyListeners();
+    try {
+      integrations = await api.integrations();
+    } catch (_) {
+      // offline, signed out or server error: keep the last known state; the screen offers a retry
+    } finally {
+      integrationsLoading = false;
+      notifyListeners();
+    }
+  }
+
+  List<Map<String, dynamic>> connected(String provider) =>
+      (((integrations?[provider] as Map?)?['accounts'] as List?) ?? const []).cast<Map<String, dynamic>>();
+
+  bool canSendVia(String channel) => switch (channel) {
+        'email' => connected('google').any((a) => a['status'] != 'needs_reconnect'),
+        'whatsapp' => connected('whatsapp').isNotEmpty,
+        'instagram' => connected('instagram').isNotEmpty,
+        _ => false,
+      };
+
+  /// Fetch new mail/messages on the server, then pull them in.
+  Future<void> refreshMessages() async {
+    if (!isCloud) return;
+    try {
+      await api.refreshMessages();
+    } on ApiError catch (_) {
+      return;
+    }
+    // Triage takes a few seconds per message.
+    for (final wait in const [6, 20]) {
+      await Future<void>.delayed(Duration(seconds: wait));
+      await sync();
+    }
+  }
+
+  /// Sends an approved draft through the server. Returns null on success, else the error code.
+  Future<String?> sendApproval(Item a) async {
+    try {
+      await _flushOutbox(); // the draft (maybe edited) must be on the server first
+      final r = await api.sendApproval(a['id'] as String);
+      for (final (col, key) in const [('approvals', 'approval'), ('inbox', 'inbox')]) {
+        final it = r[key];
+        if (it is Map<String, dynamic>) {
+          final l = items[col]!;
+          final i = l.indexWhere((x) => x['id'] == it['id']);
+          if (i >= 0) {
+            l[i] = it;
+          } else {
+            l.add(it);
+          }
+          await _saveCol(col);
+        }
+      }
+      notifyListeners();
+      return null;
+    } on ApiError catch (e) {
+      return e.offline ? 'offline' : e.code;
+    } on AuthError catch (e) {
+      return e.code;
+    }
   }
 
   // ---------- writes ----------

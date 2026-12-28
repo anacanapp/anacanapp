@@ -9,7 +9,18 @@ import '../logic/notifier.dart';
 import '../logic/voice.dart';
 import '../theme.dart';
 import 'editors.dart';
+import 'integrations_screen.dart';
 import 'widgets.dart';
+
+String _connectedSummary(AppState s) {
+  if (!s.isCloud) return 'Hesabla daxil olanda qoşmaq olar';
+  final names = [
+    if (s.connected('google').isNotEmpty) 'Gmail',
+    if (s.connected('whatsapp').isNotEmpty) 'WhatsApp',
+    if (s.connected('instagram').isNotEmpty) 'Instagram',
+  ];
+  return names.isEmpty ? 'Heç biri qoşulmayıb' : 'Qoşulub: ${names.join(', ')}';
+}
 
 class SettingsScreen extends StatelessWidget {
   const SettingsScreen({super.key});
@@ -142,6 +153,17 @@ class SettingsScreen extends StatelessWidget {
               onTap: () => _showPlan(context, s),
             ),
           ]),
+        ),
+        const SectionTitle('Bağlı hesablar'),
+        RCard(
+          padding: const EdgeInsets.symmetric(vertical: 6),
+          child: ListTile(
+            leading: const Icon(Icons.link),
+            title: const Text('Gmail, WhatsApp, Instagram'),
+            subtitle: Text(_connectedSummary(s)),
+            trailing: const Icon(Icons.chevron_right),
+            onTap: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const IntegrationsScreen())),
+          ),
         ),
         const SectionTitle('Hesab'),
         RCard(

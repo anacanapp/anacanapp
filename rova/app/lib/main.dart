@@ -22,6 +22,11 @@ void main() {
     debounce?.cancel();
     debounce = Timer(const Duration(milliseconds: 800), () => Notifier.instance.reschedule(state));
   };
+  state.onImportantMessages = (list) {
+    final first = list.first;
+    final title = list.length == 1 ? 'Vacib: ${first['from'] ?? ''}' : '${list.length} vacib müraciət';
+    unawaited(Notifier.instance.showNow(title, '${first['subject'] ?? ''}'));
+  };
   unawaited(state.init());
   runApp(RovaApp(state: state));
 }
@@ -34,14 +39,24 @@ class RovaApp extends StatefulWidget {
 }
 
 class _RovaAppState extends State<RovaApp> with WidgetsBindingObserver {
+  Timer? _poll;
+
   @override
   void initState() {
     super.initState();
     WidgetsBinding.instance.addObserver(this);
+    _startPolling();
+  }
+
+  /// While the app is open, pull new mail/messages every 3 minutes.
+  void _startPolling() {
+    _poll?.cancel();
+    _poll = Timer.periodic(const Duration(minutes: 3), (_) => unawaited(widget.state.sync()));
   }
 
   @override
   void dispose() {
+    _poll?.cancel();
     WidgetsBinding.instance.removeObserver(this);
     super.dispose();
   }
@@ -49,8 +64,12 @@ class _RovaAppState extends State<RovaApp> with WidgetsBindingObserver {
   @override
   void didChangeAppLifecycleState(AppLifecycleState s) {
     if (s == AppLifecycleState.resumed) {
+      _startPolling();
       unawaited(widget.state.sync());
+      unawaited(widget.state.loadIntegrations());
       widget.state.onDataChanged?.call();
+    } else if (s == AppLifecycleState.paused) {
+      _poll?.cancel();
     }
   }
 

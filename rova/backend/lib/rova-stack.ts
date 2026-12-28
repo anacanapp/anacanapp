@@ -1,9 +1,12 @@
 import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from "aws-cdk-lib";
 import * as cognito from "aws-cdk-lib/aws-cognito";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
+import * as events from "aws-cdk-lib/aws-events";
+import * as targets from "aws-cdk-lib/aws-events-targets";
 import * as iam from "aws-cdk-lib/aws-iam";
+import * as kms from "aws-cdk-lib/aws-kms";
 import * as lambda from "aws-cdk-lib/aws-lambda";
-import { NodejsFunction, OutputFormat } from "aws-cdk-lib/aws-lambda-nodejs";
+import { NodejsFunction, type NodejsFunctionProps, OutputFormat } from "aws-cdk-lib/aws-lambda-nodejs";
 import * as logs from "aws-cdk-lib/aws-logs";
 import * as secrets from "aws-cdk-lib/aws-secretsmanager";
 import type { Construct } from "constructs";
@@ -58,22 +61,43 @@ export class RovaStack extends Stack {
       description: "Anthropic API key for Rova chat. Replace the generated value with your key.",
     });
 
-    const api = new NodejsFunction(this, "Api", {
-      entry: path.join(here, "../lambda/handler.ts"),
-      handler: "handler",
+    // Connected accounts. Both secrets are created with placeholders ("REPLACE_ME");
+    // fill them as described in rova/README.md. Later deploys never overwrite them.
+    const googleSecret = new secrets.Secret(this, "GoogleOAuth", {
+      secretName: "rova/google-oauth",
+      description: "Google OAuth client for Gmail: {client_id, client_secret}.",
+      generateSecretString: {
+        secretStringTemplate: JSON.stringify({ client_id: "REPLACE_ME", client_secret: "REPLACE_ME" }),
+        generateStringKey: "_generated",
+        excludePunctuation: true,
+      },
+    });
+    const metaSecret = new secrets.Secret(this, "Meta", {
+      secretName: "rova/meta",
+      description: "Meta app for WhatsApp Business and Instagram messaging. verify_token is generated.",
+      generateSecretString: {
+        secretStringTemplate: JSON.stringify({
+          app_secret: "REPLACE_ME",
+          graph_version: "v23.0",
+          whatsapp: { phone_number_id: "REPLACE_ME", access_token: "REPLACE_ME", owner_email: "REPLACE_ME" },
+          instagram: [],
+        }),
+        generateStringKey: "verify_token",
+        excludePunctuation: true,
+        passwordLength: 40,
+      },
+    });
+    // OAuth refresh tokens are encrypted with this key before they reach DynamoDB.
+    const tokenKey = new kms.Key(this, "TokenKey", {
+      description: "Rova: encrypts connected-account tokens",
+      enableKeyRotation: true,
+      removalPolicy: RemovalPolicy.RETAIN,
+    });
+
+    const common = (name: string): Partial<NodejsFunctionProps> => ({
       runtime: lambda.Runtime.NODEJS_22_X,
       architecture: lambda.Architecture.ARM_64,
-      memorySize: 1024,
-      timeout: Duration.seconds(120),
-      logGroup: new logs.LogGroup(this, "ApiLogs", { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: RemovalPolicy.DESTROY }),
-      environment: {
-        TABLE_NAME: table.tableName,
-        USER_POOL_ID: pool.userPoolId,
-        USER_POOL_CLIENT_ID: client.userPoolClientId,
-        ANTHROPIC_SECRET_ARN: aiKey.secretArn,
-        AI_PROVIDER: this.node.tryGetContext("aiProvider") ?? "anthropic",
-        CHAT_DAILY_LIMIT: "300",
-      },
+      logGroup: new logs.LogGroup(this, `${name}Logs`, { retention: logs.RetentionDays.ONE_MONTH, removalPolicy: RemovalPolicy.DESTROY }),
       bundling: {
         format: OutputFormat.ESM,
         minify: true,
@@ -82,10 +106,57 @@ export class RovaStack extends Stack {
         banner: "import { createRequire } from 'module';const require = createRequire(import.meta.url);",
       },
     });
-    table.grantReadWriteData(api);
-    aiKey.grantRead(api);
+    const sharedEnv = {
+      TABLE_NAME: table.tableName,
+      ANTHROPIC_SECRET_ARN: aiKey.secretArn,
+      GOOGLE_SECRET_ARN: googleSecret.secretArn,
+      META_SECRET_ARN: metaSecret.secretArn,
+      TOKEN_KEY_ARN: tokenKey.keyArn,
+      AI_PROVIDER: this.node.tryGetContext("aiProvider") ?? "anthropic",
+    };
+
+    const worker = new NodejsFunction(this, "Worker", {
+      ...common("Worker"),
+      entry: path.join(here, "../lambda/worker.ts"),
+      handler: "handler",
+      memorySize: 512,
+      timeout: Duration.minutes(5),
+      retryAttempts: 0, // a failed run is picked up by the next scheduled one
+      environment: sharedEnv,
+    });
+    new events.Rule(this, "GmailPoll", {
+      schedule: events.Schedule.rate(Duration.minutes(5)),
+      targets: [new targets.LambdaFunction(worker, { retryAttempts: 0 })],
+    });
+
+    const api = new NodejsFunction(this, "Api", {
+      ...common("Api"),
+      entry: path.join(here, "../lambda/handler.ts"),
+      handler: "handler",
+      memorySize: 1024,
+      timeout: Duration.seconds(120),
+      environment: {
+        ...sharedEnv,
+        USER_POOL_ID: pool.userPoolId,
+        USER_POOL_CLIENT_ID: client.userPoolClientId,
+        WORKER_FUNCTION: worker.functionName,
+        CHAT_DAILY_LIMIT: "300",
+      },
+    });
+    for (const fn of [api, worker]) {
+      table.grantReadWriteData(fn);
+      aiKey.grantRead(fn);
+      googleSecret.grantRead(fn);
+      metaSecret.grantRead(fn);
+    }
+    tokenKey.grantEncryptDecrypt(api);
+    tokenKey.grantDecrypt(worker);
+    worker.grantInvoke(api);
     api.addToRolePolicy(
-      new iam.PolicyStatement({ actions: ["cognito-idp:AdminDeleteUser"], resources: [pool.userPoolArn] }),
+      new iam.PolicyStatement({
+        actions: ["cognito-idp:AdminDeleteUser", "cognito-idp:AdminGetUser"],
+        resources: [pool.userPoolArn],
+      }),
     );
 
     const url = api.addFunctionUrl({
@@ -103,5 +174,7 @@ export class RovaStack extends Stack {
     new CfnOutput(this, "UserPoolId", { value: pool.userPoolId });
     new CfnOutput(this, "UserPoolClientId", { value: client.userPoolClientId });
     new CfnOutput(this, "AnthropicSecretName", { value: aiKey.secretName });
+    new CfnOutput(this, "GoogleRedirectUri", { value: `${url.url}oauth/google/callback` });
+    new CfnOutput(this, "MetaWebhookUrl", { value: `${url.url}webhooks/meta` });
   }
 }

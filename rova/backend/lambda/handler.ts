@@ -1,9 +1,17 @@
 import type { APIGatewayProxyEventV2, APIGatewayProxyStructuredResultV2 } from "aws-lambda";
 import { CognitoJwtVerifier } from "aws-jwt-verify";
-import { AdminDeleteUserCommand, CognitoIdentityProviderClient } from "@aws-sdk/client-cognito-identity-provider";
-import { chat, type ChatTurn, type ClaudeLike, defaultClient } from "./ai.js";
+import {
+  AdminDeleteUserCommand,
+  AdminGetUserCommand,
+  CognitoIdentityProviderClient,
+} from "@aws-sdk/client-cognito-identity-provider";
+import { chat, type ChatTurn, type ClaudeLike } from "./ai.js";
 import { COLLECTIONS, cleanItem, cleanProfile, HttpError, isCollection, validId } from "./collections.js";
-import { DynamoStore, type Store } from "./store.js";
+import type { Store } from "./store.js";
+import { IntegrationError } from "./integrations/google.js";
+import { disconnectAll, publicRoute, userRoute } from "./integrations/routes.js";
+import type { Services } from "./integrations/services.js";
+import { liveServices } from "./live.js";
 
 const CHAT_DAILY_LIMIT = Number(process.env.CHAT_DAILY_LIMIT || 300);
 
@@ -13,6 +21,24 @@ export interface Deps {
   auth(token: string): Promise<{ sub: string; username: string }>;
   claude(): Promise<ClaudeLike>;
   deleteLogin(username: string): Promise<void>;
+  /** The verified e-mail of the login; connecting WhatsApp/Instagram checks it. */
+  userEmail?(username: string): Promise<string>;
+  /** Integrations (Gmail, WhatsApp, Instagram). Missing in tests that don't need them. */
+  svc?: Services;
+}
+
+function servicesOf(d: Deps): Services {
+  if (d.svc) return d.svc;
+  const off = async () => undefined;
+  return {
+    store: d.store,
+    claude: d.claude,
+    fetch: () => Promise.reject(new Error("network disabled")),
+    sealer: { seal: async (v) => v, open: async (v) => v },
+    google: off,
+    meta: off,
+    runLater: async () => {},
+  };
 }
 
 const json = (status: number, body: unknown): APIGatewayProxyStructuredResultV2 => ({
@@ -53,6 +79,9 @@ export async function route(e: APIGatewayProxyEventV2, deps: Deps): Promise<APIG
   const path = e.rawPath.replace(/\/+$/, "") || "/";
   if (method === "OPTIONS") return { statusCode: 204 };
   if (path === "/health") return json(200, { ok: true });
+  const svc = servicesOf(deps);
+  const pub = await publicRoute(e, svc);
+  if (pub) return pub;
 
   const header = e.headers?.authorization || e.headers?.Authorization || "";
   const token = header.startsWith("Bearer ") ? header.slice(7) : "";
@@ -74,6 +103,7 @@ export async function route(e: APIGatewayProxyEventV2, deps: Deps): Promise<APIG
       return json(200, { profile: p });
     }
     if (path === "/v1/me" && method === "DELETE") {
+      await disconnectAll(svc, user);
       const removed = await store.deleteAll(user);
       await deps.deleteLogin(who.username);
       return json(200, { ok: true, removed });
@@ -93,6 +123,20 @@ export async function route(e: APIGatewayProxyEventV2, deps: Deps): Promise<APIG
       }
       return json(200, await chat(store, user, turns, await deps.claude()));
     }
+
+    const integ = await userRoute(
+      e,
+      svc,
+      {
+        sub: user,
+        email: async () => {
+          if (!deps.userEmail) throw new IntegrationError(503, "email_unavailable");
+          return deps.userEmail(who.username);
+        },
+      },
+      () => parseBody(e),
+    );
+    if (integ) return integ;
 
     const m = path.match(/^\/v1\/items\/([a-z]+)(?:\/([^/]+))?$/);
     if (m) {
@@ -117,6 +161,10 @@ export async function route(e: APIGatewayProxyEventV2, deps: Deps): Promise<APIG
     return json(404, { error: "not found" });
   } catch (err) {
     if (err instanceof HttpError) return json(err.status, { error: err.message });
+    if (err instanceof IntegrationError) {
+      if (err.status >= 500) console.error("integration failed", path, err.code);
+      return json(err.status, { error: err.code });
+    }
     // An unusable Anthropic key surfaces as the SDK's 401/403; that is our setup, not the user's session.
     const status = (err as { status?: number }).status;
     if (path === "/v1/chat" && (status === 401 || status === 403 || (err as Error).message === "AI key is not configured")) {
@@ -137,15 +185,23 @@ function liveDeps(): Deps {
     tokenUse: "access",
   });
   const cognito = new CognitoIdentityProviderClient({});
+  const svc = liveServices();
   deps = {
-    store: new DynamoStore(process.env.TABLE_NAME!),
+    store: svc.store,
+    svc,
     async auth(token) {
       const p = await verifier.verify(token);
       return { sub: p.sub, username: String(p.username ?? p.sub) };
     },
-    claude: defaultClient,
+    claude: svc.claude,
     async deleteLogin(username) {
       await cognito.send(new AdminDeleteUserCommand({ UserPoolId: process.env.USER_POOL_ID!, Username: username }));
+    },
+    async userEmail(username) {
+      const u = await cognito.send(new AdminGetUserCommand({ UserPoolId: process.env.USER_POOL_ID!, Username: username }));
+      const attr = (n: string) => u.UserAttributes?.find((a) => a.Name === n)?.Value;
+      if (attr("email_verified") !== "true") throw new IntegrationError(403, "email_not_verified");
+      return String(attr("email") ?? "").toLowerCase();
     },
   };
   return deps;
