@@ -1,4 +1,4 @@
-import { CfnOutput, Duration, RemovalPolicy, Stack, type StackProps } from "aws-cdk-lib";
+import { CfnOutput, Duration, RemovalPolicy, SecretValue, Stack, type StackProps } from "aws-cdk-lib";
 import * as cognito from "aws-cdk-lib/aws-cognito";
 import * as dynamodb from "aws-cdk-lib/aws-dynamodb";
 import * as events from "aws-cdk-lib/aws-events";
@@ -54,11 +54,13 @@ export class RovaStack extends Stack {
       refreshTokenValidity: Duration.days(60),
     });
 
-    // Created with a random value; put the real Anthropic API key in it after the first deploy.
-    // Later deploys never overwrite it.
+    // Created with a placeholder; put the real Anthropic API key in it after the first deploy.
+    // Later deploys leave the stored value alone (the template value never changes).
     const aiKey = new secrets.Secret(this, "AnthropicKey", {
       secretName: "rova/anthropic-api-key",
-      description: "Anthropic API key for Rova chat. Replace the generated value with your key.",
+      description: "Anthropic API key for Rova chat. Set it with scripts/set-anthropic-key.sh.",
+      // A visible placeholder, not a secret: the API reports "AI not configured" until it is replaced.
+      secretStringValue: SecretValue.unsafePlainText("REPLACE_ME"),
     });
 
     // Connected accounts. Both secrets are created with placeholders ("REPLACE_ME");

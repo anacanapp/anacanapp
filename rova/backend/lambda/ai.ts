@@ -30,11 +30,14 @@ export interface ClaudeLike {
   beta: { messages: { create(body: B.MessageCreateParamsNonStreaming): Promise<B.BetaMessage> } };
 }
 
-let cachedClient: ClaudeLike | undefined;
+let cachedClient: { client: ClaudeLike; at: number } | undefined;
+/** Re-read the key every 5 minutes, so a newly stored key takes effect without a redeploy. */
+const CLIENT_TTL_MS = 5 * 60 * 1000;
 export async function defaultClient(): Promise<ClaudeLike> {
-  if (cachedClient) return cachedClient;
+  if (cachedClient && Date.now() - cachedClient.at < CLIENT_TTL_MS) return cachedClient.client;
+  let client: ClaudeLike;
   if (process.env.AI_PROVIDER === "bedrock") {
-    cachedClient = new AnthropicBedrockMantle({ awsRegion: process.env.BEDROCK_REGION || process.env.AWS_REGION });
+    client = new AnthropicBedrockMantle({ awsRegion: process.env.BEDROCK_REGION || process.env.AWS_REGION });
   } else {
     let apiKey = process.env.ANTHROPIC_API_KEY;
     if (!apiKey && process.env.ANTHROPIC_SECRET_ARN) {
@@ -43,9 +46,10 @@ export async function defaultClient(): Promise<ClaudeLike> {
       apiKey = r.SecretString?.trim();
     }
     if (!apiKey || apiKey.startsWith("REPLACE")) throw new Error("AI key is not configured");
-    cachedClient = new Anthropic({ apiKey });
+    client = new Anthropic({ apiKey });
   }
-  return cachedClient;
+  cachedClient = { client, at: Date.now() };
+  return client;
 }
 
 const SYSTEM = `Sən Rova-san: bir neçə biznes idarə edən və kiçik uşağı olan bir qadının şəxsi katibəsi və köməkçisisən.
