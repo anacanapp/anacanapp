@@ -8,6 +8,15 @@
 -keepattributes SourceFile,LineNumberTable,*Annotation*,Signature,InnerClasses,EnclosingMethod,Exceptions
 -renamesourcefileattribute SourceFile
 
+# WorkManager (androidx.startup InitializationProvider, pulled in by plugins) opens its Room database by
+# reflection: R8 removed the no-arg constructor of androidx.work.impl.WorkDatabase_Impl and every release build
+# crashed on launch (NoSuchMethodException, Play review rejection of 60.0.1 / 6001, reproduced in Firebase Test Lab).
+-keep class * extends androidx.room.RoomDatabase { <init>(...); }
+-keep class androidx.work.impl.WorkDatabase_Impl { *; }
+-keep class androidx.work.** { *; }
+-keep class * extends androidx.work.ListenableWorker { <init>(...); }
+-keep class * implements androidx.startup.Initializer { <init>(); }
+
 # Flutter embedding references Play Core (deferred components), which Anacan does not ship.
 -dontwarn com.google.android.play.core.**
 
