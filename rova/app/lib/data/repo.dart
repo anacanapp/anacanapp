@@ -273,7 +273,7 @@ class AppState extends ChangeNotifier {
 
   bool canSendVia(String channel) => switch (channel) {
         'email' => connected('google').any((a) => a['status'] != 'needs_reconnect'),
-        'whatsapp' => connected('whatsapp').isNotEmpty,
+        'whatsapp' => connected('whatsapp').any((a) => a['status'] != 'needs_reconnect'),
         'instagram' => connected('instagram').isNotEmpty,
         _ => false,
       };

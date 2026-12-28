@@ -18,6 +18,7 @@ String integrationMessage(String code) => switch (code) {
       'google_needs_reconnect' => 'Gmail icazəsi bitib. Bağlı hesablar bölməsində yenidən qoşun.',
       'whatsapp_not_configured' => 'WhatsApp Business serverdə hələ qurulmayıb (Meta açarı lazımdır).',
       'whatsapp_not_connected' => 'WhatsApp Business qoşulmayıb.',
+      'whatsapp_needs_reconnect' => 'WhatsApp bağlantısı kəsilib (telefon uzun müddət açılmayıb və ya bağlantı silinib). Yenidən qoşun.',
       'whatsapp_not_owner' || 'instagram_not_owner' => 'Bu nömrə/hesab sizin Rova hesabınıza aid edilməyib.',
       'email_not_verified' => 'Əvvəlcə e-poçtunuzu təsdiqləyin.',
       'instagram_not_configured' || 'instagram_not_connected' => 'Instagram hələ qoşulmayıb.',
@@ -124,16 +125,22 @@ class _IntegrationsScreenState extends State<IntegrationsScreen> with WidgetsBin
             icon: Icons.chat_outlined,
             color: RC.hugg,
             name: 'WhatsApp Business',
-            what: 'Biznes nömrənizə gələn mesajlar Gələnlər-ə düşür. Son 24 saatda yazana cavab buradan gedir.',
+            what: 'Biznes nömrənizə gələn mesajlar Gələnlər-ə düşür; nömrə telefondakı WhatsApp Business-də də işləyir. '
+                'Son 24 saatda yazana cavab buradan gedir.',
             configured: wa['configured'] == true,
             accounts: s.connected('whatsapp'),
-            connectLabel: 'Nömrəni qoş',
-            onConnect: s.connected('whatsapp').isNotEmpty
+            connectLabel: s.connected('whatsapp').any((a) => a['status'] == 'needs_reconnect') ? 'Yenidən qoş' : 'Nömrəni qoş',
+            onConnect: s.connected('whatsapp').any((a) => a['status'] != 'needs_reconnect')
                 ? null
                 : () => _run('whatsapp', () async {
-                      await s.api.connectWhatsApp();
-                      await s.loadIntegrations();
-                    }, done: 'WhatsApp Business qoşuldu'),
+                      final url = await s.api.connectWhatsApp();
+                      if (url != null) {
+                        await launchUrl(Uri.parse(url), mode: LaunchMode.externalApplication);
+                      } else {
+                        await s.loadIntegrations();
+                        if (mounted) toast(this.context, 'WhatsApp Business qoşuldu');
+                      }
+                    }),
             onDisconnect: (a) => _disconnect(s, 'whatsapp', a),
             busyKey: 'whatsapp',
           ),

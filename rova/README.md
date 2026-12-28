@@ -102,42 +102,68 @@ Sign in to console.cloud.google.com with an anacan.az admin account:
 Refresh tokens are encrypted with a KMS key before they are stored; "Ayır"
 revokes the token at Google and deletes it.
 
-## 1c. Connect WhatsApp Business (Meta Cloud API)
+## 1c. Connect WhatsApp Business (Meta Cloud API, coexistence)
 
-1. business.facebook.com: a Meta Business portfolio for the company
-   (business verification raises sending limits).
+The business number stays in the **WhatsApp Business app** on the phone and is
+connected to the Cloud API at the same time ("coexistence"). Meta offers this only
+through **Embedded Signup**, which Rova hosts at `<ApiUrl>/whatsapp/signup`.
+
+One-time setup in Meta (business.facebook.com and developers.facebook.com):
+
+1. Meta Business portfolio for the company. Complete **business verification**.
 2. developers.facebook.com → Create app → type **Business** → add **WhatsApp**.
-3. Add the business phone number to the WhatsApp Business Account:
-   - If the number is used in the **WhatsApp Business app**, Meta's
-     "coexistence" onboarding can keep the app working alongside the API
-     (offered in Embedded Signup; check availability for the number).
-   - Otherwise the number must not be registered in any WhatsApp app; after
-     moving to the API it is used only through the API (and Rova).
-4. Business settings → System users → create a system user (admin), assign the
-   app and the WhatsApp account, generate a **permanent token** with
-   `whatsapp_business_messaging` and `whatsapp_business_management`.
-5. App dashboard → App settings → Basic: copy the **App secret**.
-   WhatsApp → API setup: copy the **Phone number ID**.
-6. Fill the `rova/meta` secret (keep the generated `verify_token`):
+   Meta requires the app to be a **Tech Provider** for Embedded Signup: follow
+   the "Become a Tech Provider" steps shown in the app dashboard (access
+   verification and, if asked, app review for `whatsapp_business_management`
+   and `whatsapp_business_messaging`).
+3. Facebook Login for Business → Configurations → create one from the
+   **WhatsApp Embedded Signup** template → copy the **Configuration ID**.
+   Facebook Login for Business → Settings: turn on "Login with the JavaScript
+   SDK" and add the API domain (the host of `ApiUrl`, e.g.
+   `xxxx.lambda-url.eu-central-1.on.aws`) to the allowed domains.
+4. App settings → Basic: copy the **App ID** and **App secret**.
+5. Fill `rova/meta` (keep the generated `verify_token`):
 
    ```bash
    aws secretsmanager get-secret-value --secret-id rova/meta --query SecretString --output text > /tmp/meta.json
-   # edit /tmp/meta.json: app_secret, whatsapp.phone_number_id, whatsapp.access_token,
-   # whatsapp.owner_email = the e-mail of your Rova login
+   # edit /tmp/meta.json: app_id, app_secret, es_config_id
    aws secretsmanager put-secret-value --secret-id rova/meta --secret-string file:///tmp/meta.json
    rm /tmp/meta.json
    ```
-7. App dashboard → WhatsApp → Configuration → Webhook: callback URL = the
-   `MetaWebhookUrl` output, verify token = `verify_token` from the secret;
-   subscribe to the **messages** field. Make sure the WhatsApp Business Account
-   is subscribed to the app:
-   `curl -X POST "https://graph.facebook.com/v23.0/<WABA_ID>/subscribed_apps" -H "Authorization: Bearer <token>"`.
-8. In the app: Ayarlar → Bağlı hesablar → WhatsApp Business → **Nömrəni qoş**.
-   Only the Rova account whose e-mail is `owner_email` can connect the number.
+6. App dashboard → WhatsApp → Configuration → Webhook: callback URL = the
+   `MetaWebhookUrl` output, verify token = `verify_token` from the secret.
+   Subscribe to **messages**, **smb_message_echoes** and **account_update**.
 
-Meta rule: a free-form reply is allowed within 24 hours of the person's last
-message. Older conversations need an approved template; Rova then offers to
-open WhatsApp on the phone instead.
+Connecting the number (on the phone with the WhatsApp Business app, version 2.24.17+):
+
+7. Rova → Ayarlar → Bağlı hesablar → WhatsApp Business → **Nömrəni qoş**.
+   The browser opens the signup page → log in with Facebook → choose the
+   business → "connect your WhatsApp Business app" → enter the number → scan
+   the QR code shown in WhatsApp Business on the phone. Chat-history sharing
+   may be declined: Rova only reads new messages.
+8. Rova exchanges the code, subscribes the app to the WhatsApp account and
+   stores the token encrypted (KMS). The number is not re-registered.
+
+How it behaves afterwards:
+
+- Customer messages arrive in "Gələnlər". If you answer from the phone, the
+  request is marked as answered automatically (`smb_message_echoes`).
+- Replies sent by Rova go out through the Cloud API (billed at Cloud API rates);
+  messages typed in the phone app stay free.
+- Free-form replies are allowed within 24 hours of the customer's last message;
+  older chats need a template, so Rova offers to open WhatsApp on the phone.
+- In the phone app some features turn off (disappearing messages, view-once,
+  live location; broadcast lists become read-only). Linked devices are unlinked
+  once (up to four can be re-linked; not WhatsApp for Windows/WearOS).
+- If the phone app is not opened for about 14 days, Meta disconnects the API
+  link; Rova then shows "Yenidən qoş".
+- To disconnect: "Ayır" in Rova, and in the phone app Settings → Account →
+  Business Platform.
+
+A number that is **not** in the WhatsApp Business app can instead be set up
+with a system-user token: fill `whatsapp.phone_number_id`,
+`whatsapp.access_token` and `whatsapp.owner_email` in `rova/meta` and leave
+`es_config_id` as `REPLACE_ME`; "Nömrəni qoş" then connects it directly.
 
 ## 1d. Instagram (ready, not connected)
 

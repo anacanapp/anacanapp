@@ -8,7 +8,7 @@ import { IntegrationError, triageSafely } from "./google.js";
 import { type InstagramConfig, isSet, type MetaConfig, type Services, type WhatsAppConfig } from "./services.js";
 import { toInboxItem, type Incoming } from "./triage.js";
 
-const ROUTES = "ROUTE";
+export const ROUTES = "ROUTE";
 const SEEN_TTL = 45 * 86400;
 const WINDOW_MS = 24 * 3600 * 1000; // Meta's customer-service window
 /** Messages from the same person within this time join one inbox item. */
@@ -17,15 +17,18 @@ const GROUP_MS = 6 * 3600 * 1000;
 export const waKey = (phoneNumberId: string) => `INTEG#whatsapp#${phoneNumberId}`;
 export const igKey = (igUserId: string) => `INTEG#instagram#${igUserId}`;
 
-const graphVersion = (c: MetaConfig) => c.graph_version || "v23.0";
+export const graphVersion = (c: MetaConfig) => c.graph_version || "v23.0";
 
-async function config(svc: Services) {
+export async function config(svc: Services) {
   const c = await svc.meta().catch(() => undefined);
   return c && isSet(c.app_secret) ? c : undefined;
 }
 
 export const waUsable = (c?: MetaConfig): c is MetaConfig & { whatsapp: WhatsAppConfig } =>
   !!c?.whatsapp && isSet(c.whatsapp.phone_number_id) && isSet(c.whatsapp.access_token);
+
+/** Embedded Signup (needed for numbers that stay in the WhatsApp Business app). */
+export const signupReady = (c?: MetaConfig): c is MetaConfig & { app_id: string; es_config_id: string } => !!c && isSet(c.app_secret) && isSet(c.app_id) && isSet(c.es_config_id);
 
 export const igAccounts = (c?: MetaConfig) =>
   (c?.instagram ?? []).filter((a) => isSet(a.ig_user_id) && isSet(a.access_token));
@@ -168,6 +171,7 @@ export async function receiveWebhook(svc: Services, raw: string, signature: stri
     throw new IntegrationError(400, "invalid JSON");
   }
   const users = new Set<string>();
+  await handleCoexistence(svc, body);
   for (const { route, msg } of parseMetaEvent(body)) {
     const r = await svc.store.getRaw(ROUTES, route);
     if (!r?.sub) continue; // number/account not claimed by anyone
@@ -182,6 +186,50 @@ export async function receiveWebhook(svc: Services, raw: string, signature: stri
   }
   for (const sub of users) await svc.runLater({ kind: "triage", sub }).catch((e) => console.error("triage enqueue failed", e));
   return users.size;
+}
+
+/**
+ * Coexistence (number also in the WhatsApp Business app):
+ * - smb_message_echoes: the owner answered from the phone → that request is handled.
+ * - account_update PARTNER_REMOVED / ACCOUNT_OFFBOARDED: the link was cut → ask to reconnect.
+ */
+async function handleCoexistence(svc: Services, body: Record<string, unknown>) {
+  if (body.object !== "whatsapp_business_account") return;
+  for (const e of (body.entry as Record<string, unknown>[] | undefined) ?? []) {
+    type Change = {
+      field?: string;
+      value?: {
+        metadata?: { phone_number_id?: string };
+        message_echoes?: { to?: string; id?: string; timestamp?: string; type?: string; text?: { body?: string } }[];
+        event?: string;
+      };
+    };
+    for (const ch of (e.changes as Change[] | undefined) ?? []) {
+      const v = ch.value ?? {};
+      if (ch.field === "smb_message_echoes") {
+        const phoneId = v.metadata?.phone_number_id ?? "";
+        const r = await svc.store.getRaw(ROUTES, `wa#${phoneId}`);
+        if (!r?.sub) continue;
+        const sub = String(r.sub);
+        const inbox = await svc.store.list(sub, "inbox");
+        for (const echo of v.message_echoes ?? []) {
+          if (!echo.to) continue;
+          for (const it of inbox) {
+            if (it.source === "whatsapp" && it.account === phoneId && it.fromAddress === echo.to && (it.status === "new" || it.status === "waiting")) {
+              const now = new Date().toISOString();
+              await svc.store.put(sub, "inbox", { ...it, status: "replied", repliedAt: now, repliedVia: "phone", updatedAt: now });
+            }
+          }
+        }
+      } else if (ch.field === "account_update" && (v.event === "PARTNER_REMOVED" || v.event === "ACCOUNT_OFFBOARDED")) {
+        const r = await svc.store.getRaw(ROUTES, `waba#${String(e.id ?? "")}`);
+        if (!r?.sub || !r.phone) continue;
+        const key = waKey(String(r.phone));
+        const rec = await svc.store.getRaw(userPk(String(r.sub)), key);
+        if (rec) await svc.store.putRaw(userPk(String(r.sub)), key, { ...rec, status: "needs_reconnect", lastError: v.event });
+      }
+    }
+  }
 }
 
 const contactKey = (source: string, account: string, from: string) => `CONTACT#${source}#${account}#${from}`;
@@ -258,7 +306,7 @@ export async function triagePending(svc: Services, sub: string) {
 
 // ---- connecting ----
 
-async function graph(svc: Services, url: string, token: string, init?: RequestInit) {
+export async function graph(svc: Services, url: string, token: string, init?: RequestInit) {
   const r = await svc.fetch(url, {
     ...init,
     headers: { authorization: `Bearer ${token}`, "content-type": "application/json", ...(init?.headers ?? {}) },
@@ -316,6 +364,21 @@ export async function disconnectMeta(svc: Services, sub: string, provider: "what
   const route = `${provider === "whatsapp" ? "wa" : "ig"}#${account}`;
   const r = await svc.store.getRaw(ROUTES, route);
   if (r?.sub === sub) await svc.store.deleteRaw(ROUTES, route);
+  const rec = provider === "whatsapp" ? await svc.store.getRaw(userPk(sub), waKey(account)) : undefined;
+  if (rec?.wabaId) {
+    const w = await svc.store.getRaw(ROUTES, `waba#${String(rec.wabaId)}`);
+    if (w?.sub === sub) await svc.store.deleteRaw(ROUTES, `waba#${String(rec.wabaId)}`);
+    const c = await config(svc);
+    if (c && rec.token) {
+      // Stop webhooks for this account. The phone app keeps working; the owner can also
+      // remove the link in WhatsApp Business → Settings → Account → Business Platform.
+      try {
+        await graph(svc, `https://graph.facebook.com/${graphVersion(c)}/${String(rec.wabaId)}/subscribed_apps`, await svc.sealer.open(String(rec.token)), { method: "DELETE" });
+      } catch (e) {
+        console.warn("unsubscribe failed", (e as Error).message);
+      }
+    }
+  }
   await svc.store.deleteRaw(userPk(sub), provider === "whatsapp" ? waKey(account) : igKey(account));
 }
 
@@ -328,14 +391,20 @@ async function windowOpen(svc: Services, sub: string, source: string, account: s
 
 export async function sendWhatsApp(svc: Services, sub: string, approval: Item, replyTo?: Item) {
   const c = await config(svc);
-  if (!waUsable(c)) throw new IntegrationError(503, "whatsapp_not_configured");
-  const id = c.whatsapp.phone_number_id;
-  if (!(await svc.store.getRaw(userPk(sub), waKey(id)))) throw new IntegrationError(409, "whatsapp_not_connected");
+  if (!c) throw new IntegrationError(503, "whatsapp_not_configured");
+  const recs = await svc.store.listRaw(userPk(sub), "INTEG#whatsapp#");
+  const rec = (recs.find((r) => r.data.account === replyTo?.account) ?? recs[0])?.data;
+  if (!rec) throw new IntegrationError(409, "whatsapp_not_connected");
+  if (rec.status === "needs_reconnect") throw new IntegrationError(409, "whatsapp_needs_reconnect");
+  const id = String(rec.account);
+  // Embedded Signup connections carry their own token; manual setup uses the system-user token.
+  const token = rec.token ? await svc.sealer.open(String(rec.token)) : waUsable(c) && c.whatsapp.phone_number_id === id ? c.whatsapp.access_token : "";
+  if (!token) throw new IntegrationError(409, "whatsapp_not_connected");
   const to = String(replyTo?.source === "whatsapp" ? replyTo.fromAddress : approval.address || "").replace(/\D/g, "");
   if (!to) throw new IntegrationError(400, "phone_missing");
   // Outside 24 hours after the person's last message only approved templates may be sent.
   if (!(await windowOpen(svc, sub, "whatsapp", id, to))) throw new IntegrationError(409, "window_closed");
-  const r = await graph(svc, `https://graph.facebook.com/${graphVersion(c)}/${id}/messages`, c.whatsapp.access_token, {
+  const r = await graph(svc, `https://graph.facebook.com/${graphVersion(c)}/${id}/messages`, token, {
     method: "POST",
     body: JSON.stringify({
       messaging_product: "whatsapp",

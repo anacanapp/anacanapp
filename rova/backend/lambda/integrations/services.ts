@@ -29,6 +29,12 @@ export interface MetaConfig {
   app_secret: string;
   verify_token: string;
   graph_version?: string;
+  /** Meta app id and the Embedded Signup configuration (Facebook Login for Business). */
+  app_id?: string;
+  es_config_id?: string;
+  /** Optional override of Embedded Signup `extras`. */
+  es_extras?: Record<string, unknown>;
+  /** Manual setup with a system-user token (numbers not used in the WhatsApp Business app). */
   whatsapp?: WhatsAppConfig;
   instagram?: InstagramConfig[];
 }

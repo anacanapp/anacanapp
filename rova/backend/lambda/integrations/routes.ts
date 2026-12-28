@@ -18,6 +18,7 @@ import {
   disconnectMeta,
   igAccounts,
   receiveWebhook,
+  signupReady,
   sendInstagram,
   sendWhatsApp,
   triagePending,
@@ -25,6 +26,7 @@ import {
   waUsable,
 } from "./meta.js";
 import type { Job, Services } from "./services.js";
+import { completeWhatsAppSignup, signupPage, SIGNUP_ERRORS, startWhatsAppSignup } from "./whatsapp_signup.js";
 
 const json = (status: number, body: unknown): APIGatewayProxyStructuredResultV2 => ({
   statusCode: status,
@@ -81,6 +83,29 @@ export async function publicRoute(e: APIGatewayProxyEventV2, svc: Services) {
     }
   }
 
+  if (path === "/whatsapp/signup" && method === "GET") {
+    const html = await signupPage(svc, q.state ?? "");
+    if (!html) return page("Bağlantının vaxtı keçib", "Rova tətbiqində Ayarlar → Bağlı hesablar → WhatsApp Business → “Nömrəni qoş” düyməsini yenidən basın.", false);
+    return { statusCode: 200, headers: { "content-type": "text/html; charset=utf-8", "cache-control": "no-store" }, body: html };
+  }
+
+  if (path === "/whatsapp/signup/complete" && method === "POST") {
+    try {
+      let input: Record<string, string> = {};
+      try {
+        input = JSON.parse(rawBody(e) || "{}");
+      } catch {
+        throw new IntegrationError(400, "signup_incomplete");
+      }
+      return json(200, await completeWhatsAppSignup(svc, input));
+    } catch (err) {
+      const code = err instanceof IntegrationError ? err.code : "error";
+      console.error("whatsapp signup failed", code, (err as Error).message);
+      const status = err instanceof IntegrationError ? err.status : 500;
+      return json(status, { error: code, message: SIGNUP_ERRORS[code] ?? "WhatsApp qoşulmadı. Bir az sonra yenidən cəhd edin." });
+    }
+  }
+
   if (path === "/webhooks/meta" && method === "GET") {
     const challenge = await verifyWebhook(svc, q);
     return challenge === undefined
@@ -118,7 +143,7 @@ export async function listIntegrations(svc: Services, sub: string) {
   const igConnected = new Set(of("instagram").map((a) => a.account));
   return {
     google: { configured: await googleConfigured(svc), accounts: of("google") },
-    whatsapp: { configured: waUsable(meta), accounts: of("whatsapp") },
+    whatsapp: { configured: signupReady(meta) || waUsable(meta), signup: signupReady(meta), accounts: of("whatsapp") },
     instagram: {
       configured: igAccounts(meta).length > 0,
       accounts: of("instagram"),
@@ -183,6 +208,12 @@ export async function userRoute(
     await svc.runLater({ kind: "gmail", sub });
     await svc.runLater({ kind: "triage", sub });
     return json(202, { ok: true });
+  }
+  if (path === "/v1/integrations/whatsapp/start" && method === "POST") {
+    // Embedded Signup when configured (keeps the WhatsApp Business app); otherwise the manual number.
+    const meta = await svc.meta().catch(() => undefined);
+    if (signupReady(meta)) return json(200, { url: await startWhatsAppSignup(svc, sub, `https://${e.requestContext.domainName}`) });
+    return json(200, { account: await connectWhatsApp(svc, sub, await who.email()) });
   }
   if (path === "/v1/integrations/whatsapp/connect" && method === "POST") {
     return json(200, { account: await connectWhatsApp(svc, sub, await who.email()) });

@@ -66,7 +66,11 @@ class Api {
   Future<String> googleConnectUrl() async =>
       ((await _send('POST', '/v1/integrations/google/start')) as Map<String, dynamic>)['url'] as String;
 
-  Future<void> connectWhatsApp() => _send('POST', '/v1/integrations/whatsapp/connect');
+  /// Returns the Embedded Signup page URL to open, or null when the number was connected directly.
+  Future<String?> connectWhatsApp() async {
+    final r = (await _send('POST', '/v1/integrations/whatsapp/start')) as Map<String, dynamic>;
+    return r['url'] as String?;
+  }
 
   Future<void> connectInstagram(String id) => _send('POST', '/v1/integrations/instagram/connect', body: {'id': id});
 

@@ -78,6 +78,8 @@ export class RovaStack extends Stack {
       generateSecretString: {
         secretStringTemplate: JSON.stringify({
           app_secret: "REPLACE_ME",
+          app_id: "REPLACE_ME",
+          es_config_id: "REPLACE_ME",
           graph_version: "v23.0",
           whatsapp: { phone_number_id: "REPLACE_ME", access_token: "REPLACE_ME", owner_email: "REPLACE_ME" },
           instagram: [],

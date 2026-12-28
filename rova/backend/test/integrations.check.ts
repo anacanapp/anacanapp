@@ -372,3 +372,87 @@ test("unconfigured integrations report clearly; account deletion disconnects eve
   assert.equal((await t.store.listRaw("INTEG", "google#")).length, 0);
   assert.equal(await t.store.getRaw("ROUTE", "wa#PN1"), undefined);
 });
+
+test("whatsapp coexistence: embedded signup, echoes from the phone app, disconnection", async () => {
+  const meta: MetaConfig = { app_secret: "app-secret", verify_token: "verify-me", app_id: "APPID", es_config_id: "CFG1" };
+  const s = setup({ meta });
+  const inner = s.svc.fetch;
+  const graphCalls: string[] = [];
+  s.svc.fetch = async (input, init) => {
+    const url = String(input);
+    const ok = (b: unknown) => new Response(JSON.stringify(b), { status: 200 });
+    if (url.startsWith("https://graph.facebook.com/v23.0/")) graphCalls.push(`${init?.method ?? "GET"} ${url.split("?")[0]}`);
+    if (url.includes("/oauth/access_token?")) {
+      const q = new URL(url).searchParams;
+      assert.equal(q.get("client_id"), "APPID");
+      assert.equal(q.get("code"), "FBCODE");
+      return ok({ access_token: "BIZ-TOKEN", token_type: "bearer" });
+    }
+    if (url.includes("/1001/phone_numbers")) return ok({ data: [{ id: "2002", display_phone_number: "+994 10 000 00 00" }] });
+    if (url.includes("/1001/subscribed_apps")) return ok({ success: true });
+    if (url.includes("/2002?fields=")) return ok({ display_phone_number: "+994 10 000 00 00", verified_name: "Test", is_on_biz_app: true, platform_type: "CLOUD_API" });
+    if (url.endsWith("/2002/messages")) {
+      assert.equal((init?.headers as Record<string, string>).authorization, "Bearer BIZ-TOKEN");
+      return ok({ messages: [{ id: "wamid.out" }] });
+    }
+    return inner(input, init);
+  };
+
+  const list = body(await route(ev("GET", "/v1/integrations"), s.d));
+  assert.equal(list.whatsapp.signup, true);
+  const start = body(await route(ev("POST", "/v1/integrations/whatsapp/start"), s.d));
+  const url = new URL(start.url);
+  assert.equal(url.pathname, "/whatsapp/signup");
+  const state = url.searchParams.get("state")!;
+  const pageRes = await route(ev("GET", "/whatsapp/signup", { token: "", query: { state } }), s.d);
+  assert.equal(pageRes.statusCode, 200);
+  assert.match(String(pageRes.body), /whatsapp_business_app_onboarding/);
+  assert.match(String(pageRes.body), /"CFG1"/);
+  assert.ok(!String(pageRes.body).includes("app-secret"), "app secret never reaches the page");
+
+  const done = await route(
+    ev("POST", "/whatsapp/signup/complete", { token: "", body: JSON.stringify({ state, code: "FBCODE", waba_id: "1001", phone_number_id: "" }) }),
+    s.d,
+  );
+  assert.equal(done.statusCode, 200, `${done.body} ${graphCalls.join(", ")}`);
+  assert.equal(body(done).coexistence, true);
+  assert.ok(graphCalls.includes("POST https://graph.facebook.com/v23.0/1001/subscribed_apps"));
+  assert.ok(!graphCalls.some((c) => c.endsWith("/register")), "coexistence numbers are not re-registered");
+  const rec = await s.store.getRaw(userPk("u1"), "INTEG#whatsapp#2002");
+  assert.match(String(rec?.token), /^sealed:/);
+  // The state cannot be replayed.
+  assert.equal((await route(ev("POST", "/whatsapp/signup/complete", { token: "", body: JSON.stringify({ state, code: "FBCODE", waba_id: "1001" }) }), s.d)).statusCode, 400);
+
+  // A customer writes; the owner answers from the phone app → the request is marked handled.
+  const msg = JSON.stringify({
+    object: "whatsapp_business_account",
+    entry: [{ id: "1001", changes: [{ field: "messages", value: { metadata: { phone_number_id: "2002" }, contacts: [{ wa_id: "994551234567", profile: { name: "Aysel" } }], messages: [{ from: "994551234567", id: "w1", timestamp: String(Math.floor(Date.now() / 1000)), type: "text", text: { body: "Sifariş vermək istəyirəm" } }] } }] }],
+  });
+  await route(ev("POST", "/webhooks/meta", { token: "", body: msg, headers: { "x-hub-signature-256": signed(msg) } }), s.d);
+  const item = (await s.store.list("u1", "inbox"))[0];
+  assert.equal(item.from, "Aysel");
+
+  // Rova can reply with the connection's own token.
+  await s.store.put("u1", "approvals", { id: "a1", to: "Aysel", channel: "whatsapp", text: "Salam!", status: "pending", replyTo: item.id });
+  assert.equal((await route(ev("POST", "/v1/approvals/a1/send"), s.d)).statusCode, 200);
+  await s.store.put("u1", "inbox", { ...item, status: "new" });
+
+  const echo = JSON.stringify({
+    object: "whatsapp_business_account",
+    entry: [{ id: "1001", changes: [{ field: "smb_message_echoes", value: { messaging_product: "whatsapp", metadata: { phone_number_id: "2002" }, message_echoes: [{ from: "994100000000", to: "994551234567", id: "e1", timestamp: "1", type: "text", text: { body: "Salam, bəli" } }] } }] }],
+  });
+  await route(ev("POST", "/webhooks/meta", { token: "", body: echo, headers: { "x-hub-signature-256": signed(echo) } }), s.d);
+  assert.equal((await s.store.get("u1", "inbox", item.id))?.status, "replied");
+
+  // Meta cuts the link (e.g. phone inactive ~14 days) → app shows "reconnect".
+  const off = JSON.stringify({ object: "whatsapp_business_account", entry: [{ id: "1001", changes: [{ field: "account_update", value: { event: "PARTNER_REMOVED" } }] }] });
+  await route(ev("POST", "/webhooks/meta", { token: "", body: off, headers: { "x-hub-signature-256": signed(off) } }), s.d);
+  assert.equal((await s.store.getRaw(userPk("u1"), "INTEG#whatsapp#2002"))?.status, "needs_reconnect");
+  await s.store.put("u1", "approvals", { id: "a2", to: "Aysel", channel: "whatsapp", text: "?", status: "pending", replyTo: item.id });
+  assert.equal(body(await route(ev("POST", "/v1/approvals/a2/send"), s.d)).error, "whatsapp_needs_reconnect");
+
+  // Disconnect removes routes and unsubscribes the app.
+  assert.equal((await route(ev("DELETE", "/v1/integrations/whatsapp/2002"), s.d)).statusCode, 200);
+  assert.equal(await s.store.getRaw("ROUTE", "waba#1001"), undefined);
+  assert.ok(graphCalls.includes("DELETE https://graph.facebook.com/v23.0/1001/subscribed_apps"));
+});
