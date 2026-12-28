@@ -68,5 +68,7 @@ backend, native or deployment work. Their detailed continuity rules still apply.
 - Keep private inputs, signing material, sessions and ignored migration helpers
   out of logs/chat/Git/archives. Honor `.gitignore` when preparing code handoffs.
   Use existing private inputs/secret references; never replace them with samples.
+- Website Premium gift (`docs/PREMIUM_GIFT.md`) is live: keep the `premium-gift` catalog route, `_shared/premium-gift.ts`, the
+  `epoint-payment` gift branch and the `premium-gift` ENABLED_FUNCTIONS entry on functions deploys, and `hediyye/` on gateway rebuilds.
 - Corporate programme (`docs/CORPORATE_PROGRAM.md`): corporate Premium is a `web_subscriptions` row (`provider='corporate'`), never a
   direct subscriptions/profiles write. HR sees counts only (k = 10). Keep `corporate-join`/`business-lead` routes on functions deploys once live.

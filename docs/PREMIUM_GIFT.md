@@ -65,7 +65,22 @@ Analytics events:
 - page: `gift_plan_selected`, `gift_checkout_started`, `gift_checkout_failed`, `gift_paid_viewed`, `gift_code_copied`, `gift_shared`, `gift_card_saved`;
 - server: `premium_gift_purchased`.
 
-## Deploy checklist (Google), NOT DONE YET
+## Deploy (2026-12-28, owner approved)
+
+- Migration `20261228100000_premium_gift.sql` applied with `run-sql.py` on anacan-gcp-candidate (passed). Checked: `premium_gift_orders`
+  enrolled in `guarded_relations` with 3 triggers; `gift` on `promo_campaigns` / `promo_redemptions`; the one-per-user index now
+  `WHERE status='granted' AND NOT gift`; anon has no select on the table and no execute on `premium_gift_issue_v1`.
+- Functions `0639dde9…` (FROM `d02c5aba…`: catalog route `premium-gift` = public, MAIL env, `ENABLE_EPOINT_PAYMENTS`, GET/POST,
+  30/min; `_shared/premium-gift.ts` in SHARED_FILES; `epoint-payment` gift callback) via `/root/functions-gift.py`;
+  `ENABLED_FUNCTIONS` gains `premium-gift`, no other env change. Previous container kept as `anacan-functions-before-gift-1798438076`.
+- Gateway `142fa658…` (FROM `32f589fc…`): `hediyye/` in both nginx roots, short links `/website/premium/hediyye` and
+  `/website/premium/hediyye/` (301 to `index.html`); canary `nginx -t` passed. Plan `hediyye-web-plan.json`, rollback
+  `rollback-hediyye-web-plan.json`.
+- Live checks: GET `premium-gift` answers `ready: true` with the campaign prices (3.39 / 16.99 AZN); a wrong key answers 404; the
+  page loads with no script errors; a real form submit created a pending 3.39 AZN order and redirected to the bank card page
+  (not paid). Still open: one real paid purchase and its redemption on a test account.
+
+## Deploy checklist (Google)
 
 Each production step needs the owner's go-ahead.
 
