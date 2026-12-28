@@ -3,6 +3,7 @@ import { applyBookPaymentResult, isBookOrder } from '../_shared/book-result.ts';
 import { applyWebCakeResult, isWebCakeOrder } from '../_shared/web-cake-result.ts';
 import { applyWebPremiumResult, isWebPremiumOrder } from '../_shared/web-premium-result.ts';
 import { applySupermamaResult, isSupermamaOrder } from '../_shared/supermama-result.ts';
+import { applyGiftResult, isGiftOrder } from '../_shared/premium-gift.ts';
 import { applyCardResult, applyChargeResult, findSubscriptionCallback } from '../_shared/web-premium-subscription.ts';
 import { sendWebPremiumEmail } from '../_shared/web-premium-email.ts';
 import { syncEntitlementForUser } from '../_shared/revenuecat-sync.ts';
@@ -242,6 +243,12 @@ Deno.serve(async (req: Request) => {
       if (await isSupermamaOrder(admin, result.order_id)) {
         const outcome = await applySupermamaResult(admin, { ready: true, merchantLive: true, booksEnabled: true, publicKey, privateKey }, result);
         if (outcome === 'not_confirmed') throw new PaymentError(409, 'supermama_payment_not_confirmed');
+        return new Response('OK', { headers: { 'Cache-Control': 'no-store' } });
+      }
+      // Premium gifts from anacan.az/website/premium/hediyye/ (premium_gift_orders; a one-time gift code on success).
+      if (await isGiftOrder(admin, result.order_id)) {
+        const outcome = await applyGiftResult(admin, { ready: true, merchantLive: true, booksEnabled: true, publicKey, privateKey }, result);
+        if (outcome === 'not_confirmed' || outcome === 'grant_failed') throw new PaymentError(outcome === 'not_confirmed' ? 409 : 503, 'gift_payment_' + outcome);
         return new Response('OK', { headers: { 'Cache-Control': 'no-store' } });
       }
       // Premium passes from the anacan.az funnel (web_premium_orders; fixed-term web subscription on success).

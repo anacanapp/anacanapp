@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="az" dir="ltr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="theme-color" content="#ff5a5f">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+  <meta name="color-scheme" content="light only">
+  <title>Premium hədiyyə et · Anacan</title>
+  <meta name="description" content="Sevdiyiniz anaya Anacan Premium hədiyyə edin: 1 ay və ya 1 il, Epoint ilə kartla ödəniş, gözəl hədiyyə kartı və kod.">
+  <meta property="og:title" content="Anacan Premium hədiyyə et">
+  <meta property="og:description" content="1 ay və ya 1 il Anacan Premium. Kod və hədiyyə kartı dərhal.">
+  <meta property="og:image" content="https://anacan.az/website/premium/hediyye/img/og.jpg">
+  <link rel="icon" href="/favicon.png">
+  <link rel="preload" as="font" type="font/woff2" href="/website/fonts/jakarta-normal-latin.woff2" crossorigin>
+  <link rel="preload" as="font" type="font/woff2" href="/website/fonts/jakarta-normal-latin-ext.woff2" crossorigin>
+  <script>
+    /* Language before anything renders: ?lang, then this tab's earlier choice, then the browser (Azerbaijan → az). */
+    (function () {
+      var ok = ['az', 'en', 'ru', 'tr'];
+      var q = new URLSearchParams(location.search), l = (q.get('lang') || '').toLowerCase();
+      var tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+      var langs = navigator.languages && navigator.languages.length ? navigator.languages : [navigator.language || ''];
+      var inAz = tz === 'Asia/Baku' || langs.some(function (x) { return /[-_]az$/i.test(String(x || '')) || /^az\b/i.test(String(x || '')); });
+      try { if (ok.indexOf(l) >= 0) sessionStorage.setItem('anacan_gift_lang', l); else l = sessionStorage.getItem('anacan_gift_lang') || ''; } catch (e) {}
+      if (ok.indexOf(l) < 0) {
+        l = inAz ? 'az' : 'en';
+        if (!inAz) for (var i = 0; i < langs.length; i++) {
+          var m = String(langs[i] || '').toLowerCase().split(/[-_]/)[0];
+          if (m === 'kk' || m === 'uz' || m === 'ky' || m === 'be' || m === 'uk') m = 'ru';
+          if (ok.indexOf(m) >= 0) { l = m; break; }
+        }
+      }
+      window.GIFT_LANG = l;
+      document.documentElement.lang = l;
+    })();
+  </script>
+  <link rel="stylesheet" href="/website/premium/hediyye/hediyye.css?v=1">
+  <script src="/website/analytics.js" async></script>
+</head>
+<body>
+  <div id="app" aria-live="polite"></div>
+  <noscript><p style="padding:24px;font-family:sans-serif">JavaScript lazımdır · JavaScript is required.</p></noscript>
+  <script src="/website/premium/hediyye/hediyye.js?v=1"></script>
+</body>
+</html>

@@ -1,0 +1,35 @@
+{
+  "protocol": "anacan-cdc-enrollment-request-v1",
+  "migration": "20261228100000_premium_gift.sql",
+  "runtime": "google-premium-gift",
+  "install": "/home/anacan-runner/run-sql.py on anacan-gcp-candidate; enrolls premium_gift_orders in guarded_relations with the three standard triggers (the migration refuses without the guard catalog or the clinic sponsor columns and verifies 1 relation / 3 triggers); promo_campaigns and promo_redemptions gain one boolean column each",
+  "relations": [
+    {
+      "relation": "public.premium_gift_orders",
+      "change": "created",
+      "cdc": true,
+      "writer_guard": true,
+      "pii": true,
+      "primary_key": [
+        "id"
+      ],
+      "note": "website Premium gift order: giver e-mail, optional giver/recipient first names and card message, server price, Epoint state; no card data, no health data"
+    },
+    {
+      "relation": "public.promo_campaigns",
+      "change": "column gift added (boolean, default false)",
+      "cdc": true,
+      "writer_guard": true,
+      "pii": false,
+      "note": "already guarded"
+    },
+    {
+      "relation": "public.promo_redemptions",
+      "change": "column gift added (boolean, default false); unique index promo_redemptions_one_granted_per_user now excludes gift rows",
+      "cdc": true,
+      "writer_guard": true,
+      "pii": false,
+      "note": "already guarded"
+    }
+  ]
+}
