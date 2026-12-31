@@ -24,7 +24,8 @@ platform :ios do
       force: true,
       run_precheck_before_submit: false,
       submit_for_review: ENV["SUBMIT_FOR_REVIEW"] == "true",
-      automatic_release: false,
+      # AUTOMATIC_RELEASE=true: release to the App Store as soon as App Review approves
+      automatic_release: ENV["AUTOMATIC_RELEASE"] == "true",
       submission_information: { export_compliance_uses_encryption: false }
     )
   end

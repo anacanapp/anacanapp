@@ -646,6 +646,8 @@ workflows:
         IOS_BUILD_NUMBER: latest
         # false: only texts and screenshots, no review submission
         SUBMIT_FOR_REVIEW: "true"
+        # true: the approved version goes on sale at once (60.3, owner 2026-12-31); false: release by hand
+        AUTOMATIC_RELEASE: "true"
     scripts:
       - name: App Store texts, screenshots and review submission (fastlane deliver)
         script: |
