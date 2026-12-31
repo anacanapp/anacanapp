@@ -233,8 +233,8 @@ workflows:
         - anacan_ios_signing
       vars:
         # 60.0: first Flutter release (docs/FLUTTER_MIGRATION_PLAN.md §7); above every Capacitor 53.0.x build.
-        # 60.0 approved by App Review on 2026-12-24 (train closed); next iOS release 60.2 (owner, 2026-12-28).
-        APP_VERSION: "60.2"
+        # 60.2 approved by App Review (train closed, 2026-12-31); next iOS release 60.3 carries the iOS purchase fix.
+        APP_VERSION: "60.3"
         FLUTTER_PLATFORM: ios
         # Signed targets as "<bundle id>=<Xcode target in app/ios>", space separated: the app, the widget / Live
         # Activity extension and the push image extension (same bundle ids as ios-store; docs/flutter/IOS_EXTENSIONS.md).
@@ -362,8 +362,8 @@ workflows:
         - anacan_ios_signing
       vars:
         # 60.0: first Flutter release (docs/FLUTTER_MIGRATION_PLAN.md §7); above every Capacitor 53.0.x build.
-        # 60.0 approved by App Review on 2026-12-24 (train closed); next iOS release 60.2 (owner, 2026-12-28).
-        APP_VERSION: "60.2"
+        # 60.2 approved by App Review (train closed, 2026-12-31); next iOS release 60.3 carries the iOS purchase fix.
+        APP_VERSION: "60.3"
         FLUTTER_PLATFORM: ios
         IOS_BUILD_NUMBER_MIN: "123"
         # Signed targets as "<bundle id>=<Xcode target in app/ios>", space separated: the app, the widget / Live
@@ -640,8 +640,8 @@ workflows:
       groups:
         - anacan_ios_signing
       vars:
-        # 60.0 approved by App Review on 2026-12-24 (train closed); next iOS release 60.2 (owner, 2026-12-28).
-        APP_VERSION: "60.2"
+        # 60.2 approved by App Review (train closed, 2026-12-31); next iOS release 60.3 carries the iOS purchase fix.
+        APP_VERSION: "60.3"
         # "latest": the latest processed build of APP_VERSION (e.g. 120 from ios-flutter-fast); or a build number
         IOS_BUILD_NUMBER: latest
         # false: only texts and screenshots, no review submission
