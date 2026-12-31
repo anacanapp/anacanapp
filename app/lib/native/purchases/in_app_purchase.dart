@@ -41,7 +41,13 @@ extension type RcPackage(Map<String, Object?> js) {
   double get price => (product['price'] as num?)?.toDouble() ?? 0;
   String get priceString => _str(product['priceString']);
   String get currencyCode => _str(product['currencyCode']);
-  Map<String, Object?> get raw => (js['_raw'] as Map?)?.cast<String, Object?>() ?? js;
+  /// The SDK's own package map, by identity: the adapter finds the typed package behind it with an Expando,
+  /// so it must never be re-wrapped (`Map.cast` returns a new object every time).
+  Map<String, Object?> get raw {
+    final r = js['_raw'];
+    if (r is Map<String, Object?>) return r;
+    return r is Map ? r.cast<String, Object?>() : js;
+  }
 }
 
 /// `mapPackage` of reloadOfferings: base-plan price on Android, store price otherwise.
@@ -330,7 +336,7 @@ class InAppPurchaseController extends ChangeNotifier {
 
   /// `purchaseExact(pkg, selection, premium)`: [pkg] is a [RcPackage] (or the `StorePlan.pkg` map).
   Future<bool> purchaseExact(Object pkg, PaidPurchaseRequest? selection, [PremiumPurchaseContext? premium]) =>
-      _executePurchase(RcPackage((pkg as Map).cast<String, Object?>()), selection, premium);
+      _executePurchase(RcPackage(pkg is Map<String, Object?> ? pkg : (pkg as Map).cast<String, Object?>()), selection, premium);
 
   Future<bool> _executePurchase(RcPackage pkg, PaidPurchaseRequest? selection, PremiumPurchaseContext? premium) async {
     final owner = _user;

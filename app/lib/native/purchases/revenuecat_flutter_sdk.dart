@@ -17,6 +17,10 @@ import 'revenuecat.dart';
 
 class RevenueCatFlutterSdk implements PurchasesSdk {
   final Expando<rc.Package> _packages = Expando<rc.Package>('rc.Package');
+
+  /// Second lookup by offering + package id, for a package map that reached us as a copy or a cast view.
+  final Map<String, rc.Package> _packagesByKey = {};
+  static String _packageKey(Object? offering, Object? identifier) => '${offering ?? ''}\u0000${identifier ?? ''}';
   final Expando<rc.SubscriptionOption> _options = Expando<rc.SubscriptionOption>('rc.SubscriptionOption');
 
   Future<T> _call<T>(Future<T> Function() run) async {
@@ -91,7 +95,7 @@ class RevenueCatFlutterSdk implements PurchasesSdk {
 
   @override
   Future<Map<String, Object?>?> purchasePackage(Map<String, Object?> package) async {
-    final typed = _packages[package];
+    final typed = _packages[package] ?? _packagesByKey[_packageKey(package['offeringIdentifier'], package['identifier'])];
     if (typed == null) throw const PurchasesSdkException(code: '5', message: 'PURCHASE_OPTION_UNAVAILABLE');
     final result = await _configuredCall(() => rc.Purchases.purchase(rc.PurchaseParams.package(typed)));
     return customerInfoJson(result.customerInfo);
@@ -158,6 +162,7 @@ class RevenueCatFlutterSdk implements PurchasesSdk {
       'offeringIdentifier': p.presentedOfferingContext.offeringIdentifier,
     };
     _packages[map] = p;
+    _packagesByKey[_packageKey(map['offeringIdentifier'], p.identifier)] = p;
     return map;
   }
 
