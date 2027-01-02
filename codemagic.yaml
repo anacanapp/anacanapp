@@ -660,6 +660,9 @@ workflows:
           cd store && fastlane ios store 2>&1 | tee /tmp/fastlane.log; RC=${PIPESTATUS[0]}
           if [ "$RC" != 0 ]; then echo "===== fastlane errors ====="; grep -nE "\[!\]|rror|ERROR|invalid|Invalid|STATE_ERROR|409|403|422" /tmp/fastlane.log | tail -n 40; fi
           exit $RC
+    artifacts:
+      # fastlane output (no key material; the API key is passed in memory), read when a submission fails
+      - /tmp/fastlane.log
 
   flutter-goldens-linux:
     name: Flutter goldens on Linux (regenerate, no signing)
