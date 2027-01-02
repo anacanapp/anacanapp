@@ -19,7 +19,9 @@ Future<void> showFeedbackSheet(BuildContext context, {bool auto = false}) {
   final key = GlobalKey<_FeedbackSheetBodyState>();
   return Navigator.of(context, rootNavigator: true).push<void>(ASheetRoute<void>(
     onBack: () => key.currentState?._close(),
-    builder: (ctx) => FeedbackSheetBody(key: key, auto: auto, onClose: () => Navigator.of(ctx).maybePop()),
+    // pop(), not maybePop(): the route has onBack, so maybePop() would only call _close() again, which returns
+    // early once _closed is set, and the sheet never closed (close button, ×, drag down, tap outside).
+    builder: (ctx) => FeedbackSheetBody(key: key, auto: auto, onClose: () => Navigator.of(ctx).pop()),
   ));
 }
 

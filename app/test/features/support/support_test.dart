@@ -1,5 +1,7 @@
 // Ported from: src/lib/app-feedback.test.ts (case names kept) + tests for HelpScreen (ticket creation, chat),
 //              FeedbackSheet, useAppRating counters, LegalScreen (no vitest suites for those components)
+import 'package:anacan/design/icons.g.dart';
+import 'package:anacan/design/widgets/a_button.dart';
 import 'package:anacan/features/legal/legal_screen.dart';
 import 'package:anacan/features/support/app_rating.dart';
 import 'package:anacan/features/support/data/app_feedback.dart';
@@ -124,6 +126,56 @@ void main() {
     expect(rows.single['priority'], 'high');
     expect(rows.single['message'], contains('Reasons: slow'));
     expect(store.getItem(kFeedbackSentKey), isNotNull);
+  });
+
+  Future<void> openSheet(WidgetTester tester, List<Map<String, dynamic>> rows) async {
+    await pumpApp(tester, Builder(builder: (context) => GestureDetector(key: const ValueKey<String>('open'), behavior: HitTestBehavior.opaque, onTap: () => showFeedbackSheet(context), child: const SizedBox(width: 100, height: 100))),
+        scroll: false, overrides: [...baseOverrides(store: seededStore()), ticketInserterProvider.overrideWithValue((row) async => rows.add(row)), appInfoSourceProvider.overrideWithValue(_Info())]);
+    await tester.tap(find.byKey(const ValueKey<String>('open')));
+    await tester.pumpAndSettle();
+  }
+
+  Future<void> sendFeedback(WidgetTester tester) async {
+    await tester.tap(find.bySemanticsLabel('Pis'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Yavaşdır'));
+    await tester.pump();
+    await tester.tap(find.text('Göndər'));
+    await tester.pumpAndSettle();
+    expect(find.text('💛'), findsOneWidget);
+  }
+
+  screenTest('feedback sheet: the close button on the thank-you step closes the sheet', (tester) async {
+    final rows = <Map<String, dynamic>>[];
+    await openSheet(tester, rows);
+    await sendFeedback(tester);
+    expect(rows, hasLength(1));
+    await tester.tap(find.widgetWithText(AButton, 'Bağla'));
+    await tester.pumpAndSettle();
+    expect(find.byType(FeedbackSheetBody), findsNothing);
+  });
+
+  screenTest('feedback sheet: the × on the thank-you step closes the sheet', (tester) async {
+    await openSheet(tester, <Map<String, dynamic>>[]);
+    await sendFeedback(tester);
+    await tester.tap(find.ancestor(of: find.byWidgetPredicate((w) => w is AIcon && w.icon == AIcons.x), matching: find.byType(AIconButton)).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(FeedbackSheetBody), findsNothing);
+  });
+
+  screenTest('feedback sheet: dragging the thank-you step down closes the sheet', (tester) async {
+    await openSheet(tester, <Map<String, dynamic>>[]);
+    await sendFeedback(tester);
+    await tester.fling(find.text('💛'), const Offset(0, 500), 2000);
+    await tester.pumpAndSettle();
+    expect(find.byType(FeedbackSheetBody), findsNothing);
+  });
+
+  screenTest('feedback sheet: the × closes it before sending too', (tester) async {
+    await openSheet(tester, <Map<String, dynamic>>[]);
+    await tester.tap(find.ancestor(of: find.byWidgetPredicate((w) => w is AIcon && w.icon == AIcons.x), matching: find.byType(AIconButton)).first);
+    await tester.pumpAndSettle();
+    expect(find.byType(FeedbackSheetBody), findsNothing);
   });
 
   screenTest('help: creates a ticket with the chosen category and lists it', (tester) async {
