@@ -15,6 +15,7 @@ import '../../../core/i18n/tr.dart';
 import '../../../design/design.dart';
 import '../../../domain/dates/local_date.dart';
 import '../data/appointments.dart';
+import '../../../core/text/utf16_safe.dart';
 
 String rd(String key, [Map<String, Object?>? vars]) => copyText('redesign', key, vars: vars);
 
@@ -102,11 +103,11 @@ class AppointmentSheetState extends ConsumerState<AppointmentSheet> {
     final title = _title.text.trim();
     final note = _note.text.trim();
     final fields = <String, Object?>{
-      'title': title.length > 120 ? title.substring(0, 120) : title,
+      'title': safeSlice(title, 0, 120),
       'event_type': _type,
       'event_date': _date,
       'event_time': _time.isEmpty ? null : _time,
-      'description': note.isEmpty ? null : (note.length > 500 ? note.substring(0, 500) : note),
+      'description': note.isEmpty ? null : safeSlice(note, 0, 500),
       'reminder_enabled': _remind,
     };
     final api = ref.read(appointmentsApiProvider);

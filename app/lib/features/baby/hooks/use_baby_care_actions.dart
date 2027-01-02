@@ -15,6 +15,7 @@ import 'baby_services.dart';
 import 'use_baby_logs.dart';
 import 'use_baby_records.dart' show BabyToast;
 import 'use_children.dart';
+import '../../../core/text/utf16_safe.dart';
 
 /// `bc(key, vars)`: babycare copy (ui-copy section `babycare`).
 String bc(String key, [Map<String, Object?>? vars]) => copyText('babycare', key, vars: vars);
@@ -158,7 +159,7 @@ class BabyCareActions {
 
   Future<bool> saveSolid(String food) async {
     final trimmed = food.trim();
-    final name = trimmed.length > 80 ? trimmed.substring(0, 80) : trimmed;
+    final name = safeSlice(trimmed, 0, 80);
     if (name.isEmpty) return false;
     var ok = false;
     await run(() async {

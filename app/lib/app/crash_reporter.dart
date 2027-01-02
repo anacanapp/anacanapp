@@ -117,6 +117,11 @@ abstract interface class CrashMirror {
   void record(CrashReport report, {StackTrace? stack});
 }
 
+/// The current screen's route path (no query, so no ids or search text), kept by the router for crash rows.
+abstract final class CrashRoute {
+  static String path = '/';
+}
+
 /// The crash reporter interface used by the app.
 abstract interface class CrashReporter {
   void send(CrashReport report);
@@ -133,7 +138,7 @@ class DefaultCrashReporter implements CrashReporter {
     int Function()? now,
   }) : platform = platform ?? detectCrashPlatform(),
        userAgent = userAgent ?? defaultCrashUserAgent(appVersion),
-       currentUrl = currentUrl ?? (() => 'https://app.anacan.az/'),
+       currentUrl = currentUrl ?? (() => 'https://app.anacan.az${CrashRoute.path}'),
        _now = now ?? (() => DateTime.now().millisecondsSinceEpoch);
 
   /// `DEDUPE_MS`.

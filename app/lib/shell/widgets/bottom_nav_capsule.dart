@@ -17,6 +17,7 @@ import '../../features/seasonal/new_year.dart' show NewYearStar, newYearSeasonPr
 import '../nav/ids.dart';
 import '../nav/shell_controller.dart' show chatChromeHiddenProvider;
 import '../shell_inputs.dart';
+import '../../core/text/utf16_safe.dart';
 
 /// `.pb-nav`: nav height (~78px) + safe area + breathing room, the scroll container's bottom padding.
 const double kPbNav = 110;
@@ -167,7 +168,7 @@ class BottomNavBar extends StatelessWidget {
 
   static String _initial(String? name) {
     final n = (name ?? '').trim();
-    return n.isEmpty ? '' : n.substring(0, 1).toUpperCase();
+    return n.isEmpty ? '' : firstChar(n).toUpperCase();
   }
 
   Widget _classic(BuildContext context, AnacanTokens t, List<Widget> items) {

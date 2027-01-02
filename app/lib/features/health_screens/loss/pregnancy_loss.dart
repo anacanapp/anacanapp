@@ -16,6 +16,7 @@ import '../../partner/partner_ports.dart' show partnerChatSenderProvider;
 import '../common/feature_text.dart';
 import '../common/health_ports.dart';
 import 'pregnancy_loss_text.g.dart';
+import '../../../core/text/utf16_safe.dart';
 
 const int lossRecoveryWeeks = 8;
 
@@ -113,7 +114,7 @@ String loadLossLetter(LocalStore store, String userId) {
 bool saveLossLetter(LocalStore store, String userId, String text) {
   try {
     if (text.trim().isNotEmpty) {
-      store.setItem(_letterKey(userId), text.length > 5000 ? text.substring(0, 5000) : text);
+      store.setItem(_letterKey(userId), safeSlice(text, 0, 5000));
     } else {
       store.removeItem(_letterKey(userId));
     }

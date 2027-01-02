@@ -24,6 +24,7 @@ import '../../settings/ui/settings_ui.dart' show toasts;
 import '../common/commerce_ui.dart';
 import 'partner_shop.dart';
 import 'partner_shop_data.dart';
+import '../../../core/text/utf16_safe.dart';
 
 /// `window.open(url, '_blank')` → the system browser (overridable in tests).
 final partnerExternalOpenerProvider = Provider<void Function(String url)>(
@@ -101,7 +102,7 @@ class _PartnerMark extends StatelessWidget {
           child: p.iconUrl != null
               ? CommerceImage(p.iconUrl!, width: size, height: size)
               : Text(
-                  p.name.isEmpty ? '' : p.name.substring(0, 1),
+                  firstChar(p.name),
                   style: TextStyle(fontSize: 10.5, fontWeight: FontWeight.w600, color: _hex(p.brandColor)),
                 ),
         ),

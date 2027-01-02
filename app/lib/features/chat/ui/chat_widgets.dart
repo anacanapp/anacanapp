@@ -21,6 +21,7 @@ import '../../moderation/moderation_queries.dart' show myModerationStatusQuery;
 import '../../moderation/moderator.dart' show moderatorText;
 import '../../settings/ui/settings_ui.dart' show toasts;
 import '../data/partner_messages.dart' show ChatToast;
+import '../../../core/text/utf16_safe.dart';
 
 /// `toast({ title, description, variant })` through the Radix toaster.
 void showChatToast(BuildContext context, ChatToast toast) {
@@ -105,10 +106,10 @@ class ChatAvatar extends StatelessWidget {
   }
 }
 
-/// `title.charAt(0)` (one UTF-16 unit, like JS).
+/// First character of [value] (a whole emoji, never half a surrogate pair).
 String charAt0(String? value) {
   if (value == null || value.isEmpty) return '';
-  return String.fromCharCode(value.codeUnitAt(0));
+  return firstChar(value);
 }
 
 /// `.chat-icon-button` (36 round, `--a-ink-soft`, disabled opacity .4); `small` = `.chat-icon-button-small` (26).

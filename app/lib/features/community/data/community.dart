@@ -20,6 +20,7 @@ import 'community_env.dart';
 import 'community_moderation.dart';
 import 'community_post_cache.dart';
 import 'community_toasts.dart';
+import '../../../core/text/utf16_safe.dart';
 
 /// JS truthiness of a JSON value.
 bool truthy(Object? value) =>
@@ -564,9 +565,7 @@ final toggleCommentLikeMutation = mutationProvider<void, ({String commentId, boo
 
 /// `str.slice(start, end)` on UTF-16 code units (like JS).
 String jsSlice(String value, int start, [int? end]) {
-  final e = end == null || end > value.length ? value.length : end;
-  if (start >= e) return '';
-  return value.substring(start, e);
+  return safeSlice(value, start, end);
 }
 
 CRow _commentAuthor(CRow comment, Map<String, CRow> authorMap) {

@@ -15,6 +15,7 @@ import '../../../core/cache/cache.dart';
 import '../../../core/i18n/i18n.dart';
 import 'chat.dart' show chatErrorMessage;
 import 'chat_backend.dart';
+import '../../../core/text/utf16_safe.dart';
 
 /// A `toast({ title, description, variant })` request of a chat hook.
 @immutable
@@ -64,8 +65,7 @@ class PartnerMessagesState {
 }
 
 String _jsSlice(String text, int end) {
-  final units = text.codeUnits;
-  return units.length <= end ? text : String.fromCharCodes(units.sublist(0, end));
+  return safeSlice(text, 0, end);
 }
 
 /// `usePartnerMessages()`.

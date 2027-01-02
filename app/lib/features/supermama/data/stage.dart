@@ -3,6 +3,8 @@
 // The optional "pregnancy week / baby age" note of a request. It is health data, so it is only sent when the person
 // ticks the separate box (share_stage); the server drops it otherwise.
 
+import '../../../core/text/utf16_safe.dart';
+
 const int _dayMs = 86400000;
 
 /// `fill(template, vars)` of feature-text: `{name}` placeholders, unknown names stay.
@@ -25,7 +27,7 @@ int? babyMonths(DateTime birth, DateTime now) {
   return months >= 0 && months <= 36 ? months : null;
 }
 
-String _cut(String s) => s.length > 60 ? s.substring(0, 60) : s;
+String _cut(String s) => safeSlice(s, 0, 60);
 
 /// `stageNote(input, text)`.
 String? stageNote({

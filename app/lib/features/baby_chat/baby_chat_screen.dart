@@ -20,6 +20,7 @@ import 'baby_chat_safety.dart';
 import 'baby_chat_share.dart';
 import 'baby_chat_widgets.dart';
 import 'use_baby_chat.dart';
+import '../../core/text/utf16_safe.dart';
 
 /// Typing pause before the reply (`1100 + Math.random() * 700` ms); overridable in tests.
 final babyChatReplyDelayProvider = Provider<Duration Function()>((ref) {
@@ -124,7 +125,7 @@ class _BabyChatScreenState extends ConsumerState<BabyChatScreen> {
     final mine = BabyChatMessage(
       id: '${chat.today}-m${DateTime.now().millisecondsSinceEpoch}',
       from: 'mom',
-      text: value.length > 300 ? value.substring(0, 300) : value,
+      text: safeSlice(value, 0, 300),
       at: DateTime.now().millisecondsSinceEpoch,
     );
     final next = [..._thread, mine];

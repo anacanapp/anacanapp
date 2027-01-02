@@ -18,6 +18,7 @@ import '../country/country_select.dart';
 import '../entry_services.dart';
 import '../widgets/entry_widgets.dart';
 import 'promo.dart';
+import '../../../core/text/utf16_safe.dart';
 
 enum AuthMode { login, register, forgotPassword }
 
@@ -902,7 +903,7 @@ class _UpperCaseFormatter extends TextInputFormatter {
   @override
   TextEditingValue formatEditUpdate(TextEditingValue oldValue, TextEditingValue newValue) {
     var t = newValue.text.toUpperCase();
-    if (maxLength != null && t.length > maxLength!) t = t.substring(0, maxLength);
+    if (maxLength != null && t.length > maxLength!) t = safeSlice(t, 0, maxLength);
     return newValue.copyWith(text: t, selection: TextSelection.collapsed(offset: t.length));
   }
 }

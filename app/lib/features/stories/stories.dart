@@ -10,6 +10,7 @@ import 'dart:ui' show Color;
 import '../../domain/js_compat.dart' show jsRound;
 import '../../state/local_store.dart';
 import 'data/stories_az.g.dart';
+import '../../core/text/utf16_safe.dart';
 
 typedef Story = Map<String, dynamic>;
 typedef StorySlide = Map<String, dynamic>;
@@ -345,7 +346,7 @@ final RegExp _navRe = RegExp(r'^[a-z0-9][a-z0-9_-]{0,63}$', caseSensitive: false
 const int _maxSlides = 20;
 
 /// JS `String.prototype.slice(0, max)` counts UTF-16 code units, like Dart.
-String? _str(Object? v, [int max = 600]) => v is String && v.trim().isNotEmpty ? (v.length > max ? v.substring(0, max) : v) : null;
+String? _str(Object? v, [int max = 600]) => v is String && v.trim().isNotEmpty ? safeSlice(v, 0, max) : null;
 
 int? _num(Object? v, int min, int max) => v is num && v.isFinite && v >= min && v <= max ? jsRound(v).toInt() : null;
 
@@ -452,7 +453,7 @@ Story? sanitizeStory(String id, Object? raw) {
   final sch = raw['schedule'];
   if (sch is Map && sch['phase'] is String) {
     final p = sch['phase'] as String;
-    story['schedule'] = {'phase': p.length > 40 ? p.substring(0, 40) : p};
+    story['schedule'] = {'phase': safeSlice(p, 0, 40)};
   }
   return story;
 }

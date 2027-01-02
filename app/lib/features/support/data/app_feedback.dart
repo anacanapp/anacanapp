@@ -8,6 +8,7 @@ import 'package:package_info_plus/package_info_plus.dart';
 
 import '../../../core/data/data.dart';
 import '../../../state/state.dart';
+import '../../../core/text/utf16_safe.dart';
 
 const List<String> kLowReasons = ['crash', 'bug', 'slow', 'missing', 'content', 'ads', 'price', 'hard', 'other'];
 const List<String> kHighReasons = ['tracking', 'content', 'ai', 'community', 'partner', 'design', 'other'];
@@ -130,7 +131,7 @@ Map<String, dynamic> buildFeedbackTicket({
     if (message.trim().isNotEmpty) '\n${message.trim()}',
     '\n— $platform${version.isNotEmpty ? ' $version' : ''} · ${lifeStage ?? ''} · ${language ?? ''}',
   ];
-  String cut(String s, int n) => s.length > n ? s.substring(0, n) : s;
+  String cut(String s, int n) => safeSlice(s, 0, n);
   return {
     'user_id': userId,
     'subject': cut('$subject $rating★', 200),

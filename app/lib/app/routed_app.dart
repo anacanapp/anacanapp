@@ -23,6 +23,7 @@ import '../services/ads/ad_widgets.dart' show AdExperienceHost, AdRouteObserver,
 import '../services/security/dashboard_capture.dart' show CapturePopupObserver;
 import '../shell/router.dart';
 import 'app_toasts.dart';
+import 'crash_reporter.dart' show CrashRoute;
 import 'device_tier.dart';
 import 'localization.dart';
 import 'session_hosts.dart';
@@ -48,8 +49,20 @@ class _RoutedAppState extends ConsumerState<RoutedApp> {
     ],
   );
 
+  void _trackRoute() {
+    final path = _router.routerDelegate.currentConfiguration.uri.path;
+    CrashRoute.path = path.isEmpty ? '/' : path;
+  }
+
+  @override
+  void initState() {
+    super.initState();
+    _router.routerDelegate.addListener(_trackRoute);
+  }
+
   @override
   void dispose() {
+    _router.routerDelegate.removeListener(_trackRoute);
     _router.dispose();
     super.dispose();
   }

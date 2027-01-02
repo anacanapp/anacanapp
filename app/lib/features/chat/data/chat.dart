@@ -10,6 +10,7 @@ import '../copy/chat_copy.dart';
 import 'chat_backend.dart';
 import 'chat_push.dart';
 import 'stickers.dart';
+import '../../../core/text/utf16_safe.dart';
 
 /// `ChatKind` (`'direct' | 'partner' | 'group'`); [name] is the RPC value.
 enum ChatKind { direct, partner, group }
@@ -176,8 +177,7 @@ String chatPreview(String messageType, String? content) {
 }
 
 String _jsSlice(String text, int end) {
-  final units = text.codeUnits;
-  return units.length <= end ? text : String.fromCharCodes(units.sublist(0, end));
+  return safeSlice(text, 0, end);
 }
 
 /// `notifyChatMessage(kind, target, message)`.
