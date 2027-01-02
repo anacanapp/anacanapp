@@ -20,6 +20,9 @@ platform :ios do
       skip_binary_upload: true,
       metadata_path: "./fastlane/ios/metadata",
       screenshots_path: "./fastlane/ios/screenshots",
+      # SKIP_SCREENSHOTS=true: keep the screenshots App Store Connect copied from the previous version
+      # (uploading every locale again takes longer than 30 minutes)
+      skip_screenshots: ENV["SKIP_SCREENSHOTS"] == "true",
       overwrite_screenshots: true,
       force: true,
       run_precheck_before_submit: false,
